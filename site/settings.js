@@ -6,6 +6,14 @@ export const X = 'https://x.com/KabtoAI';
 export const TELEGRAM = 'https://t.me/KabtoAI';  // the public group
 export const CONTACT = '';   // an e-mail address, for privacy questions
 
+// $KABTO. Fill it in on the day of the launch, copied from the page of the token itself: live.js shows the rest by itself.
+export const TOKEN = {
+  address: '', // 0x and 40 signs, on X Layer
+  page: '',    // the page of the token on flap.sh
+  bought: '',  // what we bought at the launch, as one sentence
+  wallets: '', // the wallet that gets our part of the fee
+};
+
 // The files of a GitHub release. The site asks GitHub which of them exist, so a button never leads to nothing.
 export const DOWNLOADS = {
   windows: [{ name: 'Download for Windows (.exe)', file: 'Kabto-windows-x64-setup.exe' }],

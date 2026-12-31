@@ -650,6 +650,11 @@ body[data-view="home"] #main { overflow-y: auto; }
 /* a newer version, or a start that failed */
 .update-note { position: fixed; z-index: 40; inset-block-end: max(var(--sp-4), env(safe-area-inset-bottom)); inset-inline: var(--sp-4); max-width: 520px; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-3) var(--sp-4); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--r-lg); font-size: var(--fs-sm); }
 .update-note p { flex: 1 1 200px; }
+/* A newer version: a small strip at the top, over the page and not in the way of the message box */
+#update { inset-block: calc(8px + env(safe-area-inset-top)) auto; width: fit-content; max-width: calc(100vw - 2 * var(--sp-4)); flex-wrap: nowrap; padding: 6px 6px 6px var(--sp-4); }
+#update p { flex: 0 1 auto; }
+#update .btn { flex: none; min-height: 32px; padding-inline: var(--sp-3); font-size: var(--fs-sm); }
+@media (pointer: coarse) { #update .btn { min-height: 44px; } }
 @media (max-width: 560px) { .facts > div { grid-template-columns: 1fr; gap: 2px; } }
 
 /* The first five minutes: one proposal, then the rest */

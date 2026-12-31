@@ -61,6 +61,7 @@ site.css
 site.js
 settings.js
 download.js
+live.js
 soon/index.html
 soon/own-yours.mp4
 assets/logo/kabto.webp

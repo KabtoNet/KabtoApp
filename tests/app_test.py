@@ -895,7 +895,7 @@ def t_token_without_model(p):
 def t_menu(p):
     p.click('#connection'); expect(p.locator('.menu-box')).to_contain_text('All models'); expect(p.locator('.menu-box')).not_to_contain_text('Ollama'); p.keyboard.press('Escape'); expect(p.locator('.menu-box')).to_have_count(0)
     p.click('#open-extensions'); p.locator('.menu-box input').first.click(); expect(p.locator('#open-extensions b')).to_have_text('6')
-    expect(p.locator('#get-app')).to_have_attribute('href', '../download.html')
+    expect(p.locator('#get-app')).to_have_attribute('href', 'https://github.com/KabtoNet/KabtoApp/releases/latest')
 def t_link(p):
     p.goto('about:blank'); p.goto(URL + '#q=Explain%20black%20holes&s=explain-simply'); expect(p.locator('#input')).to_have_value('Explain black holes'); expect(p.locator('#skill-chip')).to_contain_text('Explain'); assert not [x for x in seen if x[0] == 'POST' and 'black holes' in json.dumps(x[3])]
 def t_delete(p):

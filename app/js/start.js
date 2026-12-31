@@ -61,6 +61,7 @@ export const build = () => mine;
 
 import('./main.js').then(() => {
   look();
+  if (/(^|\.)kabto\.(cloud|fun)$|^localhost$/.test(location.hostname)) import('../../live.js').catch(() => {}); // the note about $KABTO, only on our own site
   setInterval(look, EVERY);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
 }, (e) => {

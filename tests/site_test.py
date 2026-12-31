@@ -73,11 +73,20 @@ def t_rules(p): # no page asks for something that the security rules refuse
     p.goto(URL + '/token.html'); w = p.evaluate("[...document.querySelectorAll('.token-bar i')].map(x=>x.getBoundingClientRect().width)"); assert abs(w[0] - 2 * w[1]) < 12 and abs(w[1] - w[2]) < 1, w
 def t_download(p): # a file for each system once there is a release, and before it the way that works today
     out = {}; p.route('https://api.github.com/**', lambda r: r.fulfill(json=out.get('v', {}), status=200 if out else 404, headers={'access-control-allow-origin': '*'}))
-    p.goto(URL); p.click('.top-get'); p.wait_for_url('**/download.html'); expect(p.locator('#systems li')).to_have_count(3); expect(p.locator('#systems')).to_contain_text('The file is being made'); expect(p.locator('#terminal')).to_be_hidden()
+    p.goto(URL); expect(p.locator('.top-get')).to_have_attribute('href', 'https://github.com/KabtoNet/KabtoApp/releases/latest'); p.goto(URL + '/download.html'); expect(p.locator('#systems li')).to_have_count(3); expect(p.locator('#systems')).to_contain_text('The file is being made'); expect(p.locator('#terminal')).to_be_hidden()
     out['v'] = {'tag_name': 'v9.9.9', 'assets': [{'name': n, 'size': 5e7} for n in ('Kabto-windows-x64-setup.exe', 'Kabto-macos-universal.dmg', 'Kabto-linux-x64.AppImage', 'Kabto-linux-x64.deb', 'Kabto-command-linux-x64.tar.gz')]}
     p.reload(); expect(p.locator('#systems .files a')).to_have_count(4); expect(p.locator('#systems a').first).to_have_attribute('href', re.compile('/releases/latest/download/Kabto-windows-x64-setup.exe$')); expect(p.locator('#terminal')).to_be_visible(); expect(p.locator('#systems')).not_to_contain_text('being made')
     expect(p.locator('#get-github')).to_have_attribute('href', re.compile('/releases/latest$'))
     for w in (1280, 1181, 1100, 1000, 920, 390, 320): p.set_viewport_size({'width': w, 'height': 800}); p.wait_for_timeout(150); assert wide(p) <= w and p.locator('.top-row').evaluate('o=>o.scrollWidth<=o.clientWidth'), w
+LIVE = '0x' + 'ab' * 20
+def live(p): # as on the day of the launch
+    code = (ROOT / 'dist/settings.js').read_text(); assert "address: ''" in code or re.search(r"address: '0x[0-9a-fA-F]{40}'", code)
+    code = re.sub(r"address: '[^']*'", f"address: '{LIVE}'", code); code = re.sub(r"page: '[^']*'", "page: 'https://flap.sh/xlayer/" + LIVE + "'", code)
+    p.route('**/settings.js', lambda r: r.fulfill(body=code, content_type='text/javascript')); p.route('https://api.github.com/**', lambda r: r.abort())
+def t_token_live(p): # the address, and one note until it is closed
+    live(p); p.goto(URL + '/token.html'); expect(p.locator('[data-fill=address]')).to_have_text(LIVE); expect(p.get_by_text('Not launched yet.')).to_be_hidden(); expect(p.locator('[data-fill=page]')).to_have_attribute('href', re.compile('^https://flap.sh/')); expect(p.locator('#token-note')).to_have_count(0); p.screenshot(path=str(SHOTS / 'site-token-live.png'))
+    p.goto(URL); note = p.locator('#token-note'); expect(note).to_be_visible(); expect(note).to_contain_text('$KABTO is live'); p.wait_for_timeout(500); p.screenshot(path=str(SHOTS / 'site-note.png'))
+    p.goto(URL + '/app/'); expect(note).to_be_visible(); p.wait_for_timeout(500); p.screenshot(path=str(SHOTS / 'site-note-app.png')); note.get_by_role('button', name='Close').click(); expect(note).to_have_count(0); p.goto(URL); p.wait_for_timeout(600); expect(note).to_have_count(0)
 def t_lost(p):
     r = p.goto(f'{URL}/docs/old/page/that-moved'); assert r.status == 404; expect(p.locator('h1')).to_have_text('This page does not exist'); assert p.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(17, 15, 14)'; expect(p.locator('header [aria-label=X]')).to_be_visible(); p.screenshot(path=str(SHOTS / 'site-404.png'))
     p.locator('main').get_by_role('link', name=re.compile('^Docs')).click(); expect(p.locator('h1')).to_have_text('Start')

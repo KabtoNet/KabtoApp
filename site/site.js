@@ -3,6 +3,7 @@
 // The page is complete without this file. Nothing is hidden while it waits for an observer: motion only starts from what is already there.
 import { NAMES, latest, mySystem } from './download.js';
 import * as settings from './settings.js';
+import './live.js';
 
 const $ = (id) => document.getElementById(id);
 const link = (value) => (typeof value === 'string' && /^https:\/\/[^\s[\]]+$/.test(value) ? value : '');
