@@ -31,7 +31,7 @@ const OTHER = [
   set('el la los las un una unos unas lo al del de y e o u es son era eran fue ser esta estan estar hay ha han he tiene tienen tengo yo tu usted ustedes ella ellos ellas nosotros me te se nos le les mi mis su sus nuestro nuestra que quien quienes como cuando donde adonde cual cuales cuanto cuanta cuantos cuantas por para con sin en a desde hasta sobre entre no si ni pero mas muy ya tambien este estos estas ese esa eso esto esos esas puedo puede pueden podria debo debe hago hace hacer llama llaman llamado dime di diga cuentame explica escribe haz favor'),
 ];
 const fold = (t) => t.toLowerCase().replace(/ß/g, 'ss').normalize('NFKD').replace(/\p{M}/gu, '');
-const words = (t) => {
+export const words = (t) => {
   const all = fold(t).match(/[\p{L}\p{N}]+/gu) ?? [], hits = (list) => all.filter((w) => list.has(w)).length;
   const own = OTHER.reduce((best, list) => (hits(list) > hits(best) ? list : best), COMMON);
   return new Set(all.filter((w) => !COMMON.has(w) && !own.has(w)).map((w) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w)));

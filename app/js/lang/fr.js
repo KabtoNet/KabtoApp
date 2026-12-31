@@ -1929,6 +1929,20 @@ export default {
     own: "Scellez vos fichiers",
   },
 
+  memory: {
+    kept: (t) => `Gardé en mémoire : « ${t} ». Voyez-le ou modifiez-le dans les Réglages.`,
+    keptOff: (t) => `Gardé : « ${t} ». La mémoire est coupée, les réponses ne l'utilisent pas. Activez-la dans les Réglages.`,
+    tabOnly: "Ce navigateur ne l'enregistre pas. Ce sera perdu à la fermeture de l'onglet.",
+    notTemporary: "Une discussion temporaire ne garde rien, elle n'a donc pas de mémoire. Ouvrez une nouvelle discussion pour garder ceci.",
+    how: "Écrivez ce qu'il faut garder après, par exemple : /remember je suis végétarien",
+    refused: {
+      empty: "Il n'y a rien à garder.",
+      long: "C'est trop long pour une note. Moins de 300 caractères.",
+      secret: "Cela ressemble à un mot de passe, une clé ou une phrase de récupération. Kabto ne garde pas cela.",
+      full: "La mémoire est pleine : 200 notes. Oubliez-en d'abord dans les Réglages.",
+    },
+  },
+
   correct: {
     action: "Corriger",
     title: "Corriger cette réponse",
@@ -2132,6 +2146,26 @@ export default {
       saved: "Enregistré. Cela compte dès la prochaine question.",
       use: "Utiliser dans mes discussions",
       notSaved: "Ce navigateur ne l'enregistre pas. Ce sera perdu à la fermeture de l'onglet.",
+    },
+    memory: {
+      title: "Mémoire",
+      line: "De courtes notes que Kabto garde sur vous. Écrivez « souviens-toi que … » dans une discussion pour en ajouter une. Elles restent dans ce navigateur et vont seulement au modèle utilisé. Les discussions temporaires ne les utilisent pas.",
+      use: "Utiliser la mémoire dans mes discussions",
+      label: "Une nouvelle note",
+      placeholder: "Je suis végétarien",
+      add: "Garder",
+      none: "Rien n'est gardé pour l'instant.",
+      forget: "Oublier",
+      forgetLabel: (t) => `Oublier « ${t} »`,
+      edit: "Modifier",
+      editLabel: (t) => `Modifier « ${t} »`,
+      save: "Enregistrer",
+      cancel: "Annuler",
+      file: "Télécharger en fichier texte",
+      all: "Tout oublier",
+      sure: { title: "Tout oublier dans la mémoire ?", text: "Chaque note est effacée de ce navigateur. C'est définitif.", yes: "Tout oublier" },
+      gone: "La mémoire est vide.",
+      count: (n) => (n === 1 ? "1 note" : `${n} notes`),
     },
     keyboard: "Clavier",
     health: {

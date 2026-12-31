@@ -1881,6 +1881,20 @@ export const W = {
     failed: "This browser did not save it. Free some space, or open a normal window in place of a private one.",
   },
 
+  memory: {
+    kept: (t) => `Kept in memory: "${t}". See or change it in Settings.`,
+    keptOff: (t) => `Kept: "${t}". Memory is off, so answers do not use it. Turn it on in Settings.`,
+    tabOnly: "This browser does not save it. It is gone when you close the tab.",
+    notTemporary: "A temporary chat keeps nothing, so it has no memory. Start a new chat to keep this.",
+    how: "Write what to keep after it, for example: /remember I am vegetarian",
+    refused: {
+      empty: "There is nothing to keep.",
+      long: "That is too long for one note. Keep it under 300 characters.",
+      secret: "That looks like a password, a key or a recovery phrase. Kabto does not keep those.",
+      full: "Memory is full: 200 notes. Forget some in Settings first.",
+    },
+  },
+
   correct: {
     action: "Correct",
     title: "Correct this answer",
@@ -2488,6 +2502,26 @@ export const W = {
       saved: "Saved. It counts from the next question on.",
       use: "Use it in my chats",
       notSaved: "This browser does not save it. It is gone when you close the tab.",
+    },
+    memory: {
+      title: "Memory",
+      line: "Short notes that Kabto keeps about you. Write \"remember that …\" in a chat to add one. They stay in this browser and go only to the model you use. Temporary chats do not use them.",
+      use: "Use memory in my chats",
+      label: "A new note",
+      placeholder: "I am vegetarian",
+      add: "Keep",
+      none: "Nothing is kept yet.",
+      forget: "Forget",
+      forgetLabel: (t) => `Forget "${t}"`,
+      edit: "Change",
+      editLabel: (t) => `Change "${t}"`,
+      save: "Save",
+      cancel: "Cancel",
+      file: "Download as a text file",
+      all: "Forget everything",
+      sure: { title: "Forget everything in memory?", text: "Every note is deleted from this browser. This cannot be undone.", yes: "Forget everything" },
+      gone: "Memory is empty.",
+      count: (n) => (n === 1 ? "1 note" : `${n} notes`),
     },
     keyboard: "Keyboard",
     health: {

@@ -178,6 +178,7 @@ app/js/check-page.js
 app/check.html
 app/vendor/pqc.min.js
 app/js/learned.js
+app/js/memory.js
 app/js/files.js
 app/js/passages.js
 app/js/library.js

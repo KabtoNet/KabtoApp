@@ -14,6 +14,7 @@ import { $, answerLanguage, app, button, byFinger, confirmIt, copy, download, el
 import { budget, canSee, canUseTools, drawModels, goOn, isStarted, modelName, chooseModel, explain, isFreeOnline, lookHere, modelPanel, mostPrompt, needsDownload, openModels, placeOf, probe, ready, setConnection, setStarted, showConnected, unfinished, useDevice, useOnline, waitingChat, wantModel, whenReady, wordsFor } from './models.js';
 import { isFixed } from './providers.js';
 import { asText, corrections, forgetAll, learn, recall } from './learned.js';
+import * as memory from './memory.js';
 import { ACCEPT, FileError, isPicture, readFile, readPicture } from './files.js';
 import { keyWords, sources } from './passages.js';
 import { drawLibraryChip, library, libraryBody, libraryError, libraryLine, libraryWays, readLibrary, sameLibrary, setLibrary, withSources } from './library-chat.js';
@@ -862,6 +863,17 @@ async function submit() {
     const said = (await import('./launch.js')).launchCommand(text);
     if (said) { await startLaunch(said); return; }
   }
+  // "Remember that …" keeps a note in this browser. The model hears nothing of it.
+  const note = editing || attached.length ? null : memory.asked(text);
+  if (note !== null) {
+    if (temporary || chat?.temporary) { toast(W.memory.notTemporary, true); return; }
+    if (!note) { toast(W.memory.how); return; }
+    const kept = memory.remember(store.withoutKey(note));
+    if (!kept.ok) { toast(W.memory.refused[kept.why], true); return; }
+    input.value = ''; keepDraft();
+    toast(!kept.kept ? W.memory.tabOnly : memory.isOn() ? W.memory.kept(kept.note.text) : W.memory.keptOff(kept.note.text), !kept.kept);
+    return;
+  }
   const slash = slashSkill(text);
   if (slash) {
     skill = slash.hit;
@@ -1126,6 +1138,8 @@ const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => wor
   // Corrections of earlier answers to the same question.
   const known = recall(c.messages.findLast((o) => o.role === 'user')?.content ?? '');
   if (known.length) { m.learned = known.length; if (run?.msg === m) paint(m); }
+  // The notes kept in this browser. A temporary chat does not read them.
+  const notes = [asText(known), c.temporary ? '' : memory.asText(c.messages.findLast((o) => o.role === 'user')?.content ?? '')].filter(Boolean).join('\n\n');
   const kept = await filesOf(c.project), project = projectOf(c.project), along = (q, room, before) => fitting(kept, q, room, before);
   const read = async () => { // a question to the library brings its own passages
     const ref = c.messages.findLast((o) => o.role === 'user')?.library;
@@ -1151,7 +1165,7 @@ const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => wor
     const tools = canUseTools() === false ? [] : ext.toolsForModel();
     const history = withoutNumbers(c.messages.filter((o) => o !== now && !o.ghost));
     const way = wayOf(store.getSettings(), { tools: tools.length > 0 }), language = languageOf(c, use);
-    const fit = () => fitMessages({ tier: way.tier, project, closing, next: local.get('kabto.next') === 'on', skill: use || undefined, about: about.on ? about.text : '', notes: asText(known), language, history: withTable(files ? files.put(history, way.tier !== 'large') : history, worked), tools, budgetChars: roomFor(!!files), pictures: canSee() === false ? 0 : 4 });
+    const fit = () => fitMessages({ tier: way.tier, project, closing, next: local.get('kabto.next') === 'on', skill: use || undefined, about: about.on ? about.text : '', notes, language, history: withTable(files ? files.put(history, way.tier !== 'large') : history, worked), tools, budgetChars: roomFor(!!files), pictures: canSee() === false ? 0 : 4 });
     if (shelf) Object.assign(now, shelf.message);
     let asked = round === 1 && !tools.length ? ext.callsForLinks(c) : null; // a model without tools: Kabto reads the links by itself
     for (let got = asked ? null : fit(); !asked;) {
@@ -1661,7 +1675,7 @@ async function exportAll() {
   try {
     const mine = (await listSkills()).filter((s) => s.source !== 'built-in').map(({ name, description, body: text, source, from, author, license, enabled }) => ({ name, description, body: text, source, from, author, license, enabled }));
     const { withLibraryIn } = await import('./library.js');
-    download(`kabto-${new Date().toISOString().slice(0, 10)}.json`, await withLibraryIn(await store.exportAll({ tasks: await (await import('./agent-store.js')).exportJobs(), skills: mine, extensions: ext.exportExtensions(), about: store.getAbout().text, corrections: corrections().map(({ ask, answer }) => ({ ask, answer })) })), 'application/json');
+    download(`kabto-${new Date().toISOString().slice(0, 10)}.json`, await withLibraryIn(await store.exportAll({ tasks: await (await import('./agent-store.js')).exportJobs(), skills: mine, extensions: ext.exportExtensions(), about: store.getAbout().text, corrections: corrections().map(({ ask, answer }) => ({ ask, answer })), memory: memory.notes().map((n) => n.text) })), 'application/json');
     toast(W.toast.exportedAll);
   } catch { toast(W.toast.exportFailed, true); }
 }
@@ -1692,6 +1706,7 @@ async function importAll(file) {
     }
     for (const x of list(data.extensions)) { try { ext.setEnabled(ext.addExtension({ name: x.name, url: x.url }).id, false); } catch { /* here already, or not allowed */ } }
     for (const c of list(data.corrections).reverse()) if (typeof c?.ask === 'string' && typeof c.answer === 'string') learn(c.ask, c.answer);
+    memory.bring(data.memory);
     if (typeof data.about === 'string' && !store.getAbout().text) { store.saveAbout({ text: data.about, on: false }); }
     if (Array.isArray(data.tasks)) await (await import('./agent-store.js')).importJobs(data.tasks);
     const documents = data.library ? await (await import('./library.js')).importLibrary(data.library) : 0;

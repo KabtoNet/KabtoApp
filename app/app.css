@@ -1028,3 +1028,11 @@ label.cat-chip:has(input:focus-visible) { outline: 2px solid var(--inverse); out
 #hub-list .row-body .help { margin-block-start: var(--sp-2); }
 
 .flows-title { padding: var(--sp-4) var(--sp-5) var(--sp-2); font-size: .875rem; font-weight: 500; }
+/* Memory, in Settings: one note a line, with its buttons */
+.memory-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3); margin-block-start: var(--sp-4); }
+.memory-add > .field { flex: 1 1 16rem; min-width: 0; }
+.memory-list { margin-block-start: var(--sp-3); }
+.memory-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-3) var(--sp-4); }
+.memory-row > .row-line { flex: 1 1 12rem; min-width: 0; font-size: var(--fs-sm); color: var(--text); }
+.memory-row > input { flex: 1 1 12rem; min-width: 0; }
+.memory-count:empty { display: none; }

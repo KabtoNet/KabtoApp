@@ -116,6 +116,7 @@ const FILES = [
   'js/check-page.js',
   'check.html',
   'js/learned.js',
+  'js/memory.js',
   'js/files.js',
   'js/passages.js',
   'js/library.js',

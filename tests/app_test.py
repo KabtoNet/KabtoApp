@@ -685,6 +685,18 @@ def t_about(p):
     p.click('[data-go=chat]'); ask(p, 'Hi'); idle(p); assert 'chemistry in Lyon' in posts()[-1][0]['content']
     p.click('[data-go=settings]'); p.click('#set-about-on'); p.click('[data-go=chat]'); ask(p, 'Hi again'); idle(p); assert 'chemistry' not in json.dumps(posts()[-1]); p.click('[data-go=settings]'); expect(p.locator('#set-about')).to_have_value('I teach chemistry in Lyon.'); expect(p.locator('#set-about-on')).not_to_be_checked()
     p.screenshot(path=str(ROOT / 'tests/shots/about.png'))
+def t_memory(p): # kept from the chat, used in answers, changed and forgotten in Settings, refused in a temporary chat
+    connect(p); mode['v'] = 'text'; n = len(posts())
+    ask(p, 'remember that I am allergic to peanuts'); expect(p.locator('#toast')).to_contain_text('Kept in memory'); expect(p.locator('#input')).to_have_value(''); assert len(posts()) == n, 'the model hears nothing of it'
+    ask(p, 'remember that my password is hunter2'); expect(p.locator('#toast')).to_contain_text('does not keep'); assert 'hunter2' not in p.evaluate("localStorage.getItem('kabto.memory') || ''")
+    ask(p, 'Which dessert can I make?'); idle(p); assert 'allergic to peanuts' in posts()[-1][0]['content']
+    p.click('[data-go=settings]'); expect(p.locator('#set-memory-list .memory-row')).to_have_count(1); p.fill('#set-memory-new', 'I live in Lyon'); p.keyboard.press('Enter'); expect(p.locator('#set-memory-list .memory-row')).to_have_count(2)
+    p.get_by_role('button', name='Change "I live in Lyon"').click(); p.keyboard.press('Control+A'); p.keyboard.type('I live in Paris'); p.keyboard.press('Enter'); expect(p.locator('#set-memory-list')).to_contain_text('I live in Paris')
+    p.screenshot(path=str(ROOT / 'tests/shots/memory.png'))
+    p.click('#set-memory-on'); p.click('[data-go=chat]'); ask(p, 'Any dessert idea?'); idle(p); assert 'peanuts' not in json.dumps(posts()[-1])
+    p.click('[data-go=settings]'); p.click('#set-memory-on'); p.get_by_role('button', name='Forget "I live in Paris"').click(); expect(p.locator('#set-memory-list .memory-row')).to_have_count(1)
+    p.get_by_role('button', name='Forget everything', exact=True).first.click(); p.locator('dialog.confirm').get_by_role('button', name='Forget everything').click(); expect(p.locator('#set-memory-list')).to_contain_text('Nothing is kept yet')
+    p.click('[data-go=chat]'); p.click('#private-on'); ask(p, 'remember that I like tea'); expect(p.locator('#toast')).to_contain_text('temporary chat keeps nothing'); assert p.evaluate("localStorage.getItem('kabto.memory')") is None
 def t_long(p):
     connect(p); mode['v'] = 'small'; ask(p, 'My cat is called Minou.'); idle(p)
     for i in range(5): ask(p, f'Tell me more, part {i}'); idle(p)
