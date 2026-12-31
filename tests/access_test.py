@@ -82,7 +82,7 @@ CHECK = r'''(touch) => {
   const shown = all.filter(seen);
 
   // 1. Nothing goes over the edge, except in a box that is made to scroll: code, tables, formulas, a row of ideas.
-  const ROLLS = 'pre, .md-table, .md-math, .scene-ideas, .table, .tabs, .doc-nav';
+  const ROLLS = 'pre, .md-table, .cat-table, .md-math, .scene-ideas, .table, .tabs, .doc-nav';
   if (document.scrollingElement.scrollWidth > W) bad.push(`the page is ${document.scrollingElement.scrollWidth} px wide in ${W}`);
   if (document.querySelector('#main') && document.querySelector('#composer') && document.scrollingElement.scrollHeight > innerHeight) bad.push('the page itself scrolls: something lies outside of its box');
   for (const e of shown) {
@@ -194,7 +194,11 @@ def app_screens(p, see):
     see('home')
     turn = lambda: p.evaluate("() => document.querySelector('#private-on').click()"); turn(); see('home temporary'); turn(); sidebar(p, True); p.click('#more'); see('sidebar more'); p.click('#more'); sidebar(p, False)
     ask(p, 'What is a cat?'); expect(p.locator('#download-model')).to_be_visible(); see('first question'); p.locator('.get-more summary').click(); see('first question others')
-    go(p, 'models'); expect(p.locator('#models-panel .get-model').first).to_be_visible(); see('models'); rows(p, 'models'); few(p) or see('models open')
+    go(p, 'models'); expect(p.locator('#models-panel .get-model').first).to_be_visible(); see('models')
+    one = {'created': 1790000000, 'context_length': 131072, 'architecture': {'input_modalities': ['text', 'image'], 'output_modalities': ['text']}, 'supported_parameters': ['tools']}; p.route('https://openrouter.ai/**', lambda r: r.fulfill(json={'data': [{**one, 'id': 'google/gemma-4-12b-it', 'name': 'Google: Gemma 4 12B', 'hugging_face_id': 'google/gemma-4-12b-it', 'pricing': {'prompt': '0', 'completion': '0'}}, {**one, 'id': 'z-ai/glm-5.3', 'name': 'Z.ai: GLM 5.3', 'hugging_face_id': 'zai-org/GLM-5.3', 'pricing': {'prompt': '0.000001', 'completion': '0.000003'}}]}))
+    p.click('#all-models'); expect(p.locator('.cat-row')).to_have_count(2); p.click('[data-filter=fits]'); p.locator('.cat-memory select').select_option('16'); expect(p.locator('.cat-row')).to_have_count(1); p.click('[data-filter=fits]'); [b.click() for b in p.locator('.cat-row').get_by_role('button', name=re.compile('^Compare')).all()]; see('models all'); p.click('#cat-side'); see('models side by side'); esc(p)
+    p.locator('.cat-row').get_by_role('button', name=re.compile('^Run')).click(); see('models run here'); esc(p); p.locator('.cat-row').get_by_role('button', name=re.compile('^Use ')).last.click(); see('models sign in'); esc(p); p.click('#pick-model'); p.click('#cat-show'); expect(p.locator('.cat-pick')).to_have_count(1); see('models pick'); esc(p); p.click('#all-models')
+    rows(p, 'models'); few(p) or see('models open')
     p.fill('#custom-url', f'http://localhost:{LLM}/v1'); p.click('#custom-use'); expect(p.locator('#custom-status')).to_contain_text(re.compile(r'\w')); expect(p.locator('#connection')).to_contain_text('test-model')
     p.fill('#ollama-url', f'http://localhost:{LLM}/v1'); p.click('#ollama-use'); expect(p.locator('.conn')).to_have_count(2); see('models several'); go(p, 'extensions'); see('extensions'); p.get_by_role('button', name='Add an extension').click(); see('extensions add')
     f = p.locator('dialog[open] input'); f.nth(0).fill(f'http://localhost:{LLM}/mcp'); f.nth(1).fill('Notes'); p.locator('dialog[open]').get_by_role('button', name='Connect').click(); expect(p.locator('dialog[open]')).to_have_count(0); rows(p, 'extensions'); see('extensions open')

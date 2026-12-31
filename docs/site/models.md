@@ -16,6 +16,12 @@ Some companies behind online models keep messages or train on them. Your setting
 
 [Extensions](extensions.md) are separate. When the model uses one, the data for that call goes to its server, whichever model you use.
 
+## Find a model
+
+At the top of Models, **Pick for me** asks three questions and gives at most three open models, each with its reason. **See all models** shows the public list of OpenRouter, with search, filters, prices and room for text in words, and up to three models side by side. "Use it" makes a model the one that answers. The first time, you sign in at OpenRouter, and Kabto remembers your choice. When Ollama has the same model and it fits your memory, you can also run it on your computer.
+
+"Open" means that the maker is one of those below and the list names the published files. When Kabto is not sure, it does not say open. Words are worked out from tokens as in English, so prices and room are about right, not exact. The list comes from openrouter.ai when you ask for it, which sees your IP address, and stays on this device for a day. It was tested with made-up lists in the documented format, not with the live one.
+
 ## In this browser
 
 | Model | Download | Needs | Good for |

@@ -7,7 +7,7 @@ import { openMenu } from './ui.js';
 const wallets = new Map();
 addEventListener('eip6963:announceProvider', ({ detail: d }) => { if (d?.provider?.request && typeof d.info?.name === 'string') wallets.set(d.info.uuid, { name: d.info.name.slice(0, 40), provider: d.provider }); });
 
-/** The wallet in this browser, or null. With more than one, a small menu at `from` asks which. */
+/** The wallet in this browser, or null. With more than one, a small menu at `from` asks which: closing it is a no. */
 export async function wallet(from, title) {
   dispatchEvent(new Event('eip6963:requestProvider'));
   await new Promise((r) => { setTimeout(r, 150); });
@@ -15,7 +15,7 @@ export async function wallet(from, title) {
   if (!all.length && globalThis.okxwallet?.request) all.push({ name: 'OKX Wallet', provider: globalThis.okxwallet });
   if (!all.length && globalThis.ethereum?.request) all.push({ name: 'Wallet', provider: globalThis.ethereum });
   if (all.length < 2) return all[0]?.provider ?? null;
-  return new Promise((yes) => { openMenu(from, title, [{ title, items: all.map((w) => ({ name: w.name, act: () => yes(w.provider) })) }]); });
+  return new Promise((yes, no) => { openMenu(from, title, [{ title, items: all.map((w) => ({ name: w.name, act: () => yes(w.provider) })) }], () => no(Object.assign(new Error('closed'), { code: 4001 }))); });
 }
 
 /** The address of the wallet, after the person said yes in it. Nothing is signed. */

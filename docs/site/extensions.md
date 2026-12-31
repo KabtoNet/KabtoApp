@@ -1,6 +1,6 @@
 # Extensions
 
-An extension gives the model tools, such as a calculator or a search. Seven are built in, and you can add others.
+An extension gives the model tools, such as a calculator or a search. Eight are built in, and you can add others.
 
 ## What you need
 
@@ -10,12 +10,13 @@ Some models write their request for a tool as plain text, or slightly wrong. Kab
 
 ## Built in
 
-These four run in this page and send nothing:
+These five run in this page and send nothing:
 
 - **Calculator.** Exact arithmetic: 0.1 + 0.2 is 0.3. Percentages, roots, averages, and whole numbers of up to 3,000 digits. It says when a result is rounded.
 - **Dates and time.** The time now, a date plus some days or months, days between two dates, another time zone. Holidays are not known.
 - **Unit converter.** Length, weight, time, area, volume, speed, data, energy, power, pressure, temperature. No currencies.
 - **Text counter.** Counts letters, words, lines, or how often a word occurs. It can also reverse or sort a text.
+- **Table calculator.** Sums, averages, counts and rankings on the real cells of a CSV or Excel file in the chat. The model hears of it only when there is a table. See [Tables](tables.md).
 
 And two that read a source:
 

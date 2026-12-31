@@ -16,6 +16,8 @@ import { asText, corrections, forgetAll, learn, recall } from './learned.js';
 import { ACCEPT, FileError, isPicture, readFile, readPicture } from './files.js';
 import { keyWords, sources } from './passages.js';
 import { drawLibraryChip, library, libraryBody, libraryError, libraryLine, libraryWays, readLibrary, sameLibrary, setLibrary, withSources } from './library-chat.js';
+import { answerFrom, forModel } from './tables-ask.js';
+import { tableCard } from './tables-view.js';
 import { askDelete, askWhere, drawProject, dropProject, filesOf, fitting, loadProjects, nextProject, projectOf, readAlong, setProject } from './projects.js';
 import { addWeb, linksIn, webQuestion, withoutNumbers } from './web-tools.js';
 import { askCall, callCard, callFacts, drawExtensions, problem } from './extensions-view.js';
@@ -527,6 +529,8 @@ function paint(m) {
     kids.push(work);
   }
 
+  if (m.table) kids.push(tableCard(m.table));
+
   const actions = [];
   let body = null;
   if (m.ghost && !busy) {
@@ -743,9 +747,13 @@ async function submit() {
     if (!text) { input.value = ''; keepDraft(); drawChip(); return; }
   }
   // "Launch $NAME" opens the page for it. One press there brings the sentence back here.
-  if (!skill && !attached.length && text !== asIs && /coin|token|\$[a-z]/i.test(text) && (await import('./launch.js')).wantsLaunch(text)) {
-    asIs = text; input.value = ''; keepDraft();
-    (await import('./launch-view.js')).begin(text); go('launch'); return;
+  if (!skill && !attached.length && !editing && !temporary && !chat?.temporary && text !== asIs && /coin|token|\$[a-z]/i.test(text)) {
+    const { wantsLaunch } = await import('./launch.js');
+    if (input.value.trim() !== text) return; // sent twice, or typed on meanwhile
+    if (wantsLaunch(text)) {
+      asIs = text; input.value = ''; keepDraft();
+      (await import('./launch-view.js')).begin(text); go('launch'); return;
+    }
   }
   const token = findAddress(text);
   const waits = !token && needsDownload(); // the question goes in the chat, the model comes next
@@ -922,7 +930,7 @@ async function attach(files) {
     if (picture ? attached.filter((x) => x.url).length >= 4 : attached.filter((x) => x.parts).length >= 5) { toast(picture ? W.files.manyPictures : W.files.many, true); continue; }
     reading = f.name;
     drawFiles();
-    try { attached.push(await (picture ? readPicture(f) : readFile(f))); } catch (e) { if (!(e instanceof FileError)) console.error(e); toast(`${f.name}: ${W.files.errors[e.kind] ?? W.files.errors.broken}`, true); }
+    try { attached.push(await (picture ? readPicture(f) : readFile(f, { tables: true }))); } catch (e) { if (!(e instanceof FileError)) console.error(e); toast(`${f.name}: ${W.files.errors[e.kind] ?? W.files.errors.broken}`, true); }
     reading = '';
     drawFiles();
   }
@@ -952,7 +960,8 @@ function languageOf(c, use, upTo = c.messages.length) {
 // closing: a line under the question for this answer only, such as "at most 40 words".
 const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => work(message('assistant', { model: store.getSettings().model, ...more, ...alts }), saved, async (m, signal, c, mine) => {
   const use = more.skill && await getSkill(more.skill.id);
-  ext.startQuestion(c.id);
+  const until = c.messages.slice(0, c.messages.findLastIndex((o) => o.role === 'user') + 1);
+  ext.startQuestion(c.id, { files: until.flatMap((o) => (o.role === 'user' && o.files) || []) });
   const { clock } = mine;
   if (canUseTools() !== false) {
     if (ext.listExtensions().some((x) => x.enabled && !x.builtIn)) clock.now('connect');
@@ -976,6 +985,10 @@ const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => wor
   await read();
   if (files || c.messages.some((o) => o.role === 'user' && o.images?.length)) ext.heardFile(); // "Allow for this chat" asks again
   webQuestion(c, { before: shelf?.message.sources, room: roomFor(!!files) });
+  // A model that may not know tools gets the answer to a simple question about a table worked out.
+  delete m.table;
+  const worked = canUseTools() !== true && ext.isOn('tables') ? answerFrom(until) : null;
+  if (worked) { m.table = worked; if (run?.msg === m) paint(m); }
   const about = store.getAbout();
   let calls = 0;
   let now = m;
@@ -983,7 +996,7 @@ const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => wor
     const tools = canUseTools() === false ? [] : ext.toolsForModel();
     const history = withoutNumbers(c.messages.filter((o) => o !== now && !o.ghost));
     const way = wayOf(store.getSettings(), { tools: tools.length > 0 }), language = languageOf(c, use);
-    const fit = () => fitMessages({ tier: way.tier, project, closing, next: local.get('kabto.next') === 'on', skill: use || undefined, about: about.on ? about.text : '', notes: asText(known), language, history: files ? files.put(history, way.tier !== 'large') : history, tools, budgetChars: roomFor(!!files), pictures: canSee() === false ? 0 : 4 });
+    const fit = () => fitMessages({ tier: way.tier, project, closing, next: local.get('kabto.next') === 'on', skill: use || undefined, about: about.on ? about.text : '', notes: asText(known), language, history: withTable(files ? files.put(history, way.tier !== 'large') : history, worked), tools, budgetChars: roomFor(!!files), pictures: canSee() === false ? 0 : 4 });
     if (shelf) Object.assign(now, shelf.message);
     let asked = round === 1 && !tools.length ? ext.callsForLinks(c) : null; // a model without tools: Kabto reads the links by itself
     for (let got = asked ? null : fit(); !asked;) {
@@ -1021,6 +1034,12 @@ const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => wor
     turn(mine, now);
   }
 }, chatOf);
+
+// Puts what Kabto worked out on a table under the last question.
+function withTable(history, R) {
+  const at = R ? history.findLastIndex((o) => o.role === 'user') : -1;
+  return at < 0 ? history : history.with(at, { ...history[at], question: history[at].question ?? history[at].content, content: `${history[at].content}\n\n${ext.outside(forModel(R))}` });
+}
 
 // The run goes on with another message: the one before is finished.
 function turn(mine, m) {
@@ -1454,7 +1473,7 @@ async function review(targetId, alts = {}) {
   const kept = await filesOf(c.project); // a moment: nothing else may have begun meanwhile
   if (c !== chat || run) return;
   const files = sameLibrary(chat, at) ?? readFiles(chat, kept, at), way = wayOf(store.getSettings()), language = languageOf(chat, null, at);
-  const history = [...(files ? files.put(chat.messages.slice(0, at + 1), way.tier !== 'large') : chat.messages.slice(0, at + 1)), message('user', { content: W.check.prompt() })];
+  const history = [...withTable(files ? files.put(chat.messages.slice(0, at + 1), way.tier !== 'large') : chat.messages.slice(0, at + 1), versionsOf(chat.messages[at]).table), message('user', { content: W.check.prompt() })];
   // The answer has to fit whole, or half of it would be judged.
   const budgetChars = files ? roomFor() : budget() ?? Math.min(24_000, tight.get(modelKey()) ?? 24_000, Math.max(10_000, chat.messages[at].content.length + 5000));
   work(message('assistant', { model: store.getSettings().model, reviewOf: targetId, ...alts }), null, async (m, signal, _, mine) => {
@@ -1748,6 +1767,8 @@ function drawWords() {
   for (const b of $('sidebar').querySelectorAll('[data-go]')) b.querySelector('span').textContent = W.sidebar[b.dataset.go];
   $('search-chats').querySelector('span').textContent = W.sidebar.search;
   $('more').querySelector('span').textContent = W.sidebar.more;
+  $('get-app').querySelector('span').textContent = W.sidebar.getApp;
+  $('get-app').hidden = inTauri || matchMedia('(display-mode: standalone)').matches; // it is this app already
   $('back').textContent = W.sidebar.back;
   $('private').querySelector('span').textContent = W.sidebar.temporary;
   $('private').title = W.temporary.startHint;
@@ -1828,7 +1849,7 @@ try {
   probe();
   if (!await openLink()) { drawPart(); await drawChats(); input.focus(); }
   known.then(() => { if (!skill) { suggest(input.value); drawChip(); } });
-  if (login?.connected) await showConnected();
+  if (login?.connected) await showConnected(login.model);
   else if (login) toast(login.message, true);
   try { if (sessionStorage.getItem('kabto.cleared')) { sessionStorage.removeItem('kabto.cleared'); toast(W.toast.clearedAll); } } catch { /* blocked */ }
   startWorker();

@@ -27,6 +27,7 @@ try:
         def ask(text): p.fill('#input', text); p.keyboard.press('Enter')
 
         # provider/README.md: the stand-in as "Other service"
+        p.click('#more') # Models, Skills and Extensions are behind More in the sidebar
         p.click('[data-go=models]'); p.locator('#model-custom summary').click(); p.fill('#custom-url', model); p.click('#custom-use')
         expect(p.locator('#connection')).to_contain_text('example-model'); p.click('[data-go=chat]')
         ask('Hello there'); expect(answer).to_contain_text('You said: Hello there'); shot(p, 'provider'); print('ok    provider')

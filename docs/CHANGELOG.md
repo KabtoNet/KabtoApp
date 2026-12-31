@@ -9,6 +9,7 @@ Kabto is a free app for open AI models, in your browser or on your computer, wit
 - Kabto proposes one model for your device, with its size and the time, and answers when it is ready. A download can pause and go on.
 - It finds Ollama, Jan and LM Studio on your computer, after you ask.
 - Sixteen makers of open models: what fits your computer, with memory and license. Two newer models in the browser.
+- **Find a model.** One list with search and filters, three models side by side, and *Pick for me*: three questions, then models with the reason. The live list was not tried yet.
 - Several services can be set up at once. A key stays with the address it was made for.
 - A new answer or an edited question keeps the version before. Branch a chat, write the next message while an answer comes, search and pin chats.
 - Long chats offer a summary that you can read and correct. Temporary chats are not saved.
@@ -19,10 +20,11 @@ Kabto is a free app for open AI models, in your browser or on your computer, wit
 
 - **Library.** Documents that stay in the browser. An answer carries numbers that open the passage. When nothing fits, Kabto says so and does not ask the model.
 - **Files.** PDF, Word, Excel, PowerPoint, EPUB and text.
+- **Tables.** Totals, averages, counts and rankings worked out on the cells of a CSV or Excel file, with the rows that were used. Not yet tried with real models.
 - **Agent.** A plan that you check, then step by step with your tools. Not yet tried with real models.
 - **Web.** Chat and Agent can look things up, after you turn it on, and ask before each new site. Reading any page needs `kabto web`. The live services were not tried.
 - **Skills.** 31 built in. An imported skill shows what it asks for, warns about known tricks and starts turned off.
-- **Extensions.** A calculator, dates, units and a text counter in the page, 13 programs to add from a list, or any MCP server.
+- **Extensions.** A calculator, dates, units, a text counter and a table calculator in the page, 13 programs to add from a list, or any MCP server.
 
 ### Make things
 

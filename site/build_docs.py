@@ -6,8 +6,8 @@ import html, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE, OUT = ROOT / 'docs' / 'site', ROOT / 'site' / 'docs'
-ORDER = ['index', 'chat', 'agent', 'models', 'skills', 'extensions', 'web', 'seal', 'launch', 'works-with', 'command', 'files', 'library', 'games', '3d', 'teach', 'the-index', 'check', 'download', 'faq', 'roadmap', 'token']
-ALSO = {'index.html': './', 'privacy.html': './', 'token.html': './', '404.html': '/'} # and what stands for ../ in each: 404.html is shown at any address
+ORDER = ['index', 'chat', 'agent', 'models', 'skills', 'extensions', 'web', 'seal', 'launch', 'works-with', 'command', 'files', 'tables', 'library', 'games', '3d', 'teach', 'the-index', 'check', 'download', 'faq', 'roadmap', 'token']
+ALSO = {'index.html': './', 'privacy.html': './', 'token.html': './', 'download.html': './', '404.html': '/'} # and what stands for ../ in each: 404.html is shown at any address
 DOMAIN = re.search(r"DOMAIN = '(.+?)'", (ROOT / 'site' / 'settings.js').read_text(encoding='utf-8'))[1]
 errors = []
 

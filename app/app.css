@@ -76,6 +76,7 @@ body[data-sidebar="closed"] #sidebar { display: none; }
   border-radius: var(--r-sm); color: inherit; text-decoration: none; font-size: var(--fs-sm); font-weight: 600; letter-spacing: .08em;
 }
 .side-btn {
+  text-decoration: none;
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding-inline: 10px;
   border-radius: var(--r-sm); font-size: var(--fs-sm); color: var(--text-2);
 }
@@ -91,8 +92,8 @@ body[data-sidebar="closed"] #sidebar { display: none; }
 html:not([lang="en"]) #private > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #more-list .side-btn > span, #nav .side-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* New chat, and beside it what kind: one row, two controls */
-.side-new { flex: none; display: flex; align-items: center; border-radius: var(--r-sm); }
-#new-chat { flex: 1; width: auto; min-width: 0; color: var(--text); white-space: nowrap; }
+.side-new { flex: none; display: flex; flex-wrap: wrap; align-items: center; border-radius: var(--r-sm); }
+#new-chat { flex: 1 0 auto; width: auto; color: var(--text); white-space: nowrap; }
 #new-chat .icon { color: var(--text); }
 #private { flex: none; display: flex; align-items: center; gap: var(--sp-2); min-height: 34px; padding-inline: 6px 10px; font-size: var(--fs-xs); color: var(--text-3); cursor: pointer; }
 #private:has(:checked) { color: var(--text); }
@@ -344,6 +345,19 @@ kbd { min-width: 24px; padding: 1px 7px; border: 1px solid var(--line-strong); b
 .msg-body table { border-collapse: collapse; font-size: var(--fs-sm); overflow-wrap: normal; }
 .msg-body :is(th, td) { padding: var(--sp-2) var(--sp-5) var(--sp-2) 0; border-block-end: 1px solid var(--line); text-align: start; vertical-align: top; }
 .msg-body th { font-weight: 500; color: var(--text-2); }
+
+/* What Kabto worked out on a table, above the answer */
+.table-card { margin-block: var(--sp-3) var(--sp-4); padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.table-card > * + * { margin-block-start: var(--sp-2); }
+.table-card h3 { font-size: var(--fs-md); font-weight: 500; }
+.table-one { font-size: var(--fs-xl); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.table-all { font-weight: 500; font-variant-numeric: tabular-nums; }
+.table-scroll { max-height: 360px; overflow: auto; }
+.table-scroll table { border-collapse: collapse; overflow-wrap: normal; }
+.table-scroll :is(th, td) { max-width: 260px; padding: 6px var(--sp-5) 6px 0; border-block-end: 1px solid var(--line); text-align: start; vertical-align: top; font-weight: 400; overflow-wrap: break-word; }
+.table-scroll th { font-weight: 500; color: var(--text-2); }
+.table-scroll .is-number { text-align: end; font-variant-numeric: tabular-nums; }
+.table-card .call-row .row-body { padding-inline-start: 0; }
 
 /* Token report */
 .report { border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); font-size: var(--fs-sm); }
@@ -880,3 +894,55 @@ summary.agent-line:focus-visible { outline-offset: -2px; }
 @media (hover: hover) { :is(.agent-open, summary.agent-line):hover { background: var(--surface-2); color: var(--text); } }
 @media (pointer: coarse) { .agent-whole summary { min-height: 44px; padding-block: 10px; } }
 @media (max-width: 480px) { .agent-body { padding-inline-start: var(--sp-4); } }
+
+/* All models: search, filters, rows, three side by side, three questions */
+#catalogue { margin-block-start: var(--sp-5); }
+.cat-tools { display: grid; grid-template-columns: minmax(0, 1fr) 14rem; gap: var(--sp-4); }
+.cat-tools > .field { margin: 0; }
+.cat-tools > :is(.cat-chips, .cat-memory) { grid-column: 1 / -1; }
+.cat-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; border: 0; }
+.cat-chips legend { margin-block-end: 6px; padding: 0; font-size: var(--fs-sm); color: var(--text-2); }
+.cat-chip { min-height: 36px; padding: 0 var(--sp-3); border: 1px solid var(--line-strong); border-radius: var(--r-md); font-size: var(--fs-sm); }
+.cat-chip[aria-pressed="true"], .cat-chip:has(input:checked) { background: var(--inverse); border-color: var(--inverse); color: var(--inverse-text); }
+label.cat-chip { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+label.cat-chip input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+label.cat-chip:has(input:focus-visible) { outline: 2px solid var(--inverse); outline-offset: 2px; }
+.cat-memory select { max-width: 14rem; }
+.cat-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-3); margin-block-start: var(--sp-4); font-size: var(--fs-sm); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.cat-list { margin-block-start: var(--sp-3); padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.cat-list:empty { display: none; }
+.cat-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-1) var(--sp-4); padding: var(--sp-4); }
+.cat-row + .cat-row { border-block-start: 1px solid var(--line); }
+.cat-row > div { min-width: 0; }
+.cat-name { font-size: var(--fs-sm); font-weight: 500; overflow-wrap: anywhere; }
+.cat-name span { margin-inline-start: var(--sp-2); font-weight: 400; color: var(--text-3); }
+.cat-line, .cat-price { font-size: .8125rem; line-height: 1.5; color: var(--text-2); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.cat-badges { display: flex; flex-wrap: wrap; gap: var(--sp-1) 6px; margin-block-start: 6px; padding: 0; list-style: none; font-size: var(--fs-xs); color: var(--text-2); }
+.cat-badges:empty { display: none; }
+.cat-badges li { padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: 6px; }
+.cat-badges li[data-strong] { background: var(--inverse); border-color: var(--inverse); color: var(--inverse-text); }
+.cat-do { display: grid; align-content: start; justify-items: stretch; gap: var(--sp-2); }
+.cat-do .btn { white-space: normal; text-align: center; }
+.cat-do .btn[aria-pressed="true"] { border-color: var(--text); }
+.cat-bar { position: sticky; z-index: 2; inset-block-end: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-block-start: var(--sp-3); padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom)); border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--surface-2); font-size: var(--fs-sm); }
+.cat-bar span { flex: 1 1 4rem; }
+.cat-more { margin-block-start: var(--sp-3); }
+#catalogue > .help { margin-block-start: var(--sp-4); }
+.sheet.cat-wide { width: min(820px, 100vw - 2 * var(--sp-4)); }
+.cat-table { overflow-x: auto; }
+.cat-table table { width: 100%; border-collapse: collapse; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.cat-table :is(th, td) { min-width: 8.5rem; padding: var(--sp-2) var(--sp-4) var(--sp-2) 0; border-block-end: 1px solid var(--line); text-align: start; vertical-align: top; font-weight: 400; overflow-wrap: anywhere; }
+.cat-table thead th { font-weight: 600; font-size: var(--fs-sm); }
+.cat-table tbody th { color: var(--text-2); }
+.cat-table :is(th, td):first-child { position: sticky; inset-inline-start: 0; min-width: 6.5rem; background: var(--surface); } /* the names of the facts stay in sight on a phone */
+.cat-table tr:last-child > * { border: 0; }
+.cat-picks { display: grid; gap: var(--sp-3); }
+.cat-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--sp-1) var(--sp-4); padding: var(--sp-4); border: 1px solid var(--line-strong); border-radius: var(--r-lg); }
+.cat-pick .btn { justify-self: start; white-space: normal; }
+@media (max-width: 560px) {
+  .cat-tools { grid-template-columns: minmax(0, 1fr); }
+  .cat-row, .cat-pick { grid-template-columns: minmax(0, 1fr); }
+  .cat-do { display: flex; flex-wrap: wrap; margin-block-start: var(--sp-2); }
+}
+@media (pointer: coarse) { .cat-chip { min-height: 44px; } }
+@media (forced-colors: active) { .cat-chip[aria-pressed="true"], .cat-chip:has(input:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; } }

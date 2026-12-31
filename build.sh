@@ -70,6 +70,7 @@ projects.json
 featured.json
 privacy.html
 token.html
+download.html
 token.js
 assets/token.webp
 404.html
@@ -91,6 +92,9 @@ app/js/llm.js
 app/js/answers.js
 app/js/read-calls.js
 app/js/device-tools.js
+app/js/tables.js
+app/js/tables-ask.js
+app/js/tables-view.js
 app/js/extension-list.js
 app/js/markdown.js
 app/js/math.js
@@ -118,6 +122,8 @@ app/js/lang/ru.js
 app/js/lang/de.js
 app/js/browser.js
 app/js/open-models.js
+app/js/catalogue.js
+app/js/catalogue-view.js
 app/js/browser-worker.js
 app/js/openrouter.js
 app/js/games-view.js
@@ -224,6 +230,14 @@ if [ -s "$errors" ]; then
 fi
 holes=$(grep -rnoE '\[(OWNER|LINK)\]' "$new" --include='*.html' --include='*.js' | sed "s|$new/||" || true)
 [ -z "$holes" ] || printf 'WARNING, placeholders still in the pages:\n%s\n' "$holes" >&2
+
+# ---------- addresses without .html ----------
+# Only for the site: vercel.json knows them, a plain folder does not. ADDRESSES=short sh build.sh does it anywhere.
+if [ -n "${VERCEL:-}" ] || [ "${ADDRESSES:-}" = short ]; then
+  { find "$new" -type f \( -name '*.html' -o -name '*.js' \) ! -path "$new/app/*"; echo "$new/sitemap.xml"; } | while read -r f; do
+    sed -E "s~(href=\"|href: ')index\.html~\1./~g; s~(href=\"[^\":]*/)index\.html~\1~g; s~(href=\"[^\":]+)\.html([\"#])~\1\2~g; s~(href: '[^':]+)\.html(['#])~\1\2~g; s~($domain/([a-z0-9-]+/)*)index\.html~\1~g; s~($domain/[a-z0-9/-]+)\.html~\1~g" "$f" > "$errors" && cat "$errors" > "$f" || exit 1
+  done
+fi
 
 # ---------- build id ----------
 # The same files always give the same id. The commit in front says where they came from.

@@ -1,7 +1,10 @@
 // files.js: reads the text of a file on this device: PDF, Word, Excel, PowerPoint, OpenDocument, EPUB, web pages and plain text.
 // Gives {name, parts: [{at, text}], cut}. `at` says where a part is ("page 3", "slide 2", "sheet Budget"), or ''. A line that
 // the file marks as a heading starts with # signs. cut: true when the file holds more than was kept.
+// tables: true also gives the rows of a CSV or Excel file as they are, for tables.js: {..., tables: [{at, text}]}.
 // Nothing is run, loaded or shown from a file: only its text is taken. Pictures of text are not read (no OCR).
+import { formatKind, sheetCell, sheetFrom, tableFrom } from './tables.js';
+
 const MB = 1024 * 1024;
 const MAX_FILE = 40 * MB;
 const MAX_TEXT = 2_000_000;   // characters kept from one file
@@ -14,7 +17,7 @@ const TEXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|xml|ya?ml|toml|ini|log|srt|v
 export const ACCEPT = 'image/*,.pdf,.docx,.xlsx,.pptx,.odt,.ods,.odp,.epub,.txt,.md,.csv,.tsv,.json,.html,.xml,.yml,.yaml,.log,.srt,.rtf,.py,.js,.ts,.rs,.go,.java,.c,.cpp,.cs,.rb,.php,.sh,.sql,.css,text/*';
 
 /** most: the largest file, text: characters kept, pages: pages kept, onPage(n, all): how far a PDF is. */
-export async function readFile(file, { signal, most = MAX_FILE, text: keep = MAX_TEXT, pages = MAX_PAGES, onPage } = {}) {
+export async function readFile(file, { signal, most = MAX_FILE, text: keep = MAX_TEXT, pages = MAX_PAGES, onPage, tables = false } = {}) {
   const name = String(file.name || 'file').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, '').slice(0, 120);
   if (file.size > most) throw new FileError('large');
   if (!file.size) throw new FileError('empty');
@@ -23,9 +26,9 @@ export async function readFile(file, { signal, most = MAX_FILE, text: keep = MAX
   let parts, cut = false;
   try {
     if (starts(bytes, '%PDF') || /\.pdf$/i.test(name)) { parts = await readPdf(bytes, signal, pages, onPage); cut = parts.cut; }
-    else if (starts(bytes, 'PK')) parts = await readOffice(bytes);
+    else if (starts(bytes, 'PK')) parts = await readOffice(bytes, tables);
     else if (starts(bytes, '\xd0\xcf\x11\xe0')) throw new FileError(holds(bytes, 'EncryptedPackage') ? 'locked' : 'old'); // Word, Excel and PowerPoint before 2007, and new ones with a password
-    else if (TEXT.test(name) || /^text\//.test(file.type) || looksLikeText(bytes)) parts = readText(bytes, name);
+    else if (TEXT.test(name) || /^text\//.test(file.type) || looksLikeText(bytes)) parts = readText(bytes, name, tables && (/\.(csv|tsv)$/i.test(name) || /^text\/(csv|tab-separated-values)$/.test(file.type)));
     else throw new FileError('type');
   } catch (e) {
     if (e instanceof FileError || e?.name === 'AbortError') throw e;
@@ -41,7 +44,7 @@ export async function readFile(file, { signal, most = MAX_FILE, text: keep = MAX
     left -= text.length;
   }
   if (!kept.length) throw new FileError('empty');
-  return cut ? { name, parts: kept, cut } : { name, parts: kept };
+  return { name, parts: kept, ...(cut ? { cut } : {}), ...(parts.tables?.length ? { tables: parts.tables } : {}) };
 }
 
 /** A picture, made smaller and written again as JPEG: a photo loses its place, date and camera on the way. Gives {name, url, w, h}. */
@@ -64,13 +67,14 @@ const holds = (b, name) => { const want = [...name].flatMap((c) => [c.charCodeAt
 const looksLikeText = (b) => { const some = b.subarray(0, 4000); return !some.includes(0) && some.filter((x) => x < 9 || (x > 13 && x < 32)).length < 5; };
 const tidy = (t) => t.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u00ad\ufeff]/g, '').replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 
-function readText(bytes, name) {
+function readText(bytes, name, table = false) {
   let text;
   if (bytes[0] === 0xff && bytes[1] === 0xfe) text = new TextDecoder('utf-16le').decode(bytes);
   else if (bytes[0] === 0xfe && bytes[1] === 0xff) text = new TextDecoder('utf-16be').decode(bytes);
   else try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { text = new TextDecoder('windows-1252').decode(bytes); }
   if (/\.x?html?$/i.test(name) || /^\s*<(!doctype html|html)/i.test(text)) return [{ at: '', text: textOf(new DOMParser().parseFromString(text, 'text/html').body) }];
   if (/\.rtf$/i.test(name) || text.startsWith('{\\rtf')) return [{ at: '', text: fromRtf(text) }];
+  if (table) return Object.assign([{ at: '', text }], { tables: [tableFrom(text, name)] });
   // Old programs put a form feed between the pages.
   const pages = text.split('\f');
   return pages.length > 1 && pages.length < 5000 ? pages.map((t, i) => ({ at: `page ${i + 1}`, text: t })) : [{ at: '', text }];
@@ -199,7 +203,7 @@ const all = (node, name) => [...node.getElementsByTagNameNS('*', name)];
 const attr = (node, name) => (node ? [...node.attributes].find((a) => a.localName === name)?.value : undefined);
 const byNumber = (a, b) => (+(/\d+/.exec(a.split('/').pop()) ?? 0)) - (+(/\d+/.exec(b.split('/').pop()) ?? 0));
 
-async function readOffice(bytes) {
+async function readOffice(bytes, tables) {
   const files = await unzip(bytes);
   const get = async (name) => (files.has(name) ? xml(await files.get(name)()) : null);
   // A file with a password can still be a good zip: its list says what is locked. Fonts alone may be, that locks nobody out.
@@ -214,7 +218,7 @@ async function readOffice(bytes) {
   }
   const slides = names(/^ppt\/slides\/slide\d+\.xml$/);
   if (slides.length) return Promise.all(slides.map(async (n, i) => ({ at: `slide ${i + 1}`, text: slideText(await get(n)) })));
-  if (files.has('xl/workbook.xml')) return readSheets(files, get);
+  if (files.has('xl/workbook.xml')) return readSheets(files, get, tables);
   if (files.has('content.xml')) return [{ at: '', text: odfText(await get('content.xml')) }];
   if (files.has('META-INF/container.xml')) return readEpub(files, get);
   throw new FileError('type');
@@ -256,10 +260,10 @@ function wordText(doc, heads) {
   return out.join('\n');
 }
 
-async function readSheets(files, get) {
+async function readSheets(files, get, tables) {
   const strings = files.has('xl/sharedStrings.xml') ? all(await get('xl/sharedStrings.xml'), 'si').map((s) => all(s, 't').map((t) => t.textContent).join('')) : [];
   const links = new Map(all(await get('xl/_rels/workbook.xml.rels'), 'Relationship').map((r) => [r.getAttribute('Id'), r.getAttribute('Target').replace(/^\/?(xl\/)?/, 'xl/')]));
-  const parts = [];
+  const parts = [], look = tables ? looks(await get('xl/styles.xml').catch(() => null)) : [], since1904 = tables && /^(1|true)$/.test(all(await get('xl/workbook.xml'), 'workbookPr')[0]?.getAttribute('date1904') ?? '');
   let room = MAX_UNZIPPED; // a million cells can point to the same long text
   const count = (t) => { room -= t.length; if (room < 0) throw new FileError('large'); return t; };
   for (const s of all(await get('xl/workbook.xml'), 'sheet')) {
@@ -270,8 +274,32 @@ async function readSheets(files, get) {
       return count(c.getAttribute('t') === 's' ? strings[+v] ?? '' : c.getAttribute('t') === 'inlineStr' ? all(c, 't').map((t) => t.textContent).join('') : v);
     }).join(' | '));
     parts.push({ at: `sheet ${s.getAttribute('name')}`.slice(0, 60), text: rows.filter((r) => /[^\s|]/.test(r)).join('\n') });
+    if (tables) (parts.tables ??= []).push(sheetFrom(cellsOf(doc, strings, look, since1904), parts.at(-1).at));
   }
   return parts;
+}
+
+// What the number format of each style says, see tables.js: the file holds a date as a bare number.
+function looks(doc) {
+  if (!doc) return [];
+  const codes = new Map(all(doc, 'numFmt').map((f) => [+f.getAttribute('numFmtId'), f.getAttribute('formatCode') ?? '']));
+  return all(all(doc, 'cellXfs')[0] ?? doc.createElement('none'), 'xf').map((x) => { const id = +(x.getAttribute('numFmtId') ?? 0); return formatKind(id, codes.get(id)); });
+}
+// The rows of a sheet with their numbers. A cell stands where its address says: an empty one before it is not in the file.
+function* cellsOf(doc, strings, look, since1904) {
+  let last = 0, size = 0;
+  for (const r of all(doc, 'row')) {
+    last = +r.getAttribute('r') || last + 1;
+    const cells = [];
+    for (const c of all(r, 'c')) {
+      const at = [.../^[A-Z]{1,3}/.exec(c.getAttribute('r') ?? '')?.[0] ?? ''].reduce((n, x) => n * 26 + x.charCodeAt(0) - 64, 0) - 1, kind = c.getAttribute('t') ?? '', v = all(c, 'v')[0]?.textContent ?? '';
+      const cell = sheetCell({ kind, value: kind === 's' ? strings[+v] ?? '' : kind === 'inlineStr' ? all(c, 't').map((t) => t.textContent).join('') : v, formula: !!all(c, 'f').length, look: look[+(c.getAttribute('s') ?? 0)] ?? '', since1904 });
+      while (at > cells.length && cells.length < 16_384) cells.push('');
+      cells[at >= 0 ? Math.min(at, cells.length) : cells.length] = cell;
+      if ((size += cell.length + 1) > 5_000_000) { yield null; return; } // too large for tables.js
+    }
+    yield [last, cells];
+  }
 }
 
 function odfText(doc) {

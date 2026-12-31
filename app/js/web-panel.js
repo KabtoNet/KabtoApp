@@ -14,7 +14,7 @@ import { W } from './words.js';
 import { $, app, button, catchFocus, el, field, inTauri, isAbort, openSheet, say, toast } from './ui.js';
 
 const S = W.web, R = S.reader;
-const DOCS = 'https://www.kabto.cloud/docs/extensions.html';
+const DOCS = 'https://www.kabto.cloud/docs/extensions';
 
 /** Opens an address outside of Kabto: in a small window, or as the desktop app does it. */
 export function openOutside(url) {

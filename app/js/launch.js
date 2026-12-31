@@ -1,7 +1,7 @@
 // launch.js: what a token launch needs, without a page: the launchpads, the rules for every field, what a sentence says about them,
 // and what the model may fill in. Kabto prepares a launch and hands it over: the token is made on the site of the launchpad, and the
 // person approves it there in the own wallet. Nothing here signs, sends or holds a key.
-import { CHAIN, findAddress } from './address.js';
+import { CHAIN } from './address.js';
 
 // Read on the sites themselves on 2026-12-30: xeno.cash/docs (launch, tokenomics, fees, receivers, buyback, opening-buy, safety) and
 // pump.fun. When a site changes, its own form is right and this list is wrong: the page says so too.
@@ -32,12 +32,12 @@ const handle = (v, home, hosts) => { const s = line(v, 300), m = /^@?([A-Za-z0-9
 export function fit(field, value) {
   const s = line(value, 2000);
   if (field === 'name') return line(s.replace(/^["'\u201c\u2018]+|["'\u201d\u2019]+$/g, ''), 32);
-  if (field === 'ticker') return s.replace(/^\$/, '').toUpperCase().replace(/[^\p{L}\p{N}]/gu, '').slice(0, 10);
+  if (field === 'ticker') { const t = s.replace(/^\$/, '').toUpperCase().replace(/[^\p{L}\p{N}]/gu, '').slice(0, 10); return t.length < 2 ? '' : t; }
   if (field === 'about') return line(s, 500);
   if (field === 'website') return web(s);
   if (field === 'x') return handle(s, 'https://x.com/', ['x.com', 'twitter.com']);
   if (field === 'telegram') return handle(s, 'https://t.me/', ['t.me', 'telegram.me']);
-  if (field === 'pad') return /pump|solana|\bsol\b/i.test(s) ? 'pump' : /xeno|x\s*layer|okx|okb/i.test(s) ? 'xeno' : '';
+  if (field === 'pad') { const pump = /\bpump(?:\W?fun)?\b|\bsol(?:ana)?\b/i.test(s), xeno = /\bxeno\b|\bx\s*layer\b|\bok[xb]\b/i.test(s); return pump === xeno ? '' : pump ? 'pump' : 'xeno'; } // both: not a choice yet
   if (field === 'pair') return PADS.xeno.pairs.find((p) => p === s.toUpperCase()) ?? '';
   const n = /-?\d+(?:[.,]\d+)?/.exec(s)?.[0].replace(',', '.');
   if (field === 'tax') return n !== undefined && Object.hasOwn(PADS.xeno.taxes, String(Number(n))) ? String(Number(n)) : /^\s*(no|none|zero)\b/i.test(s) ? '0' : '';
@@ -48,17 +48,20 @@ export function fit(field, value) {
 /** Does this message ask to launch a coin? Only plain orders: "a token for my API" is about something else. */
 export function wantsLaunch(text) {
   const s = String(text ?? '').trim();
-  if (s.length > 300 || /\b(api|jwt|auth|access|session|refresh|csrf|github|npm|bearer|discord|bot)\b/i.test(s)) return false;
-  return /^(?:(?:hey|hi|ok|kabto|please|can you|could you|i want to|i would like to|let'?s|help me)[\s,]+)*(?:to\s+)?(?:launch|deploy|create|make|start|mint)\s+(?:(?:me|my|a|an|the|our|new|own)\s+)*(?:\$[A-Za-z][A-Za-z0-9]{1,9}\b|(?:crypto\s*)?(?:meme\s?coin|coin|token)\b)/i.test(s)
-    || /^(?:je veux\s+|on veut\s+|peux-tu\s+)?(?:lance|lancer|cr\u00e9e|cr\u00e9er|cree|creer)\s+(?:(?:moi|un|une|le|mon|notre|nouveau)\s+)*(?:\$[A-Za-z][A-Za-z0-9]{1,9}\b|(?:meme\s?coin|coin|token)\b)/i.test(s);
+  if (s.length > 300 || /\b(api|jwt|o?auth|access|session|refresh|csrf|github|npm|bearer|discord|bot|login|password|javascript|typescript|python|rust|solidity|react|html|css|svg|canvas|code|script|3d|flip|toss)\b/i.test(s)) return false;
+  const order = /^(?:(?:hey|hi|ok|kabto|please|can you|could you|i want to|i would like to|let'?s|help me)[\s,]+)*(?:to\s+)?(?:launch|deploy|create|make|start|mint)\s+(?:(?:me|my|a|an|the|our|new|own)\s+)*(?:\$[A-Za-z][A-Za-z0-9]{1,9}\b|(?:crypto\s*)?(?:meme\s?coin|coin|token)\b)/i.exec(s)
+    ?? /^(?:je veux\s+|on veut\s+|peux-tu\s+)?(?:lance|lancer|cr\u00e9e|cr\u00e9er|cree|creer)\s+(?:(?:moi|un|une|le|mon|notre|nouveau)\s+)*(?:\$[A-Za-z][A-Za-z0-9]{1,9}\b|(?:meme\s?coin|coin|token)\b)/i.exec(s);
+  return Boolean(order) && AFTER.test(s.slice(order[0].length).replace(/^\s+(?:meme\s?coin|coin|token)\b/i, ''));
 }
+// What may follow the coin: the end, a name with a capital letter, or a word that goes on about it. "a coin sorter" and "$TSLA analysis" are something else.
+const AFTER = /^(?:\s*$|\s*[^\p{L}\p{N}\s'\u2019/-]|\s+(?:\p{Lu}|\d|(?:called|named|on|for|with|about|and|now|please|that|which|to|in|today|here|xeno|pump|solana|sur|pour|avec|qui|et|dans|maintenant|nomm\u00e9|appel\u00e9)(?![\p{L}\p{N}])))/u;
 
 /** What the first sentence already says: a ticker, a name, a launchpad. */
 export function firstWords(text) {
   const s = line(text, 300), out = {};
   const ticker = /\$([A-Za-z][A-Za-z0-9]{1,9})\b/.exec(s)?.[1]; if (ticker) out.ticker = ticker.toUpperCase();
   const name = /\b(?:called|named|nomm\u00e9|appel\u00e9)\s+["'\u201c]?([\p{L}\p{N}][\p{L}\p{N} .&'-]{0,31}?)["'\u201d]?(?=\s+(?:on|with|for|sur|avec|pour)\b|[,.!?]|$)/iu.exec(s)?.[1]; if (name) out.name = fit('name', name);
-  const pad = fit('pad', s); if (pad) out.pad = pad;
+  const pad = fit('pad', s.replace(name ?? '', ' ').replace(/\$\w+/g, ' ')); if (pad) out.pad = pad;
   return out;
 }
 
@@ -68,7 +71,7 @@ export function firstWords(text) {
 const ORDER = [['name', true], ['ticker', true], ['about', true], ['picture', true], ['pad', true], ['website', false], ['x', false], ['telegram', false], ['tax', true], ['opening', false], ['wallets', false]];
 const only = { tax: 'xeno', opening: 'xeno', wallets: 'xeno' };
 const has = (plan, f, picture) => (f === 'picture' ? Boolean(picture) : f === 'wallets' ? plan.wallets.length > 0 || plan.buyback > 0 : plan[f] !== '');
-export const NO = /^\s*(?:no|none|nope|skip|nothing|later|next|not yet|non|aucun|rien|passe|plus tard|-)\s*[.!]?\s*$/i;
+export const NO = /^\s*(?:no|none|nope|skip|nothing|later|next|not yet|non|aucun|rien|passe|plus tard|ninguno|ninguna|nada|omitir|saltar|\u4e0d|\u65e0|\u6ca1\u6709|\u4e0d\u7528|\u4e0d\u8981|\u8df3\u8fc7|-)\s*[.!\u3002]?\s*$/i;
 
 /** The next thing to ask, or '' when the plan can be checked. skipped: a Set of fields. */
 export function nextAsk(plan, picture, skipped) {
@@ -77,7 +80,7 @@ export function nextAsk(plan, picture, skipped) {
 export const missing = (plan, picture) => ORDER.filter(([f, must]) => must && (!only[f] || only[f] === plan.pad) && !has(plan, f, picture)).map(([f]) => f);
 
 /** How much of the creator fee is left for the wallet that launches. */
-export const mine = (plan) => 100 - plan.wallets.reduce((n, w) => n + (Number(w.part) || 0), 0) - (Number(plan.buyback) || 0);
+export const mine = (plan) => Math.round((100 - plan.wallets.reduce((n, w) => n + (Number(w.part) || 0), 0) - (Number(plan.buyback) || 0)) * 1e4) / 1e4; // 33.3 + 33.3 + 33.4 is 100
 
 /** What stands in the way, as [what, about]. 'stop': fix it first. 'look': read it. */
 export function troubles(plan) {
@@ -90,7 +93,7 @@ export function troubles(plan) {
       seen.add(a);
       if (!(Number(w.part) > 0)) stop('part', w.label || i + 1);
     }
-    if (mine(plan) < 0) stop('over', 100 - mine(plan));
+    if (mine(plan) < 0) stop('over', Math.round((100 - mine(plan)) * 1e4) / 1e4);
     if (plan.buyback > 0 && plan.buyback < PADS.xeno.buyback) stop('buyback', PADS.xeno.buyback);
     if (plan.wallets.length + (plan.buyback > 0 ? 1 : 0) > PADS.xeno.wallets) stop('many', PADS.xeno.wallets);
     if (plan.tax === '0' && (plan.wallets.length || plan.buyback > 0)) stop('noFee');
@@ -119,14 +122,31 @@ export function sheet(plan) {
 
 /* ---------- the token, once it is there ---------- */
 
-/** An address in what the person pasted: {address, pad}, or null. Solana addresses are 32 bytes in base 58. */
+/** The one address in what the person pasted: {address, pad}, or null. Solana addresses are 32 bytes in base 58. Two addresses are
+ *  no answer, and neither is a piece of something longer, such as a transaction. */
 export function findToken(text, pad) {
-  const evm = findAddress(text) || /(?<![0-9a-z])0x[0-9a-f]{40}(?![0-9a-z])/i.exec(String(text ?? ''))?.[0];
-  if (evm) return { address: evm, pad: 'xeno' };
-  if (pad === 'xeno') return null;
-  for (const [m] of String(text ?? '').matchAll(/[1-9A-HJ-NP-Za-km-z]{32,44}/g)) if (bytes58(m) === 32) return { address: m, pad: 'pump' };
-  return null;
+  const s = String(text ?? ''), one = (list, by) => (new Set(list.map(([m]) => (by === 'xeno' ? m.toLowerCase() : m))).size === 1 ? { address: list[0][0], pad: by } : null);
+  const evm = pad === 'pump' ? [] : [...s.matchAll(/(?<![0-9a-z])0x[0-9a-f]{40}(?![0-9a-z])/gi)];
+  if (evm.length || pad === 'xeno') return one(evm, 'xeno');
+  return one([...s.matchAll(/(?<![0-9A-Za-z])[1-9A-HJ-NP-Za-km-z]{32,44}(?![0-9A-Za-z])/g)].filter(([m]) => bytes58(m) === 32), 'pump');
 }
+/** Does a text of the model hold something like an address that is not the one of the token? One wrong letter sends people elsewhere.
+ *  known: what the person wrote and what the chain said, where other addresses may come from. */
+export function strangeAddress(text, { address, pad }, known = '') {
+  let s = String(text ?? ''); for (const [m] of String(known).matchAll(/[0-9A-Za-z]{30,}/g)) if (m !== address) s = s.replaceAll(m, ' ');
+  const evm = [...s.matchAll(/(?<![0-9a-z])0x[0-9a-z]{30,}/gi)].map(([m]) => m), sol = [...s.matchAll(/(?<![0-9A-Za-z])[0-9A-Za-z]{30,}/g)].map(([m]) => m).filter((m) => !/^0x/i.test(m) && /\d/.test(m) && /[a-z]/.test(m) && /[A-Z]/.test(m));
+  return pad === 'pump' ? evm.length > 0 || sol.some((m) => m !== address) : sol.length > 0 || evm.some((m) => m.toLowerCase() !== address.toLowerCase());
+}
+/** Twelve words of a seed phrase or more, also numbered, with capitals or inside a sentence, or a private key. A link to a transaction is neither. */
+export function isSecret(text) {
+  const s = String(text ?? '').normalize('NFKC');
+  if (/(?<![0-9a-z])(?:0x)?[0-9a-f]{64}(?![0-9a-z])|(?<![0-9A-Za-z])[1-9A-HJ-NP-Za-km-z]{86,88}(?![0-9A-Za-z])/i.test(s.replace(/https?:\/\/\S+/gi, ' '))) return true;
+  let run = 0;
+  for (const w of s.toLowerCase().replace(/\d+\s*[.):]?/g, ' ').split(/[\s,;:]+/)) { if (!w) continue; run = /^[a-z]{3,8}$/.test(w) && !PLAIN.has(w) ? run + 1 : 0; if (run >= 12) return true; }
+  return false;
+}
+// Common words that no seed phrase has: with one of them it is a sentence.
+const PLAIN = new Set(['the', 'and', 'for', 'from', 'with', 'your', 'their', 'are', 'was', 'not', 'but', 'our', 'its', 'has', 'who', 'une', 'des', 'les', 'pour', 'qui', 'que', 'con', 'para', 'los', 'las']);
 const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 function bytes58(s) { let n = 0n, zeros = 0; for (const c of s) n = n * 58n + BigInt(B58.indexOf(c)); while (s[zeros] === '1') zeros++; let len = 0; while (n) { n >>= 8n; len++; } return len + zeros; }
 export const tokenPage = (pad, address) => (pad === 'pump' ? `https://pump.fun/coin/${address}` : `${CHAIN.explorer}/token/${address}`);
@@ -151,6 +171,17 @@ export function readAnswer(text) {
   const fields = {};
   for (const f of FIELDS) { const v = raw.fields?.[f]; if (typeof v === 'string' || typeof v === 'number') { const ok = fit(f, v); if (ok) fields[f] = ok; } }
   return { fields, say: typeof raw.say === 'string' ? raw.say.slice(0, 1500).trim() : '' };
+}
+
+/** Of the fields the model filled in, those that the person has said: a link, a fee and a buy come from the person and never from the model.
+ *  now: the last message. all: everything the person wrote. */
+export function fromPerson(fields, now, all) {
+  const last = String(now).toLowerCase(), said = String(all).toLowerCase(), out = { ...fields };
+  if (out.website && !said.includes(out.website.replace(/^https:\/\/(www\.)?/, '').toLowerCase())) delete out.website;
+  for (const f of ['x', 'telegram']) if (out[f] && !said.includes(out[f].split('/').at(-1).toLowerCase())) delete out[f];
+  for (const f of ['tax', 'opening']) if (out[f] && !(last.match(/\d+(?:[.,]\d+)?/g) ?? []).some((n) => Number(n.replace(',', '.')) === Number(out[f])) && !(out[f] === '0' && /\b(?:no|none|zero|without|sans|aucune?|sin|ninguna?)\b|[\u4e0d\u65e0\u6ca1\u96f6]/.test(last))) delete out[f];
+  if (out.pair && !last.includes(out.pair.toLowerCase())) delete out.pair;
+  return out;
 }
 
 /** After the launch: the facts the model works with. facts: lines read from the chain. */

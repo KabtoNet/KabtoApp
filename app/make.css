@@ -179,8 +179,8 @@ body.alone .page { padding-block: var(--sp-8); }
 .launch-side h2 { font-size: 1.0625rem; overflow-wrap: anywhere; }
 .launch-side h2:focus-visible { outline: none; }
 .launch-side h3 { font-size: var(--fs-sm); font-weight: 600; }
-.launch-top { display: flex; align-items: center; gap: var(--sp-3); }
-.launch-top > div { flex: 1; min-width: 0; }
+.launch-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.launch-top > div { flex: 1 1 9rem; min-width: 0; } /* a long name is not squeezed: the button goes below */
 .launch-face { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--surface-2); }
 .launch-get { border: 0; border-block-start: 1px solid var(--line); padding: var(--sp-4) 0 0; margin-inline: 0; min-width: 0; }
 .launch-get legend { float: inline-start; width: 100%; font-size: var(--fs-sm); font-weight: 600; }

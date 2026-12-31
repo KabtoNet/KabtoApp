@@ -1,10 +1,11 @@
 // openrouter.js: connect an OpenRouter account with one click. OAuth with PKCE, no server of ours, no secret.
 // Docs read on 29 Dec 2026: https://openrouter.ai/docs/guides/overview/auth/oauth
 //
-// startLogin()   leaves this page for openrouter.ai. Call it from a click. Chats and the draft stay in this browser.
+// startLogin(model) leaves this page for openrouter.ai. Call it from a click. Chats and the draft stay in this browser.
+//                model: the one that was chosen before, given back by finishLogin().
 // finishLogin()  call it once at startup, before anything reads the address or the settings.
 //                null: this page load is not the return from a login. Nothing was sent.
-//                {connected:true}: provider is now 'openrouter' and the key is in store.js, for this tab only.
+//                {connected:true, model}: provider is now 'openrouter' and the key is in store.js, for this tab only.
 //                The key itself is never returned. Next: listModels(), then save the chosen model.
 // listModels()   public list, sent without a key. Free models first, otherwise in OpenRouter's order.
 //
@@ -39,7 +40,9 @@ const random = () => base64url(crypto.getRandomValues(new Uint8Array(32))); // 4
 
 /* ---------- login ---------- */
 
-export async function startLogin() {
+const usable = (id) => typeof id === 'string' && /^[\x21-\x7e]{1,200}$/.test(id);
+
+export async function startLogin(model = '') {
   if (!/^https?:$/.test(location.protocol) || !crypto.subtle || '__TAURI_INTERNALS__' in window) {
     throw new OpenRouterError('unsupported', 'Connecting with one click needs the web app. Here, paste an OpenRouter key instead.');
   }
@@ -47,7 +50,7 @@ export async function startLogin() {
   const state = random();
   const challenge = base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
   try {
-    sessionStorage.setItem(PENDING, JSON.stringify({ verifier, state, at: Date.now(), hash: location.hash }));
+    sessionStorage.setItem(PENDING, JSON.stringify({ verifier, state, at: Date.now(), hash: location.hash, model: usable(model) ? model : '' }));
   } catch {
     throw new OpenRouterError('storage', 'This browser blocks storage for this page, so the login cannot come back. Paste an OpenRouter key instead.');
   }
@@ -110,13 +113,15 @@ export async function finishLogin() {
   }
   saveSettings({ provider: 'openrouter' }); // address first: store.js ties the key to it
   setKey(key);
-  return { connected: true };
+  return { connected: true, model: usable(pending.model) ? pending.model : '' };
 }
 
 /* ---------- models ---------- */
 
-// [{id, name, context, free, prompt, completion}]
+// [{id, name, context, free, prompt, completion, created, sees, tools, weights, published}]
 // prompt and completion are OpenRouter's own strings, US dollars per token, or null when there is no fixed price.
+// created: seconds since 1970. sees, tools: true, false, or null when the list does not say. weights: where its files are.
+// published: the list itself says that the files are public, or not. null when it does not say.
 export async function listModels({ signal } = {}) {
   const { status, body } = await request('/api/v1/models', {}, signal);
   if (status === 429) throw new OpenRouterError('limit', 'OpenRouter is receiving too many requests. Wait a minute.');
@@ -125,10 +130,11 @@ export async function listModels({ signal } = {}) {
   const models = [];
   for (const m of body.data.slice(0, MAX_MODELS)) {
     const id = m?.id;
-    if (typeof id !== 'string' || !/^[\x21-\x7e]{1,200}$/.test(id) || seen.has(id)) continue;
+    if (!usable(id) || seen.has(id)) continue;
     const out = m.architecture?.output_modalities;
     if (Array.isArray(out) && !out.includes('text')) continue;
     if (Date.parse(m.expiration_date) < Date.now()) continue;
+    if (Array.isArray(m.endpoints) && !m.endpoints.some((e) => String(e).endsWith('/chat/completions'))) continue; // "(batch)": cheaper, answers hours later, cannot chat
     seen.add(id);
     const prompt = price(m.pricing?.prompt);
     const completion = price(m.pricing?.completion);
@@ -139,10 +145,17 @@ export async function listModels({ signal } = {}) {
       free: prompt !== null && completion !== null && costsNothing(m.pricing),
       prompt,
       completion,
+      created: Number.isSafeInteger(m.created) && m.created > 0 ? m.created : null,
+      sees: says(m.architecture?.input_modalities, 'image'),
+      tools: says(m.supported_parameters, 'tools'),
+      weights: typeof m.hugging_face_id === 'string' && /^[\w.-]+\/[\w.-]+$/.test(m.hugging_face_id),
+      published: typeof m.is_open_weight === 'boolean' ? m.is_open_weight : null,
     });
   }
   return [...models.filter((m) => m.free), ...models.filter((m) => !m.free)];
 }
+
+const says = (list, word) => (Array.isArray(list) ? list.includes(word) : null);
 
 // "-1" means the price depends on the model a router picks.
 const price = (v) => (typeof v === 'string' && v.trim() && Number(v) >= 0 && Number.isFinite(Number(v)) ? v : null);

@@ -7,10 +7,10 @@ import { W } from './words.js';
 import { canUseTools, modelName } from './models.js';
 import { $, app, button, catchFocus, confirmIt, copy, el, field, isAbort, mark, openSheet, toast, toggle } from './ui.js';
 
-const DOCS = 'https://www.kabto.cloud/docs/extensions.html';
+const DOCS = 'https://www.kabto.cloud/docs/extensions';
 const E = W.extensions;
 const T = W.tools;
-const BUILT_IN = [E.token, E.index, E.calculator, E.dates, E.units, E.text, E.web]; // name, line, goes
+const BUILT_IN = [E.token, E.index, E.calculator, E.dates, E.units, E.text, E.tables, E.web]; // name, line, goes
 export const problem = (e) => {
   if (!(e instanceof ExtensionError)) { console.error(e); return E.errors.unknown; }
   return E.errors[e.kind] ? (typeof E.errors[e.kind] === 'string' ? E.errors[e.kind] : e.message) : e.message || E.errors.unknown;

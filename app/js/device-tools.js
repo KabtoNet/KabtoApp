@@ -443,3 +443,6 @@ export const DEVICE_TOOLS = [
     name: 'count_text', description: 'Counts characters, words and lines exactly, and how often a letter or word occurs. Can also change the text.',
     inputSchema: schema({ text: text('The text.'), find: text('A letter or word to count.'), change: text('Left out: only count.', { enum: ['reverse', 'upper', 'lower', 'sort_lines', 'unique_lines', 'sha256'] }) }, ['text']), run: count }] },
 ];
+
+// The same exact numbers and the same small helpers for tables.js.
+export { Wrong, decimal, frac, guarded, roundTo, schema, show, text, wrong };

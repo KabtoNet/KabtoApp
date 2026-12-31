@@ -4,7 +4,6 @@
   "installCommand": "",
   "buildCommand": "sh build.sh",
   "outputDirectory": "dist",
-  "trailingSlash": true,
   "redirects": [
     {
       "source": "/(.*)",
@@ -16,6 +15,111 @@
       ],
       "destination": "https://www.kabto.cloud/$1",
       "permanent": false
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?:www\\.)?kabto\\.fun"
+        }
+      ],
+      "destination": "https://www.kabto.cloud/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/soon",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/download/windows",
+      "destination": "https://github.com/KabtoNet/KabtoApp/releases/latest/download/Kabto-windows-x64-setup.exe",
+      "permanent": false
+    },
+    {
+      "source": "/download/mac",
+      "destination": "https://github.com/KabtoNet/KabtoApp/releases/latest/download/Kabto-macos-universal.dmg",
+      "permanent": false
+    },
+    {
+      "source": "/download/linux",
+      "destination": "https://github.com/KabtoNet/KabtoApp/releases/latest/download/Kabto-linux-x64.AppImage",
+      "permanent": false
+    },
+    {
+      "source": "/download/deb",
+      "destination": "https://github.com/KabtoNet/KabtoApp/releases/latest/download/Kabto-linux-x64.deb",
+      "permanent": false
+    },
+    {
+      "source": "/release",
+      "destination": "https://github.com/KabtoNet/KabtoApp/releases/latest",
+      "permanent": false
+    },
+    {
+      "source": "/releases",
+      "destination": "https://github.com/KabtoNet/KabtoApp/releases",
+      "permanent": false
+    },
+    {
+      "source": "/github",
+      "destination": "https://github.com/KabtoNet/KabtoApp",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "destination": "/app/",
+      "permanent": false
+    },
+    {
+      "source": "/docs",
+      "destination": "/docs/",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/docs/index.html",
+      "destination": "/docs/",
+      "permanent": false
+    },
+    {
+      "source": "/:page(privacy|token|download).html",
+      "destination": "/:page",
+      "permanent": false
+    },
+    {
+      "source": "/docs/:page([a-z0-9-]+).html",
+      "destination": "/docs/:page",
+      "permanent": false
+    },
+    {
+      "source": "/:page(privacy|token|download)/",
+      "destination": "/:page",
+      "permanent": false
+    },
+    {
+      "source": "/docs/:page([a-z0-9-]+)/",
+      "destination": "/docs/:page",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/:page(privacy|token|download)",
+      "destination": "/:page.html"
+    },
+    {
+      "source": "/docs/:page([a-z0-9-]+)",
+      "destination": "/docs/:page.html"
+    },
+    {
+      "source": "/app/:page(check|xlayer)",
+      "destination": "/app/:page.html"
     }
   ],
   "headers": [

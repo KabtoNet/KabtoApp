@@ -3,42 +3,49 @@
 // The rules are in launch.js. A wallet is only asked for its address. Text from people, models and the chain enters as text nodes.
 import * as store from './store.js';
 import { LlmError, converse, wayOf } from './llm.js';
-import { PADS, NO, blank, findToken, firstWords, fit, mine, missing, nextAsk, readAnswer, readPrompt, sheet, tokenPage, troubles, wantsLaunch, workPrompt } from './launch.js';
+import { PADS, NO, blank, findToken, firstWords, fit, fromPerson, isSecret, mine, missing, nextAsk, readAnswer, readPrompt, sheet, strangeAddress, tokenPage, troubles, wantsLaunch, workPrompt } from './launch.js';
 import { explain, keyMissing, placeOf, ready, setConnection, setStarted } from './models.js';
 import { FileError, isPicture } from './files.js';
 import { render } from './markdown.js';
 import { balanceOf, okb } from './seal.js';
 import { solanaAddress, wallet, walletAddress } from './wallet.js';
-import { $, app, button, confirmIt, copy, download, el, field, isAbort, local, openMenu, say, toast } from './ui.js';
+import { $, app, button, byFinger, catchFocus, confirmIt, copy, download, el, field, isAbort, local, openMenu, say, toast } from './ui.js';
 import { W } from './words.js';
 
 const T = W.launch, KEY = 'kabto.launch', MOST = 8, TALK = 60;
 let all = [];          // {id, plan, talk, skipped, asked, token, facts, step, small, at}
 let now = null;
 let picture = null;    // {blob, url}: 512 x 512 for the launchpad and a small one to show, of the open launch. Only a tiny copy is kept.
-let ui = null, busy = null, purse = null;
+let ui = null, busy = null, purse = null, report = null;
 
 /* ---------- what is kept, on this device ---------- */
 
-function load() {
+/** What is kept here, also by another tab. Every line is read again: it may be damaged, or from an older version. */
+function read() {
   let raw = null; try { raw = JSON.parse(local.get(KEY) ?? ''); } catch { /* nothing yet */ }
   const text = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
-  all = (Array.isArray(raw) ? raw : []).slice(0, MOST).filter((x) => x && typeof x === 'object' && typeof x.id === 'string').map((x) => {
+  return (Array.isArray(raw) ? raw : []).slice(0, MOST).filter((x) => x && typeof x === 'object' && typeof x.id === 'string').map((x) => {
     const plan = blank(), p = x.plan ?? {};
     for (const k of ['name', 'ticker', 'about', 'website', 'x', 'telegram', 'pad', 'pair', 'tax', 'opening']) { const v = fit(k, p[k]); if (v) plan[k] = v; }
     plan.buyback = Math.min(100, Math.max(0, Number(p.buyback) || 0));
     plan.wallets = (Array.isArray(p.wallets) ? p.wallets : []).slice(0, 8).map((w) => ({ label: text(w?.label, 40), address: text(w?.address, 60), part: Math.min(100, Math.max(0, Number(w?.part) || 0)) }));
     const token = findToken(x.token?.address, x.token?.pad === 'pump' ? 'pump' : 'xeno');
-    return { id: x.id.slice(0, 60), plan, token, at: Number(x.at) || Date.now(), step: token ? 'live' : x.step === 'hand' ? 'hand' : 'plan', asked: text(x.asked, 20),
-      small: /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(x.small ?? '') ? x.small : '', facts: (Array.isArray(x.facts) ? x.facts : []).filter((f) => typeof f === 'string').slice(0, 20).map((f) => f.slice(0, 700)),
+    const small = /^data:image\/(?:webp|png);base64,[A-Za-z0-9+/=]+$/.test(x.small ?? '') ? x.small : '';
+    return { id: x.id.slice(0, 60), plan, token, at: Number(x.at) || Date.now(), step: token ? 'live' : x.step === 'hand' && !missing(plan, small).length ? 'hand' : 'plan', asked: text(x.asked, 20), small, facts: (Array.isArray(x.facts) ? x.facts : []).filter((f) => typeof f === 'string').slice(0, 20).map((f) => f.slice(0, 700)),
       skipped: new Set((Array.isArray(x.skipped) ? x.skipped : []).filter((s) => typeof s === 'string')), talk: (Array.isArray(x.talk) ? x.talk : []).slice(-TALK).filter((m) => ['you', 'kabto', 'ai'].includes(m?.who)).map((m) => ({ who: m.who, text: text(m.text, 20_000) })) };
   });
 }
+const others = () => (local.get(KEY) !== null ? read() : all).filter((x) => x.id !== now.id); // read again: another tab may have written since
 function keep() {
   now.at = Date.now();
-  if (!all.includes(now)) { all.unshift(now); all.length = Math.min(all.length, MOST); }
-  local.set(KEY, JSON.stringify(all.map((x) => ({ ...x, skipped: [...x.skipped], talk: x.talk.slice(-TALK) }))));
+  const at = all.findIndex((x) => x.id === now.id);
+  all = others(); all.splice(Math.max(0, at), 0, now);
+  while (all.length > MOST) { const old = all.findLast((x) => x !== now && !x.token) ?? all.findLast((x) => x !== now); all = all.filter((x) => x !== old); } // a plan goes before a token that exists
+  write();
 }
+const write = () => local.set(KEY, all.length ? JSON.stringify(all.map((x) => ({ ...x, skipped: [...x.skipped], talk: x.talk.slice(-TALK) }))) : '');
+/** Another launch, or a new one. What the model or the chain still answers belongs to the old one and is dropped. */
+function turn(to) { busy?.abort(); busy = null; now = to; picture = null; report = null; }
 const fresh = () => ({ id: store.newId(), plan: blank(), talk: [], skipped: new Set(), asked: '', token: null, facts: [], step: 'plan', small: '', at: Date.now() });
 
 /* ---------- open ---------- */
@@ -48,17 +55,17 @@ let first = '';
 export function begin(text) { first = text; }
 
 export async function drawLaunch() {
-  if (!now) { load(); now = all[0] ?? fresh(); }
-  if (first) { if (busy) busy.abort(); now = fresh(); picture = null; purse = null; }
+  if (!now) { all = read(); now = all[0] ?? fresh(); }
+  if (first) { turn(fresh()); purse = null; }
   build();
   if (!now.talk.length) { add('kabto', T.hello); if (!first) ask(); }
-  if (first) { const text = first; first = ''; add('you', text); Object.assign(now.plan, firstWords(text)); ask(); }
+  if (first) { const text = first; first = ''; add('you', text); Object.assign(now.plan, firstWords(text)); ask(); keep(); }
   draw();
 }
 
 function build() {
   const view = $('view-launch'); if (ui?.view === view && view.contains(ui.box)) return;
-  const log = el('div', { className: 'launch-log', tabIndex: 0 }); log.setAttribute('role', 'log'); log.setAttribute('aria-label', T.talk);
+  const log = el('div', { className: 'launch-log', tabIndex: 0 }); log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'off'); log.setAttribute('aria-label', T.talk);
   const input = el('textarea', { id: 'launch-input', rows: 1, maxLength: 4000, placeholder: T.type, enterKeyHint: 'send' }); input.setAttribute('aria-label', T.type);
   const go = el('button', { type: 'submit', className: 'btn btn-main', id: 'launch-send', textContent: T.send }), stop = button(T.stop, () => busy?.abort(), 'btn'); stop.id = 'launch-stop'; stop.hidden = true;
   const form = el('form', { className: 'launch-form' }, input, go, stop), chips = el('div', { className: 'launch-chips', role: 'group' }), side = el('section', { className: 'launch-side', id: 'launch-side' });
@@ -68,18 +75,28 @@ function build() {
   const tools = el('div', { className: 'launch-tools' });
   const box = el('div', { className: 'page launch' }, el('header', { className: 'launch-head' }, el('div', {}, el('h1', { textContent: T.title, tabIndex: -1 }), el('p', { className: 'page-line', textContent: T.line })), tools),
     el('div', { className: 'launch-cols' }, el('section', { className: 'launch-talk' }, log, chips, form, el('p', { className: 'help', id: 'launch-note' })), side));
+  // A field that was changed draws the form again, but not under a finger or a mouse: the button that is being pressed would be gone.
+  box.onpointerdown = (e) => { pressed = e.button === 0; };
+  side.addEventListener('input', (e) => { typing = e.target; });
+  side.addEventListener('change', () => { typing = null; }, true);
+  side.addEventListener('focusout', (e) => { if (typing === e.target) e.target.dispatchEvent(new Event('change', { bubbles: true })); }); // typed before the form was drawn again
   view.replaceChildren(box); ui = { view, box, log, input, go, stop, chips, side, tools };
 }
 
+let pressed = false, waits = false, typing = null;
+for (const what of ['pointerup', 'pointercancel']) addEventListener(what, () => { pressed = false; if (waits) { waits = false; later(); } });
+/** Draws after the browser has moved the focus, or done the click. */
+function later() { if (pressed) waits = true; else setTimeout(draw); }
 function draw() {
   ui.tools.replaceChildren(...(all.length ? [button(T.mine, (e) => mineMenu(e.currentTarget), 'btn')] : []), ...(now.talk.length > 2 ? [button(T.fresh, startNew, 'btn')] : []));
   drawTalk(); drawSide(); drawNote();
 }
 const drawNote = () => { $('launch-note').textContent = now.token ? T.noteLive : store.getSettings().model && !keyMissing() ? T.note : T.noteNoModel; };
-function startNew() { busy?.abort(); if (all.includes(now)) keep(); now = fresh(); picture = null; purse = null; add('kabto', T.hello); ask(); draw(); ui.input.focus(); }
+function startNew() { if (all.includes(now)) keep(); turn(fresh()); purse = null; add('kabto', T.hello); ask(); draw(); ui.input.focus(); }
 function mineMenu(from) {
-  openMenu(from, T.mine, [{ title: T.mine, items: all.map((x) => ({ name: x.plan.name || x.plan.ticker || T.untitled, line: x.token ? T.states.live : x.step === 'hand' ? T.states.hand : T.states.plan, act: () => { busy?.abort(); now = x; picture = null; draw(); } })) },
-    { title: T.open, items: [{ name: T.remove, act: async () => { if (!await confirmIt({ title: T.remove, text: T.removeText, yes: T.removeYes })) return; busy?.abort(); all = all.filter((x) => x !== now); local.set(KEY, all.length ? JSON.stringify(all.map((x) => ({ ...x, skipped: [...x.skipped] }))) : ''); now = all[0] ?? null; picture = null; await drawLaunch(); } }] }]);
+  if (all.includes(now)) keep(); // also reads what another tab added
+  openMenu(from, T.mine, [{ title: T.mine, items: all.map((x) => ({ name: x.plan.name || x.plan.ticker || T.untitled, line: x.token ? T.states.live : x.step === 'hand' ? T.states.hand : T.states.plan, act: () => { turn(x); draw(); } })) },
+    { title: T.open, items: [{ name: T.remove, act: async () => { if (!await confirmIt({ title: T.remove, text: T.removeText, yes: T.removeYes })) return; all = others(); write(); turn(all[0] ?? null); await drawLaunch(); } }] }]);
 }
 
 /* ---------- the talk ---------- */
@@ -92,15 +109,18 @@ function bubble(m) {
   if (m.who === 'ai' && m.text) node.append(button(T.copy, (e) => copy(m.text, e.currentTarget), 'btn-text'));
   return node;
 }
+let told = { of: null, n: 0 };
 function drawTalk() {
   ui.log.replaceChildren(...now.talk.map(bubble));
+  const news = told.of === now ? now.talk.slice(told.n).filter((m) => m.who !== 'you') : now.talk.slice(-1); told = { of: now, n: now.talk.length };
+  if (news.length) say(news.map((m) => m.text).join(' ')); // read once, not the whole talk again
   drawChips(); requestAnimationFrame(() => { ui.log.scrollTop = ui.log.scrollHeight; });
 }
 /** The next question, or the word that everything is there. */
 function ask() {
   const f = now.step === 'plan' ? nextAsk(now.plan, picture || now.small, now.skipped) : '';
   now.asked = f;
-  if (now.step === 'plan') { const text = f ? T.ask[f] : T.complete; add('kabto', text); say(text); }
+  if (now.step === 'plan') { const text = f ? T.ask[f] : T.complete; add('kabto', text); }
 }
 function drawChips() {
   const chip = (text, act) => button(text, act, 'btn'), out = [], answer = (text) => chip(text, () => send(text)), f = now.asked;
@@ -111,7 +131,7 @@ function drawChips() {
     if (f === 'pad') out.push(chip(T.pads.xeno, () => send('Xeno')), chip(T.pads.pump, () => send('Pump.fun')));
     if (f === 'tax') out.push(...['3', '2', '1', '0'].map((t) => chip(t === '0' ? T.noTax : `${t}%`, () => send(`${t}%`))));
     if (f === 'opening') out.push(...['0', '1', '3', '5'].map((t) => answer(`${t}%`)));
-    if (f === 'wallets') out.push(chip(T.keepAll, () => { now.skipped.add('wallets'); add('you', T.keepAll); ask(); keep(); draw(); }), chip(T.shareIt, () => { addWallet(); ui.side.querySelector('.launch-wallet input')?.focus(); }));
+    if (f === 'wallets') out.push(chip(T.keepAll, () => { now.skipped.add('wallets'); add('you', T.keepAll); ask(); keep(); draw(); }), chip(T.shareIt, () => { addWallet(); [...ui.side.querySelectorAll('.launch-wallet')].at(-1)?.querySelector('input').focus(); }));
     if (['website', 'x', 'telegram'].includes(f)) out.push(chip(T.skip, () => send('no')));
     if (!f) out.push(chip(T.check, check));
     if (now.talk.length <= 3 && wantsLaunch(now.talk.find((m) => m.who === 'you')?.text)) out.push(chip(T.inChat, () => { const text = now.talk.find((m) => m.who === 'you').text; app.go('chat'); $('input').value = text; $('input').dispatchEvent(new Event('input')); }));
@@ -119,38 +139,50 @@ function drawChips() {
   ui.chips.replaceChildren(...out);
 }
 
-const seedLike = (text) => { const w = text.trim().split(/\s+/); return [12, 15, 18, 21, 24].includes(w.length) && w.every((x) => /^[a-z]{3,8}$/.test(x)); };
+/** Is this the token? Not a wallet the person named or connected. While the plan is written, only an address or a link that stands alone. */
+function tokenIn(text, pad) {
+  const t = findToken(text, pad), same = (a) => a?.trim().toLowerCase() === t.address.toLowerCase();
+  return !t || now.plan.wallets.some((w) => same(w.address)) || same(purse?.address) || (now.step === 'plan' && (now.asked === 'wallets' || /\s/.test(text.trim()))) ? null : t;
+}
 async function send(raw) {
   const text = String(raw ?? '').trim();
   if (!text || busy) return;
-  if (seedLike(text)) { toast(T.seed, true); ui.input.value = ''; return; } // it is not kept, and no model gets it
+  if (isSecret(text)) { toast(T.seed, true); ui.input.value = ''; return; } // it is not kept, and no model gets it
   ui.input.value = ''; ui.input.style.height = 'auto';
-  const token = findToken(text, now.token?.pad ?? now.plan.pad ?? '');
-  if (token && !now.token && text.length < 200) { add('you', text); drawTalk(); return found(token); }
+  const token = !now.token && text.length < 300 && tokenIn(text, now.plan.pad);
+  if (token) { add('you', text); drawTalk(); return found(token); }
   if (now.token) return work(text);
   add('you', text);
   if (now.step === 'hand') { now.step = 'plan'; }
-  const f = now.asked;
+  keep(); // before the model: the person may leave while it answers
+  const f = now.asked, mineNow = now;
   if (f && NO.test(text)) {
     if (['name', 'ticker', 'about', 'picture', 'pad', 'tax'].includes(f)) add('kabto', T.needed); else now.skipped.add(f);
   } else if (store.getSettings().model && !keyMissing() && !['tax', 'opening', 'pad'].some((k) => k === f && fit(k, text) && text.length < 12)) await byModel(text, f);
   else byHand(text, f);
-  ask(); keep(); draw();
+  if (now !== mineNow) return;
+  ask(); keep(); draw(); catchFocus(byFinger.matches ? null : ui.input);
 }
 /** Without a model: the message is the answer to the question. */
 function byHand(text, f) {
   if (f === 'picture') { add('kabto', T.pictureHow); return; }
   if (!f || f === 'wallets') { add('kabto', T.useForm); return; }
-  const v = fit(f, f === 'name' ? text.replace(/^(?:it(?:'s| is)|call it|the name is|name:)\s+/i, '') : text);
+  let is = f === 'name' ? text.replace(/^(?:it(?:'s| is)|call it|the name is|name:)\s+/i, '') : text;
+  if (f === 'name' && is.length > 40) is = ''; // a sentence, not a name: half of it would be wrong
+  if (f === 'ticker' && /\s/.test(is)) is = /\$[\p{L}\p{N}]{2,10}(?![\p{L}\p{N}])/u.exec(is)?.[0] ?? '';
+  const v = fit(f, is);
   if (v) now.plan[f] = v; else add('kabto', T.again[f] ?? T.useForm);
 }
 async function byModel(text, f) {
-  let raw = '';
+  const mineNow = now, before = { ...now.plan }; let raw = '';
   const failed = await stream([{ role: 'system', content: readPrompt(now.plan, f && T.ask[f]) }, ...now.talk.slice(-9).map((m) => ({ role: m.who === 'you' ? 'user' : 'assistant', content: m.text.slice(0, 2000) }))], (t) => { raw += t; });
+  if (now !== mineNow) return; // another launch is open
   const got = failed ? null : readAnswer(raw);
   if (failed) add('kabto', failed);
+  if (failed === T.stopped || now.step !== 'plan') return;
   if (!got || (!Object.keys(got.fields).length && !got.say)) { byHand(text, f); return; }
-  Object.assign(now.plan, got.fields);
+  const said = fromPerson(got.fields, text, now.talk.filter((m) => m.who === 'you').map((m) => m.text).join('\n'));
+  for (const [k, v] of Object.entries(said)) if (now.plan[k] === before[k]) now.plan[k] = v; // what the person changed in the form meanwhile stays
   if (got.say) add('ai', got.say);
 }
 /** One answer of the model in use, piece by piece. Returns what went wrong, or ''. */
@@ -162,16 +194,18 @@ async function stream(messages, piece) {
   try {
     for await (const e of converse({ provider, baseUrl, key: store.getKey({ provider, baseUrl }), model, messages: turned, signal: ctl.signal, sampling: wayOf(store.getSettings()).sampling })) if (e.type === 'text') piece(e.text, wait);
     setConnection('ok'); setStarted(model); return '';
-  } catch (e) { return isAbort(e) ? T.stopped : e instanceof LlmError ? explain({ kind: e.kind, where: at, until: e.until, at: e.at }) || e.message : T.failed; } finally { busy = null; ui.stop.hidden = true; ui.go.hidden = false; }
+  } catch (e) { return isAbort(e) ? T.stopped : e instanceof LlmError ? explain({ kind: e.kind, where: at, until: e.until, at: e.at }) || e.message : T.failed; } finally { if (!busy || busy === ctl) { busy = null; ui.stop.hidden = true; ui.go.hidden = false; } }
 }
 async function work(text) {
   if (!ready()) { ui.input.value = text; return; }
-  add('you', text); drawTalk();
-  let said = '';
+  add('you', text); keep(); drawTalk();
+  const mineNow = now; let said = '';
   const failed = await stream([{ role: 'system', content: workPrompt(now.plan, now.token, now.facts) }, ...now.talk.slice(-12).map((m) => ({ role: m.who === 'you' ? 'user' : 'assistant', content: m.text.slice(0, 4000) }))],
     (t, box) => { said += t; box.classList.remove('is-wait'); box.replaceChildren(render(said)); ui.log.scrollTop = ui.log.scrollHeight; });
+  if (now !== mineNow) return;
   if (said.trim()) add('ai', said.trim()); if (failed) add('kabto', failed);
-  keep(); drawTalk();
+  if (strangeAddress(said, now.token, [...now.talk.filter((m) => m.who === 'you').map((m) => m.text), ...now.facts, now.plan.website].join('\n'))) add('kabto', T.wrongAddress);
+  keep(); drawTalk(); catchFocus(byFinger.matches ? null : ui.input);
 }
 
 /* ---------- the picture ---------- */
@@ -179,11 +213,14 @@ async function work(text) {
 function choosePicture() { const i = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif' }); i.onchange = () => takePicture(i.files[0]); i.click(); }
 async function takePicture(file) {
   if (!file) return;
+  const mineNow = now;
   try {
     if (!isPicture(file) || file.size > 30e6) throw new FileError('picture');
     const from = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => { throw new FileError('picture'); });
     const side = Math.min(from.width, from.height), square = (n) => { const c = el('canvas', { width: n, height: n }), pen = c.getContext('2d'); pen.imageSmoothingQuality = 'high'; pen.drawImage(from, (from.width - side) / 2, (from.height - side) / 2, side, side, 0, 0, n, n); return c; };
-    const blob = await new Promise((r) => { square(512).toBlob(r, 'image/png'); }), had = Boolean(picture || now.small);
+    const blob = await new Promise((r) => { square(512).toBlob(r, 'image/png'); });
+    if (now !== mineNow) return;
+    const had = Boolean(picture || now.small);
     picture = { blob, url: square(128).toDataURL('image/png') }; now.small = square(96).toDataURL('image/webp', 0.8); from.close();
     if (!had && now.asked === 'picture') { add('kabto', T.pictureOk); ask(); }
     keep(); draw();
@@ -192,20 +229,29 @@ async function takePicture(file) {
 
 /* ---------- the form beside the talk ---------- */
 
-function drawSide() { const at = ui.side.scrollTop; ui.side.replaceChildren(...(now.step === 'live' ? live() : now.step === 'hand' ? hand() : planForm())); ui.side.scrollTop = at; }
+/** The part beside the talk, drawn again. The focus stays where it was, and so does what is half typed. */
+function drawSide() {
+  const at = ui.side.scrollTop, had = ui.side.contains(document.activeElement) ? document.activeElement : null, half = had && typing === had ? [had.value, had.selectionStart, had.selectionEnd] : null; typing = null;
+  const nameOf = (o) => o.id || o.getAttribute('aria-label') || o.textContent, name = had && nameOf(had);
+  ui.side.replaceChildren(...(now.step === 'live' ? live() : now.step === 'hand' ? hand() : planForm())); ui.side.scrollTop = at;
+  if (!had) return;
+  const again = [...ui.side.querySelectorAll('input, select, textarea, button, a')].find((o) => o.localName === had.localName && nameOf(o) === name);
+  if (again && half) { again.value = half[0]; again.setSelectionRange?.(half[1], half[2]); typing = again; }
+  (again ?? ui.side.querySelector('h2')).focus({ preventScroll: true });
+}
 const face = () => (picture || now.small ? el('img', { className: 'launch-face', src: picture?.url ?? now.small, alt: '' }) : el('span', { className: 'launch-face' }));
 
 function planForm() {
-  const p = now.plan, put = (k, input) => { input.id = `launch-${k}`; input.value = p[k]; input.onchange = () => { const v = fit(k, input.value); if (input.value.trim() && !v) { toast(T.again[k] ?? T.useForm, true); input.value = p[k]; return; } p[k] = v; input.value = v; if (now.asked === k && v) ask(); keep(); draw(); }; return input; };
+  const p = now.plan, put = (k, input) => { input.id = `launch-${k}`; input.value = p[k]; input.onchange = () => { const v = fit(k, input.value); if (isSecret(input.value)) { input.value = p[k]; toast(T.seed, true); return; } if (input.value.trim() && !v) { toast(T.again[k] ?? T.useForm, true); input.value = p[k]; return; } p[k] = v; input.value = v; if (now.asked === k && v) ask(); keep(); later(); }; return input; };
   const box = (k, most) => field(T.fields[k], put(k, el(k === 'about' ? 'textarea' : 'input', { maxLength: most, ...(k === 'about' ? { rows: 3 } : {}) })));
   const select = (k, options) => field(T.fields[k], put(k, el('select', {}, ...options.map(([value, textContent]) => el('option', { value, textContent })))));
-  const out = [el('div', { className: 'launch-top' }, face(), el('div', {}, el('h2', { textContent: p.name || T.yours }), el('p', { className: 'where', textContent: p.ticker ? `$${p.ticker}` : T.noTicker })), button(picture || now.small ? T.change : T.choose, choosePicture, 'btn')),
+  const out = [el('div', { className: 'launch-top' }, face(), el('div', {}, el('h2', { textContent: p.name || T.yours, tabIndex: -1 }), el('p', { className: 'where', textContent: p.ticker ? `$${p.ticker}` : T.noTicker })), button(picture || now.small ? T.change : T.choose, choosePicture, 'btn')),
     box('name', 32), box('ticker', 11), box('about', 500), select('pad', [['', T.chooseOne], ['xeno', T.pads.xeno], ['pump', T.pads.pump]])];
   if (p.pad) out.push(el('p', { className: 'help', textContent: T.padLine[p.pad] }));
   out.push(box('website', 300), box('x', 300), box('telegram', 300));
   if (p.pad === 'xeno') {
     out.push(select('pair', PADS.xeno.pairs.map((x) => [x, x])), select('tax', [['', T.chooseOne], ...Object.keys(PADS.xeno.taxes).map(Number).sort((a, b) => b - a).map((t) => [String(t), t ? T.taxLine(t, PADS.xeno.taxes[t]) : T.noTax])]), select('opening', [['', T.chooseOne], ...[0, 1, 2, 3, 4, 5].map((n) => [String(n), `${n}%`])]));
-    if (p.tax !== '0') out.push(receivers());
+    if (p.tax !== '0' || p.wallets.length || p.buyback > 0) out.push(receivers());
   }
   const bad = troubles(p), gone = missing(p, picture || now.small);
   out.push(notices(bad), el('div', { className: 'get-row' }, button(T.check, check, 'btn btn-main')), gone.length ? el('p', { className: 'help', textContent: T.missing(gone.map((f) => T.fields[f]).join(', ')) }) : null);
@@ -213,14 +259,16 @@ function planForm() {
 }
 const notices = (list) => (list.length ? el('ul', { className: 'launch-notes' }, ...list.map((t) => el('li', { className: t.stop ? 'is-stop' : '', textContent: T.trouble[t.what](t.about) }))) : null);
 
-function addWallet() { now.plan.wallets.push({ label: '', address: '', part: 0 }); now.skipped.add('wallets'); keep(); drawSide(); }
+function addWallet() { if (now.plan.wallets.length >= PADS.xeno.wallets) { toast(T.trouble.many(PADS.xeno.wallets), true); return; } now.plan.wallets.push({ label: '', address: '', part: 0 }); now.skipped.add('wallets'); keep(); drawSide(); }
 function receivers() {
   const p = now.plan, rows = p.wallets.map((w, i) => {
-    const cell = (k, props) => { const o = el('input', { value: k === 'part' ? w.part || '' : w[k], ...props }); o.setAttribute('aria-label', `${T.wallet[k]} ${i + 1}`); o.placeholder = T.wallet[k]; o.onchange = () => { w[k] = k === 'part' ? Math.min(100, Math.max(0, Number(o.value.replace(',', '.')) || 0)) : o.value.trim(); keep(); drawSide(); }; return o; };
+    const cell = (k, props) => { const o = el('input', { value: k === 'part' ? w.part || '' : w[k], ...props }); o.setAttribute('aria-label', `${T.wallet[k]} ${i + 1}`); o.placeholder = T.wallet[k]; o.onchange = () => { w[k] = k === 'part' ? Math.min(100, Math.max(0, Number(o.value.replace(',', '.')) || 0)) : o.value.trim();
+      if (k === 'address' && (w.address.length > 42 || /\s/.test(w.address))) { w.address = ''; toast(T.trouble.address(w.label || i + 1), true); } // a key or a seed phrase, pasted here by mistake, is not kept
+      keep(); later(); }; return o; };
     const drop = button('\u00d7', () => { p.wallets.splice(i, 1); keep(); drawSide(); }, 'icon-btn'); drop.setAttribute('aria-label', T.wallet.remove(i + 1));
     return el('div', { className: 'launch-wallet' }, cell('label', { maxLength: 40 }), cell('part', { inputMode: 'decimal', maxLength: 5, className: 'is-part' }), drop, cell('address', { maxLength: 60, spellcheck: false, autocapitalize: 'off', className: 'is-address' }));
   });
-  const back = el('input', { id: 'launch-buyback', inputMode: 'numeric', maxLength: 3, value: p.buyback || '' }); back.onchange = () => { p.buyback = Math.min(100, Math.max(0, Math.round(Number(back.value) || 0))); now.skipped.add('wallets'); keep(); drawSide(); };
+  const back = el('input', { id: 'launch-buyback', inputMode: 'numeric', maxLength: 3, value: p.buyback || '' }); back.onchange = () => { p.buyback = Math.min(100, Math.max(0, Math.round(Number(back.value) || 0))); now.skipped.add('wallets'); keep(); later(); };
   return el('fieldset', { className: 'launch-get' }, el('legend', { textContent: T.who }), el('p', { className: 'help', textContent: T.whoLine }), ...rows, el('div', { className: 'get-row' }, button(T.addWallet, addWallet, 'btn')), field(T.fields.buyback, back, T.buybackLine), el('p', { className: 'where', id: 'launch-mine', textContent: T.left(mine(p)) }));
 }
 
@@ -234,12 +282,13 @@ function check() {
 
 function hand() {
   const p = now.plan, pad = PADS[p.pad];
-  const rows = sheet(p).map(([k, value, part, label]) => {
-    const name = k === 'wallet' ? T.walletRow(label || T.wallet.label, part) : T.fields[k];
+  const rows = sheet(p).map((row) => {
+    let [k, value, part, label] = row;
+    const name = k === 'wallet' ? T.walletRow(label || T.wallet.label, part) : T.fields[k]; if (k === 'tax' && p.tax === '0') value = T.noTax;
     return el('div', { className: 'launch-row' }, el('div', {}, el('span', { className: 'help', textContent: name }), el('span', { className: 'launch-value', textContent: value })), ...(['pair', 'tax', 'opening', 'buyback'].includes(k) ? [] : [button(T.copy, (e) => copy(value, e.currentTarget), 'btn')]));
   });
   const paste = el('input', { id: 'launch-address', spellcheck: false, autocapitalize: 'off', placeholder: p.pad === 'pump' ? T.pasteSol : '0x' });
-  const got = () => { const t = findToken(paste.value, p.pad); if (!t) { toast(T.notAddress, true); return; } found(t); };
+  const got = () => { const t = tokenIn(paste.value, p.pad); if (!t) { toast(T.notAddress, true); return; } found(t); };
   paste.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); got(); } };
   const save = button(T.savePicture, () => { download(`${p.ticker.toLowerCase() || 'token'}.png`, picture.blob, 'image/png'); }, 'btn');
   return [el('div', { className: 'launch-top' }, face(), el('div', {}, el('h2', { textContent: T.ready, tabIndex: -1 }), el('p', { className: 'where', textContent: `${p.name}, $${p.ticker}` })), button(T.edit, () => { now.step = 'plan'; now.asked = ''; keep(); draw(); }, 'btn')),
@@ -261,7 +310,7 @@ function walletBox(pad) {
       if (!address) { said.textContent = T.noWallet; return; }
       let line = T.connected(`${address.slice(0, 6)}...${address.slice(-4)}`);
       if (pad === 'xeno') { const have = await balanceOf(address).catch(() => null); line += ` ${have === null ? T.balanceUnknown : have === 0n ? T.noOkb : T.haveOkb(okb(have))}`; }
-      purse = { pad, address, line }; tell();
+      purse = { pad, address, line }; tell(); if ($('launch-purse')) $('launch-purse').textContent = said.textContent;
     } catch (e) { said.textContent = e?.code === 4001 ? T.refused : T.walletFailed; } finally { go.disabled = false; }
   }, 'btn');
   go.id = 'launch-connect'; tell();
@@ -275,24 +324,25 @@ async function found(token) {
   add('kabto', T.foundSay); keep(); draw();
   if (token.pad === 'xeno') await readChain();
 }
-let report = null;
 async function readChain() {
   const mineNow = now, { address } = now.token;
-  report = { id: mineNow.id, state: 'reading' }; drawSide();
+  const mark = report = { state: 'reading' }; drawSide();
   try {
     const r = await (await import('./chain.js')).readToken(address, { rpcUrl: store.getSettings().rpcUrl });
+    if (report !== mark) return; // another launch is open, or it is read again
     const same = !mineNow.plan.ticker || !r.symbol || r.symbol.toUpperCase() === mineNow.plan.ticker;
-    report = { id: mineNow.id, state: 'read', r, same };
+    report = { state: 'read', r, same };
     if (!mineNow.plan.name && r.name) mineNow.plan.name = fit('name', r.name);
     if (!mineNow.plan.ticker && r.symbol) mineNow.plan.ticker = fit('ticker', r.symbol);
     mineNow.facts = [r.supply ? `Supply: ${r.supply}` : '', ...r.checks.map((c) => `${c.title}: ${c.text}`)].filter(Boolean).slice(0, 14).map((f) => f.slice(0, 500));
     keep();
-  } catch (e) { report = { id: mineNow.id, state: 'bad', text: e?.name === 'ChainError' ? e.message : T.chainFailed }; }
-  if (now === mineNow && now.step === 'live') drawSide();
+  } catch (e) { if (report !== mark) return; report = { state: 'bad', text: e?.name === 'ChainError' ? e.message : T.chainFailed }; }
+  drawSide();
 }
 function live() {
-  const p = now.plan, t = now.token, r = report?.id === now.id ? report : null;
-  const out = [el('div', { className: 'launch-top' }, face(), el('div', {}, el('h2', { textContent: p.name || T.yours, tabIndex: -1 }), el('p', { className: 'where', textContent: `${p.ticker ? `$${p.ticker}, ` : ''}${PADS[t.pad].chain}` }))),
+  const p = now.plan, t = now.token, r = report;
+  const out = [el('div', { className: 'launch-top' }, face(), el('div', {}, el('h2', { textContent: p.name || T.yours, tabIndex: -1 }), el('p', { className: 'where', textContent: `${p.ticker ? `$${p.ticker}, ` : ''}${PADS[t.pad].chain}` })),
+      button(T.edit, () => { now.token = null; now.facts = []; report = null; now.asked = ''; now.step = missing(p, picture || now.small).length ? 'plan' : 'hand'; if (now.step === 'plan') ask(); keep(); draw(); }, 'btn')),
     el('div', { className: 'launch-row' }, el('div', {}, el('span', { className: 'help', textContent: T.address }), el('code', { className: 'launch-value', textContent: t.address })), button(T.copy, (e) => copy(t.address, e.currentTarget), 'btn')),
     el('div', { className: 'get-row' }, el('a', { className: 'btn', href: tokenPage(t.pad, t.address), target: '_blank', rel: 'noopener noreferrer', textContent: t.pad === 'pump' ? T.onPump : T.onExplorer }), ...(t.pad === 'xeno' ? [button(T.readAgain, readChain, 'btn')] : []))];
   if (t.pad === 'pump') out.push(el('p', { className: 'where', textContent: T.solanaOnly }));

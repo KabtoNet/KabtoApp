@@ -149,7 +149,7 @@ async function attach(files) {
     if (isPicture(f)) { toast(A.noPicture, true); continue; }
     if (draft.files.length >= 5) { toast(W.files.many, true); break; }
     toast(W.files.reading(f.name));
-    try { draft.files.push(await readFile(f)); } catch (e) { if (!(e instanceof FileError)) console.error(e); toast(`${f.name}: ${W.files.errors[e.kind] ?? W.files.errors.broken}`, true); }
+    try { draft.files.push(await readFile(f, { tables: true })); } catch (e) { if (!(e instanceof FileError)) console.error(e); toast(`${f.name}: ${W.files.errors[e.kind] ?? W.files.errors.broken}`, true); }
   }
   if (!open) { await drawStart(); $('agent-task')?.focus(); }
 }
@@ -241,7 +241,7 @@ async function work(job, how) {
     back = await Promise.race([turn.free, new Promise((_, no) => { if (signal.aborted) no(signal.reason); signal.addEventListener('abort', () => no(signal.reason), { once: true }); })]);
     delete me.behind;
     mark('busy');
-    ext.startQuestion(`agent ${job.id}`, { mostCalls: Infinity });
+    ext.startQuestion(`agent ${job.id}`, { mostCalls: Infinity, files: job.files });
     webQuestion(bookOf(job), { room: app.room(), numbers: false, most: Infinity }); // the limits of the task count
     if (job.private) ext.heardFile(); // "Allow for this task" is over: other texts are in here already
     if (canUseTools() !== false || ext.listExtensions().some((x) => x.enabled && !x.builtIn)) {

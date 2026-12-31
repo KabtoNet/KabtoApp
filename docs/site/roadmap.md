@@ -20,6 +20,7 @@ What works, what needs more testing, and what does not exist. State on 30 Decemb
 ## New, and still being tested
 
 - Files and the library: PDF, Word, Excel, PowerPoint, EPUB and text from many different programs
+- [Tables](tables.md), with real models: whether a model asks the table calculator well, and whether it repeats the number it was given. Tested with stand-ins, and with tables we made
 - The text of chats from ChatGPT and Claude: tested with files made in the shape of their exports, not with real ones
 - The new instructions for small models, measured on real ones
 - The Agent, with real models. It was tested with scripted stand-ins only

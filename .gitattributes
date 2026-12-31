@@ -7,3 +7,4 @@
 app/vendor/** -text linguist-vendored
 site/docs/** linguist-generated
 site/projects.json linguist-generated
+app/js/lang/** linguist-documentation

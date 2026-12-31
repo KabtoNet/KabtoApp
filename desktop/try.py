@@ -136,7 +136,7 @@ def facts():
 
 
 def question():
-    find('#connection').click(); press('Other service')
+    find('#connection').click(); press('All models'); find('#model-custom > summary').click()
     wait('#custom-url').send_keys('http://localhost:8099/v1'); find('#custom-use').click(); wait('#connection', 'example-model')
     go('chat'); find('#input').send_keys('Hello from the window', Keys.ENTER); time.sleep(.5)
     wait('.msg.assistant .msg-body', 'You said: Hello from the window'); wait('.msg.assistant .msg-actions', 'Copy'); picture('answer')
@@ -179,7 +179,7 @@ def links():
     for address in ('http://example.com/plain', 'file:///etc/hostname'):
         d.execute_script("location.href = arguments[0]", address)
     time.sleep(1); assert 'plain' not in OUTSIDE.read_text() and 'hostname' not in OUTSIDE.read_text(); wait('#input')
-    go('settings'); wait('#set-download').click(); outside('www.kabto.cloud/docs/download.html')
+    go('settings'); wait('#set-download').click(); outside('www.kabto.cloud/download')
     assert VERSION in find('#view-settings').text, 'the version is not in Settings'; picture('settings')
 
 

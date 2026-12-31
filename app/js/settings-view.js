@@ -141,7 +141,7 @@ function privacyPart() {
   const P = S.where, now = store.getSettings(), { model } = now;
   return section(P.title, el('p', { className: 'where', textContent: P.line }), table([
     [P.messages, model ? wordsFor(now).privacy : P.noModel],
-    [P.chats, P.chatsText], [P.keys, P.keysText], [P.models, P.modelsText], [P.extensions, S.privacyExtensions],
+    [P.chats, P.chatsText], [P.keys, P.keysText], [P.models, P.modelsText], [P.list, P.listText], [P.extensions, S.privacyExtensions],
     [P.chain, P.chainText], [P.web, P.webText], ...(inTauri ? [] : [[P.host, P.hostText(location.host)]]), [P.us, P.usText],
   ]));
 }

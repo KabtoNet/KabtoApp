@@ -1,16 +1,16 @@
-// token.js: the moving picture on the $KABTO page. One trade, in dots: a third goes to the launchpad, the rest is shared as the page says.
+// token.js: the moving picture on the $KABTO page. One trade, in dots: a small part goes to the launchpad, the rest is shared as the page says.
 // What falls on the left builds a helmet, dot by dot; what falls in the middle burns; what falls on the right is a pile that is paid out.
 // Someone who asked for less motion gets the finished picture. The numbers under it are text and work without the picture.
 const box = document.querySelector('[data-trade]');
 if (box) {
   const range = box.querySelector('input'), money = (n) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: n % 1 ? 2 : 0 });
-  const parts = { trade: 1, fee: .03, xeno: .01, ours: .02, infra: .01, burn: .005, team: .005 };
+  const parts = { trade: 1, fee: .02, pad: .003, ours: .017, infra: .0085, burn: .00425, team: .00425 };
   const tell = () => { const n = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000][range.value]; range.setAttribute('aria-valuetext', money(n)); for (const o of document.querySelectorAll('[data-part]')) o.textContent = money(n * parts[o.dataset.part]); speed = 60 + range.value * 16; };
   let speed = 60;
   range.addEventListener('input', tell); tell();
 
   const canvas = box.querySelector('canvas'), pen = canvas.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
-  const ORDER = ['xeno', 'infra', 'burn', 'xeno', 'infra', 'team']; // 1 of 3 for Xeno. Of the others 2, 1 and 1: half, a quarter, a quarter
+  const ORDER = ['pad', 'infra', 'burn', 'infra', 'team', 'infra', 'burn', 'pad', 'infra', 'team', 'infra', 'burn', 'infra', 'team']; // 2 of 14 for the launchpad. Of the others 6, 3 and 3: half, a quarter, a quarter
   let W = 0, H = 0, C = 6, helmet = [], cells = [], built = 0, rest = 0, pile = 0, dots = [], embers = [], turn = 0, debt = 0, last = 0, seen = false, going = 0;
   const image = new Image(); image.src = 'assets/logo/kabto-small.webp';
 
@@ -48,7 +48,7 @@ if (box) {
   function draw(now) {
     pen.clearRect(0, 0, W, H); pen.fillStyle = '#f3f0ec';
     helmet.forEach((c, i) => { if (i < built) { const shine = rest > 0 ? Math.max(0, 1 - Math.abs((c.x + c.y * .5) / W * 2.4 - (3.2 - rest) * 1.1) * 5) : 0; square(c.x, c.y, C - 1, Math.min(1, c.light + cells[i] * .7 + shine * .6)); } else if ((c.x / C + c.y / C) % 2 === 0) square(c.x, c.y, C - 1, .07); });
-    for (const d of dots) { const t = d.t < .5 ? 2 * d.t * d.t : 1 - (2 - 2 * d.t) ** 2 / 2, u = 1 - t, mx = d.to === 'xeno' ? W * .62 : (d.from.x + d.aim.x) / 2 + d.bend, my = d.to === 'xeno' ? H * .16 : H * .16; square(u * u * d.from.x + 2 * u * t * mx + t * t * d.aim.x, u * u * d.from.y + 2 * u * t * my + t * t * d.aim.y, C - 2, d.to === 'xeno' ? .45 * (1 - t * .7) : .9); }
+    for (const d of dots) { const t = d.t < .5 ? 2 * d.t * d.t : 1 - (2 - 2 * d.t) ** 2 / 2, u = 1 - t, mx = d.to === 'pad' ? W * .62 : (d.from.x + d.aim.x) / 2 + d.bend, my = d.to === 'pad' ? H * .16 : H * .16; square(u * u * d.from.x + 2 * u * t * mx + t * t * d.aim.x, u * u * d.from.y + 2 * u * t * my + t * t * d.aim.y, C - 2, d.to === 'pad' ? .45 * (1 - t * .7) : .9); }
     for (const e of embers) { const l = 1 - e.age / e.life; square(e.x, e.y, Math.max(1, (C - 2) * l), l * (.5 + .5 * Math.random())); }
     for (let i = 0; i < 26; i++) { const x = W * .625 + (i - 13) * C * .9, h = 1 + Math.floor((1.4 + Math.sin(now / 130 + i * 1.7) + Math.sin(now / 83 + i * 2.9)) * (1 - Math.abs(i - 13) / 15) * 1.6); for (let k = 0; k < h; k++) square(Math.round(x / C) * C, H - 10 - k * C, C - 1, .5 - k * .09); }
     for (let i = 0; i < pile; i++) square(W * .875 + (i % 12 - 6) * C, H - 10 - Math.floor(i / 12) * C, C - 1, .62);

@@ -6,7 +6,7 @@
 // hidden behind an old copy. One exception: when the page itself has not come after SLOW_MS, the whole visit uses the
 // copy, so that a very slow line does not leave an empty window. The whole visit, not one file: line and copy are not mixed. Change VERSION when the list changes; old caches are then deleted.
 // desktop/check.py fails when a file in js/ is missing from the list.
-const VERSION = '36';
+const VERSION = '42';
 const PREFIX = 'kabto-shell-';
 const CACHE = PREFIX + VERSION;
 
@@ -35,6 +35,9 @@ const FILES = [
   'js/answers.js',
   'js/read-calls.js',
   'js/device-tools.js',
+  'js/tables.js',
+  'js/tables-ask.js',
+  'js/tables-view.js',
   'js/extension-list.js',
   'js/markdown.js',
   'js/address.js',
@@ -59,6 +62,8 @@ const FILES = [
   'js/openrouter.js',
   'js/browser.js',
   'js/open-models.js',
+  'js/catalogue.js',
+  'js/catalogue-view.js',
   'js/browser-worker.js',
   'js/games-view.js',
   'js/games.js',

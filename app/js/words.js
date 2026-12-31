@@ -21,6 +21,9 @@ const LOCALHOST = Boolean(web && ["localhost", "127.0.0.1", "[::1]"].includes(lo
 const JAN_ASKS = !LOCALHOST && !DESKTOP;
 const OLLAMA_ASKS = !LOCALHOST && loc?.protocol !== "tauri:";
 
+// Dollars for a million words: 0.0667 -> "$0.07"
+const dollars = (n) => (n === 0 ? "nothing" : n < 0.01 ? "less than $0.01" : `$${n < 100 ? n.toFixed(2) : Math.round(n)}`);
+const many = (n) => n.toLocaleString("en-US");
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 // 519 -> "519 MB", 1435 -> "1.4 GB"
 const size = (mb) => (mb >= 1000 ? `${(mb / 1000).toFixed(1)} GB` : `${Math.round(mb)} MB`);
@@ -115,6 +118,7 @@ export const W = {
     search: "Search chats",
     projects: "Projects",
     more: "More",
+    getApp: "Download the app",
     temporary: "Temporary",
     back: "Back to chat",
     rename: "Rename or save this chat",
@@ -544,6 +548,109 @@ export const W = {
     findOnline: (name) => `Find ${name} online`,
     freshness: "This list was read on 29 December 2026. New models come out every week: ollama.com/library has the current one. Read a license before you use a model for work.",
     tools: { yes: "Can use extensions", no: "Cannot use extensions", unknown: "May not be able to use extensions" },
+  },
+
+  // All models: the public list of OpenRouter, in Models. "List" always means that one.
+  catalogue: {
+    title: "Find a model",
+    line: "Three questions, or the whole list. Open models are marked.",
+    pick: "Pick for me",
+    all: "See all models",
+    hide: "Hide the list",
+    asks: "For the list and for online models, Kabto asks openrouter.ai, which sees your IP address, not your messages or your search. The list stays on this device for a day.",
+    reading: "Asking openrouter.ai for its list",
+    offline: "openrouter.ai does not answer. Check your connection and try again. The models on this device still work.",
+    strange: "openrouter.ai sent a list that Kabto cannot read. Try again later. The other ways in Models still work.",
+    again: "Read it again",
+    search: "Search by name or maker",
+    filters: "Show only",
+    filter: { free: "Free", open: "Open", sees: "Sees pictures", tools: "Uses tools", fits: "Fits my computer" },
+    order: "Order",
+    orders: { newest: "Newest first", price: "Lowest price first", room: "Most room for text first" },
+    memory: "Memory of this computer",
+    memoryNone: "Choose",
+    gb: (n) => `${n} GB`,
+    memoryHint: "A browser often reports less than there is. 3 GB are kept free for the system. Only models that Kabto knows from the library of Ollama are counted.",
+    count: (n, all, at) => `${n === all ? many(all) : `${many(n)} of ${many(all)}`} models that write text. Read from openrouter.ai at ${at}.`,
+    none: "No model fits all of this. Remove a word or a filter.",
+    more: (n) => `Show ${n} more`,
+    notes: "Open: the files of the model are public. Read the license before you use one for work. Words are counted as in English, 3 for every 4 tokens, so prices and room are about right, not exact. Free models have daily limits.",
+    made: { code: "Made for code.", odd: "Made for one special task, not for chat." },
+    size: (b) => `${b <= 4 ? "Very small" : b <= 15 ? "Small" : b <= 40 ? "Middle size" : b <= 150 ? "Large" : "Very large"} (${b} billion parameters), for ${b <= 4 ? "short answers" : b <= 15 ? "everyday questions" : b <= 40 ? "longer, more careful answers" : "harder questions"}.`,
+    since: (date) => `Listed since ${date}.`,
+    room: (words) => `Reads up to about ${many(words)} words at once.`,
+    price: (read, write) => `A million words: ${dollars(read)} to read, ${dollars(write)} to write`,
+    money: dollars,
+    noPrice: "The price changes with the model behind it",
+    costsNothing: "Free, with daily limits",
+    use: "Use it",
+    useNamed: (name) => `Use ${name}`,
+    run: "Run it on my computer",
+    runNamed: (name) => `Run ${name} on my computer`,
+    ready: (name) => `${name} answers from now on, through OpenRouter.`,
+    gone: (name) => `OpenRouter is connected, but ${name} is not in its list any more. Choose another one here.`,
+    connect: {
+      title: (name) => `Use ${name}`,
+      line: "It runs at a service. For that you need an account at OpenRouter, once for all models.",
+      paid: "This model costs money. You pay OpenRouter, from the credit you put there.",
+      free: "This model is free there, with daily limits.",
+      go: "Connect OpenRouter",
+      paste: "Paste a key",
+    },
+    home: {
+      title: (name) => `Run ${name} on your computer`,
+      line: (gb, license) => `It needs about ${gb} GB of free memory. License: ${license || "read it first"}.`,
+      steps: ["Install Ollama from ollama.com and start it.", "Copy this line into a terminal. It downloads the model once."],
+      check: "It is there, use it",
+      checking: "Asking Ollama on this computer",
+      missing: (name) => `Ollama answers, but ${name} is not there yet. Run the line first and wait until it ends.`,
+      how: "Set up Ollama step by step",
+    },
+    compare: "Compare",
+    compareNamed: (name) => `Compare ${name}`,
+    chosen: (n) => (n === 1 ? "1 chosen. Choose one or two more." : `${n} chosen`),
+    most: "Three at most. Remove one first.",
+    clear: "Clear",
+    side: "Side by side",
+    facts: { model: "Model", maker: "Maker", open: "Open", size: "Size", room: "Room for text", read: "To read a million words", write: "To write a million words", sees: "Sees pictures", tools: "Uses tools", since: "Listed since", home: "On your computer" },
+    yes: "Yes",
+    no: "No",
+    unknown: "Not in the list",
+    notSure: "Not confirmed",
+    parameters: (b) => `${b} billion parameters`,
+    wordsOf: (n) => `About ${many(n)} words`,
+    varies: "Changes",
+    needs: (gb) => `Needs about ${gb} GB of free memory`,
+    notHome: "Not known",
+    wizard: {
+      title: "Pick for me",
+      line: "Plain rules choose, not an AI. You get three suggestions at most.",
+      what: "What is it for?",
+      purposes: { everyday: "Everyday questions", code: "Code", documents: "Long documents", pictures: "Pictures", tools: "Extensions and the Agent" },
+      where: "Where should it run?",
+      places: { here: "On my computer", online: "Online" },
+      placesPhone: "On this phone",
+      price: "What may it cost?",
+      prices: { free: "Nothing", paid: "I can pay for what I use" },
+      hereFree: "On your own computer it costs nothing.",
+      show: "Show suggestions",
+      onlineAsks: "Kabto asks openrouter.ai for its public list, unless it has one from today. Your answers here stay on this device.",
+      why: {
+        code: "Its name says it was made for code.",
+        room: (words) => `Among the most room for text: about ${many(words)} words.`,
+        sees: "It can look at pictures.",
+        tools: "It can use tools.",
+        new: "One of the newest free open models.",
+        cheap: "One of the cheapest of the newest open models.",
+        here: (gb, memory) => `The largest of its maker that fits ${memory} GB. It needs about ${gb} GB free.`,
+        browser: (size) => `Runs in this browser, nothing to install. One download of ${size}.`,
+      },
+      browserSize: size,
+      none: "No open model in the list fits this. Try another price or another use.",
+      noneHere: "Nothing here fits this device. Choose Online.",
+      memoryFirst: "Say first how much memory your computer has.",
+      larger: "Kabto has no facts on which small model is best at this. Larger ones usually make fewer mistakes.",
+    },
   },
 
   // The 3D view: a sentence becomes a scene.
@@ -1007,7 +1114,8 @@ export const W = {
     thinking: "Thinking",
     stopped: "Stopped.",
     failed: "The model did not answer. Try again.",
-    seed: "This looks like a seed phrase. Never type it anywhere. It was not kept or sent.",
+    seed: "This looks like a seed phrase or a private key. Never type it anywhere. It was not kept or sent.",
+    wrongAddress: "Do not post this text: it holds an address that is not the one of your token.",
     note: "Your model reads what you write here. It fills in words, never an address or a share.",
     noteNoModel: "This works without a model. Choose one and it can also find names and write the text.",
     noteLive: "Your model gets the facts on this page. It can be wrong: check every text before you post it.",
@@ -1407,6 +1515,49 @@ export const W = {
     },
   },
 
+  // What Kabto works out by itself on a table: the card above the answer
+  tables: {
+    computed: "Worked out by Kabto, not by the model",
+    op: { sum: "Sum", average: "Average", median: "Median", min: "Smallest value", max: "Largest value", count: "Number of rows", distinct: "Different values", rows: "Rows" },
+    period: { day: "day", month: "month", quarter: "quarter", year: "year" },
+    is: { "=": "is", not: "is not", contains: "contains", from: "from", until: "until", ">": ">", "<": "<", ">=": ">=", "<=": "<=" },
+    title: (op, column, by, period) => `${op}${column ? `: ${column}` : ""}${by ? `, by ${by}${period ? ` (${period})` : ""}` : ""}`,
+    from: (file) => `From ${file}.`,
+    where: (filters) => `Only rows where ${filters}.`,
+    top: (n, smallest) => `The ${n} ${smallest ? "smallest" : "largest"}.`,
+    empty: "(empty)",
+    row: "Row",
+    rowCount: "Rows",
+    more: (n, same) => `${n.toLocaleString("en-US")} more not shown.${same ? ` ${same.toLocaleString("en-US")} of them have the same value as the last one here.` : ""}`,
+    all: (total) => `All together: ${total}`,
+    rounded: "Rounded.",
+    used: (n, all) => `Rows used: ${n.toLocaleString("en-US")} of ${all.toLocaleString("en-US")}`,
+    rows: (list) => `Row numbers, as in a spreadsheet: ${list}.`,
+    out: (n) => `${plural(n, "row", "rows")} did not fit the filter.`,
+    first: (n) => `The first ${n} are shown here.`,
+    why: {
+      total: (n, rows) => `Left out: ${plural(n, "row", "rows")} with a total (row ${rows}).`,
+      header: (n, rows) => `Left out: ${plural(n, "row", "rows")} that repeat the names of the columns (row ${rows}).`,
+      uneven: (n, rows) => `Left out: ${plural(n, "row", "rows")} with too many cells (row ${rows}).`,
+      empty: (n, rows) => `Left out: ${plural(n, "row", "rows")} without a value (row ${rows}).`,
+      unreadable: (n, rows, eg) => `Left out: ${plural(n, "row", "rows")} with something Kabto cannot read${eg ? `, such as "${eg}"` : ""} (row ${rows}).`,
+    },
+    note: {
+      guess: (n) => `Numbers like ${n.eg} in ${n.column} can be read in two ways. They were read as ${n.as}.`,
+      like: (n) => `Numbers like ${n.eg} in ${n.column} were read as ${n.as}, because the other columns write their decimals that way.`,
+      both: (n) => `${n.column} writes numbers in two ways, so numbers like ${n.eg} were left out.`,
+      dayfirst: (n) => `Dates like ${n.eg} in ${n.column} were read with the day first.`,
+      bare: (n) => `${n.n.toLocaleString("en-US")} of the numbers in ${n.column} name no currency. They were counted as ${n.unit}.`,
+      units: (n) => `${n.column} holds several units (${n.units}). They were not added together.`,
+      currency: (n) => `The column ${n.column} names several currencies (${n.units}). If these numbers are money, this result mixes them.`,
+      spelled: (n) => `Capitals and spaces do not count in ${n.column}: ${n.eg} are one group.`,
+      held: (n) => `It stands in row ${n.rows}.`,
+      unsure: (n) => `Row ${n.row} (${n.name}) was left out as a total, but its numbers are not the sum of the rows above.`,
+      maybe: (n) => `Row ${n.row} (${n.name}) may be a total. It was counted as an ordinary row.`,
+      each: () => "Each row was counted as one.",
+    },
+  },
+
   library: {
     title: "Library",
     line: "Keep documents here and ask about them in any chat. They are read on this device and stay in this browser.",
@@ -1727,6 +1878,7 @@ export const W = {
     dates: { name: "Dates and time", line: "Tells the time now, adds days, counts days between dates, and changes time zones.", goes: "Runs on this device. The model learns your time zone when it asks for the time." },
     units: { name: "Unit converter", line: "Length, weight, volume, temperature, speed, data and more. No currencies.", goes: "Runs on this device. Nothing is sent." },
     text: { name: "Text counter", line: "Counts letters, words and lines exactly. Can also reverse or sort a text.", goes: "Runs on this device. Nothing is sent." },
+    tables: { name: "Table calculator", line: "Sums, averages, counts and rankings on the real cells of a CSV or Excel file in the chat. Turned off, Kabto leaves tables to the model.", goes: "Runs on this device. The result goes to the model you chose." },
     web: {
       name: "Web", line: "Reads web pages, looks things up on Wikipedia and tells the weather. Each answer links to the passage it comes from.",
       goes: "The address of a page or the words of a search go to that site, which also sees your IP address. Kabto shows the whole address and asks before the first page of each site in a chat. What the page says goes to the model you chose.",
@@ -2082,6 +2234,8 @@ export const W = {
       keysText: "Kept in this tab, and gone when you close it. Never in an export. Your maker key for Seal is different: it stays in this browser, locked.",
       models: "Models for this browser",
       modelsText: "They come from huggingface.co, which sees your IP address and which model you take.",
+      list: "The list of all models",
+      listText: "When you ask for it, openrouter.ai sends its public list. It sees your IP address, not what you search. A copy stays on this device for a day.",
       extensions: "Extensions",
       chain: "Tokens and seals",
       chainText: "When you read a token or check a seal, an X Layer server sees what you look up and your IP address.",
@@ -2275,7 +2429,7 @@ export const W = {
 // The desktop window has no tabs, no address bar, no wallet and nothing to install. The sentences that would send a person
 // looking for one are said in another way there. A new sentence with "this browser" or "this tab" is changed by itself.
 export const PUBLIC_APP = "https://www.kabto.cloud/app/";
-export const PUBLIC_DOWNLOAD = "https://www.kabto.cloud/docs/download.html";
+export const PUBLIC_DOWNLOAD = "https://www.kabto.cloud/download";
 export const swapWords = (text) => text
   .replace(/\b([Tt])his browser\b/g, "$1his app")
   .replace(/\b([Tt])his tab\b/g, "$1his window")
@@ -2357,8 +2511,9 @@ let lang = "en";
 try { lang = LANGS.find(([id]) => id === localStorage.getItem(LANG_KEY))?.[0] ?? "en"; } catch { /* blocked, or no browser */ }
 if (lang !== "en") {
   try {
-    speak(W, (await import(`./lang/${lang}.js`)).default);
-    document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
+    const took = speak(W, (await import(`./lang/${lang}.js`)).default);
+    // A file without sentences yet leaves the page in English, and a screen reader has to know that.
+    if (took) document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
   } catch { lang = "en"; }
 }
 export const LANG = lang;

@@ -12,7 +12,7 @@ This is the simple way. It updates by itself, and your system does not warn you.
 
 ## Files for Windows, macOS and Linux
 
-When a file is ready, it is on [the home page](../index.html#install). If your system is not there, there is no file yet.
+When a file is ready, it is on [the download page](../download.html). If your system is not there, there is no file yet.
 
 These files are not signed. Nobody has vouched to Microsoft or Apple for who made them, so your system will warn you, and it is right to. We cannot take that warning away without buying a certificate, and we have not done that yet.
 
@@ -22,7 +22,7 @@ We use the Linux window in our own tests. Nobody on our side has opened the Wind
 
 You need Windows 10 or 11, 64-bit. You do not need an administrator for the `.exe`.
 
-1. **Download the file** from [the download section](../index.html#download), not from anywhere else. Your browser may say that few people download it, and ask whether to keep it.
+1. **Download the file** from [the download page](../download.html), not from anywhere else. Your browser may say that few people download it, and ask whether to keep it.
 2. **Compare its sum**, as described [below](#check-a-file). If it is not the same, delete the file.
 3. **Open the file.** Windows will probably show a blue window, "Windows protected your PC". It says that the publisher is unknown. That is true for this file.
 4. **Decide.** If the sum was right and you trust this site, choose More info. The name of the file is there, and a button, Run anyway. If you are not sure, choose Don't run and use the browser: it is the same app.

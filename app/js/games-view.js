@@ -6,7 +6,7 @@ import { MODEL_PROMPT, balance, change, finish, fromModel, partsOf, read } from 
 import { linear, placeOf, toNumbers } from './scene3d.js';
 import { Play } from './game-run.js';
 import { modelName, needsDownload, openModels, ready } from './models.js';
-import { W } from './words.js';
+import { W, english } from './words.js';
 import { $, app, button, copy, download, el, isAbort, linkBase, local, onPhone, openMenu, painted, say as aloud, toast } from './ui.js';
 
 const S = W.game, KEEP = 24;
@@ -121,9 +121,11 @@ async function draw({ keepPlaying = false, text = '' } = {}) {
     ui.busy.hidden = true; drawNote(text);
   } catch (e) { console.error(e); if (mark === turn) { ui.busy.hidden = true; drawNote(S.failed); } }
 }
+// The game reads English best: an idea in another language is said with its English words.
+const plain = (t) => english.get(t) ?? t;
 function drawIdeas(raw) {
-  const kind = finish(raw).kind, list = now ? [...S.next[kind], ...S.next.any].filter((t) => !now.said.includes(t)) : S.first;
-  ui.ideas.replaceChildren(...list.map((t) => button(t, () => say(t), 'btn')));
+  const kind = finish(raw).kind, list = now ? [...S.next[kind], ...S.next.any].filter((t) => !now.said.includes(plain(t))) : S.first;
+  ui.ideas.replaceChildren(...list.map((t) => button(t, () => say(plain(t)), 'btn')));
 }
 function remember() {
   const l = mine(), old = l.find((g) => g.id === now.id), g = { id: now.id, title: finish(now.raw).title, raw: now.raw, said: now.said, when: Date.now(), ...(old?.best ? { best: old.best } : {}), ...(old?.marks ? { marks: old.marks } : {}), ...(now.link ? { link: now.link } : {}) };

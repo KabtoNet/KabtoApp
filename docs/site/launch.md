@@ -29,8 +29,9 @@ We have no partnership with them. We read their rules on 30 December 2026. When 
 ## What the AI may do
 
 - It fills in words: a name, a ticker, a text. It never sets a wallet address or a share. You type those.
-- It is told not to promise a price and not to invent partners. It can still be wrong: read every text before you post it.
-- A message that looks like a seed phrase is not kept and not sent.
+- It is told not to promise a price and not to invent partners. It can still be wrong: read every text before you post it. Kabto warns when a text holds an address that is not the one of your token.
+- A link, a fee or a first buy comes from you too: when the model fills in one that you did not write, Kabto leaves it out.
+- A message that looks like an English seed phrase or a private key is not kept and not sent.
 
 ## Before you do it
 

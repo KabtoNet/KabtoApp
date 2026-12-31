@@ -53,11 +53,12 @@
           <a href="docs/roadmap.html"><strong>Roadmap</strong><span>What works and what does not exist</span></a>
         </div>
       </details>
-      <a href="./#install">Install</a>
+      <a class="menu-get" href="download.html">Download</a>
       <a href="token.html">$KABTO</a>
     </nav>
     <div class="social" data-social></div>
-    <a class="btn btn-s" href="app/">Open the app</a>
+    <a class="btn btn-s btn-line top-open" href="app/">Open the app</a>
+    <a class="btn btn-s top-get" href="download.html">Download</a>
     <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
   </div>
 </header>
@@ -66,7 +67,7 @@
     <img src="assets/token.webp" alt="" width="1800" height="600">
     <div class="token-lead">
       <h1 id="token-title">$KABTO</h1>
-      <p class="lead">Kabto is free, and it stays free. $KABTO pays for building it: a part of every trade goes to servers, tools and tests, and a part buys the token back and burns it.</p>
+      <p class="lead">Kabto is free, and it stays free. $KABTO pays for building it: a part of every trade goes to servers, tools and tests, and a part of the tokens is burned.</p>
       <div class="token-box" data-when="soon">
         <p class="label">Contract address</p>
         <p><strong>Not launched yet.</strong> There is no address and no sale. If someone sends you one, it is not ours. The real one will be here and on our X account, on the same day.</p>
@@ -75,7 +76,7 @@
         <p class="label">Contract address, on X Layer</p>
         <p class="token-ca"><code data-fill="address"></code><button class="btn btn-s btn-line" type="button" data-copy>Copy</button></p>
         <p class="small">Compare it with the pinned post on our X account, letter by letter. We never send an address in a private message.</p>
-        <p class="token-go"><a class="btn" data-fill="page" target="_blank" rel="noopener noreferrer">See it on Xeno</a><a class="btn btn-line" data-fill="check">Check it in Kabto</a><a class="btn btn-line" data-fill="explorer" target="_blank" rel="noopener noreferrer">Explorer</a></p>
+        <p class="token-go"><a class="btn" data-fill="page" target="_blank" rel="noopener noreferrer">See it on Flap</a><a class="btn btn-line" data-fill="check">Check it in Kabto</a><a class="btn btn-line" data-fill="explorer" target="_blank" rel="noopener noreferrer">Explorer</a></p>
       </div>
     </div>
   </section>
@@ -87,16 +88,16 @@
 
   <section class="sec token-flow" aria-labelledby="fees" data-trade>
     <div class="sec-head"><h2 id="fees">Follow one trade</h2>
-      <div class="token-size"><label for="trade">Somebody trades <strong data-part="trade">$1,000</strong></label><input id="trade" type="range" min="0" max="8" step="1" value="3"><p class="small">The fee is <span data-part="fee">$30</span>. Xeno, the launchpad, keeps <span data-part="xeno">$10</span>. Our part is <span data-part="ours">$20</span>.</p></div>
+      <div class="token-size"><label for="trade">Somebody trades <strong data-part="trade">$1,000</strong></label><input id="trade" type="range" min="0" max="8" step="1" value="3"><p class="small">The fee is <span data-part="fee">$20</span>. Flap, the launchpad, takes up to <span data-part="pad">$3</span> of it. Our part is <span data-part="ours">$17</span>.</p></div>
     </div>
     <canvas aria-hidden="true"></canvas>
     <div class="token-bar" aria-hidden="true"><i></i><i></i><i></i></div>
     <dl class="token-parts">
-      <div><dt>50%</dt><dd><strong>Builds Kabto, <span data-part="infra">$10</span></strong>Servers, models, security reviews and tests on real devices.</dd></div>
-      <div><dt>25%</dt><dd><strong>Buys back and burns, <span data-part="burn">$5</span></strong>A contract of Xeno buys $KABTO and sends it to an address that nobody controls.</dd></div>
-      <div><dt>25%</dt><dd><strong>Pays the team, <span data-part="team">$5</span></strong>The people who build Kabto.</dd></div>
+      <div><dt>50%</dt><dd><strong>Builds Kabto, <span data-part="infra">$8.50</span></strong>Servers, models, security reviews and tests on real devices.</dd></div>
+      <div><dt>25%</dt><dd><strong>Is burned, <span data-part="burn">$4.25</span></strong>Set in the token at the launch: this part becomes $KABTO that nobody can use again.</dd></div>
+      <div><dt>25%</dt><dd><strong>Pays the team, <span data-part="team">$4.25</span></strong>The people who build Kabto.</dd></div>
     </dl>
-    <p class="small">No trades means no fees, no burn and no funding.</p>
+    <p class="small">The token sends the first and the third part to one public wallet, and we divide them by hand. Until the token moves to an exchange, Flap adds its own 1% to each trade. No trades means no fees, no burn and no funding.</p>
   </section>
 
   <section class="sec" aria-labelledby="loop">
@@ -110,17 +111,17 @@
   </section>
 
   <section class="sec" aria-labelledby="facts">
-    <div class="sec-head"><h2 id="facts">The facts</h2><p data-when="soon">This is the plan. On the day of the launch, this table says what is written on the chain.</p><p data-when="live" hidden>Written on X Layer at the launch. Nobody can change it, us included.</p></div>
+    <div class="sec-head"><h2 id="facts">The facts</h2><p data-when="soon">This is the plan. On the day of the launch, this table says what is written on the chain.</p><p data-when="live" hidden>As it was set at the launch, on X Layer.</p></div>
     <div class="prose token-facts"><div class="table" tabindex="0"><table>
       <thead><tr><th scope="col">What</th><th scope="col">Answer</th></tr></thead>
       <tbody>
-        <tr><td>Chain and launchpad</td><td>X Layer, on <a href="https://xeno.cash/docs" target="_blank" rel="noopener noreferrer">Xeno</a>. We are not partners.</td></tr>
-        <tr><td>Supply</td><td>1,000,000,000. The contract has no function to make more.</td></tr>
+        <tr><td>Chain and launchpad</td><td>X Layer, on <a href="https://docs.flap.sh/en/flap" target="_blank" rel="noopener noreferrer">Flap</a>. We are not partners.</td></tr>
+        <tr><td>Supply</td><td>1,000,000,000.</td></tr>
         <tr><td>Set aside for the team</td><td>None. <span data-when="soon">If we buy some at the launch, the amount will be here.</span><span data-when="live" hidden data-fill="bought"></span></td></tr>
-        <tr><td>Liquidity</td><td>Sold on a price curve first. When enough is raised, the rest is locked in a pool for good.</td></tr>
-        <tr><td>Fee</td><td>3% on every buy and sale, fixed. 2% for Kabto, 1% for Xeno.</td></tr>
+        <tr><td>Liquidity</td><td>Sold on a price curve first. When enough is raised, Flap moves it to a pool on an exchange.</td></tr>
+        <tr><td>Fee</td><td>2% on every buy and sale. Flap takes up to 0.3% of the trade out of it. Before the move to an exchange, Flap adds 1%.</td></tr>
         <tr><td>Our wallets</td><td><span data-when="soon">Listed here on the day of the launch.</span><span data-when="live" hidden data-fill="wallets"></span></td></tr>
-        <tr><td>Review</td><td>No outside firm has audited the contracts of Xeno, by its own words.</td></tr>
+        <tr><td>Review</td><td>CertiK, an outside firm, reviewed contracts of Flap in 2025. We did not check that they are the ones in use today.</td></tr>
       </tbody></table></div></div>
   </section>
 
@@ -128,7 +129,7 @@
     <div class="sec-head"><h2 id="not">What $KABTO does not give you</h2><p>Read this before you buy any token, ours included.</p></div>
     <ul class="token-not">
       <li><strong>No share of the project.</strong> It gives no part of the fees, no vote and no claim on us.</li>
-      <li><strong>No promise about the price.</strong> New tokens usually lose most of their value. Buying back does not protect it.</li>
+      <li><strong>No promise about the price.</strong> New tokens usually lose most of their value. Burning does not protect it.</li>
       <li><strong>No locked feature.</strong> Everything in Kabto works without it.</li>
       <li><strong>No advice.</strong> Never use money that you need. The rules and taxes of your country apply.</li>
     </ul>
@@ -157,7 +158,7 @@
         <a href="./#extensions">Extensions</a>
         <a href="./#make">Games and 3D</a>
         <a href="./#index">Index</a>
-        <a href="./#install">Install</a>
+        <a href="download.html">Download</a>
       </nav>
       <nav aria-labelledby="foot-2">
         <h2 class="label" id="foot-2">Docs</h2>

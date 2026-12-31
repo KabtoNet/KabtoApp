@@ -19,7 +19,7 @@ No owner, no upgrade, no fee, no way to send it money.
 
 ## Is it on the chain?
 
-Open [the page that asks X Layer](https://www.kabto.cloud/app/xlayer.html). It checks both signature checks with fresh keys, compares the code at the address with this source, and offers to put the contract there when it is missing. `?chain=1952` asks the testnet.
+Open [the page that asks X Layer](https://www.kabto.cloud/app/xlayer). It checks both signature checks with fresh keys, compares the code at the address with this source, and offers to put the contract there when it is missing. `?chain=1952` asks the testnet.
 
 ## Build and test
 

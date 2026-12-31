@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tables. Kabto docs</title>
+<meta name="description" content="Attach a CSV, TSV or Excel file (.xlsx) and ask about its numbers. A language model guesses sums. Kabto works them out on the cells of the file, on your...">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#110f0e">
+<link rel="canonical" href="{{domain}}/docs/tables.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kabto">
+<meta property="og:url" content="{{domain}}/docs/tables.html">
+<meta property="og:title" content="Tables">
+<meta property="og:description" content="Attach a CSV, TSV or Excel file (.xlsx) and ask about its numbers. A language model guesses sums. Kabto works them out on the cells of the file, on your...">
+<meta property="og:image" content="{{domain}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open models. Your skills. One app. A samurai helmet, half metal, half letters.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tables">
+<meta name="twitter:description" content="Attach a CSV, TSV or Excel file (.xlsx) and ask about its numbers. A language model guesses sums. Kabto works them out on the cells of the file, on your...">
+<meta name="twitter:image" content="{{domain}}/assets/og.png">
+<link rel="icon" href="../assets/favicon.png" sizes="48x48" type="image/png">
+<link rel="preload" href="../app/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app/tokens.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../site.js"></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="frame top-row">
+    <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+    <nav class="menu" id="menu" popover aria-label="Main">
+      <a href="../index.html#chat">Chat</a>
+      <a href="../index.html#library">Library</a>
+      <a href="../index.html#models">Models</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#extensions">Extensions</a>
+      <a href="../index.html#index">Index</a>
+      <details class="drop">
+        <summary>Docs <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m6.5 8.5 3.5 3.5 3.5-3.5"/></svg></summary>
+        <div class="drop-box">
+          <a href="../docs/"><strong>Start</strong><span>Your first answer, and all pages</span></a>
+          <a href="../docs/chat.html"><strong>Chat</strong><span>Versions, long chats, your old chats</span></a>
+          <a href="../docs/agent.html"><strong>Agent</strong><span>A task in several steps</span></a>
+          <a href="../docs/library.html"><strong>Library</strong><span>Ask your own documents</span></a>
+          <a href="../docs/models.html"><strong>Models</strong><span>Where the AI runs, and where messages go</span></a>
+          <a href="../docs/check.html"><strong>Check an answer</strong><span>Because an AI can be wrong</span></a>
+          <a href="../docs/faq.html"><strong>FAQ</strong><span>Short answers</span></a>
+          <a href="../docs/roadmap.html"><strong>Roadmap</strong><span>What works and what does not exist</span></a>
+        </div>
+      </details>
+      <a class="menu-get" href="../download.html">Download</a>
+      <a href="../token.html">$KABTO</a>
+    </nav>
+    <div class="social" data-social></div>
+    <a class="btn btn-s btn-line top-open" href="../app/">Open the app</a>
+    <a class="btn btn-s top-get" href="../download.html">Download</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="frame doc">
+  <nav class="doc-nav" aria-label="All pages of the docs">
+    <a href="index.html">Start</a>
+    <a href="chat.html">Chat</a>
+    <a href="agent.html">Agent</a>
+    <a href="models.html">Models</a>
+    <a href="skills.html">Skills</a>
+    <a href="extensions.html">Extensions</a>
+    <a href="web.html">Web</a>
+    <a href="seal.html">Seal: who made it, and since when</a>
+    <a href="launch.html">Launch a token</a>
+    <a href="works-with.html">Works with</a>
+    <a href="command.html">The kabto command</a>
+    <a href="files.html">Files</a>
+    <a href="tables.html" aria-current="page">Tables</a>
+    <a href="library.html">Library</a>
+    <a href="games.html">Games</a>
+    <a href="3d.html">3D</a>
+    <a href="teach.html">Teach</a>
+    <a href="the-index.html">The index</a>
+    <a href="check.html">Check this answer</a>
+    <a href="download.html">Install</a>
+    <a href="faq.html">FAQ</a>
+    <a href="roadmap.html">Roadmap</a>
+    <a href="token.html">$KABTO</a>
+  </nav>
+  <article class="prose">
+    <h1>Tables</h1>
+<p>Attach a CSV, TSV or Excel file (<code>.xlsx</code>) and ask about its numbers. A language model guesses sums. Kabto works them out on the cells of the file, on your device, and shows which rows it used.</p>
+<h2 id="ask-a-plain-question">Ask a plain question</h2>
+<p>These work with any model, also the smallest one:</p>
+<ul>
+<li>"Total sales by month"</li>
+<li>"What is the average price?"</li>
+<li>"How many orders from Spain"</li>
+<li>"Top 5 products by revenue"</li>
+<li>"Quel est le total des ventes par mois ?"</li>
+</ul>
+<p>Above the answer you see a card with the result. Open <strong>Rows used</strong> to see the numbers of the rows, as in a spreadsheet, and the first 20 of them. The model gets the same result and is told to repeat it. If the answer and the card say something different, the card is what the cells say.</p>
+<p>Kabto does this only when it understands every word of the question, in English or French, and only one table and one column fit. In all other cases there is no card, and the model answers alone, as with any other file. Then check its numbers.</p>
+<h2 id="with-a-model-that-uses-tools">With a model that uses tools</h2>
+<p>Such a model can ask the <strong>Table calculator</strong> itself, for more than the plain questions: sum, average, median, smallest, largest, count, different values, filters, groups, sorting and the first ones. Open the call to read what it asked and what came back. You can turn the tool off under Extensions. Then the cards are off as well.</p>
+<h2 id="how-the-cells-are-read">How the cells are read</h2>
+<ul>
+<li><strong>Numbers.</strong> 1,234.50 and 1.234,50 and 1 234,50, (120) for minus 120, 12%, $1,200, 1200 EUR. Results are exact, not rounded on the way.</li>
+<li><strong>"1,234" alone</strong> can be one thousand or a little more than one. The rest of the column decides, then the other columns. If nothing decides, the tool chooses one and says so, and there is no card.</li>
+<li><strong>Currencies.</strong> Euros and dollars are never added together.</li>
+<li><strong>Totals.</strong> A last row called Total, Sum or Subtotal is left out, and the card says so.</li>
+<li><strong>Dates.</strong> 03/04/2026 is the 3rd of April or the 4th of March. The other dates of the column decide. If they do not, there is no card.</li>
+<li><strong>What cannot be read</strong> is left out, counted and named, never taken for zero.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>One table at a time. Tables are not joined, and there are no charts, percentages of a total or formulas.</li>
+<li>At most 100,000 rows, 200 columns and 5 million characters in one table. A larger one is refused, not cut.</li>
+<li>An Excel formula counts with the result that was saved in the file. Without one, the cell is left out.</li>
+<li>Hidden rows of an Excel sheet are counted.</li>
+<li>Only files attached to a chat or to a task of the Agent. Files of a project and of the library go to the model as text. So do OpenDocument tables, and files attached before this part existed: attach them again.</li>
+<li>A table can be read wrongly when it has several headers, merged cells or notes between the rows. Look at the rows used.</li>
+</ul>
+<h2 id="what-we-tested">What we tested</h2>
+<p>Small tables with known results, sums compared with a second way of adding, a table of 50,000 rows, and hostile cells, on every change. The models were stand-ins: how well a real model uses the tool, or repeats the number, is not tested yet.</p>
+    <nav class="doc-next" aria-label="Next page"><a href="library.html">Next: Library</a></nav>
+  </article>
+</main>
+<footer class="foot">
+  <div class="frame">
+    <div class="foot-grid">
+      <div class="foot-lead">
+        <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+        <p>A free chat app for open AI models, in your browser.</p>
+        <div class="social" data-social></div>
+      </div>
+      <nav aria-labelledby="foot-1">
+        <h2 class="label" id="foot-1">Product</h2>
+        <a href="../app/">App</a>
+        <a href="../index.html#chat">Chat</a>
+        <a href="../index.html#library">Library</a>
+        <a href="../index.html#models">Models</a>
+        <a href="../index.html#skills">Skills</a>
+        <a href="../index.html#extensions">Extensions</a>
+        <a href="../index.html#make">Games and 3D</a>
+        <a href="../index.html#index">Index</a>
+        <a href="../download.html">Download</a>
+      </nav>
+      <nav aria-labelledby="foot-2">
+        <h2 class="label" id="foot-2">Docs</h2>
+        <a href="../docs/">Start</a>
+        <a href="../docs/skills.html">Write a skill</a>
+        <a href="../docs/extensions.html">Add an extension</a>
+        <a href="../docs/faq.html">FAQ</a>
+        <a href="../docs/roadmap.html">Roadmap</a>
+      </nav>
+      <nav aria-labelledby="foot-3">
+        <h2 class="label" id="foot-3">Legal</h2>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../privacy.html#licenses">Licenses</a>
+        <a href="https://github.com/tonyzedginidze/awesome-opensource-ai" target="_blank" rel="noopener noreferrer">Index source</a>
+      </nav>
+    </div>
+    <div class="foot-text">
+      <p>Project names belong to their owners. Not affiliated with OKX or X Layer. Being listed is not an endorsement, in either direction. Index data: Awesome Open Source AI, public domain (CC0). Typeface: Geist, under the SIL Open Font License.</p>
+      <p>Answers come from an AI and can be wrong. Nothing here is financial advice.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

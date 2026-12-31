@@ -12,7 +12,7 @@
 // read again when they are old. No client capability is declared, so a server cannot ask for a model answer or a form.
 //
 // How to use it, in this order:
-//   startQuestion(chatId)              at every message of the user, before anything else
+//   startQuestion(chatId, {files})     at every message of the user, before anything else
 //   await prepare({signal})            connects what is turned on; returns [{id, name, kind, message}] for what failed
 //   toolsForModel()                    goes to converse()
 //   const d = describeCall(call)       if d.needsApproval, show d.host, d.tool and d.json (all of it), then
@@ -29,6 +29,7 @@
 
 import { DEVICE_TOOLS } from './device-tools.js';
 import { getSettings, newId } from './store.js';
+import { TABLES, giveTables } from './tables.js';
 import { WEB, allowSite, linksIn, newWebQuestion } from './web-tools.js';
 
 const MODERN = '2026-07-28';
@@ -142,6 +143,7 @@ const BUILT_IN = [
     }],
   },
   ...DEVICE_TOOLS,
+  { ...TABLES, tools: TABLES.tools.map((t) => ({ ...t, run: async (args) => { const r = await t.run(args); return { ...r, text: cut(outside(r.text)) }; } })) }, // names and cells come from a file
   WEB, // off until it is turned on
 ];
 
@@ -1065,7 +1067,7 @@ function table() {
   const { off, added } = readState();
   const map = new Map();
   for (const b of BUILT_IN) {
-    if (!off.includes(b.id)) for (const tool of b.tools) map.set(tool.name, { ext: b, tool, conn: null });
+    if (!off.includes(b.id) && !b.idle?.()) for (const tool of b.tools) map.set(tool.name, { ext: b, tool, conn: null });
   }
   for (const ext of added) {
     const conn = live.get(ext.id);
@@ -1118,10 +1120,11 @@ function forget(id) {
   for (const k of once.keys()) if (JSON.parse(k)[0].startsWith(own)) once.delete(k);
 }
 
-/** Call it at every message of the user. Another chat also ends every "Allow for this chat". */
-export function startQuestion(chatId = '', { mostCalls = MAX_CALLS } = {}) {
+/** Call it at every message of the user. Another chat also ends every "Allow for this chat". files: those whose tables the model may ask. */
+export function startQuestion(chatId = '', { mostCalls = MAX_CALLS, files = [] } = {}) {
   if (String(chatId) !== chat) allowed.clear();
   newWebQuestion(String(chatId) !== chat);
+  giveTables(files);
   chat = String(chatId);
   calls = 0;
   most = mostCalls;

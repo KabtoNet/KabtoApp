@@ -189,14 +189,15 @@ export const answerLanguage = () => (/^[A-Z][A-Za-z ()]{2,40}$/.test(local.get('
 /* ---------- a small menu above a button ---------- */
 
 // groups: [{title, items: [{name, line, on, state, act}], note}]. `on` is true or false for a choice, a `box` item is a switch.
+// closed() comes after the menu is gone, and after act() when something was chosen.
 let openMenuBox = null;
-export function openMenu(anchor, label, groups) {
+export function openMenu(anchor, label, groups, closed = null) {
   if (openMenuBox) { const same = openMenuBox.anchor === anchor; openMenuBox.close(); if (same) return; }
   const box = el('div', { className: 'menu-box' });
   box.setAttribute('role', 'group');
   box.setAttribute('aria-label', label);
   for (const g of groups) {
-    box.append(el('p', { className: 'menu-title', textContent: g.title }));
+    if (g.title) box.append(el('p', { className: 'menu-title', textContent: g.title }));
     for (const it of g.items) {
       const kids = [el('span', { className: 'menu-name', textContent: it.name }), it.state && el('span', { className: 'menu-state', textContent: it.state }), it.line && el('span', { className: 'menu-line', textContent: it.line })];
       if (it.box) {
@@ -236,6 +237,7 @@ export function openMenu(anchor, label, groups) {
     room.disconnect();
     removeEventListener('resize', place);
     openMenuBox = null;
+    if (closed) setTimeout(closed);
   }
   document.body.append(box);
   place();

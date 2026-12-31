@@ -65,6 +65,7 @@ document.querySelector('[data-copy]')?.addEventListener('click', async (event) =
   try { await navigator.clipboard.writeText(document.querySelector('[data-fill="address"]').textContent); from.textContent = 'Copied'; } catch { from.textContent = 'Select it and copy'; }
   setTimeout(() => { from.textContent = 'Copy'; }, 1800);
 });
+if ($('get-title')) drawInstall(); // the download page. The home page calls it below
 const contact = document.querySelector('[data-contact]');
 if (contact && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.CONTACT || '')) {
   contact.querySelector('p').append(el('a', { href: `mailto:${settings.CONTACT}` }, settings.CONTACT));
@@ -226,12 +227,14 @@ function drawApproval() {
 // The page says that there are no files, which is true until GitHub names some. Then those sentences go and the files come.
 async function drawInstall() {
   const release = await latest(), mine = mySystem();
+  if ($('get-title')) for (const item of $('systems').children) item.classList.toggle('is-yours', item.dataset.system === mine);
   if (!release) return;
   for (const node of document.querySelectorAll('[data-until]')) if (node.dataset.until === 'files' || release.command) node.hidden = true;
   delete $('systems').dataset.few;
   for (const item of $('systems').querySelectorAll('[data-system]')) {
     const system = item.dataset.system, files = release.files[system] ?? [], yours = system === mine;
     item.hidden = false;
+    item.classList.toggle('is-yours', yours);
     if (yours) item.querySelector('h3').append(el('span', { className: 'label' }, 'Your system'));
     item.querySelector('p').textContent = files.length ? settings.NEEDS[system] : 'No file for this system yet. Use the app in the browser.';
     item.append(el('div', { className: 'files' }, ...files.map((f, i) => el('a', { href: f.url, className: yours && !i ? 'btn' : 'btn btn-line', 'aria-label': `Download for ${NAMES[system]}: ${f.name}, ${f.mb} MB` }, f.name))));
@@ -242,9 +245,10 @@ async function drawInstall() {
   $('terminal').hidden = !release.command;
   $('unsigned').hidden = false;
   $('unsigned').append(' ', outside(`${settings.GITHUB}/releases`, {}, 'All files and their SHA-256 sums'));
+  if ($('get-github')) { $('get-github').href = `${settings.GITHUB}/releases/latest`; $('get-github').textContent = 'Release on GitHub'; }
   const best = release.files[mine]?.[0]; // the right file, one click from the top
-  if (best) {
-    $('get-line').replaceChildren(el('a', { href: best.url }, `Download for ${NAMES[mine]}`), `, ${release.version}, ${best.mb} MB. Not signed yet: `, el('a', { href: '#install' }, 'read this first'), '.');
+  if (best && $('get-line')) {
+    $('get-line').replaceChildren(el('a', { href: best.url }, `Download for ${NAMES[mine]}`), `, ${release.version}, ${best.mb} MB. Not signed yet: `, el('a', { href: 'docs/download.html' }, 'read this first'), '.');
     $('get-line').hidden = false;
   }
 }

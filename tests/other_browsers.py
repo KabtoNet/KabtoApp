@@ -9,6 +9,7 @@ exec(src) # the same server, with the headers of the real site, and the same pre
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support.ui import Select
 if which == 'firefox':
     o = webdriver.FirefoxOptions(); o.set_preference('webgl.force-enabled', True)
     if browser: o.binary_location = browser
@@ -31,7 +32,7 @@ def run(code, *a):
     r = js(code, *a)
     if 'e' in r: raise AssertionError(r['e'][:600])
     return r.get('v')
-def home(): d.get(URL); wait('#input'); print('      shared memory:', run('return crossOriginIsolated'), ' graphics chip for models:', run('return !!navigator.gpu'))
+def home(): d.get(URL); wait('#input'); d.execute_script("localStorage.setItem('kabto.more','open')"); d.refresh(); wait('#input'); print('      shared memory:', run('return crossOriginIsolated'), ' graphics chip for models:', run('return !!navigator.gpu'))
 def press(text, t=20, within=''):
     end = time.time() + t
     while time.time() < end:
@@ -40,7 +41,7 @@ def press(text, t=20, within=''):
         time.sleep(.2)
     raise AssertionError('no button ' + text)
 def chat():
-    mode['v'] = 'text'; find('#connection').click(); press('Other service'); wait('#custom-url').send_keys(f'http://localhost:{A}/v1'); find('#custom-use').click(); time.sleep(2)
+    mode['v'] = 'text'; find('#connection').click(); press('All models'); find('#model-custom > summary').click(); wait('#custom-url').send_keys(f'http://localhost:{A}/v1'); find('#custom-use').click(); time.sleep(2)
     d.execute_script("document.querySelector('[data-go=chat]').click()"); wait('#connection', 10, 'test-model')
     find('#input').send_keys('Hello', Keys.ENTER); wait('.msg.assistant .msg-actions', 15, 'Copy'); wait('.msg.assistant .msg-body', 5, 'Hello')
     d.refresh(); wait('.msg.assistant .msg-body', 10, 'Hello')
@@ -55,10 +56,9 @@ def games():
     find('.play-go').click(); time.sleep(4); assert find('.play').get_attribute('data-mode') == 'play', find('.play-panel').text
     run("const c=document.querySelector('.play-canvas');await new Promise(r=>requestAnimationFrame(r));const i=await createImageBitmap(c);if(i.width<50)throw new Error('no picture')")
 def teach():
-    d.execute_script("document.querySelector('[data-go=teach]').click()"); press('Try it with small stories'); press('Start learning'); end = time.time() + 120
-    while time.time() < end and not re.search(r'Step (1\d|[2-9]\d)', find('.teach-line').text): time.sleep(.3)
-    assert re.search(r'Step (1\d|[2-9]\d)', find('.teach-line').text), find('.teach-line').text
-    press('Stop here'); press('Go on', 40); time.sleep(4); assert len(find('.teach-out').text) > 8, 'it wrote nothing'
+    d.execute_script("document.querySelector('[data-go=teach]').click()"); press('Try it with small stories'); press('Start learning'); wait('.teach-line', 60, 'It is learning')
+    wait('.teach-pair pre', 120); time.sleep(8); press('Stop here'); wait('.teach-line', 40, 'Stopped'); press('Go on', 40); wait('.teach-line', 30, 'It is learning'); time.sleep(4); press('Stop here'); wait('.teach-line', 40, 'Stopped')
+    assert len(find('.teach-pair').text) > 20, 'it wrote nothing'
 PUT = "const [q, list] = arguments, t = new DataTransfer(); for (const [n, b] of list) t.items.add(new File([b], n)); const i = document.querySelector(q); i.files = t.files; i.dispatchEvent(new Event('change'))"
 def seal():
     # The seal is caught on its way to the disk: a browser under test saves nothing.
@@ -80,11 +80,43 @@ def versions():
     press('Try again'); end = time.time() + 15
     while time.time() < end and '2 of 2' not in find('#thread').get_property('textContent'): time.sleep(.2)
     assert '2 of 2' in find('#thread').get_property('textContent'), find('#thread').get_property('textContent')[-300:]
+def narrow(): assert run('return document.documentElement.scrollWidth <= innerWidth'), 'the page is wider than the window'
+def fill(q, text): e = wait(q); e.send_keys(Keys.CONTROL, "a"); e.send_keys(text, Keys.TAB); time.sleep(.3) # not clear(): it fires a change, and the form is drawn again
+def launch():
+    d.get(URL + '#v=launch'); d.refresh(); wait('.launch-msg:last-child', 20, 'What is its name')
+    def say_(text, then): find('#launch-input').send_keys(text, Keys.ENTER); wait('.launch-msg:last-child', 10, then)
+    say_('Blue Shale', 'ticker'); say_('$shale', 'What is it about'); say_('A small stone from the hills.', 'Choose its picture')
+    assert find('#launch-name').get_property('value') == 'Blue Shale' and find('#launch-ticker').get_property('value') == 'SHALE'
+    # The app makes its file input only when asked: it is put on the page so that the driver can give it the file.
+    d.execute_script("const c = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function () { if (this.type !== 'file') return c.call(this); this.id = 'pick'; this.style.cssText = 'position:fixed;top:0;left:0'; document.body.append(this); }")
+    press('Choose a picture', within="//*[@class='launch-chips']"); wait('#pick').send_keys(str(ROOT / 'app/icons/icon-512.png')); wait('.launch-msg:last-child', 15, 'Where do you want'); d.execute_script("document.getElementById('pick').remove()")
+    press('Xeno, on X Layer'); wait('.launch-msg:last-child', 10, 'website'); press('Skip'); wait('.launch-msg:last-child', 10, 'X account'); say_('@blueshale', 'Telegram'); press('Skip'); wait('.launch-msg:last-child', 10, 'on every trade')
+    press('3%'); wait('.launch-msg:last-child', 10, 'inside the launch'); press('1%', within="//*[@class='launch-chips']"); wait('.launch-msg:last-child', 10, 'Who gets'); press('I keep all of it'); wait('.launch-msg:last-child', 10, 'Everything is there')
+    fill('#launch-about', 'A small stone from the green hills.'); fill('#launch-buyback', '25'); wait('#launch-mine', 5, '75%'); narrow(); d.save_screenshot(str(shots / f'{which}_launch_form.png'))
+    press('Check and launch', within="//*[@id='launch-side']"); wait('#launch-side h2', 10, 'Ready to launch'); assert find('#launch-go').get_attribute('href') == 'https://xeno.cash/launch'; narrow()
+    d.save_screenshot(str(shots / f'{which}_launch_hand.png'))
+    fill('#launch-address', '0x' + 'cd' * 20); press('Show my token'); wait('#launch-side code', 10, '0x' + 'cd' * 20); d.refresh(); wait('#launch-side code', 15, 'cdcd'); narrow()
+    end = time.time() + 10
+    while not run("return document.querySelector('#launch-side img.launch-face')?.naturalWidth"): assert time.time() < end, 'the picture was not kept'; time.sleep(.2)
+    time.sleep(.5)
+def language():
+    d.get(URL); wait('#speaks')
+    for code, word in (('de', ''), ('ru', ''), ('pt', ''), ('es', ''), ('ja', ''), ('zh', ''), ('fr', 'Lancer'), ('en', 'Launch')):
+        Select(find('#speaks')).select_by_value(code); wait(f'html[lang^={code}] [data-go=launch]', 20, word); wait('#speaks'); assert find('#speaks').get_property('value') == code; narrow()
+        assert run("const a = document.querySelector('#new-chat span').getBoundingClientRect(), b = document.querySelector('#private').getBoundingClientRect(); return a.right <= b.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1"), code + ': New chat and Temporary overlap'
+        d.save_screenshot(str(shots / f'{which}_language_{code}.png'))
+def projects():
+    mode['v'] = 'text'; d.get(URL + '#v=chat'); wait('#input'); find('[data-go=projects]').click(); press('New project'); wait('dialog input').send_keys('My bakery', Keys.ENTER); wait('#view-projects h1', 10, 'My bakery')
+    fill('#project-instructions-text', 'Prices are in euros.'); wait('#view-projects', 10, 'Saved')
+    run(PUT, '#view-projects input[type=file]', [['prices.txt', 'A sourdough loaf costs 6 euros. The croissant costs 2 euros.']]); wait('#project-files li', 10, 'prices.txt'); narrow()
+    press('New chat here'); wait('#project-chip', 10, 'My bakery'); find('#input').send_keys('What does a croissant cost?', Keys.ENTER); wait('.msg.assistant .msg-actions', 15, 'Copy')
+    sent = json.dumps([x for x in seen if x[0] == 'POST'][-1][3]['messages']); assert 'Prices are in euros' in sent and 'costs 2 euros' in sent, sent[:600]
+    d.refresh(); wait('#in-project', 15, 'My bakery'); find('#in-project').click(); wait('#project-instructions-text'); assert find('#project-instructions-text').get_property('value') == 'Prices are in euros.'
 import io, zipfile
 def docx(): z = io.BytesIO(); f = zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED); f.writestr('word/document.xml', '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>The rent is 820 euros.</w:t></w:r></w:p></w:body></w:document>'); f.close(); return z.getvalue()
 PDF = b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 200]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj 4 0 obj<</Length 60>>stream\nBT /F1 18 Tf 20 100 Td (The deposit is 1450 euros) Tj ET\nendstream endobj 5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>"
 FILES = [['a.pdf', base64.b64encode(PDF).decode()], ['b.docx', base64.b64encode(docx()).decode()]]
-for f in (home, chat, files, library, versions, scene, games, teach, seal):
+for f in (home, launch, language, chat, projects, files, library, versions, scene, games, teach, seal):
     try: f(); print('ok   ', f.__name__, flush=True)
     except Exception as e: bad += 1; print('FAIL ', f.__name__, str(e)[:700], flush=True)
     d.save_screenshot(str(shots / f'{which}_{f.__name__}.png'))

@@ -96,6 +96,16 @@ export function ready() {
   return true;
 }
 
+// A model of the list of all models, with the account that is connected in this tab.
+const OPENROUTER = { provider: 'openrouter', baseUrl: entry('openrouter').base };
+export const isOnlineReady = () => !!store.getKey(OPENROUTER);
+export function useOnline(model) {
+  store.saveSettings({ ...OPENROUTER, model, keyed: true });
+  setConnection('ok');
+  drawInUse();
+  app.modelChanged();
+}
+
 /* ---------- a model in this browser: choose, download, start ---------- */
 
 let getting = null; // {id, ctl, then, phase, loaded, total, text, short, marks} while a model is on its way
@@ -647,6 +657,8 @@ function providerRow(p) {
     },
     pick(id) { wantedMaker = id; if ([...maker.options].some((o) => o.value === id)) { maker.value = id; show(typed.value); } },
     focus() { (connection === 'key' ? key : go).focus(); },
+    want(id) { fill([]); typed.value = id; }, // the test keeps it when the service still has it
+    askKey() { key.focus(); },
   };
   // A working setup shows its models at once, so another one can be chosen.
   node.ontoggle = async () => {
@@ -683,6 +695,29 @@ function makerRow(m) {
       lines.length > 0 && el('ul', { className: 'pulls' }, ...lines),
       (m.sees || m.online) && el('p', { className: 'where', textContent: [m.sees && M.sees, m.online && M.atService(m.online)].filter(Boolean).join(' ') }),
       find));
+}
+
+/* ---------- all models: the shell. The list itself comes when it is asked for ---------- */
+
+function findPart() {
+  const C = W.catalogue;
+  const h = el('h2', { id: 'models-find', textContent: C.title });
+  const box = el('div', { id: 'catalogue', hidden: true });
+  const open = (b, what) => async () => {
+    b.disabled = true;
+    try { (await import('./catalogue-view.js'))[what](box, all); } catch (e) { console.error(e); toast(W.app.partFailed, true); }
+    b.disabled = false;
+  };
+  const pick = button(C.pick, null, 'btn btn-main'), all = button(C.all, null, 'btn');
+  pick.id = 'pick-model';
+  all.id = 'all-models';
+  pick.onclick = open(pick, 'pickForMe');
+  all.onclick = open(all, 'toggleList');
+  all.setAttribute('aria-expanded', 'false');
+  all.setAttribute('aria-controls', box.id);
+  const s = el('section', { className: 'part' }, h, el('p', { className: 'part-line', textContent: C.line }), el('div', { className: 'get-row' }, pick, all), el('p', { className: 'help', textContent: C.asks }), box);
+  s.setAttribute('aria-labelledby', h.id);
+  return s;
 }
 
 /* ---------- the view ---------- */
@@ -748,6 +783,7 @@ export function drawModels() {
     };
     page.replaceChildren(el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: M.title }), el('p', { className: 'page-line', textContent: M.line }),
       el('section', { className: 'part', id: 'models-ready', hidden: true }),
+      findPart(),
       section('browser', el('div', { id: 'models-panel' })),
       section('computer', ...GROUPS.computer.map((p) => forms.get(p).node), moreRow('computer')),
       section('online', ...GROUPS.online.map((p) => forms.get(p).node), moreRow('online')),
@@ -775,7 +811,6 @@ export async function chooseModel(anchor, then = null) {
   const G = W.models.groups;
   const set = store.connections();
   const ready = set.map((c) => ({ name: nameOf(c), line: c.model, on: isUsed(c), state: noKey(c) ? W.models.needsKey : isUsed(c) ? W.models.inUse : '', act() { if (then && isUsed(c) && !noKey(c)) then(); else if (isUsed(c)) openModels(c.provider, c); else if (useConnection(c)) { if (then) then(); else $('input').focus(); } } }));
-  const rows = (ids) => ids.filter((p) => p === 'custom' || !set.some((c) => c.provider === p)).map((p) => ({ name: wordsFor({ provider: p }).name, line: wordsFor({ provider: p }).line, on: false, state: '', act: () => openModels(p) }));
   openMenu(anchor, W.connection.choose, [
     ...(then ? [{ title: W.thread.otherModel, items: [], note: W.thread.otherNote }] : []),
     ...(ready.length ? [{ title: W.models.ready.title, items: ready }] : []),
@@ -792,8 +827,8 @@ export async function chooseModel(anchor, then = null) {
         } else wantModel(m.id);
       },
     })) },
-    { title: G.computer.title, items: rows(GROUPS.computer) },
-    { title: G.online.title, items: [...rows(GROUPS.online), { name: W.composer.allModels, act: () => openModels() }] },
+    // The other ways to connect have their place in Models: this list stays short.
+    { title: '', items: [{ name: W.composer.allModels, act: () => app.go('models') }] },
   ]);
 }
 
@@ -824,9 +859,23 @@ export function openModels(place = '', c = null) {
   form.focus();
 }
 
-// Back from openrouter.ai with a key.
-export async function showConnected() {
+// Back from openrouter.ai with a key, and with the model that was chosen before.
+export async function showConnected(model = '') {
   openModels();
-  await forms.get('openrouter').test(W.connect.openrouter.connected);
+  const form = forms.get('openrouter');
+  if (model) form.want(model);
+  await form.test(W.connect.openrouter.connected);
+  if (model && connection === 'ok') {
+    if (store.getSettings().model === model) { app.go('chat'); toast(W.catalogue.ready(model)); return; }
+    toast(W.catalogue.gone(model), true);
+  }
   $('openrouter-list').focus();
+}
+
+// Where one click cannot connect: the form for a key, with the model filled in.
+export function pasteKeyFor(model) {
+  openModels('openrouter');
+  const form = forms.get('openrouter');
+  form.want(model);
+  form.askKey();
 }

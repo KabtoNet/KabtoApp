@@ -22,6 +22,7 @@ import { LlmError, fitMessages, readCalls } from './llm.js';
 import { cutAt, languageFor, loopAt } from './answers.js';
 import { defuse } from './extensions.js';
 import { cleanPages } from './store.js';
+import { cleanTables } from './tables.js';
 
 export const LIMITS = { steps: 10, calls: 20, minutes: 15 };
 export const MOST = { steps: 60, calls: 300, minutes: 480 }; // as far as a person can raise them
@@ -528,7 +529,7 @@ export function cleanJob(v, { elsewhere = false } = {}) {
     limits: Object.fromEntries(Object.keys(LIMITS).map((k) => [k, Math.min(MOST[k], num(limits[k]) || LIMITS[k])])), used: { steps: num(used.steps), calls: num(used.calls), ms: num(used.ms), tokens: num(used.tokens) },
     ...(/^[\w-]{1,128}$/.test(v.project) ? { project: v.project } : {}),
     library: isObject(v.library) && str(v.library.id, 128) ? { id: str(v.library.id, 128), name: str(v.library.name, 80) } : null,
-    files: list(v.files, 5).filter((f) => isObject(f) && Array.isArray(f.parts)).map((f) => ({ name: str(f.name, 120) || 'file', parts: list(f.parts, 2000).filter((p) => typeof p?.text === 'string').map((p) => ({ at: str(p.at, 80), text: p.text.slice(0, 2_000_000) })) })),
+    files: list(v.files, 5).filter((f) => isObject(f) && Array.isArray(f.parts)).map((f) => ({ name: str(f.name, 120) || 'file', parts: list(f.parts, 2000).filter((p) => typeof p?.text === 'string').map((p) => ({ at: str(p.at, 80), text: p.text.slice(0, 2_000_000) })), ...(Array.isArray(f.tables) ? { tables: cleanTables(f.tables) } : {}) })),
     denied: strings(v.denied, 100, 40_000), changes: num(v.changes), shortened: num(v.shortened), private: v.private === true, model: str(v.model, 300), createdAt: num(v.createdAt), updatedAt: num(v.updatedAt),
     ...(isObject(v.why) && typeof v.why.kind === 'string' ? { why: { kind: str(v.why.kind, 20), ...(v.why.tool ? { tool: str(v.why.tool, 100), data: str(v.why.data, 2000) } : {}), ...(isObject(v.why.error) ? { error: v.why.error } : {}) } } : {}),
     ...(isObject(v.result) ? { result: { text: str(v.result.text, 60_000), missing: str(v.result.missing, 20_000), ...(v.result.cut === true ? { cut: true } : {}) } } : {}),

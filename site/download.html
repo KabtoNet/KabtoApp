@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Download Kabto</title>
+<meta name="description" content="Kabto for Windows, macOS and Linux, or in the browser with nothing to install. Free and open source.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#110f0e">
+<link rel="canonical" href="{{domain}}/download.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kabto">
+<meta property="og:url" content="{{domain}}/download.html">
+<meta property="og:title" content="Download Kabto">
+<meta property="og:description" content="Kabto for Windows, macOS and Linux, or in the browser with nothing to install. Free and open source.">
+<meta property="og:image" content="{{domain}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open models. Your skills. One app. A samurai helmet, half metal, half letters.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Download Kabto">
+<meta name="twitter:description" content="Kabto for Windows, macOS and Linux, or in the browser with nothing to install. Free and open source.">
+<meta name="twitter:image" content="{{domain}}/assets/og.png">
+<link rel="icon" href="assets/favicon.png" sizes="48x48" type="image/png">
+<link rel="preload" href="app/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app/tokens.css">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="site.js"></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="frame top-row">
+    <a class="brand" href="./" aria-label="Kabto, home"><img src="assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+    <nav class="menu" id="menu" popover aria-label="Main">
+      <a href="./#chat">Chat</a>
+      <a href="./#library">Library</a>
+      <a href="./#models">Models</a>
+      <a href="./#skills">Skills</a>
+      <a href="./#extensions">Extensions</a>
+      <a href="./#index">Index</a>
+      <details class="drop">
+        <summary>Docs <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m6.5 8.5 3.5 3.5 3.5-3.5"/></svg></summary>
+        <div class="drop-box">
+          <a href="docs/"><strong>Start</strong><span>Your first answer, and all pages</span></a>
+          <a href="docs/chat.html"><strong>Chat</strong><span>Versions, long chats, your old chats</span></a>
+          <a href="docs/agent.html"><strong>Agent</strong><span>A task in several steps</span></a>
+          <a href="docs/library.html"><strong>Library</strong><span>Ask your own documents</span></a>
+          <a href="docs/models.html"><strong>Models</strong><span>Where the AI runs, and where messages go</span></a>
+          <a href="docs/check.html"><strong>Check an answer</strong><span>Because an AI can be wrong</span></a>
+          <a href="docs/faq.html"><strong>FAQ</strong><span>Short answers</span></a>
+          <a href="docs/roadmap.html"><strong>Roadmap</strong><span>What works and what does not exist</span></a>
+        </div>
+      </details>
+      <a class="menu-get" href="download.html">Download</a>
+      <a href="token.html">$KABTO</a>
+    </nav>
+    <div class="social" data-social></div>
+    <a class="btn btn-s btn-line top-open" href="app/">Open the app</a>
+    <a class="btn btn-s top-get" href="download.html">Download</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
+  </div>
+</header>
+<main id="main" class="frame get">
+  <section class="get-top" aria-labelledby="get-title">
+    <h1 id="get-title">Download Kabto</h1>
+    <p class="lead">Free and open source. The same app in its own window, or in your browser with nothing to install.</p>
+    <p class="get-now"><a class="btn" href="app/">Open it in the browser</a><a class="btn btn-line" id="get-github" href="https://github.com/KabtoNet/KabtoApp" target="_blank" rel="noopener noreferrer">GitHub</a><span class="small" id="get-line" hidden></span></p>
+  </section>
+
+  <section class="sec get-systems" aria-label="Files for each system">
+    <ul class="systems" id="systems">
+      <li data-system="windows"><h3>Windows</h3><p>Windows 10 or 11, 64-bit. The file is being made. Until it is here, install Kabto from Chrome or Edge.</p></li>
+      <li data-system="mac"><h3>macOS</h3><p>Apple silicon and Intel. The file is being made. Until it is here, add Kabto to the Dock from Safari.</p></li>
+      <li data-system="linux"><h3>Linux</h3><p>Ubuntu 22.04 or later. The file is being made. Until it is here, install Kabto from Chrome.</p></li>
+    </ul>
+    <div class="terminal" id="terminal" hidden>
+      <div><h3>Rather stay in the terminal?</h3><p>One command, <code>kabto</code>, trains a small AI from your text and opens the app. It checks the file before it installs it and needs no administrator.</p></div>
+      <dl>
+        <dt>Linux and macOS</dt><dd><code id="line-sh"></code></dd>
+        <dt>Windows, PowerShell</dt><dd><code id="line-ps"></code></dd>
+      </dl>
+    </div>
+    <p class="small" id="unsigned" hidden>These files are not signed yet, so Windows and macOS will warn you, and they are right to. Download only from this page and compare the SHA-256 sum with the one on the release page. If that worries you, use the browser: it is the same app. Updates are by hand.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="browser-title">
+    <div class="sec-head"><h2 id="browser-title">From the browser, in a few seconds</h2><p>It gets its own window and its own icon, and it updates by itself.</p></div>
+    <ol class="token-loop">
+      <li><strong>Chrome or Edge.</strong> Open the app and choose Install in the address bar.</li>
+      <li><strong>Safari on a Mac.</strong> Open the app, then File and Add to Dock.</li>
+      <li><strong>iPhone and iPad.</strong> Open the app in Safari, then Share and Add to Home Screen.</li>
+      <li><strong>Android.</strong> Open the app in Chrome, then the menu and Install app.</li>
+    </ol>
+    <p class="small">What each system asks, step by step: <a href="docs/download.html">the install guide</a>. All the code: <a href="https://github.com/KabtoNet/KabtoApp" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+  </section>
+</main>
+<footer class="foot">
+  <div class="frame">
+    <div class="foot-grid">
+      <div class="foot-lead">
+        <a class="brand" href="./" aria-label="Kabto, home"><img src="assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+        <p>A free chat app for open AI models, in your browser.</p>
+        <div class="social" data-social></div>
+      </div>
+      <nav aria-labelledby="foot-1">
+        <h2 class="label" id="foot-1">Product</h2>
+        <a href="app/">App</a>
+        <a href="./#chat">Chat</a>
+        <a href="./#library">Library</a>
+        <a href="./#models">Models</a>
+        <a href="./#skills">Skills</a>
+        <a href="./#extensions">Extensions</a>
+        <a href="./#make">Games and 3D</a>
+        <a href="./#index">Index</a>
+        <a href="download.html">Download</a>
+      </nav>
+      <nav aria-labelledby="foot-2">
+        <h2 class="label" id="foot-2">Docs</h2>
+        <a href="docs/">Start</a>
+        <a href="docs/skills.html">Write a skill</a>
+        <a href="docs/extensions.html">Add an extension</a>
+        <a href="docs/faq.html">FAQ</a>
+        <a href="docs/roadmap.html">Roadmap</a>
+      </nav>
+      <nav aria-labelledby="foot-3">
+        <h2 class="label" id="foot-3">Legal</h2>
+        <a href="privacy.html">Privacy</a>
+        <a href="privacy.html#licenses">Licenses</a>
+        <a href="https://github.com/tonyzedginidze/awesome-opensource-ai" target="_blank" rel="noopener noreferrer">Index source</a>
+      </nav>
+    </div>
+    <div class="foot-text">
+      <p>Project names belong to their owners. Not affiliated with OKX or X Layer. Being listed is not an endorsement, in either direction. Index data: Awesome Open Source AI, public domain (CC0). Typeface: Geist, under the SIL Open Font License.</p>
+      <p>Answers come from an AI and can be wrong. Nothing here is financial advice.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

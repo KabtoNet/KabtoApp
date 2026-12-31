@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://www.kabto.cloud/app/"><b>Try it in your browser</b></a> ·
-  <a href="https://github.com/KabtoNet/KabtoApp/releases/latest">Download</a> ·
+  <a href="https://www.kabto.cloud/download">Download</a> ·
   <a href="https://www.kabto.cloud/docs/">Docs</a> ·
   <a href="#install">Install</a> ·
   <a href="docs/learn">Course</a> ·
@@ -73,9 +73,10 @@ A real training run in a browser tab, with our own engine. The result is one GGU
 | **[Chat](docs/site/chat.md)** | Every new answer keeps the one before. Branch a chat, write the next message early, go on with a summary when a chat gets long, or start one that is not saved. Bring the text of your chats from ChatGPT or Claude. |
 | **[Agent](docs/site/agent.md)** | A task in several steps. You check the plan first, watch each step, and can stop at any time. Not yet tried with real models. |
 | **Files** | Ask about a PDF, Word, Excel, PowerPoint, EPUB or text file. It is read on your device, and the answer links to the passage it comes from. |
+| **[Tables](docs/site/tables.md)** | Attach a CSV or Excel file and ask for a total, an average or a top 5. Kabto works out the number on the real cells, shows which rows it used, and says what it left out. Not yet tried with real models. |
 | **[Library](docs/site/library.md)** | Documents that stay in your browser, for any chat. The answer carries numbers, and each one opens the passage. When nothing fits, Kabto says so. |
 | **Skills** | Instructions for one kind of task, in the open `SKILL.md` format. 31 are built in, in six groups, and [anyone can add one](skills/README.md). Write your own, or import one from a file or from GitHub: Kabto shows what it asks for and warns about known tricks. |
-| **Extensions** | Tools the model can use: a calculator, dates, units and a text counter on your device, 13 programs to add from a list, or any MCP server. Kabto shows every call to a server you added, with the exact data, and waits for your yes. |
+| **Extensions** | Tools the model can use: a calculator, dates, units, a text counter and a table calculator on your device, 13 programs to add from a list, or any MCP server. Kabto shows every call to a server you added, with the exact data, and waits for your yes. |
 | **Seal** | Sign what you make, with signatures that a quantum computer is not expected to break. Anyone can check who made it and that nothing changed. [X Layer](docs/site/seal.md) checks it too, and can keep the time. |
 | **[Launch](docs/site/launch.md)** | Prepare a token in a conversation. Kabto asks for what a launchpad needs and hands it to Xeno (X Layer) or Pump.fun (Solana), where your own wallet signs. No real token was made with it yet. |
 | **Games** | A sentence becomes a game you can play a second later: fights, mazes, platforms, races, flights, towers. The next one changes it. Share a link, or one HTML file. |
@@ -135,11 +136,19 @@ Most of these run on every push. Models, wallets and outside services are replac
 - Teach makes a new, very small model. It does not train the larger ones you chat with.
 - The desktop builds are not signed, and they have not been tested on every system. In the Linux window the built-in models do not run and films cannot be made: use Ollama, Jan or LM Studio there, or the browser.
 
-The [roadmap](https://www.kabto.cloud/docs/roadmap.html) says what works, what needs more testing and what does not exist.
+The [roadmap](https://www.kabto.cloud/docs/roadmap) says what works, what needs more testing and what does not exist.
 
 ## Install
 
-**The app.** [Open it in your browser](https://www.kabto.cloud/app/), or take the file for Windows, macOS or Linux from the [latest release](https://github.com/KabtoNet/KabtoApp/releases/latest). The files are not signed: your system warns the first time.
+**The app.** Nothing to install: [open it in your browser](https://www.kabto.cloud/app/). In its own window:
+
+| | |
+| --- | --- |
+| **Windows** 10 or 11 | [`.exe`](https://github.com/KabtoNet/KabtoApp/releases/latest/download/Kabto-windows-x64-setup.exe) |
+| **macOS**, Apple silicon and Intel | [`.dmg`](https://github.com/KabtoNet/KabtoApp/releases/latest/download/Kabto-macos-universal.dmg) |
+| **Linux** | [`.AppImage`](https://github.com/KabtoNet/KabtoApp/releases/latest/download/Kabto-linux-x64.AppImage) or [`.deb`](https://github.com/KabtoNet/KabtoApp/releases/latest/download/Kabto-linux-x64.deb) |
+
+All of them are on the [release page](https://github.com/KabtoNet/KabtoApp/releases/latest) and on [kabto.cloud](https://www.kabto.cloud/download). They are not signed: your system warns the first time.
 
 **The command**, to train your own small model in a terminal:
 

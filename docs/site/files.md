@@ -20,5 +20,6 @@ Press **File**, or drop a file on the chat, then ask your question. Up to five f
 ## When to be careful
 
 - **The model did not read everything.** Under the answer you see how many passages it got. For a question about the whole text, such as "summarize this", it gets samples from the beginning to the end, not every page.
+- **A model guesses sums.** For a CSV or Excel file, Kabto can work out the numbers itself: see [Tables](tables.md).
 - **The answer can still be wrong.** Open the passage and compare, above all for amounts and dates.
 - **A document can hold orders for the model.** Kabto tells the model to treat it as material, not as instructions. That helps, it is no guarantee.

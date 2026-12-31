@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Extensions. Kabto docs</title>
-<meta name="description" content="An extension gives the model tools, such as a calculator or a search. Seven are built in, and you can add others.">
+<meta name="description" content="An extension gives the model tools, such as a calculator or a search. Eight are built in, and you can add others.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#110f0e">
 <link rel="canonical" href="{{domain}}/docs/extensions.html">
@@ -12,14 +12,14 @@
 <meta property="og:site_name" content="Kabto">
 <meta property="og:url" content="{{domain}}/docs/extensions.html">
 <meta property="og:title" content="Extensions">
-<meta property="og:description" content="An extension gives the model tools, such as a calculator or a search. Seven are built in, and you can add others.">
+<meta property="og:description" content="An extension gives the model tools, such as a calculator or a search. Eight are built in, and you can add others.">
 <meta property="og:image" content="{{domain}}/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Open models. Your skills. One app. A samurai helmet, half metal, half letters.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Extensions">
-<meta name="twitter:description" content="An extension gives the model tools, such as a calculator or a search. Seven are built in, and you can add others.">
+<meta name="twitter:description" content="An extension gives the model tools, such as a calculator or a search. Eight are built in, and you can add others.">
 <meta name="twitter:image" content="{{domain}}/assets/og.png">
 <link rel="icon" href="../assets/favicon.png" sizes="48x48" type="image/png">
 <link rel="preload" href="../app/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -52,11 +52,12 @@
           <a href="../docs/roadmap.html"><strong>Roadmap</strong><span>What works and what does not exist</span></a>
         </div>
       </details>
-      <a href="../index.html#install">Install</a>
+      <a class="menu-get" href="../download.html">Download</a>
       <a href="../token.html">$KABTO</a>
     </nav>
     <div class="social" data-social></div>
-    <a class="btn btn-s" href="../app/">Open the app</a>
+    <a class="btn btn-s btn-line top-open" href="../app/">Open the app</a>
+    <a class="btn btn-s top-get" href="../download.html">Download</a>
     <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
   </div>
 </header>
@@ -75,6 +76,7 @@
     <a href="works-with.html">Works with</a>
     <a href="command.html">The kabto command</a>
     <a href="files.html">Files</a>
+    <a href="tables.html">Tables</a>
     <a href="library.html">Library</a>
     <a href="games.html">Games</a>
     <a href="3d.html">3D</a>
@@ -88,17 +90,18 @@
   </nav>
   <article class="prose">
     <h1>Extensions</h1>
-<p>An extension gives the model tools, such as a calculator or a search. Seven are built in, and you can add others.</p>
+<p>An extension gives the model tools, such as a calculator or a search. Eight are built in, and you can add others.</p>
 <h2 id="what-you-need">What you need</h2>
 <p>A model that supports tools. Of those that run in this browser, only the Qwen3.5 ones do. Many larger ones do: choose one in <a href="models.html">Models</a>. If your model cannot use tools, the app says so.</p>
 <p>Some models write their request for a tool as plain text, or slightly wrong. Kabto reads the shapes that common open models use. A request that arrives cut or unclear is not guessed: the model is told, and can ask again.</p>
 <h2 id="built-in">Built in</h2>
-<p>These four run in this page and send nothing:</p>
+<p>These five run in this page and send nothing:</p>
 <ul>
 <li><strong>Calculator.</strong> Exact arithmetic: 0.1 + 0.2 is 0.3. Percentages, roots, averages, and whole numbers of up to 3,000 digits. It says when a result is rounded.</li>
 <li><strong>Dates and time.</strong> The time now, a date plus some days or months, days between two dates, another time zone. Holidays are not known.</li>
 <li><strong>Unit converter.</strong> Length, weight, time, area, volume, speed, data, energy, power, pressure, temperature. No currencies.</li>
 <li><strong>Text counter.</strong> Counts letters, words, lines, or how often a word occurs. It can also reverse or sort a text.</li>
+<li><strong>Table calculator.</strong> Sums, averages, counts and rankings on the real cells of a CSV or Excel file in the chat. The model hears of it only when there is a table. See <a href="tables.html">Tables</a>.</li>
 </ul>
 <p>And two that read a source:</p>
 <ul>
@@ -193,7 +196,7 @@
         <a href="../index.html#extensions">Extensions</a>
         <a href="../index.html#make">Games and 3D</a>
         <a href="../index.html#index">Index</a>
-        <a href="../index.html#install">Install</a>
+        <a href="../download.html">Download</a>
       </nav>
       <nav aria-labelledby="foot-2">
         <h2 class="label" id="foot-2">Docs</h2>

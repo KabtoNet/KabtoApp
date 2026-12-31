@@ -13,6 +13,7 @@
 //   'bad-provider' | 'bad-url' | 'insecure-url' | 'bad-model' | 'bad-key' | 'bad-chat' | 'storage'
 
 import { TABLE, isBridge, isFixed } from './providers.js';
+import { cleanResult, cleanTables } from './tables.js';
 
 const DB_NAME = 'kabto';
 const STORES = ['chats', 'heads', 'projects'];
@@ -112,7 +113,7 @@ function cleanMessage(m, strict) {
   // The text of attached files stays with the question, the passages that were used with the answer.
   const strings = (o, max) => isObject(o) && typeof o.text === 'string' && { at: String(o.at ?? '').slice(0, 80), text: o.text.slice(0, max) };
   if (m.role === 'user' && Array.isArray(m.files)) {
-    const files = m.files.slice(0, 5).filter((f) => isObject(f) && Array.isArray(f.parts)).map((f) => ({ name: String(f.name ?? 'file').slice(0, 120), parts: f.parts.slice(0, 2000).map((p) => strings(p, 2_000_000)).filter(Boolean) }));
+    const files = m.files.slice(0, 5).filter((f) => isObject(f) && Array.isArray(f.parts)).map((f) => ({ name: String(f.name ?? 'file').slice(0, 120), parts: f.parts.slice(0, 2000).map((p) => strings(p, 2_000_000)).filter(Boolean), ...(Array.isArray(f.tables) ? { tables: cleanTables(f.tables) } : {}) }));
     if (files.length) out.files = files;
   }
   // Pictures are kept as small JPEG files inside the message. Nothing but such a picture gets through.
@@ -141,6 +142,7 @@ function cleanMessage(m, strict) {
   if (out.tokens && m.about) out.about = true;
   // The line above the answer: what it did and how long that took, see worked.js.
   if (m.role === 'assistant' && isObject(m.work) && Array.isArray(m.work.steps)) out.work = cleanWork(m.work);
+  if (m.role === 'assistant' && m.table) { const table = cleanResult(m.table); if (table) out.table = table; } // what Kabto worked out by itself, see tables-ask.js
   if (m.role === 'summary') out.n = Math.max(0, Math.round(+m.n) || 0); // the messages above it that it stands for
   const alts = cleanAlts(m.alts, strict);
   if (alts) out.alts = alts;

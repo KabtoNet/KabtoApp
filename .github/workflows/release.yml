@@ -215,9 +215,21 @@ jobs:
           (cd files && sha256sum -- * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .)
 
           {
-            if [ -f "docs/releases/$TAG.md" ]; then cat "docs/releases/$TAG.md"; else echo "Kabto $TAG for the desktop."; fi
-            printf '\n## Files\n\n'
-            (cd files && for f in Kabto-*; do echo "- $f"; done)
+            # The text of this version, with the table of files where it says: files.
+            text="docs/releases/$TAG.md"
+            if [ -f "$text" ]; then sed '/^<!-- files -->$/,$d' "$text"; else echo "Kabto $TAG for the desktop."; fi
+            printf '\n## Download\n\n| Your system | File | Size |\n| --- | --- | --- |\n'
+            row() { if [ -f "files/$2" ]; then echo "| $1 | [$2](https://github.com/$GH_REPO/releases/download/$TAG/$2) | $(( ($(stat -c %s "files/$2") + 999999) / 1000000 )) MB |"; fi; }
+            row '**Windows** 10 or 11' Kabto-windows-x64-setup.exe
+            row 'Windows, .msi' Kabto-windows-x64.msi
+            row '**macOS**, Apple silicon and Intel' Kabto-macos-universal.dmg
+            row '**Linux**, any' Kabto-linux-x64.AppImage
+            row 'Debian, Ubuntu' Kabto-linux-x64.deb
+            row 'The command, Windows' Kabto-command-windows-x64.zip
+            row 'The command, macOS' Kabto-command-macos-universal.tar.gz
+            row 'The command, Linux' Kabto-command-linux-x64.tar.gz
+            printf '\nNothing to install: [open Kabto in the browser](https://www.kabto.cloud/app/).\n'
+            if [ -f "$text" ]; then sed '1,/^<!-- files -->$/d' "$text"; fi
             printf '\n## Not signed\n\n'
             echo 'These files carry no developer certificate. Windows SmartScreen warns; macOS refuses the first opening until you allow it in System Settings > Privacy & Security.'
             echo 'SHA256SUMS.txt shows whether a file changed after the build. It does not prove who made it. There is no automatic update.'
