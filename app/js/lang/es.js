@@ -480,6 +480,7 @@ export default {
     everything: {
       export: "Exportar todo",
       exportHint: "Guarda un archivo con tus chats, proyectos, skills, biblioteca, lo que escribiste sobre ti y las direcciones de tus extensiones. No lleva ninguna clave ni token.",
+      exportNot: "Tus juegos guardados también van dentro. No van: tus lanzamientos, los modelos que entrenaste, los modelos descargados ni tu clave de Seal con su lista. Teach y Seal pueden guardar los suyos.",
       import: "Cargar un archivo guardado",
       importHint: "Añade los chats, proyectos, skills, correcciones y documentos de una exportación de Kabto a lo que hay aquí. Las extensiones vuelven apagadas.",
       importOther: "¿Vienes de ChatGPT o Claude? Pide tus datos en sus ajustes y carga aquí el archivo .zip. Pasa el texto de tus chats, no los archivos ni las imágenes. El archivo se lee en este dispositivo.",

@@ -3,6 +3,7 @@
 import { STEP, dice, goals, later, makeWorld, noInput, reached, tryOut } from './game-rules.js';
 
 const fill = (text, ...v) => String(text ?? '').replace(/\{(\d)\}/g, (_, i) => v[i] ?? '');
+const drawn = (d, className = '', wave = '') => { const at = (tag, more) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(more)) if (v) n.setAttribute(k, v); return n; }, s = at('svg', { viewBox: '0 0 20 20', 'aria-hidden': 'true', class: className }); s.append(at('path', { d }), ...(wave ? [at('path', { d: wave, class: 'wave' })] : [])); return s; };
 const make = (tag, className = '', text = '', ...kids) => { const e = document.createElement(tag); if (className) e.className = className; if (text !== '') e.textContent = text; e.append(...kids); return e; };
 const linear = (hex) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255].map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); };
 const paints = new Map();
@@ -279,9 +280,9 @@ class Sound {
 
 const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'), calm = () => !!still?.matches;
 const REACH = { fight: 21, quest: 21, run: 27, jump: 19, race: 27, fly: 30, defend: 25 }, FAR = { fight: 95, quest: 95, run: 105, jump: 95, race: 190, fly: 150, defend: 120 }; // how far shadows and the picture go
-const STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2l2.4 5 5.4.7-4 3.8 1 5.4L10 14.4 5.2 17.1l1-5.4-4-3.8 5.4-.7z"/></svg>';
+const STAR = 'M10 2.2l2.4 5 5.4.7-4 3.8 1 5.4L10 14.4 5.2 17.1l1-5.4-4-3.8 5.4-.7z';
 const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'a', KeyJ: 'a', KeyK: 'a' };
-const HEART = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17S2.5 12.4 2.5 7.2A3.9 3.9 0 0 1 10 5.6a3.9 3.9 0 0 1 7.5 1.6C17.5 12.4 10 17 10 17z"/></svg>';
+const HEART = 'M10 17S2.5 12.4 2.5 7.2A3.9 3.9 0 0 1 10 5.6a3.9 3.9 0 0 1 7.5 1.6C17.5 12.4 10 17 10 17z';
 
 export class Play {
   /** data: {game, sizes, air, meshes: {key: {data, idx, size, h}}}. words: texts with {0} for a value. */
@@ -289,7 +290,7 @@ export class Play {
     this.host = host; this.T = words; this.onEnd = onEnd; this.best = best; this.marks = marks; this.onSend = onSend; this.round = 1; this.carry = 0; this.onMute = onMute;
     this.canvas = make('canvas', 'play-canvas'); this.canvas.tabIndex = 0; this.canvas.setAttribute('role', 'application');
     this.life = make('div', 'play-life'); this.goal = make('div', 'play-goal'); this.score = make('div', 'play-score'); this.big = make('div', 'play-big'); this.bar = make('div', 'play-boss'); this.bar.append(make('i')); this.panel = make('div', 'play-panel'); this.tray = make('div', 'play-tray'); this.xp = make('div', 'play-xp'); this.xp.append(make('i')); this.chain = make('div', 'play-chain'); this.hint = make('div', 'play-hint'); this.red = make('div', 'play-red');
-    this.muteBtn = this.icon(words.mute, '<path d="M4 8v4h3l4 3V5L7 8z"/><path class="wave" d="M13.5 7.5a4 4 0 0 1 0 5M15.5 5.5a7 7 0 0 1 0 9"/>', () => this.mute(!this.muted)); this.fullBtn = this.icon(words.full, '<path d="M4 8V4h4M12 4h4v4M16 12v4h-4M8 16H4v-4"/>', () => this.full()); this.pauseBtn = this.icon(words.pause, '<path d="M7 5v10M13 5v10"/>', () => this.pause());
+    this.muteBtn = this.icon(words.mute, drawn('M4 8v4h3l4 3V5L7 8z', '', 'M13.5 7.5a4 4 0 0 1 0 5M15.5 5.5a7 7 0 0 1 0 9'), () => this.mute(!this.muted)); this.fullBtn = this.icon(words.full, drawn('M4 8V4h4M12 4h4v4M16 12v4h-4M8 16H4v-4'), () => this.full()); this.pauseBtn = this.icon(words.pause, drawn('M7 5v10M13 5v10'), () => this.pause());
     if (!host.requestFullscreen) this.fullBtn.hidden = true;
     this.actBtn = make('button', 'play-act', words.act.fight); this.actBtn.type = 'button'; this.actBtn.tabIndex = -1; this.stick = make('div', 'play-stick'); this.stick.append(make('i'));
     const top = make('div', 'play-top', '', this.life, this.goal, make('div', 'play-side', '', this.score, make('div', 'play-tools', '', this.pauseBtn, this.muteBtn, this.fullBtn)));
@@ -300,7 +301,7 @@ export class Play {
     this.listen();
     this.frame = this.frame.bind(this);
   }
-  icon(label, path, act) { const b = make('button', 'play-icon'); b.type = 'button'; b.setAttribute('aria-label', label); b.title = label; b.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true">${path}</svg>`; b.onclick = (e) => { e.stopPropagation(); act(); this.canvas.focus({ preventScroll: true }); }; return b; }
+  icon(label, picture, act) { const b = make('button', 'play-icon'); b.type = 'button'; b.setAttribute('aria-label', label); b.title = label; b.append(picture); b.onclick = (e) => { e.stopPropagation(); act(); this.canvas.focus({ preventScroll: true }); }; return b; }
   mute(off, quiet = false) { this.muted = off; this.sound.mute(off); this.muteBtn.setAttribute('aria-pressed', String(off)); if (!quiet) this.onMute(off); }
   full() { if (document.fullscreenElement) document.exitFullscreen(); else this.host.requestFullscreen?.().catch(() => {}); }
 
@@ -329,7 +330,7 @@ export class Play {
   /** The three goals, each with its star. */
   starList(have, small = false) {
     const list = make('ul', small ? 'play-stars small' : 'play-stars');
-    this.goals.forEach(([name, n], i) => { const li = make('li', have?.[i] ? 'on' : ''), icon = make('span'); icon.innerHTML = STAR; icon.setAttribute('role', 'img'); icon.setAttribute('aria-label', have?.[i] ? this.T.star : this.T.noStar); li.append(icon, make('span', '', fill(this.T.goals[name], name === 'time' ? this.clock(n) : n))); list.append(li); });
+    this.goals.forEach(([name, n], i) => { const li = make('li', have?.[i] ? 'on' : ''), icon = make('span'); icon.append(drawn(STAR)); icon.setAttribute('role', 'img'); icon.setAttribute('aria-label', have?.[i] ? this.T.star : this.T.noStar); li.append(icon, make('span', '', fill(this.T.goals[name], name === 'time' ? this.clock(n) : n))); list.append(li); });
     return list;
   }
   touch() { return this.touched ?? matchMedia('(pointer: coarse)').matches; }
@@ -541,7 +542,7 @@ export class Play {
   hud() {
     if (this.mode === 'title' || this.mode === 'end') return; const w = this.world, h = w.hud(), T = this.T, was = this.hudWas;
     const life = this.game.kind === 'race' ? '' : `${w.life}/${w.most}`;
-    if (was.life !== life) { was.life = life; this.life.replaceChildren(); if (life) { if (w.most > (this.host.clientWidth < 520 ? 5 : 9)) this.life.innerHTML = `${HEART}<b>${w.life}</b>`; else this.life.innerHTML = Array.from({ length: w.most }, (_, i) => (i < w.life ? HEART : HEART.replace('<svg', '<svg class="off"'))).join(''); this.life.classList.remove('bump'); void this.life.offsetWidth; this.life.classList.add('bump'); } else if (h.place) this.life.textContent = ''; }
+    if (was.life !== life) { was.life = life; this.life.replaceChildren(); if (life) { if (w.most > (this.host.clientWidth < 520 ? 5 : 9)) this.life.append(drawn(HEART), make('b', '', String(w.life))); else this.life.append(...Array.from({ length: w.most }, (_, i) => drawn(HEART, i < w.life ? '' : 'off'))); this.life.classList.remove('bump'); void this.life.offsetWidth; this.life.classList.add('bump'); } else if (h.place) this.life.textContent = ''; }
     if (h.place) this.text(this.life, 'place', fill(T.place, ...h.place));
     this.text(this.goal, 'goal', [this.round > 1 ? fill(T.round, this.round) : '', fill(T.goal[h.goal[0]], h.goal[1], h.goal[2]), h.level ? fill(T.goal.level, ...h.level) : '', w.clock !== undefined ? this.clock(Math.ceil(w.clock)) : h.time !== undefined ? this.clock(h.time) : ''].filter(Boolean).join(this.host.clientWidth < 520 ? '\n' : '   '));
     this.goal.classList.toggle('hurry', w.clock !== undefined && w.clock < 10);

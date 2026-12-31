@@ -153,7 +153,7 @@ function dataPart({ exportAll, importAll, clearAll, clearChats }) {
   }
   drawSpace();
   return section(S.data, space, shelf, el('div', { className: 'pairs' },
-    el('div', {}, out, el('p', { className: 'help', textContent: E.exportHint })),
+    el('div', {}, out, el('p', { className: 'help', textContent: E.exportHint }), el('p', { className: 'help', textContent: E.exportNot })),
     el('div', {}, load, file, el('p', { className: 'help', textContent: E.importHint }), el('p', { className: 'help', textContent: E.importOther })),
     el('div', {}, chats, el('p', { className: 'help', textContent: S.clearHint })),
     el('div', {}, clear, el('p', { className: 'help', textContent: E.clearHint }))));

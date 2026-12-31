@@ -739,6 +739,44 @@ def t_backup(p):
     data = Path(d.value.path()).read_bytes(); p.evaluate("()=>indexedDB.databases().then(l=>l.forEach(x=>indexedDB.deleteDatabase(x.name)))"); p.goto('about:blank'); p.goto(URL); expect(p.locator('.chat-item')).to_have_count(0)
     p.click('[data-go=settings]'); p.set_input_files('#view-settings input[type=file]', {'name': 'k.json', 'mimeType': 'application/json', 'buffer': data}); expect(p.locator('#toast')).to_contain_text('Loaded: 1 chat'); expect(p.locator('.chat-item')).to_contain_text('blue door')
     p.set_input_files('#view-settings input[type=file]', {'name': 'k.json', 'mimeType': 'application/json', 'buffer': b'{"app":"other"}'}); expect(p.locator('#toast')).to_contain_text('not a file Kabto saved')
+IDB = """const box=(names,mode='readonly')=>new Promise((y,n)=>{const o=indexedDB.open('kabto');o.onerror=()=>n(o.error);o.onsuccess=()=>{const t=o.result.transaction(names,mode);t.oncomplete=()=>o.result.close();y(t)}}),got=(r)=>new Promise((y,n)=>{r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});"""
+def load(p, data, name='k.json'): p.click('[data-go=settings]'); p.set_input_files('#view-settings input[type=file]', {'name': name, 'mimeType': 'application/json', 'buffer': data if isinstance(data, bytes) else json.dumps(data).encode()})
+def export(p):
+    p.click('[data-go=settings]')
+    with p.expect_download() as d: p.click('#set-export')
+    return json.loads(Path(d.value.path()).read_bytes())
+def wipe(p): p.evaluate("()=>{localStorage.clear();sessionStorage.clear();return indexedDB.databases().then(l=>l.forEach(x=>indexedDB.deleteDatabase(x.name)))}"); p.goto('about:blank'); p.goto(URL); expect(p.locator('.chat-item')).to_have_count(0)
+def t_backup_whole(p): # out, everything deleted, in again, out again: the second file says the same as the first
+    pic = 'data:image/png;base64,iVBORw0KGgo='; U = lambda i, **k: {'id': i, 'role': 'user', 'content': 'question ' + i, 'ts': 5, **k}; A = lambda i, **k: {'id': i, 'role': 'assistant', 'content': 'answer \u00e9 \U0001F642 ' + i, 'ts': 6, 'model': 'm', **k}
+    chats = [{'id': 'one', 'title': 'All of it', 'skill': '', 'pinned': True, 'project': 'pro', 'createdAt': 3, 'updatedAt': 9000, 'pages': [{'url': 'https://a.example/', 'title': 'P', 'text': 'words', 'links': [], 'at': 4, 'cut': False, 'by': 'page'}], 'messages': [U('a', images=[{'name': 'n', 'url': pic, 'w': 1, 'h': 1}], files=[{'name': 'f.txt', 'parts': [{'at': '', 'text': 'inside'}]}]),
+        A('b', calls=[{'id': 'c1', 'name': 'x', 'args': {'q': [1, {'z': None}]}}]), {'id': 'c', 'role': 'tool', 'content': 'r', 'ts': 7, 'callId': 'c1', 'name': 'x', 'isError': False, 'state': 'done', 'call': {'tool': 'x', 'host': 'h', 'data': '{}', 'builtIn': False}}, A('d', ms=12, tokens=3, stopped=True, alts={'at': 1, 'all': [[A('e')], None]}), {'id': 's', 'role': 'summary', 'content': 'short', 'ts': 8, 'n': 4}]},
+        {'id': 'two', 'title': 'Two', 'skill': '', 'pinned': False, 'createdAt': 1, 'updatedAt': 2, 'messages': [U('z')]}]
+    game = {'id': 'g1', 'title': 'Fox', 'raw': {'kind': 'quest', 'hero': {'thing': 'fox'}}, 'said': ['a fox collects gems'], 'when': 5, 'best': 40, 'marks': [True, False, True]}
+    load(p, {'app': 'kabto', 'version': 1, 'chats': chats, 'projects': [{'id': 'pro', 'name': 'P', 'instructions': 'be kind', 'files': [{'name': 'a.txt', 'parts': [{'at': '', 'text': 'deep'}]}], 'createdAt': 1, 'updatedAt': 2}], 'skills': [{'name': 'mine', 'description': 'does it', 'body': 'Do it well.'}], 'extensions': [{'name': 'Notes', 'url': 'https://notes.example/mcp'}], 'about': 'I teach', 'corrections': [{'ask': 'what is x', 'answer': 'y'}],
+        'games': [game, {**game, 'id': 'g2', 'link': 'https://evil.example/#g'}, {'id': 'bad'}, 7, {**game, 'id': '<b>'}], 'tasks': [{'id': 'job', 'task': 'Find it', 'state': 'done', 'plan': [], 'updatedAt': 4, 'createdAt': 3, 'result': {'text': 'found', 'missing': ''}}], 'library': [{'id': 'lib', 'name': 'Docs', 'documents': [{'name': 'd.txt', 'added': 3, 'size': 4, 'parts': [{'at': '', 'text': 'The door is blue and heavy.'}]}]}]})
+    expect(p.locator('#toast')).to_contain_text('Loaded: 2 chats'); one = export(p)
+    assert one['chats'][0]['messages'] == chats[0]['messages'] and [c['id'] for c in one['chats']] == ['one', 'two'], one['chats'][0]
+    assert [g['id'] for g in one['games']] == ['g1', 'g2'] and one['games'][0]['raw'] == game['raw'] and one['games'][0]['best'] == 40 and 'evil.example' not in json.dumps(one), one['games']
+    wipe(p); load(p, one); expect(p.locator('#toast')).to_contain_text('Loaded: 2 chats'); two = export(p)
+    for k in one:
+        if k not in ('exportedAt', 'projects', 'library'): assert one[k] == two[k], (k, one[k], two[k])
+    same = lambda o: json.dumps(o).replace(' ', ''); strip = lambda l: [{k: v for k, v in x.items() if k not in ('createdAt', 'updatedAt')} for x in l]; assert same(strip(one['projects'])) == same(strip(two['projects'])) and same(strip(one['library'])) == same(strip(two['library']))
+    load(p, two); expect(p.locator('#toast')).to_contain_text('Loaded: 0 chats'); assert len(export(p)['games']) == 2
+def t_backup_no_room(p): # a file is loaded while the browser refuses to write: never "Loaded"
+    p.evaluate("()=>{const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(...a){const r=put.apply(this,a);if(this.name==='heads')this.transaction.abort();return r}}")
+    load(p, {'app': 'kabto', 'chats': [{'id': 'one', 'title': 'One', 'updatedAt': 5, 'messages': [{'role': 'user', 'content': 'q'}]}]}); expect(p.locator('#toast')).to_contain_text('not saving chats'); expect(p.locator('.chat-item')).to_have_count(1)
+def t_store_newer(p): # a chat with a kind of message from a later version: an older app keeps it, and it comes back
+    p.evaluate('async()=>{' + IDB + """await (async()=>{const t=await box(['chats','heads'],'readwrite'),c={id:'late',title:'Late',skill:'',createdAt:5,updatedAt:5,messages:[{id:'q',role:'user',content:'before',ts:1},{id:'n',role:'poem',content:'from later',ts:2,lines:[1,2]},{id:'a',role:'assistant',content:'after',ts:3,model:'m'}]};t.objectStore('chats').put(c);t.objectStore('heads').put({id:'late',title:'Late',skill:'',updatedAt:5});await new Promise(r=>t.addEventListener('complete',r))})()}""")
+    p.reload(); connect(p); mode['v'] = 'text'; p.locator('.chat-item', has_text='Late').locator('.chat-open').click(); expect(answer(p)).to_contain_text('after'); ask(p, 'More'); idle(p); expect(p.locator('.msg')).to_have_count(4)
+    raw = p.evaluate('async()=>{' + IDB + "return got((await box(['chats'])).objectStore('chats').get('late'))}"); assert raw['unknown'] == [{'after': 'q', 'm': {'id': 'n', 'role': 'poem', 'content': 'from later', 'ts': 2, 'lines': [1, 2]}}] and len(raw['messages']) == 4, raw
+    assert export(p)['chats'][0]['unknown'][0]['m']['content'] == 'from later'
+    p.evaluate('async()=>{' + IDB + "const t=await box(['chats'],'readwrite'),s=t.objectStore('chats'),c=await got(s.get('late'));c.unknown[0].m.role='assistant';s.put(c);await new Promise(r=>t.addEventListener('complete',r))}")
+    got = p.evaluate("async()=>{const c=await (await import('./js/store.js')).getChat('late');return [c.messages.map(m=>m.id).slice(0,3),c.unknown]}"); assert got == [['q', 'n', 'a'], None], got
+def t_store_first(p): # the database of the first version, without the box for projects
+    p.goto(URL.replace('/app/', '/robots.txt')); p.evaluate("""async()=>{for(const d of await indexedDB.databases())await new Promise(r=>{const q=indexedDB.deleteDatabase(d.name);q.onsuccess=q.onerror=r});await new Promise(r=>{const o=indexedDB.open('kabto',1);o.onupgradeneeded=()=>{for(const s of ['chats','heads'])o.result.createObjectStore(s,{keyPath:'id'})};o.onsuccess=()=>{const t=o.result.transaction(['chats','heads'],'readwrite');t.objectStore('chats').put({id:'first',title:'The first',createdAt:5,updatedAt:5,messages:[{role:'user',content:'old words'}]});t.objectStore('heads').put({id:'first',title:'The first',updatedAt:5});t.oncomplete=()=>{o.result.close();r()}}})}""")
+    p.goto(URL); expect(p.locator('.chat-item')).to_have_count(1); p.locator('.chat-open').click(); expect(p.locator('.msg').first).to_contain_text('old words'); p.click('[data-go=projects]'); expect(p.locator('#view-projects h1')).to_be_visible(); assert p.evaluate("async()=>{const s=await import('./js/store.js');await s.saveProject({name:'P'},[]);return (await s.listProjects()).length}") == 1
+def t_store_keep(p): # after the first chat that was saved, the browser is asked once not to clear this site
+    p.evaluate("()=>{window.asked=0;navigator.storage.persist=async()=>{window.asked++;return true}}"); connect(p); assert p.evaluate('window.asked') == 0; mode['v'] = 'text'; ask(p, 'Hi'); idle(p); ask(p, 'Again'); idle(p); assert p.evaluate('window.asked') == 1
 def t_stop(p):
     connect(p); mode['v'] = 'slow'; ask(p, 'Long'); expect(answer(p)).to_contain_text('word3', timeout=5000); p.click('#stop'); idle(p); expect(answer(p)).to_contain_text('word3')
 def t_index_tool(p):
@@ -1169,7 +1207,7 @@ with sync_playwright() as pw:
         p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Content Security' in m.text else None)
         try: p.goto(URL); p.wait_for_timeout(300); fn(p); errs = [e for e in errs if not any(x in e for x in errs_ok)]; assert not errs, errs; print('ok   ', name)
         except Exception as e:
-            bad += 1; print('FAIL ', name, f'(line {traceback.extract_tb(e.__traceback__)[1].lineno})', '\n      ', str(e)[:500].replace('\n', '\n       ')); p.screenshot(path=str(ROOT / f'tests/shots/fail_{name}.png'))
+            bad += 1; print('FAIL ', name, f'(line {traceback.extract_tb(e.__traceback__)[:2][-1].lineno})', '\n      ', str(e)[:500].replace('\n', '\n       ')); p.screenshot(path=str(ROOT / f'tests/shots/fail_{name}.png'))
         c.close()
     b.close()
 print('FAILED' if bad else 'all passed', bad or ''); sys.exit(bool(bad))

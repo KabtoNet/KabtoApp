@@ -474,4 +474,12 @@ export function fromModel(text, idea = '') {
   delete raw.shapes; if (Object.keys(shapes).length) raw.shapes = shapes;
   return raw;
 }
+/** A saved game from a file, or null. Its link is left out: it would be shared as if it were the person's own. */
+export function cleanGame(g) {
+  try {
+    if (!g || typeof g !== 'object' || !/^[\w-]{1,64}$/.test(g.id) || !g.raw || typeof g.raw !== 'object' || Array.isArray(g.raw) || JSON.stringify(g.raw).length > 200_000) return null;
+    const best = num(g.best, 0, 1e9, 0), marks = (Array.isArray(g.marks) ? g.marks : []).slice(0, 3).map((m) => m === true);
+    return { id: g.id, title: String(finish(g.raw).title).slice(0, 120), raw: g.raw, said: (Array.isArray(g.said) ? g.said : []).filter((t) => typeof t === 'string').slice(0, 50).map((t) => t.slice(0, 1000)), when: num(g.when, 0, Date.now(), 0), ...(best ? { best } : {}), ...(marks.length ? { marks } : {}) };
+  } catch { return null; } // damaged: the others still come
+}
 export { makeWorld };

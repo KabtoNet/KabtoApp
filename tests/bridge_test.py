@@ -135,14 +135,15 @@ if sys.platform != 'win32':
     who = os.path.join(tempfile.mkdtemp(), 'pid'); deaf = f"import os, time; open({who!r}, 'w').write(str(os.getpid())); time.sleep(120)"
     behind = f'import subprocess, sys; subprocess.Popen([sys.executable, "-c", {deaf!r}], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)\n' + PROGRAM
     shut = PROGRAM + f"\n" ; shut = shut.replace('if what == "die": sys.exit(3)', f'if what == "die": open({who!r}, "w").write(str(__import__("os").getpid())); __import__("os").close(1); time.sleep(120)')
-    for program, act, what in ((behind, lambda sid: ask(None, sid, key=key, method='DELETE'), 'a child that never looks at its input ends with its session'), (shut, lambda sid: ask(rpc(2, 'tools/call', name='count', arguments={'what': 'die'}), sid, key=key), 'a program that shuts its output is stopped')):
+    flood = PROGRAM.replace('if what == "die": sys.exit(3)', f'if what == "die": open({who!r}, "w").write(str(__import__("os").getpid())); [sys.stdout.write("x" * 1000000) for _ in range(70)]; sys.stdout.flush(); time.sleep(120)')
+    for program, act, what in ((behind, lambda sid: ask(None, sid, key=key, method='DELETE'), 'a child that never looks at its input ends with its session'), (shut, lambda sid: ask(rpc(2, 'tools/call', name='count', arguments={'what': 'die'}), sid, key=key), 'a program that shuts its output is stopped'), (flood, lambda sid: ask(rpc(2, 'tools/call', name='count', arguments={'what': 'die'}), sid, key=key), 'a program that writes a line without an end is stopped')):
         p = subprocess.Popen([KABTO, 'bridge', '--port', '0', sys.executable, '-c', program], stdout=subprocess.PIPE, text=True, encoding='utf-8'); said = ''
         while 'Stop with' not in said: said += p.stdout.readline() or sys.exit('it did not start')
         port = int(re.search(r':(\d+)/mcp', said)[1]); url = f'http://127.0.0.1:{port}/mcp'; key = re.search(r'Token\s+(\w+)', said)[1]
         try:
             time.sleep(4); os.path.exists(who) and os.remove(who) # the first start only tries the program
             sid = ask(rpc(1, 'initialize', protocolVersion='2025-06-18', capabilities={}, clientInfo={}), key=key)[1].get('Mcp-Session-Id')
-            ran = wait(lambda: alive(who), 3) if program is behind else True; act(sid); check(ran and wait(lambda: os.path.exists(who) and not alive(who), 8), what)
+            ran = wait(lambda: alive(who), 3) if program is behind else True; act(sid); check(ran and wait(lambda: os.path.exists(who) and not alive(who), 25), what)
         finally:
             p.terminate()
             if alive(who): os.kill(int(open(who).read()), 9)

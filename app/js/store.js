@@ -206,10 +206,31 @@ function cleanChat(v, strict = false) {
   const head = cleanHead(v);
   if (!head) return null;
   if (strict && v.messages != null && !Array.isArray(v.messages)) throw fail('bad-chat', 'messages must be a list.');
-  const messages = (Array.isArray(v.messages) ? v.messages : []).map((m) => cleanMessage(m, strict)).filter(Boolean);
+  const { messages, unknown } = sortOut(v, strict);
   const { id, title, skill, updatedAt, pinned, project } = head;
   const library = cleanLibrary(v.library), pages = cleanPages(v.pages);
-  return { id, title, skill, pinned, ...(project ? { project } : {}), ...(library ? { library } : {}), ...(pages.length ? { pages } : {}), createdAt: time(v.createdAt) || updatedAt, updatedAt, messages };
+  return { id, title, skill, pinned, ...(project ? { project } : {}), ...(library ? { library } : {}), ...(pages.length ? { pages } : {}), createdAt: time(v.createdAt) || updatedAt, updatedAt, messages, ...(unknown.length ? { unknown } : {}) };
+}
+
+// A message of a kind that this version does not know was written by a newer one: another tab, or before somebody went back to
+// an older app. It is not shown, but it stays with the chat as {after: the id before it, m}, and comes back when it is known.
+function sortOut(v, strict) {
+  const messages = [], unknown = [];
+  const aside = (m, after) => {
+    if (!isObject(m) || typeof m.role !== 'string' || ROLES.includes(m.role) || unknown.length >= 200) return;
+    const copy = plain(m);
+    if (JSON.stringify(copy).length < MAX_CONTENT) unknown.push({ after, m: copy });
+  };
+  for (const m of Array.isArray(v.messages) ? v.messages : []) {
+    const ok = !strict && isObject(m) && !ROLES.includes(m.role) ? null : cleanMessage(m, strict);
+    if (ok) messages.push(ok); else aside(m, messages.at(-1)?.id ?? null);
+  }
+  for (const o of Array.isArray(v.unknown) ? v.unknown.filter(isObject) : []) {
+    const ok = isObject(o.m) && ROLES.includes(o.m.role) ? cleanMessage(o.m, false) : null, after = isId(o.after) ? o.after : null;
+    if (!ok) { aside(o.m, after); continue; }
+    if (!messages.some((m) => m.id === ok.id)) messages.splice(after === null ? 0 : messages.findIndex((m) => m.id === after) + 1 || messages.length, 0, ok);
+  }
+  return { messages, unknown };
 }
 
 /* ---------- IndexedDB ---------- */
@@ -431,7 +452,7 @@ function put(chat, retry, base = bases.get(chat.id)) {
   let news = [];
   return run('readwrite', (tx) => {
     const write = (old, raw) => {
-      if (old && retry && !base && old.updatedAt >= chat.updatedAt) return;
+      if (old && retry && !base && old.updatedAt >= chat.updatedAt) { news.stays = true; return; }
       if (base && old && raw) {
         news = newsOf(raw, chat.messages, base.texts);
         weave(chat.messages, news);
@@ -455,6 +476,9 @@ function put(chat, retry, base = bases.get(chat.id)) {
   }).then(() => news);
 }
 
+/** How many chats are only in the memory of this tab, because the browser refused to write them. */
+export const unsaved = () => pending.size;
+
 /** Chats from an export. The newer of two copies stays. Gives how many were added or changed. */
 export async function importChats(list) {
   let n = 0;
@@ -464,7 +488,7 @@ export async function importChats(list) {
     if (!chat?.messages.length) continue;
     chat.updatedAt ||= Date.now();
     gone.delete(chat.id);
-    if (await inOrder(async () => { try { await put(chat, true, null); return true; } catch (e) { warn(e); pending.set(chat.id, newest(pending.get(chat.id), chat)); return true; } })) n++;
+    if (await inOrder(async () => { try { return !(await put(chat, true, null)).stays; } catch (e) { warn(e); pending.set(chat.id, newest(pending.get(chat.id), chat)); return true; } })) n++;
   }
   if (n) tell({ type: 'change' });
   return n;
