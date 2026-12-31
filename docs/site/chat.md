@@ -111,10 +111,10 @@ On a Mac, use the Command key in place of Ctrl.
 
 The file is read on your device. **Only the text comes over**, not the pictures and not the files. From a ChatGPT chat you get the version that was shown last. Load the same file twice, and nothing is there twice.
 
-Neither format has an official description, and both can change. We tested with files we made in their shape, not with real exports. If yours does not load, tell us, without sending the file.
+Neither format has an official description, and both can change. We tried it only with files we made in their shape, not with real exports. If yours does not load, tell us, without sending the file.
 
-## What we tested
+## What we tried
 
 Speaking was tried with the real speech model and one English recording, 11 seconds long, in Chromium on a computer. It has not been tried with other languages, on phones or in the desktop app.
 
-All of this runs in our tests on every change, in Chromium, at the size of a computer, with a stand-in for the model. It has not been tested on real phones, or with most models. How good a summary is, and how well a model follows what you wrote about yourself, depends on the model.
+All of this runs on every change, in Chromium, at the size of a computer, but only with a stand-in for the model. It has not been tested on real phones, or with most models. How good a summary is, and how well a model follows what you wrote about yourself, depends on the model.

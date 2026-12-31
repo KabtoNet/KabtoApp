@@ -28,7 +28,7 @@ const FIRST_PROVIDER = 'browser';
 const BASE_URLS = Object.fromEntries(TABLE.map((p) => [p.id, p.base]));
 const MAX_SAVED = 20;
 const DEFAULT_RPC = 'https://rpc.xlayer.tech';
-const ROLES = ['user', 'assistant', 'token', 'tool', 'summary'];
+const ROLES = ['user', 'assistant', 'token', 'tool', 'summary', 'launch']; // launch: the place of a launch in a chat. What it says is kept by launch-view.js
 const MAX_CALLS = 16;
 const STATES = ['ok', 'flag', 'note', 'unknown'];
 
@@ -92,6 +92,7 @@ function cleanMessage(m, strict) {
   }
   if (strict && content.length > MAX_CONTENT) throw fail('bad-chat', 'A message is too long to save.');
   const out = { id: isId(m.id) ? m.id : newId(), role: m.role, content, ts: time(m.ts) || (strict ? Date.now() : 0) };
+  if (m.role === 'launch') out.launch = String(m.launch ?? '').slice(0, 60);
   if (typeof m.model === 'string') out.model = m.model.slice(0, 300);
   if (isObject(m.skill) && typeof m.skill.name === 'string') out.skill = { id: String(m.skill.id ?? ''), name: m.skill.name.slice(0, 200), auto: m.skill.auto === true };
   // An answer that asks for tools, and what came back. A 'tool' message without its call is of no use.
@@ -902,11 +903,11 @@ function tidyKeys(settings) {
 export const getKey = (c = getSettings()) => allKeys().get(bond(c)) ?? '';
 
 // Save the provider and address first: the key is bound to what is saved at this moment.
-export function setKey(k) {
+export function setKey(k, c = getSettings()) { // c: another connection than the one in use
   const key = String(k ?? '').trim();
   // Anything else cannot travel in a header, and usually means the wrong text was pasted.
   if (key.length > 4096 || /[^\x21-\x7e]/.test(key)) throw fail('bad-key', 'This does not look like an API key.');
-  const at = bond(getSettings());
+  const at = bond(c);
   if (key) allKeys().set(at, key); else allKeys().delete(at);
   writeKeys();
 }

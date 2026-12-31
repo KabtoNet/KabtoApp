@@ -192,7 +192,7 @@ async function begin(box) {
   if (!task) { toast(A.empty, true); box.focus(); return; }
   if (task.length > MAX_TASK) { toast(A.long(MAX_TASK), true); box.focus(); return; }
   if (active) { toast(A.busy, true); return; }
-  if (!ready()) return; // Models opens, the task stays where it is
+  if (!ready(() => begin(box))) return; // the task stays where it is, and goes on when a model is here
   const job = { id: newId(), task, state: 'new', plan: [], remarks: [], limits: { ...draft.limits }, used: { steps: 0, calls: 0, ms: 0, tokens: 0 }, ...(projectOf(draft.project) ? { project: draft.project } : {}), library: draft.library, files: draft.files, denied: [], changes: 0, shortened: 0, private: false, model: '', createdAt: Date.now(), updatedAt: Date.now() };
   open = job;
   turnNo++;
@@ -222,7 +222,7 @@ async function keep(job) {
 // how: 'plan' a first plan, 'more' further steps for a finished task, 'work' the steps.
 async function work(job, how) {
   if (active) { toast(active.job === job ? W.composer.busy : A.busy, true); return; }
-  if (!ready()) { if (open === job && !job.plan.length) { draft.text ||= job.task; keepDraft(); } return; }
+  if (!ready(() => work(job, how))) { if (open === job && !job.plan.length) { draft.text ||= job.task; keepDraft(); } return; }
   const me = active = { job, ctl: new AbortController(), clock: startWork(), asking: null, pausing: false, live: '', kind: '' };
   let over; me.done = new Promise((r) => { over = r; });
   editing = false;

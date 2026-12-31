@@ -2,7 +2,7 @@
 // Loaded at the first click. openrouter.ai is asked only after a click whose text says so, and at most once a day.
 // Names in the list come from outside: they are shown as text and never as HTML.
 import { BROWSER_MODELS, support } from './browser.js';
-import { FILTERS, KEEP_MS, MEMORY, ORDERS, PURPOSES, choose, costOf, fits, pack, pickHere, pickOnline, prepare, unpack, wordsIn } from './catalogue.js';
+import { FILTERS, KEEP_MS, MEMORY, ORDERS, PURPOSES, choose, costOf, fits, nextFree, ofFamily, pack, pickHere, pickOnline, prepare, unpack, wordsIn } from './catalogue.js';
 import { listModels } from './llm.js';
 import { explain, isOnlineReady, openModels, pasteKeyFor, placeOf, useLocal, useOnline, wantModel } from './models.js';
 import { OpenRouterError, listModels as readList, startLogin } from './openrouter.js';
@@ -123,6 +123,33 @@ function runIt(home) {
       el('div', { className: 'get-row' }, check, button(H.how, () => { box.close(); openModels('ollama'); }, 'btn'), status));
   } });
 }
+
+/* ---------- one maker, in its own row of Models ---------- */
+
+const FEW = 6;
+/** family: {id, name}. Asks openrouter.ai, or takes the copy of today, and shows a few models with one button each. */
+export async function showFamily(box, family) {
+  const status = el('p', { className: 'get-status', textContent: fresh() ? W.app.loading : C.reading });
+  status.setAttribute('role', 'status');
+  box.replaceChildren(status);
+  let all;
+  try { all = ofFamily((await getList()).list, family.id); } catch (e) {
+    status.dataset.state = 'error'; status.textContent = wrong(e);
+    box.append(el('div', { className: 'get-row' }, button(C.again, () => showFamily(box, family), 'btn')));
+    return;
+  }
+  if (!all.length) { status.textContent = W.models.noneOnline(family.name); return; }
+  const list = el('ul', { className: 'cat-list' });
+  const row = (m) => { const li = el('li', { className: 'cat-row' }, el('div', {}, nameNode(m), el('p', { className: 'cat-price', textContent: priceOf(m) }), badges(m)), el('div', { className: 'cat-do' }, named(button(C.use, () => useIt(m), 'btn'), C.useNamed(m.short)))); li.dataset.id = m.id; return li; };
+  const more = button(W.models.allOf(all.length), () => { list.append(...all.slice(FEW).map(row)); more.remove(); list.children[FEW].querySelector('button').focus(); }, 'btn');
+  list.append(...all.slice(0, FEW).map(row));
+  box.replaceChildren(list, ...(all.length > FEW ? [more] : []));
+  list.querySelector('button').focus({ preventScroll: true });
+}
+
+const refused = new Set(); // free models that reached their limit since the page opened
+/** The next free model after one that refused: {id, short}, or null. The list is asked for, or the copy of today is used. */
+export async function freeAfter(id) { refused.add(id); return nextFree((await getList()).list, refused); }
 
 /* ---------- the list on the page ---------- */
 

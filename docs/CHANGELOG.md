@@ -2,12 +2,24 @@
 
 ## 0.4.0
 
+- **The first message just works.** Write and send. If no model is there, Kabto proposes one in the same place, with its size and one button, and answers when it is ready. A weak device gets the smallest model first, and one that is too much is followed by a lighter one. The same proposal now comes in Agent, Games, 3D and Launch, not a trip to Models. Tried only with stand-ins for the site and the model.
+- **The desktop app takes a model that is already there.** When Ollama, LM Studio or Jan is open with a model, it answers without a download. Models that run at a service are never taken by themselves. Tried only with stand-ins for these programs.
+- **Free first.** The menu shows what is free before what costs money, and says for each if you need an account and who sees your messages. When a free model online has reached its limit, Kabto offers the next one by name and never changes it by itself. Tried only with a stand-in for OpenRouter.
+- **Launch in the chat.** Type `/launch` or *launch a token*, and answer in the message box. The same rules: your own wallet signs on the site of the launchpad, and Kabto never holds a key. Tried only with stand-ins.
+- **Create.** A picture or a video from one sentence, by an open model, with your own Hugging Face token. What we know of the cost and who sees the sentence stand above the button. Tried only with stand-ins: we have not confirmed that the services answer a web page. Higgsfield does not work yet.
+- **Models, by maker.** One list: China, the United States, Europe, then the closed ones (GPT, Claude, Gemini, Grok), online through OpenRouter.
+- In other languages than English, the lines under the built-in extensions are there again, and the button to the launchpad can be read.
+- **A calmer interface.** Models starts with the ones that need no account, Settings has links to its sections, long chats have a button back to the end, and older answers show their buttons only when you point at them. The Library is no longer grey on its first opening.
 - **Speak instead of typing.** A speech model on your device writes down what you say, in eight languages. It is downloaded once, 80 MB, and the sound never leaves the device. Tried with one real recording in English.
 - On a phone, the microphone and the arrow share one place in the message box, so it stays in one line.
+- **`kabto train` learns more in less time.** It chooses the size that fits the length of your text, tests itself on parts from the whole text, and stops when it only learns by heart. On four texts it was 4 to 5% less wrong on a part it never saw, in less time: 3 seconds and not 33 for a short one. `--size` and `--steps` still choose for yourself.
+- **`kabto web` keeps facts right.** An empty cell no longer moves the rest of its row into the wrong column, a cell over two rows stands in both, 10⁶ is not read as 106, and formulas are kept when the page has them in LaTeX. Old pages in twelve more encodings can be read: central Europe, Greek, Turkish, Hebrew, Arabic, the Baltic, Cyrillic and Thai. Tested with small pages made for it, not with real sites.
+- `kabto train` learns the pieces of words 2 to 11 times faster, most of all in Japanese or Chinese without spaces, with the same result.
+- `kabto bridge` no longer hangs on a message with a very long row of spaces.
 
 ## 0.3.0
 
-- **Any model from Hugging Face.** In Models, search the public models or paste a link. Kabto says whether a model can run in the browser, online or on your computer, and adds it to your list. Tested with a stand-in for the site, not with real downloads.
+- **Any model from Hugging Face.** In Models, search the public models or paste a link. Kabto says whether a model can run in the browser, online or on your computer, and adds it to your list. Tried only with a stand-in for the site, not with real downloads.
 - **Eight models in the browser.** Three are new: SmolLM2 360M, the smallest download, Granite 4.0 1B and Qwen 2.5 Coder 1.5B. We have not run them on a real device yet.
 - **A model to start with.** Nothing to choose: the button says *Automatic*, and the menu names the best model for your device first, then the others by what they are for. Larger models online, free with daily limits and a sign-in, are one click away.
 - **Kabto Seal is on X Layer.** The contract is on the chain, with exactly the code that its source gives, and [this page](https://www.kabto.cloud/app/xlayer) lets everybody check it. No outside audit.
@@ -33,7 +45,7 @@ Kabto is a free app for open AI models, in your browser or on your computer, wit
 - A new answer or an edited question keeps the version before. Branch a chat, write the next message while an answer comes, search and pin chats.
 - Long chats offer a summary that you can read and correct. Temporary chats are not saved.
 - Pictures, with a model that sees. Projects that give their chats the same instructions, documents and files.
-- The text of chats from ChatGPT and Claude can be loaded. Tested with files made in the shape of their exports, not with real ones.
+- The text of chats from ChatGPT and Claude can be loaded. Tried only with files made in the shape of their exports, not with real ones.
 
 ### Your files, and help with a task
 
@@ -51,7 +63,7 @@ Kabto is a free app for open AI models, in your browser or on your computer, wit
 - **3D.** A sentence becomes a scene, saved as a picture, a film, GLB or STL.
 - **Teach.** Train a very small model on your own text, correct it, save it as GGUF.
 - **Seal.** Sign a file or a folder with post-quantum signatures and check it anywhere. The contract for X Layer is tested but not on the chain yet.
-- **Launch.** Prepare a token in a conversation, for Xeno (X Layer) or Pump.fun (Solana), where your own wallet signs. Tested with stand-ins: no real token was made with it.
+- **Launch.** Prepare a token in a conversation, for Xeno (X Layer) or Pump.fun (Solana), where your own wallet signs. Tried only with stand-ins: no real token was made with it.
 
 ### Everywhere
 

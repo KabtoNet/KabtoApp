@@ -121,7 +121,7 @@ export default {
     whereHere: "Sie bleiben auf diesem Gerät.",
     metered: (mb) => `Du scheinst mobile Daten zu nutzen. Das verbraucht ${size(mb)} davon.`,
     noRoom: (free, need) => `Dieser Browser hat Platz für ${size(free)}, und dieses Modell braucht ${size(need)}. Schaffe Platz auf dem Gerät oder wähle unten einen anderen Weg.`,
-    others: "Andere Modelle für dieses Gerät",
+    others: "Ein anderes Modell oder ein anderer Weg",
     ways: "Andere Wege zu einer Antwort",
     look: "Hier nach Ollama, Jan oder LM Studio suchen",
     lookLine: "Hast du eine dieser Apps auf diesem Computer? Kabto fragt jede nach ihrer Liste von Modellen. Dein Browser fragt vielleicht zuerst um Erlaubnis, weil die Seite dann Programme auf deinem Computer erreicht.",
@@ -532,13 +532,12 @@ export default {
   models: {
     title: "Modelle",
     line: "Du brauchst nur eines. Der erste Weg reicht zum Start: nichts zu installieren, kein Konto.",
-    easy: { best: "Am besten für dieses Gerät", more: "Weitere Modelle in diesem Browser", online: "Online", big: "Größere Modelle, kostenlos", bigLine: "Kostenlos mit Tageslimits. Du meldest dich bei OpenRouter an, und deine Nachrichten gehen dorthin.",
+    easy: { best: "Am besten für dieses Gerät", more: "Weitere Modelle in diesem Browser", big: "Größere Modelle, kostenlos", bigLine: "Kostenlos mit Tageslimits. Du meldest dich bei OpenRouter an, und deine Nachrichten gehen dorthin.",
       uses: { anywhere: "Läuft überall", everyday: "Alltagsfragen", careful: "Sorgfältigere Antworten", pictures: "Sieht Bilder an", strongest: "Das stärkste hier", smallest: "Der kleinste Download", texts: "Zusammenfassungen", code: "Code" } },
     groups: {
       browser: { title: "In diesem Browser", line: "Beginne hier. Drücke Download, warte, dann chatte. Deine Nachrichten bleiben auf diesem Gerät." },
       computer: { title: "Auf deinem Computer", line: "Freiwillig, für größere Modelle. Du installierst eine dieser Apps, und Kabto spricht mit ihr." },
       online: { title: "Online", line: "Freiwillig, für die stärksten Modelle. Du brauchst dort ein eigenes Konto, und deine Nachrichten gehen an den Dienst." },
-      open: { title: "Offene Modelle nach Hersteller", line: "Aus China, den USA und Europa. Die kleineren laufen auf deinem Computer, die größten nur bei einem Dienst." },
     },
     use: "Dieses Modell nutzen",
     ready: { title: "Eingerichtet", line: "Wechsle hier oder im Nachrichtenfeld. Schlüssel bleiben in diesem Tab: Ein neuer Tab fragt wieder danach." },

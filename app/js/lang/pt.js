@@ -121,7 +121,7 @@ export default {
     whereHere: "Ficam neste aparelho.",
     metered: (mb) => `Parece que você está usando dados móveis. Isto gasta ${size(mb)}.`,
     noRoom: (free, need) => `Este navegador tem espaço para ${size(free)}, e este modelo precisa de ${size(need)}. Libere espaço no aparelho ou escolha outra opção abaixo.`,
-    others: "Outros modelos para este aparelho",
+    others: "Outro modelo ou outro caminho",
     ways: "Outras formas de ter uma resposta",
     look: "Procurar Ollama, Jan ou LM Studio aqui",
     lookLine: "Você tem um desses apps neste computador? O Kabto pede a cada um a lista de modelos. Seu navegador pode pedir sua permissão antes, porque assim a página alcança programas do seu computador.",
@@ -532,13 +532,12 @@ export default {
   models: {
     title: "Modelos",
     line: "Você só precisa de um. A primeira opção basta para começar: nada para instalar, sem conta.",
-    easy: { best: "O melhor para este dispositivo", more: "Mais modelos neste navegador", online: "Online", big: "Modelos maiores, grátis", bigLine: "Grátis com limites diários. Você entra no OpenRouter, e suas mensagens vão para lá.",
+    easy: { best: "O melhor para este dispositivo", more: "Mais modelos neste navegador", big: "Modelos maiores, grátis", bigLine: "Grátis com limites diários. Você entra no OpenRouter, e suas mensagens vão para lá.",
       uses: { anywhere: "Funciona em qualquer lugar", everyday: "Perguntas do dia a dia", careful: "Respostas mais cuidadosas", pictures: "Vê imagens", strongest: "O mais forte aqui", smallest: "O menor download", texts: "Resumos de um texto", code: "Código" } },
     groups: {
       browser: { title: "Neste navegador", line: "Comece aqui. Aperte Baixar, espere e converse. Suas mensagens ficam neste aparelho." },
       computer: { title: "No seu computador", line: "Opcional, para modelos maiores. Você instala um destes apps, e o Kabto fala com ele." },
       online: { title: "Online", line: "Opcional, para os modelos mais fortes. Você precisa de conta própria lá, e suas mensagens vão para esse serviço." },
-      open: { title: "Modelos abertos, por criador", line: "Da China, dos Estados Unidos e da Europa. Os menores rodam no seu computador, os maiores só em um serviço." },
     },
     use: "Usar este modelo",
     ready: { title: "Configurados", line: "Troque aqui, ou na caixa de mensagem. As chaves ficam nesta aba: uma aba nova pede de novo." },

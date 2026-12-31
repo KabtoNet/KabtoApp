@@ -68,7 +68,7 @@ There is one, $KABTO on X Layer, and you do not need it: Kabto is free without i
 
 ## Are you part of OKX or X Layer?
 
-No. Kabto uses X Layer as anyone can: Seal asks it to check signatures, and will keep the time there once our contract is on it. Launch and the token reader read public data from it.
+No. Kabto uses X Layer as anyone can: Seal asks it to check signatures, and our contract there keeps the time. Launch and the token reader read public data from it.
 
 ## How do I report a problem?
 

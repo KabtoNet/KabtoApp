@@ -13,7 +13,9 @@
 // docs   the page that says how to use it, privacy: what it does with messages
 //
 // The addresses and pages of the online services were read in their own documentation on 30 December 2026. None of them
-// says there whether it takes calls from web pages, and two other sites contradict each other. Nobody here has a key,
+// says there whether it takes calls from web pages, and two other sites contradict each other. On 31 December 2026 the README
+// of the JavaScript package on npm of three of them named web browsers: groq-sdk 1.6.0 ("disabled by default", to protect the
+// key), @cerebras/cerebras_cloud_sdk 1.92.0 and together-ai 1.4.0. That is a sign and not a proof, so they are not offered yet. Nobody here has a key,
 // so no online service was tried. When one is confirmed, with a real answer in a browser, set web to 'yes': it then
 // has its row in Models.
 export const TABLE = [

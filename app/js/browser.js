@@ -137,7 +137,19 @@ async function gpuLimits() {
   } catch { return 0; }
 }
 
-// {ok, webgpu, reason, recommended, phone, freeMB}. `reason` is a sentence for the user, or ''.
+// The models to begin with, from the largest to the smallest. The others are for people who look for them.
+export const STARTERS = ['qwen3-0.6b', 'qwen2.5-0.5b', 'smollm2-360m'];
+/**
+ * The one to propose. A weak device begins with the smallest, when the person uses English: that model knows nothing else.
+ * What does not fit on the disk is not proposed while a smaller one fits. `not`: one that just failed here.
+ */
+export function starter({ models, webgpu, phone, weak, english, freeMB, not = '' }) {
+  const order = weak && english ? ['smollm2-360m', 'qwen2.5-0.5b'] : webgpu && !phone && !weak ? STARTERS : STARTERS.slice(1);
+  const list = order.slice(order.indexOf(not) + 1).filter((id) => models.includes(id));
+  return list.find((id) => freeMB === null || find(id).sizeMB <= freeMB) ?? list[0] ?? null;
+}
+
+// {ok, webgpu, reason, recommended, next, phone, weak, freeMB}. `reason` is a sentence for the user, or ''. next(id): what to try after id.
 // When ok is false nothing runs here. When webgpu is false only models with gpu:false run.
 export async function support() {
   const no = (reason) => ({ ok: false, webgpu: false, reason, recommended: null, phone: false, freeMB: null });
@@ -160,11 +172,11 @@ export async function support() {
   let reason = '';
   if (phone) reason = 'A phone may not have enough memory. If the page closes by itself, use another choice.';
   else if (!webgpu) reason = 'This browser gives no access to a suitable graphics chip (WebGPU), so only the small model runs, slowly.';
-  return {
-    ok: true, webgpu, reason, phone, freeMB,
-    recommended: webgpu && !phone ? 'qwen3-0.6b' : 'qwen2.5-0.5b',
-    models: BROWSER_MODELS.filter(fits).map((m) => m.id),
-  };
+  const models = BROWSER_MODELS.filter(fits).map((m) => m.id), cores = navigator.hardwareConcurrency || 8;
+  const weak = memory <= 4 || (!webgpu && cores <= 4); // little memory, or no graphics chip and an old processor
+  const english = /^en\b/i.test(navigator.language || 'en') && /^(en\b|$)/i.test(globalThis.document?.documentElement.lang ?? '');
+  const about = { models, webgpu, phone, weak, english, freeMB };
+  return { ok: true, webgpu, reason, phone, weak, freeMB, models, recommended: starter(about), next: (id) => (STARTERS.includes(id) ? starter({ ...about, weak: false, webgpu: true, phone: false, not: id }) : starter(about)) };
 }
 
 // The line as the browser sees it, only for advice. mbit: 0 when it does not say (Firefox, Safari). Some browsers

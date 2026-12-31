@@ -166,7 +166,7 @@ function back() { const g = before.pop(); if (!g) return; now = g; unknown = [];
 /* ---------- a model designs it ---------- */
 
 async function askModel() {
-  if (asking || !ready()) return;
+  if (asking || !ready(askModel)) return;
   const { provider, baseUrl, model } = store.getSettings();
   asking = new AbortController(); drawNote();
   let text = '', bad = '';

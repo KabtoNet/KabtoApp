@@ -109,7 +109,7 @@ export default {
     whereHere: "Ils restent sur cet appareil.",
     metered: (mb) => `Vous semblez être sur les données mobiles. Cela en utilise ${size(mb)}.`,
     noRoom: (free, need) => `Ce navigateur a de la place pour ${size(free)}, et ce modèle demande ${size(need)}. Libérez de la place sur l'appareil, ou choisissez une autre façon ci-dessous.`,
-    others: "Autres modèles pour cet appareil",
+    others: "Un autre modèle, ou un autre moyen",
     ways: "Autres façons d'avoir une réponse",
     look: "Chercher Ollama, Jan ou LM Studio ici",
     lookLine: "Avez-vous une de ces applis sur cet ordinateur ? Kabto demande à chacune sa liste de modèles. Votre navigateur peut demander votre accord avant, car la page parle alors à des programmes de votre ordinateur.",
@@ -500,13 +500,12 @@ export default {
   models: {
     title: "Modèles",
     line: "Un seul suffit. La première façon permet de commencer : rien à installer, pas de compte.",
-    easy: { best: "Le mieux pour cet appareil", more: "Autres modèles dans ce navigateur", online: "En ligne", big: "Plus grands modèles, gratuits", bigLine: "Gratuit avec des limites par jour. Vous vous connectez à OpenRouter, et vos messages y vont.",
+    easy: { best: "Le mieux pour cet appareil", more: "Autres modèles dans ce navigateur", big: "Plus grands modèles, gratuits", bigLine: "Gratuit avec des limites par jour. Vous vous connectez à OpenRouter, et vos messages y vont.",
       uses: { anywhere: "Marche partout", everyday: "Questions de tous les jours", careful: "Réponses plus soignées", pictures: "Regarde les images", strongest: "Le plus fort ici", smallest: "Le plus petit téléchargement", texts: "Résumés d'un texte", code: "Code" } },
     groups: {
       browser: { title: "Dans ce navigateur", line: "Commencez ici. Appuyez sur Télécharger, attendez, puis discutez. Vos messages restent sur cet appareil." },
       computer: { title: "Sur votre ordinateur", line: "Facultatif, pour de plus grands modèles. Vous installez une de ces applis, et Kabto lui parle." },
       online: { title: "En ligne", line: "Facultatif, pour les modèles les plus forts. Il vous faut un compte là-bas, et vos messages vont à ce service." },
-      open: { title: "Modèles ouverts, par créateur", line: "De Chine, des États-Unis et d'Europe. Les petits tournent sur votre ordinateur, les plus grands seulement sur un service." },
     },
     use: "Utiliser ce modèle",
     ready: { title: "Configurés", line: "Changez ici, ou dans la zone de message. Les clés restent dans cet onglet : un nouvel onglet les redemande." },

@@ -7,7 +7,7 @@ mod json;
 mod open;
 mod serve;
 mod web;
-use kabto_engine::{file, model::Config, team::{self, Plan}, trainer::Trainer};
+use kabto_engine::{file, model::Config, team::{self, Plan}, trainer::{fit, spread, Trainer}};
 use std::{
     io::{self, IsTerminal, Write},
     path::{Path, PathBuf},
@@ -26,8 +26,8 @@ kabto: the app and a small AI of your own, on this computer
                                        when one of them has another port than the usual one
 
   kabto train notes.txt                learn from a text file, and save notes.kbt beside it
-        --size small|medium            0.6 or 2 million weights (small)
-        --steps 200                    how long it learns
+        --size small|medium            0.6 or 2 million weights. Without it, the size that fits the length of the text
+        --steps 200                    how long it learns. Without it, until it begins to learn by heart, or its time is over
         --out model.kbt                where to save it
   kabto write notes.kbt \"One morning\"  go on writing after these words
         --count 80  --heat 0.7         how many pieces of words, and how free (0: always the likeliest)
@@ -41,7 +41,7 @@ kabto: the app and a small AI of your own, on this computer
         --key word                     programs must send this key
         --page https://my.site         your own copy of the app may call it too
 
-  The models made here are very small: 0.6 or 2 million weights. They learn to write like your text and know nothing
+  The models made here are very small: 0.2 to 2 million weights. They learn to write like your text and know nothing
   else. They do not answer questions and do not follow instructions.
 
   kabto bridge npx -y @modelcontextprotocol/server-filesystem ./notes
@@ -59,9 +59,6 @@ kabto: the app and a small AI of your own, on this computer
 Nothing leaves this computer, except that kabto web asks a site for the page you want. The app: https://www.kabto.cloud";
 
 type Res<T> = Result<T, String>;
-/// Pieces of the text before each step. The same on every computer, so that the same text gives the same model.
-const LINES: usize = 12;
-
 struct Args {
     plain: Vec<String>,
     named: Vec<(String, String)>,
@@ -215,8 +212,18 @@ fn train(a: Args) -> Res<()> {
     let from = a.at(0, "The text file")?;
     let bytes = std::fs::read(from).map_err(|e| format!("{from}: {e}"))?;
     let text = String::from_utf8(bytes).map_err(|_| format!("{from} is not a text file in UTF-8"))?;
-    let steps: u32 = a.number("steps", 200u32)?.clamp(1, 100_000);
-    let (size, cfg) = match a.get("size").unwrap_or("small") {
+    let chars = text.chars().count();
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let mut plan = Plan::fit(chars, threads);
+    if a.get("size").is_some() {
+        plan = Plan { steps: 200, lines: 12, rate: 3e-3, ..plan };
+    }
+    if a.get("steps").is_some() {
+        plan = Plan { steps: a.number("steps", 200u32)?.clamp(1, 100_000), early: false, ..plan };
+    }
+    let steps = plan.steps;
+    let (size, cfg) = match a.get("size").unwrap_or("fit") {
+        "fit" => fit(chars),
         "small" => (512, Config { vocab: 0, dim: 128, layers: 3, heads: 4, hidden: 336, ctx: 96 }),
         "medium" => (1024, Config { vocab: 0, dim: 192, layers: 4, heads: 6, hidden: 512, ctx: 128 }),
         other => return Err(format!("--size {other}: choose small or medium")),
@@ -226,13 +233,12 @@ fn train(a: Args) -> Res<()> {
         return Err(format!("{from} has {} characters. It needs at least 2,000, and learns better from 50,000 or more", text.trim().chars().count()));
     }
 
-    let mut model = Trainer::new(&text, size, cfg, 7).ok_or("this text says too little to learn from: it is short, or repeats itself")?;
-    let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
-    println!("{:.2} million weights, {} pieces of words, {} threads", model.model.weights.len() as f32 / 1e6, model.model.cfg.vocab, threads.min(LINES));
+    let mut model = Trainer::new(&spread(&text), size, cfg, 7).ok_or("this text says too little to learn from: it is short, or repeats itself")?;
+    println!("{:.2} million weights, {} pieces of words, {} threads", model.model.weights.len() as f32 / 1e6, model.model.cfg.vocab, threads.min(plan.lines));
 
     let shown = io::stdout().is_terminal();
     let clock = Instant::now();
-    let best = team::train(&mut model, &Plan { steps, lines: LINES, threads }, |n| {
+    let best = team::train(&mut model, &plan, |n| {
         let (i, last) = (n.step, n.step == steps);
         if shown {
             let done = i as f32 / steps as f32;

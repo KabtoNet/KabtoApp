@@ -6,24 +6,21 @@ What works, what needs more testing, and what does not exist. State on 31 Decemb
 
 - Chat, with stop, retry, copy, history and search
 - [Versions of an answer, branches, messages that wait, pins, temporary chats](chat.md), and what Kabto should know about you
-- Summaries of long chats, tested with a stand-in for the model
 - The [library](library.md): documents that stay in the browser, and answers with numbers that open the passage
 - The smallest model in the browser: downloaded, started and answering on a computer without a graphics chip
 - Chat, files, 3D and Teach in Chromium, Firefox and WebKit, the engine of Safari, on Linux
-- Token reports, tested against a simulated chain
 - Connecting to a server that uses the OpenAI format
 - The index, with search and licenses in plain words
 - The bridge: programs that speak MCP, and model servers that do not answer web pages, on Linux
-- Seal: sign and check files on the device, tested with the real contract in a real EVM and a stand-in wallet
-- Pictures in a chat, tested against a simulated model
+- Seal: sign and check files on the device, tested with the real contract in a real EVM. The wallet was a stand-in
 
-## New, and still being tested
+## New, and tried only with stand-ins or on few devices
 
 - Files and the library: PDF, Word, Excel, PowerPoint, EPUB and text from many different programs
-- [Tables](tables.md), with real models: whether a model asks the table calculator well, and whether it repeats the number it was given. Tested with stand-ins, and with tables we made
-- The text of chats from ChatGPT and Claude: tested with files made in the shape of their exports, not with real ones
+- [Tables](tables.md), with real models: whether a model asks the table calculator well, and whether it repeats the number it was given. Tried only with stand-ins, and with tables we made
+- The text of chats from ChatGPT and Claude: tried only with files made in the shape of their exports, not with real ones
 - The new instructions for small models, measured on real ones
-- The Agent, with real models. It was tested with scripted stand-ins only
+- The Agent, with real models. It was tried only with scripted stand-ins
 - How well a small model writes a summary, or puts the right number behind a sentence
 - All of the app on real phones
 - The translations of the app: made by a machine, not checked by native speakers
@@ -33,16 +30,20 @@ What works, what needs more testing, and what does not exist. State on 31 Decemb
 - The tiny browser, in the desktop app
 - Speaking instead of typing: tried with the real model and one recording in English, not in other languages or on phones
 - Recording a seal on X Layer itself: the contract is on the chain since 31 December 2026, and the first seal was recorded on that day. Short links and ending a key are untried there
-- Five newer models in the browser: Qwen3.5 0.8B and 2B, that see pictures and use extensions, SmolLM2 360M, Granite 4.0 1B and Qwen 2.5 Coder 1.5B
-- [Any model from Hugging Face](models.md): tested with a stand-in for the site, not with real downloads
+- Five newer models in the browser: Qwen3.5 0.8B and 2B, that see pictures and use extensions, SmolLM2 360M, Granite 4.0 1B and Qwen 2.5 Coder 1.5B. SmolLM2 answered one question in a real browser, the others were not tried
+- [Any model from Hugging Face](models.md): the search was tried on the real site, a download of such a model only with a stand-in
 - The larger models in the browser, on many kinds of computers and phones
 - OpenRouter and Hugging Face, with many real accounts
 - More online services by name. First we have to see that each one answers a web page. Until then, type the address in **Other service**
 - Skills: what small models make of the 31 built-in ones. Only their text and the automatic choice are tested
 - Extensions: MCP servers from many different makers
 - Token reports on many real tokens, and Who holds it, which adds up every transfer of a young token
-- [Launch](launch.md): tested with a stand-in for the wallet and the chain. Not tried with a real token yet
-- [Web](web.md): tested with stand-ins. Wikipedia, the weather service and real sites were not reached yet
+- [Launch](launch.md), as a page and in a chat: tried only with a stand-in for the wallet and the chain, not with a real token
+- [Create](create.md): pictures and videos through Hugging Face, tried only with stand-ins. Whether Hugging Face, fal and WaveSpeedAI answer a web page is not confirmed
+- The first message: the download by one button, and the model of Ollama, LM Studio or Jan that the desktop app takes by itself, tried only with stand-ins for the site and the programs
+- The offer of another free model when one has reached its limit, and the list of models by maker: tried only with a stand-in for OpenRouter
+- Summaries of long chats, token reports and pictures in a chat: tried only with stand-ins for the model and the chain
+- [Web](web.md): tried only with stand-ins. Wikipedia, the weather service and real sites were not reached yet
 - The app in Chinese, Spanish, Portuguese, French, Japanese, Russian and German: translated by a machine, with some sentences still in English
 - The files for Windows, macOS and Linux
 - The `kabto` command on Windows and macOS: written, not tried
@@ -55,7 +56,8 @@ If one of these fails for you, that is useful to know.
 - Files and pictures from an export of ChatGPT or Claude. Only the text comes over
 - A skill that is chosen by itself in another language than English. With `/` it works in any language
 - An audit of the Seal contract by an outside firm
-- Signing in to an extension with an account (OAuth). A token works
+- Signing in to an extension with an account (OAuth). A token works. So Higgsfield does not work in Kabto yet: see [Create](create.md)
+- Making pictures or videos on your own device
 - This site and the docs in other languages than English
 - Search by meaning in the library. It compares words
 - Library questions in another language than the documents

@@ -56,6 +56,13 @@ export function wantsLaunch(text) {
 // What may follow the coin: the end, a name with a capital letter, or a word that goes on about it. "a coin sorter" and "$TSLA analysis" are something else.
 const AFTER = /^(?:\s*$|\s*[^\p{L}\p{N}\s'\u2019/-]|\s+(?:\p{Lu}|\d|(?:called|named|on|for|with|about|and|now|please|that|which|to|in|today|here|xeno|pump|solana|sur|pour|avec|qui|et|dans|maintenant|nomm\u00e9|appel\u00e9)(?![\p{L}\p{N}])))/u;
 
+/** "/launch", alone or with words: the sentence that it stands for, or null. "/launch Blue Shale" names the token. */
+export function launchCommand(text) {
+  const m = /^\/launch(?:\s+([\s\S]*))?$/i.exec(String(text ?? '').trim()); if (!m) return null;
+  const rest = line(m[1], 300); if (!rest) return 'Launch a token';
+  return /\b(?:coin|token|memecoin)\b|\$[a-z]/i.test(rest) ? `Launch ${rest}` : `Launch a token called ${rest}`;
+}
+
 /** What the first sentence already says: a ticker, a name, a launchpad. */
 export function firstWords(text) {
   const s = line(text, 300), out = {};

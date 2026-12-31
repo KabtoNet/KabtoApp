@@ -37,3 +37,16 @@ Several workers train together: each one works out the gradients of its own line
 The last three rows were worse or equal, so texts from 20,000 to 60,000 characters now get a model of 0.38 million weights with 8 lines a step: 1.40 on the speeches, 1.83 on the manual, 0.89 on the web page. Two things are mixed in these numbers: where the test part comes from (now from the whole text) changes them too. With the old settings but the test part and the best moment as now, the web page gives 0.91 and 0.93 (two seeds), the speeches 1.40 and the manual 1.81.
 
 The settings were chosen on the first four texts, the two manuals came later. The code of a web page got worse; the app offers to take only its sentences. Except where it says so, this is one seed. The tool that measured this is not in the repository.
+
+## Which settings the command uses
+
+`fit` in `src/trainer.rs` and `Plan::fit` in `src/team.rs`: the sizes of the app, the exam from the whole text, and a stop when it only learns by heart. `cargo run --release -p kabto-engine --example learn` measures it on texts of this repository. The number is again how wrong the model is on a tenth that nothing saw (nats for each byte, lower is better), the mean of three tenths, with the time of one run. Measured on 31 December 2026 on two shared cores, so the times are rough.
+
+| Text | One size for all, 200 steps | Fitted |
+| --- | --- | --- |
+| A handbook, 2 KB | 2.593, 33 s | 2.473, 3 s |
+| Notes in eight languages, 28 KB | 2.450, 37 s | 2.342, 23 s |
+| Code, 20 KB | 1.551, 38 s | 1.488, 19 s |
+| The docs of the app, 97 KB | 1.583, 27 s | 1.499, 21 s |
+
+The app takes its smallest size for texts of up to 20,000 characters, the command only up to 5,000: with the smallest size the code above got 1.603, worse than before. On a text of 10,000 characters that was tried besides, the fitted size was equal and not better (2.150 before, 2.160 now).

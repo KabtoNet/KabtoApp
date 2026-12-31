@@ -68,8 +68,12 @@ pub fn members(text: &str) -> Option<Vec<(&str, &str)>> {
                 b',' | b'}' | b']' if deep == 0 => return Some(i),
                 _ => i += 1,
             }
-            if deep == 0 && matches!(b.get(space(i)), Some(b',' | b'}')) {
-                return Some(i);
+            if deep == 0 {
+                let next = space(i);
+                if matches!(b.get(next), Some(b',' | b'}')) {
+                    return Some(i);
+                }
+                i = next; // or a million spaces would be looked at a million times each
             }
         }
     };
@@ -575,6 +579,10 @@ mod tests {
             assert!(members(bad).is_none(), "{bad}");
         }
         assert_eq!(members("{}").unwrap().len(), 0);
+        assert_eq!(members("{\"a\": 1 \n , \"b\":[ ] }").unwrap(), [("a", "1"), ("b", "[ ]")]);
+        let began = Instant::now();
+        let long = format!("{{\"a\":1{}x", " ".repeat(1_000_000));
+        assert!(members(&long).is_none() && began.elapsed() < Duration::from_secs(5), "{:?}", began.elapsed());
     }
     #[test]
     fn model_servers_on_this_computer_only() {

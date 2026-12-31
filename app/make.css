@@ -208,3 +208,17 @@ body.alone .page { padding-block: var(--sp-8); }
   .launch-log { flex: 1; max-height: none; }
   .launch-side { overflow-y: auto; overscroll-behavior: contain; }
 }
+/* Create */
+.create-form { display: grid; gap: var(--sp-4); margin-block-start: var(--sp-5); }
+.create-form .facts a { color: inherit; }
+@media (pointer: coarse) { .create-form .links a { display: inline-flex; align-items: center; min-height: 44px; } }
+#create-out { display: grid; gap: var(--sp-6); margin-block: var(--sp-6); }
+.made { margin: 0; display: grid; gap: var(--sp-3); }
+.made :is(img, video) { display: block; max-width: 100%; max-height: 70vh; border-radius: 10px; background: var(--surface-2); }
+.made figcaption { font-size: var(--fs-sm); color: var(--text-2); overflow-wrap: anywhere; }
+
+/* Launch inside a chat */
+.launch.in-chat { display: grid; gap: var(--sp-3); }
+.launch.in-chat .launch-log { max-height: none; overflow: visible; padding: 0; }
+.launch-fold > summary { width: fit-content; min-height: 36px; display: flex; align-items: center; cursor: pointer; font-size: var(--fs-sm); color: var(--text-2); }
+.launch.in-chat > .btn { justify-self: start; }

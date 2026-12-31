@@ -81,6 +81,7 @@ A real training run in a browser tab, with our own engine. The result is one GGU
 | **[Tables](docs/site/tables.md)** | Attach a CSV or Excel file and ask for a total, an average or a top 5. Kabto works out the number on the real cells, shows which rows it used, and says what it left out. Not yet tried with real models. |
 | **[Library](docs/site/library.md)** | Documents that stay in your browser, for any chat. The answer carries numbers, and each one opens the passage. When nothing fits, Kabto says so. |
 | **Skills** | Instructions for one kind of task, in the open `SKILL.md` format. 31 are built in, in six groups, and [anyone can add one](skills/README.md). Write your own, or import one from a file or from GitHub: Kabto shows what it asks for and warns about known tricks. |
+| **Create** | A picture or a video from one sentence, by an open model at a service, with your own Hugging Face token. It costs money there. Tried only with stand-ins for the services. |
 | **Extensions** | Tools the model can use: a calculator, dates, units, a text counter and a table calculator on your device, 13 programs to add from a list, or any MCP server. Kabto shows every call to a server you added, with the exact data, and waits for your yes. |
 | **Seal** | Sign what you make, with signatures that a quantum computer is not expected to break. Anyone can check who made it and that nothing changed. [X Layer](docs/site/seal.md) checks it too, and can keep the time. |
 | **[Launch](docs/site/launch.md)** | Prepare a token in a conversation. Kabto asks for what a launchpad needs and hands it to Xeno (X Layer) or Pump.fun (Solana), where your own wallet signs. No real token was made with it yet. |
@@ -168,8 +169,8 @@ Both lines compare the file with its published SHA-256 sum and put one file in y
 
 ```console
 $ kabto train notes.txt
-0.65 million weights, 512 pieces of words, 12 threads
-██████████████████████████████ 100%  on your text 0.33  on a part it never saw 0.36
+0.72 million weights, 1024 pieces of words, 2 threads
+██████████████████████████████ 100%  on your text 3.43  on a part it never saw 4.05
 
 $ kabto teach notes.kbt "The capital of Kabto is" "a red helmet" --text notes.txt
 Practiced 4 times. Now it says:

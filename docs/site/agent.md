@@ -32,6 +32,6 @@ The task, the plan and what the tools find go to the model you chose at every st
 - It works only while the page is open.
 - One task at a time, and not while a chat is being answered: they use the same model and wait for each other.
 - It cannot look at pictures.
-- It was tested with a stand-in for a model, not with real ones. How well a real model plans and works is not measured.
+- It was tried only with a stand-in for a model, not with real ones. How well a real model plans and works is not measured.
 
 Tasks are kept in this browser. **Export everything** includes them, and **Delete everything** deletes them.

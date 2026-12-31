@@ -104,6 +104,8 @@ app/js/updates.js
 app/js/voice.js
 app/js/voice-view.js
 app/js/coin.js
+app/js/create.js
+app/js/create-view.js
 app/js/ui.js
 app/js/models.js
 app/js/providers.js

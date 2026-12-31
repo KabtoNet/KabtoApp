@@ -2,7 +2,7 @@
 import * as store from './store.js';
 import { LlmError, converse, fitMessages, wayOf } from './llm.js';
 import { another, cutAt, languageFor, longest, loopAt, summaryRules, tidy } from './answers.js';
-import { BROWSER_MODELS, remove as removeModel, support } from './browser.js';
+import { BROWSER_MODELS, STARTERS, remove as removeModel, support } from './browser.js';
 import { OpenRouterError, finishLogin } from './openrouter.js';
 import { CHAIN, findAddress, findToken } from './address.js';
 import { clean, patch, render, write } from './markdown.js';
@@ -10,7 +10,7 @@ import { clearSkills, getSkill, listSkills, pick, saveSkill, setEnabled as setSk
 import * as ext from './extensions.js';
 import { LANG, LANGS, LANG_KEY, W, sayPage } from './words.js';
 import { $, answerLanguage, app, button, byFinger, confirmIt, copy, download, el, field, inTauri, isAbort, local, mark, openMenu, openSheet, say, toast, wide } from './ui.js';
-import { budget, canSee, canUseTools, drawModels, goOn, isStarted, modelName, chooseModel, explain, modelPanel, needsDownload, openModels, placeOf, probe, ready, setConnection, setStarted, showConnected, unfinished, waitingChat, wantModel, whenReady, wordsFor } from './models.js';
+import { budget, canSee, canUseTools, drawModels, goOn, isStarted, modelName, chooseModel, explain, isFreeOnline, lookHere, modelPanel, needsDownload, openModels, placeOf, probe, ready, setConnection, setStarted, showConnected, unfinished, useDevice, useOnline, waitingChat, wantModel, whenReady, wordsFor } from './models.js';
 import { isFixed } from './providers.js';
 import { asText, corrections, forgetAll, learn, recall } from './learned.js';
 import { ACCEPT, FileError, isPicture, readFile, readPicture } from './files.js';
@@ -61,6 +61,7 @@ let again = 0;
 const part_ = (file) => import(file).catch((e) => { console.warn(e); return import(`${file}?again=${++again}`); });
 const DRAW = {
   agent: async () => (await part_('./agent-view.js')).drawAgent(),
+  create: async () => (await part_('./create-view.js')).drawCreate(),
   models: drawModels, extensions: drawExtensions, settings: drawSettings,
   skills: async () => (await part_('./skills-view.js')).drawSkills(),
   library: async () => (await part_('./library-view.js')).drawLibrary(),
@@ -77,12 +78,15 @@ let panel = null; // web-panel.js: the pages read in the open chat, or for the o
 const book = () => (part === 'agent' ? app.book() : chat);
 const webPanel = async () => { panel ??= await import('./web-panel.js'); panel.follow(book()); return panel; };
 
+/** A launch goes on in the open chat: what is typed answers its questions. */
+const launching = () => !!chat && chat.messages.at(-1)?.role === 'launch';
+
 function drawPart() {
   panel?.follow(book());
   scene?.showScene(part === 'scene');
   games?.showGames(part === 'game');
   body.dataset.view = part !== 'chat' ? part : chat ? 'thread' : 'home';
-  input.placeholder = W.home.placeholder;
+  input.placeholder = launching() ? W.launch.type : W.home.placeholder;
   if (body.dataset.view === 'home') drawFirst();
   const title = part !== 'chat' ? W.sidebar[part] : chat ? (chat.temporary ? W.temporary.title : chat.title || W.sidebar.untitled) : ''; // the browser keeps page titles
   $('rename').textContent = title;
@@ -482,8 +486,24 @@ function errorText(m) {
   if (cut) return W.errors.cut;
   if (reason === 'long') return W.errors.long;
   if (reason) return B[reason] || said;
+  if (kind === 'limit' && !reason && isFreeOnline(m.model)) return freeDay(m) ? W.errors.freeDay : m.error.until ? explain(m.error) : W.errors.freeNow;
   const detail = /It said: (.+)$/.exec(said)?.[1]; // the server's own words, already cleaned by llm.js
   return explain(m.error) + (detail ? ` “${detail}”` : '');
+}
+
+// A free model at OpenRouter that refuses: for a day, which counts for all free ones there, or for a while.
+const freeDay = (m) => isFreeOnline(m.model) && /per[- ]day|daily/i.test(m.error?.message ?? '');
+/** What is free too stands beside "Try again", by its name. Nothing changes before the click. */
+function freeWay(m) {
+  if (m.error?.kind !== 'limit' || m.error.reason || !isFreeOnline(m.model) || !isLast(m)) return null;
+  if (freeDay(m)) return button(W.errors.onDevice, async () => { await useDevice(); retry(m); });
+  const b = button('', null); b.hidden = true;
+  import('./catalogue-view.js').then((x) => x.freeAfter(m.model)).then((next) => {
+    if (!next) return;
+    b.textContent = W.errors.nextFree(next.short); b.hidden = false;
+    b.onclick = () => { useOnline(next.id); retry(m); };
+  }).catch((e) => console.warn(e)); // no list, no offer
+  return b;
 }
 
 // Builds or refreshes the article of one message.
@@ -499,6 +519,7 @@ function paint(m) {
     return node;
   }
   if (m.role === 'summary') return paintSummary(m, node);
+  if (m.role === 'launch') return paintLaunch(m, node);
   const busy = run?.msg === m;
   node.setAttribute('aria-busy', String(busy)); // a screen reader waits for the whole answer
   if (m.role === 'tool') {
@@ -566,6 +587,7 @@ function paint(m) {
       if (m.missed && isLast(m) && !m.error) kids.push(el('p', { className: 'msg-long' }, el('span', { textContent: W.long.note(m.missed) }), sumButton()));
       if (!m.calls) actions.push(...versionPicker(m));
       if (failed && isLast(m)) actions.push(...libraryWays(m, chat.messages.findLast((o) => o.role === 'user'), () => { chat.library = library(); retry(m); }), button(W.thread.retry, () => retry(m)));
+      { const way = freeWay(m); if (way) actions.push(way); }
       if (m.error && !['limit', 'rounds', 'library'].includes(m.error.kind)) actions.push(m.role === 'token' ? button(W.errors.openSettings, () => go('settings')) : button(W.sidebar.models, openModels));
       if (m.role === 'token' && m.report) {
         if (!m.holders && m.report.supply) actions.push(button(W.token.who, (e) => whoHolds(m, e.target)));
@@ -592,6 +614,13 @@ function paint(m) {
     body.before(...kids.slice(0, kids.indexOf(body)));
     body.after(...kids.slice(kids.indexOf(body) + 1));
   } else node.replaceChildren(...kids);
+  return node;
+}
+
+// The Launch page inside this chat, see launch-view.js. It is drawn once the message is on the page.
+function paintLaunch(m, node) {
+  if (!node.firstChild) node.append(el('div', { className: 'msg-head' }, mark(), el('h2', { className: 'msg-name', textContent: W.launch.title })), el('div', { className: 'launch-here' }));
+  import('./launch-view.js').then((L) => { if (node.isConnected && part === 'chat' && isLast(m)) L.showIn(node.lastChild, m.launch); }).catch((e) => { console.error(e); toast(W.app.partFailed, true); });
   return node;
 }
 
@@ -671,10 +700,15 @@ thread.addEventListener('scroll', () => {
   if (thread.scrollTop < lastTop - 2) follow = nearEnd();
   else if (nearEnd()) follow = true;
   lastTop = thread.scrollTop;
+  drawLatest();
 }, { passive: true });
+// The way back to the end, once the reader is about a screen away from it.
+function drawLatest() { $('latest').hidden = follow || thread.scrollHeight - thread.scrollTop - thread.clientHeight < thread.clientHeight * .6; }
+$('latest').onclick = () => { toBottom(true); (byFinger.matches ? thread : input).focus({ preventScroll: true }); };
 function toBottom(force) {
   if (force) follow = true;
   if (follow) { thread.scrollTop = thread.scrollHeight; lastTop = thread.scrollTop; }
+  drawLatest();
 }
 
 /* ---------- asking ---------- */
@@ -753,7 +787,7 @@ function add(m, c = chat) {
 }
 
 function dropGhost(c = chat) { if (c?.messages.at(-1)?.ghost) nodes.get(c.messages.pop())?.remove(); }
-function drawGhost() { const last = chat?.messages.at(-1); if (last?.ghost && !run) { paint(last); toBottom(); } }
+function drawGhost() { const last = chat?.messages.at(-1); if ((last?.ghost && !run) || last?.role === 'launch') { paint(last); toBottom(); } }
 
 const titleOf = (text) => {
   const line = text.replace(/\s+/g, ' ').trim();
@@ -769,19 +803,27 @@ async function submit() {
   const images = attached.filter((f) => f.url), files = attached.filter((f) => f.parts);
   if (!text && attached.length) text = files.length ? W.files.noQuestion : W.files.noQuestionPicture;
   if (!text) return;
+  if (launching() && !editing) { // before anything is kept: a seed phrase pasted here is refused there
+    input.value = ''; keepDraft();
+    return (await import('./launch-view.js')).send(text);
+  }
+  if (/^\/launch\b/i.test(text) && !editing) {
+    if (temporary || chat?.temporary) { toast(W.launch.notTemporary, true); return; }
+    const said = (await import('./launch.js')).launchCommand(text);
+    if (said) { await startLaunch(said); return; }
+  }
   const slash = slashSkill(text);
   if (slash) {
     skill = slash.hit;
     text = slash.rest.trim();
     if (!text) { input.value = ''; keepDraft(); drawChip(); return; }
   }
-  // "Launch $NAME" opens the page for it. One press there brings the sentence back here.
+  // "Launch $NAME" begins a launch in this chat. One press there makes it an ordinary question.
   if (!skill && !attached.length && !editing && !temporary && !chat?.temporary && text !== asIs && /coin|token|\$[a-z]/i.test(text)) {
     const { wantsLaunch } = await import('./launch.js');
     if (input.value.trim() !== text) return; // sent twice, or typed on meanwhile
     if (wantsLaunch(text)) {
-      asIs = text; input.value = ''; keepDraft();
-      (await import('./launch-view.js')).begin(text); go('launch'); return;
+      await startLaunch(text); return;
     }
   }
   const token = findToken(text);
@@ -814,6 +856,20 @@ async function submit() {
   await deliver(chat, item);
 }
 
+// A launch as a part of this chat. The model hears nothing of it, and it stays the last message.
+async function startLaunch(text) {
+  if (waitFirst()) return;
+  const id = (await import('./launch-view.js')).begin(text);
+  chat ??= { id: store.newId(), title: titleOf(text), createdAt: Date.now(), messages: [], ...(nextProject() ? { project: nextProject() } : {}) };
+  setProject(''); address();
+  input.value = ''; suggested = null; keepDraft(); drawChip();
+  dropGhost();
+  add(message('user', { content: text }));
+  add(message('launch', { launch: id }));
+  drawPart(); input.focus();
+  await save(chat); drawChats();
+}
+
 // Puts a question in its chat and has it answered: now, or after the answer that is being written in another chat.
 async function deliver(c, { text, asked, token, files, images, instead, library: shelf }) {
   const waits = !token && needsDownload();
@@ -836,6 +892,18 @@ async function deliver(c, { text, asked, token, files, images, instead, library:
     later.push({ c });
     await saved;
   } else await begin(c, saved, asked, token);
+}
+
+// It was a question after all: the launch goes away, and the sentence stands in the message box again.
+async function notLaunch(id) {
+  if (!launching() || chat.messages.at(-1).launch !== id) return;
+  const c = chat, L = await import('./launch-view.js');
+  L.stopTalk(); L.drop(id);
+  nodes.get(c.messages.pop())?.remove();
+  const asked = c.messages.pop(); nodes.get(asked)?.remove();
+  if (c.messages.length) await save(c); else { await store.deleteChat(c.id).catch(() => {}); newChat(); }
+  drawPart(); drawChats();
+  asIs = input.value = asked.content; keepDraft(); input.focus();
 }
 
 const begin = (c, saved, asked, token) => (token
@@ -926,6 +994,7 @@ let editing = null; // the question that the next message replaces, with everyth
 
 /** Puts the last question back in the message box. Nothing in the chat changes before it is sent. */
 function edit(m) {
+  if (launching()) { notLaunch(chat.messages.at(-1).launch); return; }
   if (run?.chat === chat) { toast(W.composer.busy); return; }
   editing = m;
   input.value = m.content;
@@ -954,6 +1023,7 @@ function drawFiles() {
 }
 
 async function attach(files) {
+  if (launching()) { (await import('./launch-view.js')).takePicture(files[0]); return; } // the picture of the token
   for (const f of files) {
     const picture = isPicture(f);
     if (picture ? attached.filter((x) => x.url).length >= 4 : attached.filter((x) => x.parts).length >= 5) { toast(picture ? W.files.manyPictures : W.files.many, true); continue; }
@@ -1297,7 +1367,7 @@ function retry(m, { how = '' } = {}) {
   if (!isLast(m) || waitFirst()) return;
   const waits = m.role !== 'token' && needsDownload();
   if (m.role !== 'token' && !waits && !ready()) return;
-  if (waits && !m.ghost && worth([m])) { openModels(); return; } // there is an answer to keep, and no model to write another one
+  if (waits && !m.ghost && worth([m])) { ready(() => retry(m, { how })); return; } // there is an answer to keep, and no model to write another one
   let from = chat.messages.length - 1;
   if (!m.reviewOf) while (from > 0 && chat.messages[from - 1].role !== 'user') from--; // the tool calls of that try go with it
   const c = chat, before = c.messages.slice(from).filter((o) => o.role === 'assistant').map((o) => o.content).join(' '), alts = setAside(c, from);
@@ -1391,7 +1461,7 @@ function sumButton() {
 // question, and buildMessages() starts there from now on.
 function summarize() {
   if (waitFirst()) return;
-  if (needsDownload() || !ready()) { openModels(); return; }
+  if (!ready(summarize)) return;
   const c = chat, before = c.messages.findLastIndex((o) => o.role === 'user');
   const old = c.messages.slice(0, before).findLastIndex((o) => o.role === 'summary');
   const part = c.messages.slice(Math.max(0, old), before).filter((o) => o.role !== 'tool');
@@ -1665,6 +1735,8 @@ Object.assign(app, {
   go,
   agentTurn,
   room: () => roomFor(),
+  launchSaid: () => { if (launching() && part === 'chat') toBottom(); },
+  notLaunch,
   modelChanged() { drawGhost(); if (part === 'extensions') drawExtensions(); if (part === 'agent') DRAW.agent(); },
   async skillsChanged() {
     await loadSkills();
@@ -1732,7 +1804,7 @@ $('getting').onclick = () => { const id = waitingChat(); if (id && id !== chat?.
 
 function drawExtensionCount() {
   const n = ext.listExtensions().filter((x) => x.enabled).length;
-  $('open-extensions').replaceChildren(el('span', { className: 'wide-only', textContent: W.sidebar.extensions }), ' ', el('b', { textContent: String(n) }));
+  $('open-extensions').replaceChildren(document.querySelector('#more-list [data-go=extensions] .icon').cloneNode(true), el('span', { className: 'wide-only', textContent: W.sidebar.extensions }), ' ', el('b', { textContent: String(n) }));
   $('open-extensions').setAttribute('aria-label', W.composer.extensions(n));
 }
 $('open-extensions').onclick = (e) => openMenu(e.currentTarget, W.extensions.title, [{
@@ -1819,6 +1891,8 @@ function drawWords() {
   $('attach').title = W.files.addHint;
   document.querySelector('.composer-note').textContent = W.composer.note;
   $('now-line').textContent = W.first.now;
+  $('latest').setAttribute('aria-label', W.thread.latest);
+  $('latest').title = W.thread.latest;
 }
 
 /* ---------- the first visit, and the one after a download that did not end ---------- */
@@ -1838,11 +1912,18 @@ function drawIdeas(waits) {
 
 // Says before the first question that a download comes, or offers to go on with the one that is half here.
 async function drawFirst() {
-  const box = $('first'), sizes = BROWSER_MODELS.filter((m) => !m.added).map((m) => m.sizeMB).sort((a, b) => a - b);
+  const box = $('first'), sizes = BROWSER_MODELS.filter((m) => STARTERS.includes(m.id)).map((m) => m.sizeMB);
   box.hidden = !needsDownload();
   drawIdeas(!box.hidden);
   if (box.hidden) return;
-  const plain = () => box.replaceChildren(el('p', { textContent: W.first.home(Math.floor(sizes[0] / 50) * 50, Math.ceil(sizes[1] / 50) * 50) }));
+  const plain = () => box.replaceChildren(el('p', { textContent: W.first.home(Math.floor(Math.min(...sizes) / 50) * 50, Math.ceil(Math.max(...sizes) / 50) * 50) }));
+  const look = lookHere(); // the desktop app: a model may be on this computer already
+  if (look) {
+    box.replaceChildren(el('p', { textContent: W.first.seeking }));
+    if (await look) { drawFirst(); return; }
+    if (box.hidden) return;
+    plain();
+  }
   if (!box.firstChild) plain(); // at once, so that nothing jumps
   if (inTauri && !(await support()).ok) { box.replaceChildren(el('p', { textContent: W.window.first })); return; }
   const u = await unfinished();

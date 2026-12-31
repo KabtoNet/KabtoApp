@@ -3,7 +3,7 @@
 //
 // An entry is what listModels() of openrouter.js gives:
 // {id, name, context, free, prompt, completion, created, sees, tools, weights, published}, with null for what the list does not say.
-import { MAKERS, makerOf } from './open-models.js';
+import { MAKERS, ONLY, familyOf, makerOf } from './open-models.js';
 
 export const KEEP_MS = 24 * 60 * 60_000; // a copy of the list stays on this device for a day
 export const MEMORY = [8, 16, 24, 32, 48, 64, 128]; // GB, what a person can choose
@@ -11,9 +11,6 @@ const SYSTEM_GB = 3; // the system and the browser need some of it too
 const WORDS = 0.75; // English words in a token, about
 
 /* ---------- facts of one model ---------- */
-
-// These two makers have far more closed models than open ones: only this family of theirs counts.
-const ONLY = { google: /(^|[/-])gemma/, openai: /(^|[/-])gpt-oss/ };
 
 /** Open: the list says so and where its files are. When it does not say: only from a maker in open-models.js. In doubt: no. */
 export function isOpen({ id, weights, published = null }) {
@@ -100,6 +97,18 @@ export const ORDERS = Object.keys(ORDER);
 export function choose(list, { text = '', on = [], order = 'newest', memory = 0 } = {}) {
   const words = plain(text).split(' ').filter(Boolean);
   return list.filter((m) => words.every((w) => m.find.includes(w)) && on.every((f) => TESTS[f](m, memory))).sort(ORDER[order] ?? ORDER.newest);
+}
+
+/** What one row of makers offers: the open ones first, of these the free ones first, then the newest. No filters and no readers of scans.
+ *  family 'free': every free one, from whoever. */
+export function ofFamily(list, family) {
+  return list.filter((m) => m.kind !== 'odd' && (family === 'free' ? m.free : familyOf(m.id) === family)).sort((a, b) => b.open - a.open || b.free - a.free || ORDER.newest(a, b));
+}
+
+/** The free model to offer after one that refused: another one than those in `tried`, the ones that "Pick for me" would take first. */
+export function nextFree(list, tried) {
+  const left = list.filter((m) => m.free && !tried.has(m.id));
+  return pickOnline(left)[0]?.model ?? ofFamily(left, 'free').find((m) => !m.id.startsWith('openrouter/')) ?? null;
 }
 
 /* ---------- pick for me ---------- */

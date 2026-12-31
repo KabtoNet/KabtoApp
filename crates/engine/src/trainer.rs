@@ -11,6 +11,40 @@ pub struct Trainer {
     lesson: Vec<(Vec<u32>, usize)>,
 }
 
+/// The size that learns most from a text of this many characters: how many pieces of words at most, and the model. The sizes
+/// are those of app/js/engine.js, but the smallest one is only for less than 5,000 characters. crates/engine/README.md has the numbers.
+pub fn fit(chars: usize) -> (usize, Config) {
+    let (size, dim, layers, hidden) = if chars < 5_000 { (320, 96, 2, 256) } else if chars < 60_000 { (512, 96, 3, 256) } else { (1024, 128, 3, 336) };
+    (size, Config { vocab: 0, dim, layers, heads: 4, hidden, ctx: 64 })
+}
+
+/// The exam is on the last tenth of what a trainer reads, and the end of a text is often unlike the rest: a list of names, a
+/// footer. This puts every tenth part of the text to the end instead. The same is in app/js/engine.js.
+pub fn spread(text: &str) -> String {
+    let size = text.len().div_ceil(100).max(100);
+    let (mut learn, mut test) = (String::with_capacity(text.len()), String::new());
+    let (mut at, mut i) = (0, 0);
+    while at < text.len() {
+        let mut to = (at + size).min(text.len());
+        while !text.is_char_boundary(to) {
+            to += 1;
+        }
+        // A part ends with a line, or at least with a word, when there is an end nearby.
+        let mut near = (to + size / 2).min(text.len());
+        while !text.is_char_boundary(near) {
+            near -= 1;
+        }
+        if to < text.len() {
+            let rest = &text[to..near.max(to)];
+            to += rest.find('\n').map(|n| n + 1).or_else(|| rest.find(' ')).unwrap_or(0);
+        }
+        if i % 10 == 5 { &mut test } else { &mut learn }.push_str(&text[at..to]);
+        at = to;
+        i += 1;
+    }
+    learn + &test
+}
+
 impl Trainer {
     /// `size` is the largest number of tokens; a short text gives fewer.
     pub fn new(text: &str, size: usize, mut cfg: Config, seed: u64) -> Option<Self> {
@@ -112,7 +146,7 @@ impl Trainer {
         if self.learn.len() > 16 {
             self.share(1.0 / n);
             let lesson = std::mem::take(&mut self.model.grads);
-                        self.study(4, seed);
+            self.study(4, seed);
             for (g, l) in self.model.grads.iter_mut().zip(&lesson) {
                 *g = 0.5 * *g + 0.5 * l;
             }
@@ -226,6 +260,25 @@ mod tests {
         let t = Trainer::new(&"one two ".repeat(50), 300, cfg, 1).unwrap();
         let mut open = Trainer::open(Model::with(t.model.cfg, t.model.weights), t.tokens);
         assert!(open.study(3, 1).is_nan() && open.exam(3).is_nan() && open.repeat(1e-3, 1).is_finite() && open.knows());
+    }
+
+    #[test]
+    fn the_part_for_the_exam_comes_from_the_whole_text() {
+        let sorted = |t: &str| { let mut c: Vec<char> = t.chars().collect(); c.sort_unstable(); c };
+        let lines: String = (0..5000).map(|i| format!("line {i}\n")).collect();
+        for t in ["", "a", "é", "🙂🙂🙂🙂 ab ", "日本語", " ", "\n", &lines] {
+            for n in [1, 40, 3000 / t.len().max(1)] {
+                let t = t.repeat(n);
+                assert_eq!(sorted(&spread(&t)), sorted(&t));
+            }
+        }
+        let s = spread(&lines);
+        let held: Vec<u32> = s[s.len() * 9 / 10..].split_whitespace().filter_map(|w| w.parse().ok()).collect();
+        assert!(held.iter().any(|n| *n < 500) && held.iter().any(|n| *n > 4500));
+        for n in [0, 4_999, 5_000, 60_000, 3_000_000] {
+            let (size, cfg) = fit(n);
+            assert!(Config { vocab: size, ..cfg }.ok());
+        }
     }
 
     #[test]

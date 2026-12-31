@@ -211,4 +211,9 @@ function kabtoPart() {
 export function drawSettings(actions) {
   $('view-settings').replaceChildren(el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: S.title }), el('p', { className: 'page-line', textContent: S.line }),
     ...[languagePart(), aboutPart(), answersPart(), lookPart(), section(S.keyboard, el('div', { className: 'get-row' }, button(W.keys.open, actions.showKeys, 'btn'))), speechPart(), installPart(), dataPart(actions), privacyPart(), chainPart(), healthPart(), kabtoPart()].filter(Boolean)));
+  // The page is long: its parts are named at the top.
+  const page = $('view-settings').firstChild, nav = el('nav', { className: 'page-nav tabs' });
+  nav.setAttribute('aria-label', S.title);
+  nav.append(...[...page.querySelectorAll('.part > h2')].map((h) => { h.tabIndex = -1; return button(h.textContent, () => { h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }); }));
+  page.querySelector('.page-line').after(nav);
 }

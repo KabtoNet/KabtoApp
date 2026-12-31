@@ -16,9 +16,30 @@ Some companies behind online models keep messages or train on them. Your setting
 
 [Extensions](extensions.md) are separate. When the model uses one, the data for that call goes to its server, whichever model you use.
 
+## The first message
+
+Write, and press send. If no model is there yet, Kabto proposes one under your question, with its size and one button. Nothing is downloaded before you press it. You see how far it is, you can pause, and the answer comes by itself when it is ready. After that, no download is needed.
+
+- On a computer with little memory, or without a graphics chip and with an old processor, Kabto proposes the smallest model first. That one knows only English, so in another language it takes the next one.
+- When a model turns out to be too much for the device, Kabto says so and proposes a lighter one.
+- The desktop app first asks Ollama, LM Studio and Jan on your computer for their lists of models. When one of them is open and has a model for chats, that one answers, without a download, and Kabto says which. Models that run at a service, such as those with *cloud* in their name, are never taken by themselves. It happens once: if you choose something else, that stays. On Windows, Ollama has to accept the app first: Models shows how.
+
+## Free first
+
+The menu of the message box shows what is free before what costs money:
+
+| | Cost | Account | Who sees your messages |
+| --- | --- | --- | --- |
+| In this browser | Free | None | Nobody |
+| An app on this computer | Free | None | Nobody, unless you choose a cloud model there |
+| Larger models online | Free, with limits for a minute and a day | OpenRouter | OpenRouter and the company that runs the model |
+| GPT, Claude, Gemini, Grok and others | Paid | OpenRouter, with credit | OpenRouter, and the maker or its host |
+
+When a free model online has reached its limit, Kabto says so and offers the next free one by name. It never changes the model by itself. When your free questions of the day are used up, that counts for all free models there, and Kabto offers a model on your device.
+
 ## Any model from Hugging Face
 
-At the top of Models, search the public models by name, or paste a link such as `huggingface.co/Qwen/Qwen3-0.6B`. Open a result, and Kabto says how that model can answer:
+At the end of Models, search the public models by name, or paste a link such as `huggingface.co/Qwen/Qwen3-0.6B`. Open a result, and Kabto says how that model can answer:
 
 - **In this browser**, when it has files for a browser that fit your device. You see the size first. After the download your messages stay on your device.
 - **Online**, when a service runs it for Hugging Face. It needs your access token, and use can cost money.
@@ -32,7 +53,7 @@ The search asks huggingface.co, which sees your IP address and what you search, 
 
 In Models, **Pick for me** asks three questions and gives at most three open models, each with its reason. **See all models** shows the public list of OpenRouter, with search, filters, prices and room for text in words, and up to three models side by side. "Use it" makes a model the one that answers. The first time, you sign in at OpenRouter, and Kabto remembers your choice. When Ollama has the same model and it fits your memory, you can also run it on your computer.
 
-"Open" means that the maker is one of those below and the list names the published files. When Kabto is not sure, it does not say open. Words are worked out from tokens as in English, so prices and room are about right, not exact. The list comes from openrouter.ai when you ask for it, which sees your IP address, and stays on this device for a day. It was tested with made-up lists in the documented format, not with the live one.
+"Open" means that the maker is one of those below and the list names the published files. When Kabto is not sure, it does not say open. Words are worked out from tokens as in English, so prices and room are about right, not exact. The list comes from openrouter.ai when you ask for it, which sees your IP address, and stays on this device for a day. It was tried only with made-up lists in the documented format, not with the live one.
 
 ## In this browser
 
@@ -63,9 +84,11 @@ On a phone this does not work: the phone cannot see your computer this way.
 
 9router is under More programs. Another program with a server in the OpenAI format? Type its address in Other service. If it does not answer web pages, the bridge helps: see [Works with](works-with.md).
 
-## Open models, by maker
+## Models, by maker
 
-The app lists 16 makers at the end of Models: Qwen, DeepSeek, GLM, Kimi, MiniMax, MiMo, Hy, ERNIE and Step from China, and Gemma, gpt-oss, Mistral, Llama, Nemotron, Granite and OLMo. For each one it shows the models that fit a home computer, the memory they need, the license, and the line to paste in a terminal.
+One list in Models. First the open ones: Qwen, DeepSeek, GLM, Kimi, MiniMax, MiMo, Hy, ERNIE and Step from China, Gemma, gpt-oss, Llama, Nemotron, Granite and OLMo from the United States, and Mistral from Europe. Then closed ones: GPT, Claude, Gemini and Grok, which run only online.
+
+Press **Show**, and Kabto asks openrouter.ai for the models of that maker, with their prices. **Use it** makes one the model that answers. The first time you sign in at OpenRouter. For an open maker the row also shows the models that fit a home computer, the memory they need, the license, and the line to paste in a terminal.
 
 The memory is worked out, not measured: a model with 4 bits for each weight, plus room for a chat. Names and sizes come from the library of Ollama, and licenses from the makers or from two published comparisons, read on 29 December 2026. The largest models, such as Kimi K3.1 Pro, need a data center. Open does not always mean free to use for everything: some have a license of their own.
 

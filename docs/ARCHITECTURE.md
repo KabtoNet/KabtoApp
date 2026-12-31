@@ -32,7 +32,8 @@ flowchart LR
 | `app/js/ui.js` | Small building blocks: `el()`, `button()`, `field()`, a sheet, a menu, a toast |
 | `app/js/words.js` | The sentences of the app, in English |
 | `app/js/lang/*.js` | The other languages |
-| `app/js/launch.js`, `launch-view.js` | Launch: the rules of a token launch, and its page |
+| `app/js/launch.js`, `launch-view.js` | Launch: the rules of a token launch, and its page, which also stands inside a chat |
+| `app/js/create.js`, `create-view.js` | Create: a picture or a video through a provider of Hugging Face, and its page |
 | `app/js/wallet.js` | The only file that speaks to a wallet |
 | `crates/engine` | The engine in Rust. `crates/cli` is the `kabto` command around it |
 | `desktop/` | A Tauri window around `app/`. The page can call nothing in it |

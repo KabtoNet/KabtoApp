@@ -4,12 +4,13 @@ import { LlmError, listModels, supportsImages, supportsTools, tellLocal } from '
 import { BROWSER_MODELS, support, line, load, cached, downloaded, remove, unload } from './browser.js';
 import { KEYS_PAGE, OpenRouterError, startLogin, listModels as openRouterModels } from './openrouter.js';
 import { TABLE, hostOf, isBridge, isFixed, isLocal, known, more, nameOf, provider as entry } from './providers.js';
-import { MAKERS, makerOf } from './open-models.js';
+import { CLOSED, MAKERS, familyOf } from './open-models.js';
 import { W } from './words.js';
-import { $, app, button, catchFocus, copy, el, field, inTauri, isAbort, local, onPhone, openMenu, say, toast } from './ui.js';
+import { $, app, button, catchFocus, copy, el, field, inTauri, isAbort, local, onPhone, openMenu, openSheet, say, toast } from './ui.js';
 
 const B = W.connect.browser;
 const F = W.first;
+const AUTO = 'kabto.automatic'; // the app on this computer that was taken by itself, once. After that the person decides
 const UNFINISHED = 'kabto.getting'; // {id, chat}: a download that has not ended, and the chat whose question waits for it
 const isHere = (id) => !!entry(id)?.here;
 const top = (here) => TABLE.filter((p) => p.top && p.id !== 'browser' && !!p.here === here).map((p) => p.id);
@@ -90,11 +91,23 @@ export async function probe() {
   setConnection(state);
 }
 
-// Can a question be sent? If not, Models opens and the question stays where it is.
-export function ready() {
+// Can a question be sent? If not, what is missing opens and the question stays where it is.
+// then: goes on after the download, which is proposed right here. Without it, and for everything else, Models opens.
+export function ready(then) {
+  if (then && needsDownload()) { modelSheet(then); return false; }
   if (!store.getSettings().model) { openModels(); return false; }
   if (keyMissing()) { setConnection('key'); openModels(); return false; }
   return true;
+}
+
+/** Free at OpenRouter, by its name there. Such a model has limits for a minute and for a day. */
+export const isFreeOnline = (model) => /:free$/.test(model ?? '') || model === 'openrouter/free';
+/** Back to this device: the model that is here already, or the proposal to download one. */
+export async function useDevice() {
+  const have = await Promise.all(BROWSER_MODELS.map((m) => cached(m.id))), model = BROWSER_MODELS[have.indexOf(true)]?.id ?? '';
+  store.saveSettings({ provider: 'browser', model });
+  setConnection(model ? 'ok' : 'none');
+  drawInUse();
 }
 
 // A model of the list of all models, with the account that is connected in this tab.
@@ -159,7 +172,7 @@ async function getModel(id, then) {
   cut = null;
   const before = choice();
   const mine = getting = { id, ctl: new AbortController(), then, phase: 'download', loaded: 0, total: 0, text: '', short: F.onItsWay(0), marks: [], told: 0 };
-  let note = '', told = '';
+  let note = '', told = '', next = ''; // next: a lighter model, when this one is too much for the device
   remember(mine);
   stayAwake(true);
   const draw = () => {
@@ -191,20 +204,22 @@ async function getModel(id, then) {
     } else {
       store.saveSettings({ provider: 'browser', model: id });
       setConnection('ok');
-      if (!mine.then?.()) { toast(B.ready(find(id).name)); app.modelChanged(); } else if (document.body.dataset.view !== 'thread') toast(F.answering);
+      if (!mine.then?.()) { toast(B.ready(find(id).name)); app.modelChanged(); } else if (mine.then.chat && document.body.dataset.view !== 'thread') toast(F.answering);
     }
     drawInUse();
   } catch (e) {
     getting = null;
+    if (['memory', 'crash', 'unsupported'].includes(e.reason)) next = await support().then((can) => (can.ok ? can.next(id) : ''), () => '') || '';
     if (isAbort(e)) note = B.stopped;
-    else if (e.kind === 'offline' && navigator.onLine === false) { cut = { id, then: mine.then }; note = F.offline; } else note = downloadError(e);
+    else if (e.kind === 'offline' && navigator.onLine === false) { cut = { id, then: mine.then }; note = F.offline; } else note = next ? F.smaller(find(id).name, find(next).name) : downloadError(e);
     if (!isAbort(e) && !(e instanceof LlmError)) console.error(e);
     drawConnection();
     if (!isAbort(e) && !document.querySelector('.get-status')?.checkVisibility?.()) toast(note, true); // nobody is looking at the panel
   }
   stayAwake(false);
   drawOnItsWay();
-  for (const p of Object.values(panels)) p.refresh(note);
+  if (next) wanted = next;
+  for (const p of Object.values(panels)) p.refresh(note, next);
 }
 // A new question arrived while the download runs: that chat gets the answer.
 export const whenReady = (then) => { if (getting) { getting.then = then; remember(getting); } if (cut) cut.then = then; };
@@ -225,26 +240,64 @@ export async function unfinished() {
 }
 export const goOn = (id, then) => getModel(id, then);
 
+/* ---------- the desktop app: a model that is on this computer already ---------- */
+
+let seeking = null; // {then, done} while Kabto asks the apps on this computer
+/** Resolves with true when Ollama, LM Studio or Jan has a model and answers from now on. null: there is no reason to look. */
+export function lookHere(then) {
+  if (!inTauri || !needsDownload() || getting || wanted || local.get(AUTO)) return null;
+  if (seeking) { if (then) seeking.then = then; return seeking.done; }
+  const mine = seeking = { then };
+  mine.done = (async () => {
+    try {
+      if ((await Promise.all(BROWSER_MODELS.map((m) => downloaded(m.id)))).some(Boolean)) return false; // a download was begun here, or is complete
+      const hit = await (await import('./nearby.js')).findHere();
+      if (!hit || !needsDownload() || getting) return false;
+      local.set(AUTO, hit.app);
+      useLocal(hit.app, hit.model, mine.then, F.automatic(hit.name, hit.model));
+      return true;
+    } catch (e) { console.error(e); return false; } finally { seeking = null; }
+  })();
+  return mine.done;
+}
+
 // Another model answers from now on: one of an app that was found on this computer.
-export function useLocal(provider, model, then) {
+export function useLocal(provider, model, then, said = '') {
   getting?.ctl.abort();
   store.saveSettings({ provider, baseUrl: entry(provider).base, model });
   setConnection('ok');
   drawInUse();
-  if (!then?.()) { toast(B.ready(model)); app.modelChanged(); }
+  if (!then?.()) { toast(said || B.ready(model)); app.modelChanged(); } else if (said) toast(said);
+}
+
+/* ---------- the same proposal where there is no chat to put it in: Agent, Games, 3D, Launch ---------- */
+
+function modelSheet(then) {
+  let box = null;
+  const go = () => { // the question of a chat that waits for the same download is answered too
+    if (!box?.open) return false;
+    box.close();
+    app.modelChanged();
+    setTimeout(then);
+    return true;
+  };
+  const both = (first) => Object.assign(() => { const a = first?.(); return go() || a; }, { chat: first?.chat });
+  if (getting) whenReady(both(getting.then));
+  openSheet({ title: F.sheet, className: 'sheet get-sheet', body(b) { box = b; return modelPanel({ then: go, sheet: true, focus: true }); } }).then(() => { box = null; delete panels.sheet; });
 }
 
 // The same panel under a question (then: what to do when ready) and in Models. Under a question there is one clear proposal
 // first, and the list is behind a line that opens.
-export function modelPanel({ then, focus } = {}) {
+export function modelPanel({ then, focus, sheet = false } = {}) {
   const answer = !!then;
-  const place = answer ? 'thread' : 'models';
+  const place = sheet ? 'sheet' : answer ? 'thread' : 'models';
+  let look = answer ? lookHere(then) : null;
   const status = el('p', { className: 'get-status' });
   status.setAttribute('role', 'status');
   const count = el('p', { className: 'get-count' }); // the numbers: not read aloud at every step
   const bar = el('progress', { hidden: true });
   bar.setAttribute('aria-label', B.name);
-  const go = el('button', { type: 'button', className: 'btn btn-main', hidden: true, id: answer ? 'download-model' : 'get-model' });
+  const go = el('button', { type: 'button', className: 'btn btn-main', hidden: true, id: sheet ? 'sheet-model' : answer ? 'download-model' : 'get-model' });
   const stop = button(B.stop, () => getting?.ctl.abort(), 'btn');
   const drop = button(B.remove, dropModel, 'btn');
   const chat = button(B.chat, () => app.go('chat'), 'btn btn-main');
@@ -254,13 +307,13 @@ export function modelPanel({ then, focus } = {}) {
   list.setAttribute('aria-label', B.choose);
   const reason = el('p', { className: 'help' });
   const row = el('div', { className: 'get-row' }, go, chat, stop, drop, status);
-  const lead = answer && el('p', { className: 'get-lead', textContent: F.lead });
+  const lead = answer && el('p', { className: 'get-lead', textContent: sheet ? F.leadSheet : F.lead });
   const card = answer && el('div', { className: 'get-card', hidden: true });
-  const others = answer && el('details', { className: 'get-more', hidden: true }, el('summary', { textContent: F.others }), list);
+  const ways = answer && otherWays(then, sheet);
+  const others = answer && el('details', { className: 'get-more', hidden: true }, el('summary', { textContent: F.others }), list, ways.other);
   const source = el('p', { className: 'help', textContent: `${B.source} ${B.honest}` });
-  const ways = answer && otherWays(then);
   const node = answer
-    ? el('div', { className: 'get' }, lead, card, reason, bar, count, row, others, ways, source)
+    ? el('div', { className: 'get' }, lead, card, reason, bar, count, row, others, source, ways.free)
     : el('div', { className: 'get' }, list, reason, source, bar, count, row);
   const rows = new Map();
   let can = null;
@@ -285,7 +338,7 @@ export function modelPanel({ then, focus } = {}) {
       go.hidden = on || !can?.ok;
       stop.hidden = !on;
       bar.hidden = !on;
-      if (answer) { others.hidden = on || !can?.ok; ways.dataset.busy = on ? 'yes' : ''; card.hidden = on || !can?.ok; reason.hidden = on; }
+      if (answer) { others.hidden = on || !can; card.hidden = on || !can?.ok; reason.hidden = on; }
       if (count.textContent !== (getting?.text ?? '')) count.textContent = getting?.text ?? '';
       if (!on) return;
       drop.hidden = chat.hidden = true;
@@ -304,8 +357,8 @@ export function modelPanel({ then, focus } = {}) {
       const current = inUse(id) && whole[id];
       const need = whole[id] ? 0 : m.sizeMB - have[id] / 1e6;
       const full = can.freeMB !== null && need > can.freeMB;
-      go.textContent = whole[id] ? (answer ? W.first.answerNow : W.models.use)
-        : have[id] ? B.resume(Math.max(0, m.sizeMB * 1e6 - have[id])) : (answer ? B.downloadAndAnswer : B.download)(m.sizeMB);
+      go.textContent = whole[id] ? (answer && !sheet ? W.first.answerNow : W.models.use)
+        : have[id] ? B.resume(Math.max(0, m.sizeMB * 1e6 - have[id])) : (answer && !sheet ? B.downloadAndAnswer : B.download)(m.sizeMB);
       go.disabled = full;
       status.textContent = note || (full ? F.noRoom(can.freeMB, Math.ceil(need)) : current ? B.ready(m.name) : '');
       status.dataset.state = full || (note && isBad(note)) ? 'error' : '';
@@ -316,7 +369,8 @@ export function modelPanel({ then, focus } = {}) {
       drop.hidden = answer || !have[id] || !!getting;
       chat.hidden = answer || !current || !!getting;
     },
-    async refresh(note = '') {
+    async refresh(note = '', instead = '') {
+      if (look) { const mine = look; look = null; status.textContent = F.seeking; if (await mine) return; }
       const [able, bytes, done] = await Promise.all([support(), Promise.all(BROWSER_MODELS.map((m) => downloaded(m.id))), Promise.all(BROWSER_MODELS.map((m) => cached(m.id)))]);
       if (panels[place] !== panel) return;
       const before = picked();
@@ -329,14 +383,14 @@ export function modelPanel({ then, focus } = {}) {
         panel.progress();
         drop.hidden = true;
         list.hidden = source.hidden = true;
-        if (answer) lead.textContent = F.leadNone;
+        if (answer) { lead.textContent = F.leadNone; others.firstChild.textContent = F.ways; others.open = true; }
         status.textContent = inTauri ? B.desktop : can.reason || B.unsupported;
         status.dataset.state = 'error';
         return;
       }
       const s = store.getSettings();
       const first = (test) => BROWSER_MODELS.find((m) => test(m.id))?.id;
-      const id = getting?.id || before || (can.models.includes(wanted) && wanted) || (s.provider === 'browser' && s.model) || first((x) => whole[x]) || first((x) => have[x] && can.models.includes(x)) || can.recommended;
+      const id = getting?.id || instead || before || (can.models.includes(wanted) && wanted) || (s.provider === 'browser' && s.model) || first((x) => whole[x]) || first((x) => have[x] && can.models.includes(x)) || can.recommended;
       if (!rows.size) {
         for (const m of BROWSER_MODELS) {
           const r = el('input', { type: 'radio', name: `model-${place}`, value: m.id });
@@ -354,7 +408,6 @@ export function modelPanel({ then, focus } = {}) {
       }
       if (rows.has(id)) rows.get(id).checked = true;
       panel.label(note);
-      if (answer) others.hidden ||= can.models.length < 2;
     },
   };
   async function dropModel() {
@@ -385,6 +438,7 @@ export function modelPanel({ then, focus } = {}) {
     getModel(id, then);
     stop.focus();
   };
+  panel.take = (id) => { if (!rows.has(id) || !node.checkVisibility?.()) return false; rows.get(id).checked = true; panel.label(); go.focus(); return true; };
   panels[place] = panel;
   panel.progress();
   if (!getting) status.textContent = W.app.loading;
@@ -394,7 +448,8 @@ export function modelPanel({ then, focus } = {}) {
 const isBad = (note) => note !== B.stopped;
 
 // Under a question: an app that already runs on this computer, a service, and the parts that need no model.
-function otherWays(then) {
+// The first two stand behind one line, so that the proposal above has one button.
+function otherWays(then, sheet) {
   const box = el('div', { className: 'get-near' });
   const look = button(F.look, async () => {
     look.disabled = true;
@@ -407,8 +462,8 @@ function otherWays(then) {
   online.title = F.onlineLine;
   const free = el('p', { className: 'get-free' }, el('span', { textContent: F.meanwhile }), ...['game', 'scene', 'teach'].map((p) => button(W.sidebar[p], () => app.go(p), 'btn-text')),
     inTauri ? null : el('a', { className: 'btn-text', href: '../#index', target: '_blank', rel: 'noopener', textContent: F.index }));
-  return el('div', { className: 'get-ways' },
-    el('div', { className: 'get-other' }, el('p', { className: 'label', textContent: F.ways }), el('div', { className: 'get-row' }, onPhone ? null : look, online), onPhone ? null : el('p', { className: 'help', textContent: F.lookLine }), box), free);
+  return { free: sheet ? null : el('div', { className: 'get-ways' }, free),
+    other: el('div', { className: 'get-other' }, el('div', { className: 'get-row' }, onPhone ? null : look, online), onPhone ? null : el('p', { className: 'help', textContent: F.lookLine }), box) };
 }
 
 /* ---------- servers on this computer, and services online ---------- */
@@ -464,7 +519,6 @@ function useConnection(c) {
   return false;
 }
 
-let wantedMaker = '';
 const forms = new Map(); // provider -> {node, open(), draw(), test()}
 
 function providerRow(p) {
@@ -517,17 +571,17 @@ function providerRow(p) {
   function fill(models, id = '') {
     all = models;
     const count = new Map();
-    for (const m of models) { const k = makerOf(m.id) || 'other'; count.set(k, (count.get(k) || 0) + 1); }
-    const known = MAKERS.filter((m) => count.has(m.id));
+    for (const m of models) { const k = familyOf(m.id) || 'other'; count.set(k, (count.get(k) || 0) + 1); }
+    const known = [...MAKERS, ...CLOSED].filter((m) => count.has(m.id));
     makerField.hidden = models.length < 25 || known.length < 2;
     maker.replaceChildren(el('option', { value: '', textContent: W.models.allMakers(models.length) }),
       ...known.map((m) => el('option', { value: m.id, textContent: W.models.makerCount(m.name, count.get(m.id)) })),
       ...(count.has('other') ? [el('option', { value: 'other', textContent: W.models.makerCount(W.models.otherMakers, count.get('other')) })] : []));
-    maker.value = makerField.hidden || !count.has(wantedMaker) ? '' : wantedMaker;
+    maker.value = '';
     show(id);
   }
   function show(id) {
-    const models = maker.value ? all.filter((m) => (makerOf(m.id) || 'other') === maker.value) : all;
+    const models = maker.value ? all.filter((m) => (familyOf(m.id) || 'other') === maker.value) : all;
     const groups = new Map();
     for (const m of models) groups.set(m.group || '', [...(groups.get(m.group || '') || []), el('option', { value: m.id, textContent: m.label || m.id })]);
     list.replaceChildren(...[...groups].flatMap(([name, options]) => (name ? [el('optgroup', { label: name }, ...options)] : options)));
@@ -597,7 +651,7 @@ function providerRow(p) {
     keyTyped = keyTyped && !key.value; syncKey(); drawWhere(); form.draw(); setStatus('', ''); anyway.hidden = true;
   };
   key.oninput = () => { keyTyped = true; };
-  maker.onchange = () => { wantedMaker = maker.value; show(typed.value); };
+  maker.onchange = () => show(typed.value);
   list.onchange = () => {
     typed.value = list.value;
     if (!isCurrent()) return;
@@ -657,7 +711,6 @@ function providerRow(p) {
       if (on && connection === 'offline') setStatus('error', explain({ kind: 'offline', where: isLocal(s.baseUrl) ? 'here' : 'service', at: placeOf(s) }));
       if (on && connection === 'key') setStatus('error', isBridge(s.baseUrl) ? W.errors.oldBridge : store.getKey() ? W.errors.auth : W.settings.keyPlaceholder);
     },
-    pick(id) { wantedMaker = id; if ([...maker.options].some((o) => o.value === id)) { maker.value = id; show(typed.value); } },
     focus() { (connection === 'key' ? key : go).focus(); },
     want(id) { fill([]); typed.value = id; }, // the test keeps it when the service still has it
     askKey() { key.focus(); },
@@ -674,29 +727,42 @@ function providerRow(p) {
   return form;
 }
 
-/* ---------- open models, by maker ---------- */
+/* ---------- the models, by maker: the open ones first ---------- */
 
 function makerRow(m) {
-  const M = W.models;
-  const lines = m.run.map(([name, gb, license]) => {
+  const M = W.models, open = !!m.run;
+  const lines = (m.run ?? []).map(([name, gb, license]) => {
     const line = `ollama pull ${name}`;
     const b = button(W.thread.copy, () => copy(line, b), 'btn');
     b.setAttribute('aria-label', `${W.thread.copy}: ${line}`);
     return el('li', { className: 'pull' }, el('code', { textContent: line }), el('span', { textContent: `${M.memory(gb)}, ${license || M.readLicense}` }), b);
   });
-  const find = button(M.findOnline(m.name), () => {
-    const s = store.getSettings().provider;
-    const place = ALL.includes(s) && !isHere(s) ? s : 'openrouter';
-    openModels(place);
-    forms.get(place).pick(m.id);
+  return familyRow(m, m.by, lines.length ? M.onComputer(lines.length) : M.onlyOnline, [
+    open ? el('p', { className: 'help', textContent: lines.length ? M.getWith : M.tooBig }) : el('p', { className: 'help', textContent: M.closedOne(m.by) }),
+    lines.length > 0 && el('ul', { className: 'pulls' }, ...lines),
+    (m.sees || m.online) && el('p', { className: 'where', textContent: [m.sees && M.sees, m.online && M.atService(m.online)].filter(Boolean).join(' ') })]);
+}
+// One row with a button that shows its models online, each with its price and one button.
+function familyRow(m, by, state = '', more = []) {
+  const M = W.models, box = el('div', { className: 'maker-online' });
+  const row = el('details', { className: 'row', id: `maker-${m.id}` },
+    el('summary', {}, el('span', { className: 'row-name', textContent: m.name }), el('span', { className: 'row-state', textContent: state }), el('span', { className: 'row-line', textContent: by })),
+    el('div', { className: 'row-body' }, box, ...more));
+  const find = button(M.show, async () => {
+    row.open = true;
+    find.disabled = true;
+    try { await (await import('./catalogue-view.js')).showFamily(box, m); } catch (e) { console.error(e); toast(W.app.partFailed, true); }
+    find.disabled = false;
   }, 'btn');
-  return el('details', { className: 'row', id: `maker-${m.id}` },
-    el('summary', {}, el('span', { className: 'row-name', textContent: m.name }), el('span', { className: 'row-state', textContent: m.run.length ? M.onComputer(m.run.length) : M.onlyOnline }), el('span', { className: 'row-line', textContent: m.by })),
-    el('div', { className: 'row-body' },
-      lines.length ? el('p', { className: 'help', textContent: M.getWith }) : el('p', { className: 'help', textContent: M.tooBig }),
-      lines.length > 0 && el('ul', { className: 'pulls' }, ...lines),
-      (m.sees || m.online) && el('p', { className: 'where', textContent: [m.sees && M.sees, m.online && M.atService(m.online)].filter(Boolean).join(' ') }),
-      find));
+  find.setAttribute('aria-label', M.findOnline(m.name));
+  return el('div', { className: 'row-pair' }, row, find);
+}
+function makersPart() {
+  const M = W.models, G = M.groups.makers, h = el('h2', { id: 'models-makers', textContent: G.title });
+  const part = (title, list) => [el('h3', { className: 'label', textContent: title }), ...list.map(makerRow)];
+  const s = el('section', { className: 'part' }, h, el('p', { className: 'part-line', textContent: G.line }), ...['cn', 'us', 'eu'].flatMap((k) => part(G[k], MAKERS.filter((m) => m.from === k))), ...part(G.closed, CLOSED), el('p', { className: 'help', textContent: M.freshness }));
+  s.setAttribute('aria-labelledby', h.id);
+  return s;
 }
 
 /* ---------- all models: the shell. The list itself comes when it is asked for ---------- */
@@ -818,12 +884,13 @@ export function drawModels() {
     };
     page.replaceChildren(el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: M.title }), el('p', { className: 'page-line', textContent: M.line }),
       el('section', { className: 'part', id: 'models-ready', hidden: true }),
-      hubPart(),
-      findPart(),
       section('browser', el('div', { id: 'models-panel' })),
       section('computer', ...GROUPS.computer.map((p) => forms.get(p).node), moreRow('computer')),
+      section('free', familyRow({ id: 'free', name: M.groups.free.row }, M.groups.free.by)),
+      makersPart(),
       section('online', ...GROUPS.online.map((p) => forms.get(p).node), moreRow('online')),
-      section('open', ...MAKERS.map(makerRow), el('p', { className: 'help', textContent: M.freshness }))));
+      findPart(),
+      hubPart()));
     // The desktop window on some systems cannot keep a model: then what works comes first.
     if (inTauri) support().then((can) => {
       if (can.ok) return;
@@ -831,7 +898,7 @@ export function drawModels() {
       page.querySelector('.page-line').textContent = W.window.models;
       here.querySelector('.part-line').textContent = W.window.modelsHere;
       computer.querySelector('.part-line').textContent = W.window.modelsComputer;
-      $('models-open').parentNode.before(here);
+      $('models-find').parentNode.before(here);
     });
   }
   $('models-panel').replaceChildren(modelPanel());
@@ -860,18 +927,36 @@ export async function chooseModel(anchor, then = null) {
         drawInUse();
         app.modelChanged();
         if (then) then(); else $('input').focus();
+      } else if (needsDownload() && !getting && ['home', 'thread'].includes(document.body.dataset.view)) { // no page in between: it stands chosen under the question, or comes with the first one
+        wanted = m.id;
+        if (!panels.thread?.take(m.id)) { toast(F.taken(m.name, m.sizeMB)); $('input').focus(); }
       } else wantModel(m.id);
     },
   });
+  // Free first, then what costs money. One line each: free or paid, an account or not, and who sees the messages.
+  const pick = (free) => { app.go('models'); import('./catalogue-view.js').then((x) => x.pickForMe({ place: 'online', free })).catch((e) => { console.error(e); toast(W.app.partFailed, true); }); };
+  const tiers = [
+    { title: E.free, items: [
+      ...(onPhone ? [] : [{ name: E.computer, line: E.computerLine, whole: true, state: E.isFree, act: () => { lookNow(then); } }]),
+      { name: E.big, line: E.bigLine, whole: true, state: E.isLimited, act: () => pick('free') }] },
+    { title: E.paid, items: [{ name: E.others, line: E.othersLine, whole: true, state: E.costs, act: () => { app.go('models'); $('models-makers').scrollIntoView({ block: 'start' }); } }] },
+  ];
   openMenu(anchor, W.connection.choose, [
     ...(then ? [{ title: W.thread.otherModel, items: [], note: W.thread.otherNote }] : []),
     ...(ready.length ? [{ title: W.models.ready.title, items: ready }] : []),
-    ...(best ? [{ title: E.best, items: [entry(best)] }] : []),
+    ...(best ? [{ title: E.best, items: [entry(best)], note: E.freeHere }] : []),
+    ...tiers,
     { title: best ? E.more : G.browser.title, note: can.ok ? '' : inTauri ? B.desktop : can.reason || B.unsupported, items: mine.filter((m) => m !== best).map(entry) },
-    { title: E.online, items: [{ name: E.big, line: E.bigLine, act: () => { app.go('models'); import('./catalogue-view.js').then((x) => x.pickForMe({ place: 'online', free: 'free' })).catch((e) => { console.error(e); toast(W.app.partFailed, true); }); } }] },
     // The other ways to connect have their place in Models: this list stays short.
     { title: '', items: [{ name: W.composer.allModels, act: () => app.go('models') }] },
   ]);
+}
+
+// Asked for with a click: a model of Ollama, LM Studio or Jan that is here answers from now on. None: Models says how to get one.
+async function lookNow(then) {
+  toast(F.looking);
+  const hit = await (await import('./nearby.js')).findHere(20_000);
+  if (hit) useLocal(hit.app, hit.model, then, F.automatic(hit.name, hit.model)); else { openModels('jan'); toast(F.notFound, true); }
 }
 
 // "qwen3-0.6b" or "ollama": opens Models at that place, unless it is already in use.
@@ -888,6 +973,7 @@ export function wantModel(id) {
 
 export function openModels(place = '', c = null) {
   if (typeof place !== 'string') place = ''; // a click
+  document.querySelector('dialog.get-sheet[open]')?.close();
   app.go('models');
   const provider = place || store.getSettings().provider;
   const form = forms.get(provider);

@@ -54,8 +54,8 @@ def seen_whole(p, q): # no scrolling needed, and nothing covers it
     expect(p.locator(q)).to_be_visible(); r = p.locator(q).bounding_box(); top = p.locator('#composer').bounding_box()['y']; assert r and r['y'] > 0 and r['y'] + r['height'] <= top, (q, r, top)
 
 def t_first(p):
-    expect(p.locator('#first')).to_contain_text('needs a download'); shot(p, 'home'); ask(p, 'What is the capital of Italy?')
-    expect(p.locator('.get-card')).to_contain_text('Qwen3 0.6B'); expect(p.locator('.get-card')).to_contain_text('579 MB, once'); expect(p.locator('.get-more')).not_to_have_attribute('open', ''); seen_whole(p, '#download-model'); shot(p, 'asked')
+    expect(p.locator('#first')).to_contain_text('only after you agree'); expect(p.locator('#first')).to_contain_text('350 to 600 MB'); shot(p, 'home'); ask(p, 'What is the capital of Italy?')
+    expect(p.locator('.get-card')).to_contain_text('Qwen3 0.6B'); expect(p.locator('.get-card')).to_contain_text('579 MB, once'); expect(p.locator('.get-more')).not_to_have_attribute('open', ''); expect(p.locator('.get .btn:visible')).to_have_count(1); assert not hub['log'], 'a download before the yes'; seen_whole(p, '#download-model'); shot(p, 'asked')
     p.keyboard.press('Tab'); go_on(p).click(); expect(p.locator('.get-count')).to_contain_text(' of 9 MB'); expect(p.locator('.get-count')).to_contain_text('left'); shot(p, 'downloading')
     p.click('.get-free button:has-text("Teach")'); expect(p.locator('#getting')).to_contain_text(re.compile(r'Model \d+%')); assert re.match(r'\d+% ', p.title()), p.title(); shot(p, 'elsewhere')
     p.click('#getting'); p.get_by_role('button', name='Pause').click(); expect(p.locator('.get-status')).to_contain_text('Paused'); shot(p, 'paused'); n = len(hub['log'])
@@ -91,11 +91,42 @@ def t_near(p):
     asked = []
     def reply(r): asked.append(r.request.url); r.fulfill(json={'data': [{'id': 'nomic-embed-text'}, {'id': 'qwen3.5:4b'}, {'id': 'gemma'}]}, headers={'Access-Control-Allow-Origin': '*'}) if ':11434/v1/models' in r.request.url else r.fulfill(body='data: {"choices":[{"index":0,"delta":{"content":"From Ollama"}}]}\n\ndata: [DONE]\n\n', content_type='text/event-stream', headers={'Access-Control-Allow-Origin': '*'}) if ':11434' in r.request.url else r.abort()
     p.context.route(re.compile(r'http://localhost:(11434|1234|1337)/'), reply); ask(p, 'Hi'); expect(go_on(p)).to_be_visible(); assert not asked, 'it looked before it was asked to'
-    p.click('#look-near'); expect(p.locator('.get-near')).to_contain_text('Use Ollama: qwen3.5:4b'); shot(p, 'near'); assert len(asked) == 3, asked
+    p.locator('.get-more summary').click(); p.click('#look-near'); expect(p.locator('.get-near')).to_contain_text('Use Ollama: qwen3.5:4b'); shot(p, 'near'); assert len(asked) == 3, asked
     p.get_by_role('button', name='Use Ollama').click(); expect(answer(p)).to_contain_text('From Ollama'); expect(p.locator('#connection')).to_contain_text('qwen3.5:4b'); assert p.evaluate("JSON.parse(localStorage['kabto.settings']).provider") == 'ollama'
 def t_near_none(p):
-    p.context.route(re.compile(r'http://localhost:(11434|1234|1337)/'), lambda r: r.abort()); ask(p, 'Hi'); p.click('#look-near'); expect(p.locator('.get-near')).to_contain_text('No answer from Ollama'); shot(p, 'near_none')
+    p.context.route(re.compile(r'http://localhost:(11434|1234|1337)/'), lambda r: r.abort()); ask(p, 'Hi'); p.locator('.get-more summary').click(); p.click('#look-near'); expect(p.locator('.get-near')).to_contain_text('No answer from Ollama'); shot(p, 'near_none')
     p.get_by_role('button', name='Set up Jan').click(); expect(p.locator('#model-jan')).to_have_attribute('open', '')
+def apps(p, ollama=(), jan=(), log=None): # stand-ins for the programs on this computer
+    def reply(r):
+        u = r.request.url; log is not None and log.append(u); cors = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'}; have = ollama if ':11434' in u else jan if ':1337' in u else ()
+        if not have: r.abort()
+        elif u.endswith('/models'): r.fulfill(json={'data': list(have)}, headers=cors)
+        else: r.fulfill(body='data: {"choices":[{"index":0,"delta":{"content":"From this computer"}}]}\n\ndata: [DONE]\n\n', content_type='text/event-stream', headers=cors)
+    p.context.route(re.compile(r'http://localhost:(11434|1234|1337)/'), reply)
+WINDOW = URL.replace('localhost', 'tauri.localhost'); m = lambda id, by='x': {'id': id, 'owned_by': by}; provider = lambda p: p.evaluate("JSON.parse(localStorage['kabto.settings']||'{}').provider")
+def t_window_takes_what_is_here(p): # the desktop app: a model of Ollama answers, without a download and without a question
+    apps(p, [m('gpt-oss:120b-cloud'), m('nomic-embed-text'), m('llama3.1:70b'), m('gemma3:4b'), m('qwen3.5:9b')]); p.goto(WINDOW); expect(p.locator('#toast')).to_contain_text('No download needed: Ollama, on this computer, answers with qwen3.5:9b'); expect(p.locator('#first')).to_be_hidden(); shot(p, 'window_here')
+    ask(p, 'Hi'); expect(answer(p)).to_contain_text('From this computer'); idle(p); assert not hub['log'], hub['log']; p.click('[data-go=models]'); p.get_by_role('button', name='Forget: Ollama').click(); p.click('[data-go=chat]'); p.click('#new-chat'); p.reload(); expect(p.locator('#first')).to_contain_text('needs a download'); p.wait_for_timeout(500); expect(p.locator('#connection')).to_contain_text('Automatic') # a no stays a no
+def t_window_opened_later(p): # nothing at the start, and Ollama is open when the question comes
+    have = []; apps(p, have); p.goto(WINDOW); expect(p.locator('#first')).to_contain_text('needs a download'); have.append(m('gemma3:4b')); ask(p, 'Hi'); expect(answer(p)).to_contain_text('From this computer')
+def t_window_nothing_that_goes_out(p): # a model that runs at a service is never taken by itself
+    apps(p, [m('gpt-oss:120b-cloud'), m('kimi-k2.5:cloud')], [m('gpt-5', 'remote'), m('old-jan')]); p.goto(WINDOW); expect(p.locator('#first')).to_contain_text('needs a download'); ask(p, 'Hi'); expect(go_on(p)).to_be_visible(); assert provider(p) in (None, 'browser'), provider(p)
+def t_best_here(p):
+    best = lambda app, l: p.evaluate("async ([a, l]) => (await import('/app/js/nearby.js')).bestHere(a, l)", [app, l])
+    assert best('ollama', [m('codellama:13b'), m('llama3.2:latest'), m('gemma3:1b')]) == 'gemma3:1b'; assert best('ollama', [m('llama3.3:70b'), m('mixtral:8x7b')]) == 'mixtral:8x7b'; assert best('lmstudio', [m('text-embedding-nomic')]) == ''; assert best('jan', [m('a-8b', 'remote'), m('b-3b', 'llama.cpp')]) == 'b-3b'
+def t_weak_computer(p): ask(p, 'Hi'); expect(p.locator('.get-card')).to_contain_text('SmolLM2 360M'); expect(p.locator('.get-card')).to_contain_text('367 MB, once')
+def t_weak_french(p): ask(p, 'Bonjour'); expect(p.locator('.get-card')).to_contain_text('Qwen 2.5 0.5B') # the smallest one only knows English
+def t_little_room(p): p.evaluate("navigator.storage.estimate=async()=>({quota:5.4e8,usage:1e7})"); ask(p, 'Hi'); expect(p.locator('.get-card')).to_contain_text('Qwen 2.5 0.5B'); expect(go_on(p)).to_be_enabled()
+def t_too_much(p): # the model does not start: a lighter one is proposed, and nothing more is loaded before the yes
+    p.context.route('**/vendor/transformers.min.js', lambda r: r.fulfill(body=LIB.replace('from_pretrained:async()=>({forward', "from_pretrained:async(id,o)=>{if(o?.dtype==='q4f16')throw new Error('out of memory');return({forward").replace('30))}}})}', '30))}}})}}'), content_type='text/javascript', headers={'Cross-Origin-Resource-Policy': 'same-origin'}))
+    ask(p, 'What is the capital of Italy?'); go_on(p).click(); expect(p.locator('.get-status')).to_contain_text('now proposes Qwen 2.5 0.5B', timeout=20000); expect(p.locator('.get-card')).to_contain_text('Qwen 2.5 0.5B'); n = len(hub['log']); p.wait_for_timeout(400); assert len(hub['log']) == n; shot(p, 'too_much')
+    go_on(p).click(); expect(answer(p)).to_contain_text('Rome is the answer.', timeout=20000)
+def t_choice_in_the_menu(p): # no page in between
+    p.click('#connection'); p.locator('.menu-item', has_text='Qwen3.5 0.8B').click(); expect(p.locator('#toast')).to_contain_text('Qwen3.5 0.8B is chosen'); expect(p.locator('body')).to_have_attribute('data-view', 'home'); expect(p.locator('#input')).to_be_focused()
+    ask(p, 'Hi'); expect(p.locator('.get-card')).to_contain_text('Qwen3.5 0.8B'); p.click('#connection'); p.locator('.menu-item', has_text='Granite').click(); expect(p.locator('.get-card')).to_contain_text('Granite'); expect(go_on(p)).to_be_focused(); assert not hub['log']
+def t_agent_first(p): # the same proposal over the Agent, and the task goes on by itself
+    p.click('[data-go=agent]'); box = p.locator('#view-agent textarea').first; box.fill('Compare two cities'); p.locator('#view-agent .btn-main').first.click(); d = p.locator('dialog.get-sheet'); expect(d).to_contain_text('This needs a model'); shot(p, 'sheet'); p.keyboard.press('Escape'); expect(d).to_have_count(0); expect(box).to_have_value('Compare two cities')
+    p.locator('#view-agent .btn-main').first.click(); p.click('#sheet-model'); expect(d.locator('.get-count')).to_contain_text(' of 9 MB'); expect(d).to_have_count(0, timeout=20000); expect(p.locator('#view-agent')).to_contain_text('Compare two cities'); expect(p.locator('#connection')).to_contain_text('Qwen3 0.6B')
 def t_settings(p):
     connect(p); mode['v'] = 'text'; p.click('[data-go=settings]'); expect(p.locator('.space')).to_contain_text('Room left'); shot(p, 'settings'); p.locator('#view-settings').screenshot(path=str(ROOT / 'tests/shots/start_settings_top.png'))
     p.select_option('#set-theme', 'light'); assert p.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(243, 240, 236)'; p.select_option('#set-size', 'large'); assert p.evaluate("getComputedStyle(document.documentElement).fontSize") == '18px'
@@ -120,14 +151,15 @@ def t_slow_line(p): # the page itself hangs: after a few seconds the copy opens
 late = {'s': 0}; plain = App.do_GET
 def slowly(s): time.sleep(late['s']); plain(s)
 App.do_GET = slowly
-SETUP = {'slow_computer': NO_GPU, 'private': "navigator.storage.getDirectory=async()=>{throw new Error('no')}", 'open_file': "Object.defineProperty(globalThis,'launchQueue',{value:{setConsumer(f){setTimeout(()=>f({files:[{getFile:async()=>new File(['hello from a file'],'notes.txt',{type:'text/plain'})}]}),50)}}})"}
+CORES = ";Object.defineProperty(navigator,'hardwareConcurrency',{value:%d});Object.defineProperty(navigator,'deviceMemory',{value:%s})"
+SETUP = {'slow_computer': NO_GPU + CORES % (8, 8), 'weak_computer': NO_GPU + CORES % (2, 8), 'weak_french': GPU + CORES % (8, 4) + ";Object.defineProperty(navigator,'language',{value:'fr-FR'})", 'private': "navigator.storage.getDirectory=async()=>{throw new Error('no')}", 'open_file': "Object.defineProperty(globalThis,'launchQueue',{value:{setConsumer(f){setTimeout(()=>f({files:[{getFile:async()=>new File(['hello from a file'],'notes.txt',{type:'text/plain'})}]}),50)}}})"}
 os.makedirs(ROOT / 'tests/shots', exist_ok=True); bad = 0
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     for name, fn in [(k[2:], v) for k, v in list(globals().items()) if k.startswith('t_')]:
         if mine and not any(o in name for o in mine): continue
         hub.update(log=[], down=False); view = {**pw.devices['Pixel 7'], 'viewport': {'width': 390, 'height': 844}} if name.startswith('phone') else {'viewport': {'width': 1200, 'height': 800}}
-        c = b.new_context(service_workers='allow' if name in ('offline', 'slow_line') else 'block', **view); c.add_init_script(SETUP.get(name, GPU)); c.add_init_script("try { localStorage['kabto.more'] ??= 'open'; } catch {}"); c.route('**/js/browser.js', lambda r: r.fulfill(body=BROWSER, content_type='text/javascript')); c.route('**/vendor/transformers.min.js', lambda r: r.fulfill(body=LIB, content_type='text/javascript', headers={'Cross-Origin-Resource-Policy': 'same-origin'}))
+        c = b.new_context(service_workers='allow' if name in ('offline', 'slow_line') else 'block', **view); c.add_init_script(SETUP.get(name, GPU + CORES % (8, 8))); c.add_init_script("try { localStorage['kabto.more'] ??= 'open'; } catch {}"); c.route('**/js/browser.js', lambda r: r.fulfill(body=BROWSER, content_type='text/javascript')); c.route('**/vendor/transformers.min.js', lambda r: r.fulfill(body=LIB, content_type='text/javascript', headers={'Cross-Origin-Resource-Policy': 'same-origin'}))
         p = c.new_page(); p.set_default_timeout(8000); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Content Security' in m.text else None)
         try: p.goto(URL); p.wait_for_timeout(300); fn(p); assert not errs, errs; print('ok   ', name, flush=True)
         except Exception as e: bad += 1; print('FAIL ', name, '\n      ', (str(e) or traceback.format_exc())[:700].replace('\n', '\n       '), flush=True); p.screenshot(path=str(ROOT / f'tests/shots/fail_{name}.png'))

@@ -30,6 +30,6 @@ kabto train notes.txt --steps 1
 kabto info notes.kbt
 ```
 
-"512 pieces of words" is the size of its alphabet. A very short text gives fewer, because no two pieces come twice.
+"512 pieces of words" is the size of its alphabet. The command takes up to 320 for a short text and up to 1,024 for a long one. A very short text gives fewer, because no two pieces come twice.
 
 Next: [Guess the next piece](02-guess-the-next-piece.md)

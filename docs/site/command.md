@@ -82,7 +82,9 @@ kabto web
 
 A page in a browser may only read sites that allow it, and most do not. This command reads a public page for the app and gives back its title, its text and its links. Paste what it prints under Extensions, Web, Read more sites. [Web](web.md) says what the app does with it, and when it asks you.
 
-It needs the program `curl`, and says so when it is missing. It runs no scripts, sends no cookies, and stops after 3 MB or 25 seconds. Addresses on this computer and in your own network are refused, also behind another name or a redirect.
+It needs the program `curl`, and says so when it is missing. A table keeps its columns, a formula is given in LaTeX when the page has it, and old pages in the letters of central Europe, Greek, Turkish, Hebrew, Arabic, Cyrillic, the Baltic or Thai can be read. Old Chinese, Japanese and Korean encodings cannot yet.
+
+It runs no scripts, sends no cookies, and stops after 3 MB or 25 seconds. Addresses on this computer and in your own network are refused, also behind another name or a redirect.
 
 ## A small model of your own
 
@@ -93,7 +95,7 @@ kabto teach notes.kbt "The capital of Kabto is" "a red helmet" --text notes.txt
 kabto export notes.kbt
 ```
 
-It learns to write like your text. [Teach](teach.md) says what to expect, and the app does the same in the browser. It keeps the weights that did best on a part of the text it never learned from. On the same system, the same text and options give the same model, however many processor cores there are.
+It learns to write like your text. [Teach](teach.md) says what to expect, and the app does the same in the browser. It chooses the size that fits the length of the text, stops when it begins to learn by heart, and keeps the weights that did best on a part of the text it never learned from. `--size` and `--steps` choose for yourself. On the same system, the same text and options give the same model, however many processor cores there are.
 
 `kabto info` says what is in a model file. It reads any GGUF file too: name, license, number of weights and bits for each.
 
@@ -105,7 +107,7 @@ kabto serve notes.kbt
 
 It answers at `http://localhost:8410/v1` in the OpenAI format: the list of models, chat, and text to go on with, whole or piece by piece. In a program that asks for an address and a key, give this address and any key.
 
-These are very small models: 0.6 or 2 million weights, about a thousand times fewer than a small chat model. They go on writing in the way of your text. They do not answer questions and do not follow instructions. In a chat, the model goes on from your last message and does not see the others.
+These are very small models: 0.2 to 2 million weights, about a thousand times fewer than a small chat model. They go on writing in the way of your text. They do not answer questions and do not follow instructions. In a chat, the model goes on from your last message and does not see the others.
 
 Whoever can run programs on your computer can ask it, and it may repeat lines of the text it learned from. With `--key` and a word of your choice, only programs that send this word get an answer.
 

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Create a picture or a video. Kabto docs</title>
+<meta name="description" content="Say what you want to see, and an open model makes a picture or a short video of it. It runs at a service, with your own Hugging Face token, and it costs...">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#110f0e">
+<link rel="canonical" href="{{domain}}/docs/create.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kabto">
+<meta property="og:url" content="{{domain}}/docs/create.html">
+<meta property="og:title" content="Create a picture or a video">
+<meta property="og:description" content="Say what you want to see, and an open model makes a picture or a short video of it. It runs at a service, with your own Hugging Face token, and it costs...">
+<meta property="og:image" content="{{domain}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open models. Your skills. One app. A samurai helmet, half metal, half letters.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Create a picture or a video">
+<meta name="twitter:description" content="Say what you want to see, and an open model makes a picture or a short video of it. It runs at a service, with your own Hugging Face token, and it costs...">
+<meta name="twitter:image" content="{{domain}}/assets/og.png">
+<link rel="icon" href="../assets/favicon.png" sizes="48x48" type="image/png">
+<link rel="preload" href="../app/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app/tokens.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../site.js"></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="frame top-row">
+    <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+    <nav class="menu" id="menu" popover aria-label="Main">
+      <a href="../index.html#chat">Chat</a>
+      <a href="../index.html#library">Library</a>
+      <a href="../index.html#models">Models</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#extensions">Extensions</a>
+      <a href="../index.html#index">Index</a>
+      <details class="drop">
+        <summary>Docs <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m6.5 8.5 3.5 3.5 3.5-3.5"/></svg></summary>
+        <div class="drop-box">
+          <a href="../docs/"><strong>Start</strong><span>Your first answer, and all pages</span></a>
+          <a href="../docs/chat.html"><strong>Chat</strong><span>Versions, long chats, your old chats</span></a>
+          <a href="../docs/agent.html"><strong>Agent</strong><span>A task in several steps</span></a>
+          <a href="../docs/library.html"><strong>Library</strong><span>Ask your own documents</span></a>
+          <a href="../docs/models.html"><strong>Models</strong><span>Where the AI runs, and where messages go</span></a>
+          <a href="../docs/check.html"><strong>Check an answer</strong><span>Because an AI can be wrong</span></a>
+          <a href="../docs/faq.html"><strong>FAQ</strong><span>Short answers</span></a>
+          <a href="../docs/roadmap.html"><strong>Roadmap</strong><span>What works and what does not exist</span></a>
+        </div>
+      </details>
+      <a class="menu-get" href="https://github.com/KabtoNet/KabtoApp/releases/latest" target="_blank" rel="noopener noreferrer">Download</a>
+      <a href="../token.html">$KABTO</a>
+    </nav>
+    <div class="social" data-social></div>
+    <a class="btn btn-s btn-line top-open" href="../app/">Open the app</a>
+    <a class="btn btn-s top-get" href="https://github.com/KabtoNet/KabtoApp/releases/latest" target="_blank" rel="noopener noreferrer">Download</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="frame doc">
+  <nav class="doc-nav" aria-label="All pages of the docs">
+    <a href="index.html">Start</a>
+    <a href="chat.html">Chat</a>
+    <a href="agent.html">Agent</a>
+    <a href="models.html">Models</a>
+    <a href="skills.html">Skills</a>
+    <a href="extensions.html">Extensions</a>
+    <a href="web.html">Web</a>
+    <a href="seal.html">Seal: who made it, and since when</a>
+    <a href="launch.html">Launch a token</a>
+    <a href="create.html" aria-current="page">Create a picture or a video</a>
+    <a href="works-with.html">Works with</a>
+    <a href="command.html">The kabto command</a>
+    <a href="files.html">Files</a>
+    <a href="tables.html">Tables</a>
+    <a href="library.html">Library</a>
+    <a href="games.html">Games</a>
+    <a href="3d.html">3D</a>
+    <a href="teach.html">Teach</a>
+    <a href="the-index.html">The index</a>
+    <a href="check.html">Check this answer</a>
+    <a href="download.html">Install</a>
+    <a href="faq.html">FAQ</a>
+    <a href="roadmap.html">Roadmap</a>
+    <a href="token.html">$KABTO</a>
+  </nav>
+  <article class="prose">
+    <h1>Create a picture or a video</h1>
+<p>Say what you want to see, and an open model makes a picture or a short video of it. It runs at a service, with your own Hugging Face token, and it costs money there.</p>
+<p>We tried this only with stand-ins for the services. We have not confirmed that they answer a web page. If yours does not work, tell us what the app says.</p>
+<h2 id="how-it-goes">How it goes</h2>
+<ol>
+<li>Open <strong>More</strong>, then <strong>Create</strong>.</li>
+<li>Write one sentence. Kabto picks a model: one for pictures, or one for videos when your sentence asks for a video. You can choose another one from the list.</li>
+<li>The first time, paste a token from huggingface.co. Give it one permission: <em>Make calls to Inference Providers</em>. It stays in the tab.</li>
+<li>Read what stands above the button, then press it.</li>
+<li>Save the result. Kabto keeps nothing: it is gone when you close the tab.</li>
+</ol>
+<h2 id="models">Models</h2>
+<div class="table" tabindex="0"><table>
+<thead><tr><th scope="col">Model</th><th scope="col">Maker</th><th scope="col">Makes</th></tr></thead>
+<tbody>
+<tr><td>Qwen-Image</td><td>Alibaba</td><td>Pictures</td></tr>
+<tr><td>FLUX.1 Krea, FLUX.1 dev</td><td>Black Forest Labs</td><td>Pictures</td></tr>
+<tr><td>HunyuanImage 2.1</td><td>Tencent</td><td>Pictures</td></tr>
+<tr><td>Wan 2.2 5B</td><td>Alibaba</td><td>Videos</td></tr>
+<tr><td>HunyuanVideo</td><td>Tencent</td><td>Videos</td></tr>
+</tbody></table></div>
+<p>Kabto first asks Hugging Face who runs the model today. If nobody does whom Kabto can ask, it says so, and your sentence is not sent. Qwen-Image and Wan have the Apache-2.0 license. The others have licenses of their own: read them before you use a result for work.</p>
+<h2 id="what-it-costs">What it costs</h2>
+<p>Kabto does not know the price. The service that runs the model, fal or WaveSpeedAI, sets it. Hugging Face takes it from the credits of your account and says that it adds nothing. A free account has no credits and has to buy some first. Read <a href="https://huggingface.co/docs/inference-providers/pricing" target="_blank" rel="noopener noreferrer">their page about prices</a>, as we did on 31 December 2026.</p>
+<p>If you press <strong>Stop</strong> while it is being made, the service may finish it and charge for it.</p>
+<h2 id="who-sees-it">Who sees it</h2>
+<ul>
+<li>Your sentence goes to Hugging Face, and to fal or WaveSpeedAI.</li>
+<li>Your token goes to Hugging Face only.</li>
+<li>The finished file comes from the service that made it, which sees your IP address.</li>
+<li>Your chats, files and other keys are not sent.</li>
+</ul>
+<h2 id="what-does-not-work">What does not work</h2>
+<ul>
+<li><strong>Higgsfield.</strong> It has a server for AI programs (MCP) where you sign in with your account. Kabto cannot sign in to an extension with an account yet, so it does not work here. From January 2027, Higgsfield says, a new program also needs a public page about itself for this. We have not seen whether its server answers web pages. We have no partnership with Higgsfield.</li>
+<li><strong>On your own device, for free.</strong> Not yet. There are files of one small model, Janus Pro 1B, made for browsers. We could not run them, so we do not offer them.</li>
+<li>Changing a picture you have, or beginning a video with one.</li>
+</ul>
+    <nav class="doc-next" aria-label="Next page"><a href="works-with.html">Next: Works with</a></nav>
+  </article>
+</main>
+<footer class="foot">
+  <div class="frame">
+    <div class="foot-grid">
+      <div class="foot-lead">
+        <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+        <p>A free chat app for open AI models, in your browser.</p>
+        <div class="social" data-social></div>
+      </div>
+      <nav aria-labelledby="foot-1">
+        <h2 class="label" id="foot-1">Product</h2>
+        <a href="../app/">App</a>
+        <a href="../index.html#chat">Chat</a>
+        <a href="../index.html#library">Library</a>
+        <a href="../index.html#models">Models</a>
+        <a href="../index.html#skills">Skills</a>
+        <a href="../index.html#extensions">Extensions</a>
+        <a href="../index.html#make">Games and 3D</a>
+        <a href="../index.html#index">Index</a>
+        <a href="../download.html">Download</a>
+      </nav>
+      <nav aria-labelledby="foot-2">
+        <h2 class="label" id="foot-2">Docs</h2>
+        <a href="../docs/">Start</a>
+        <a href="../docs/skills.html">Write a skill</a>
+        <a href="../docs/extensions.html">Add an extension</a>
+        <a href="../docs/faq.html">FAQ</a>
+        <a href="../docs/roadmap.html">Roadmap</a>
+      </nav>
+      <nav aria-labelledby="foot-3">
+        <h2 class="label" id="foot-3">Legal</h2>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../privacy.html#licenses">Licenses</a>
+        <a href="https://github.com/tonyzedginidze/awesome-opensource-ai" target="_blank" rel="noopener noreferrer">Index source</a>
+      </nav>
+    </div>
+    <div class="foot-text">
+      <p>Project names belong to their owners. Not affiliated with OKX or X Layer. Being listed is not an endorsement, in either direction. Index data: Awesome Open Source AI, public domain (CC0). Typeface: Geist, under the SIL Open Font License.</p>
+      <p>Answers come from an AI and can be wrong. Nothing here is financial advice.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -11,6 +11,17 @@ pub struct Plan {
     /// How many pieces of the text it looks at before each step.
     pub lines: usize,
     pub threads: usize,
+    /// How large a step is at most.
+    pub rate: f32,
+    /// Stop when it has only learned by heart for a while, and not at the last step.
+    pub early: bool,
+}
+impl Plan {
+    /// What goes with `fit` for a text of this many characters. The steps take about as long as 200 of the size `small`.
+    pub fn fit(chars: usize, threads: usize) -> Plan {
+        let (steps, lines) = if chars < 5_000 { (2000, 4) } else if chars < 60_000 { (800, 8) } else { (600, 4) };
+        Plan { steps, lines, threads, rate: 2e-3, early: true }
+    }
 }
 pub struct Note {
     pub step: u32,
@@ -21,6 +32,8 @@ pub struct Note {
 /// Steps from one exam to the next, and how many pieces are asked.
 const EXAM: u32 = 20;
 const QUESTIONS: usize = 16;
+/// So many exams without a better one, the last of them clearly worse: from here on it learns by heart.
+const PATIENCE: u32 = 8;
 
 /// Gives the step whose weights were kept: the ones that did best on the part it never saw.
 pub fn train(main: &mut Trainer, plan: &Plan, mut each: impl FnMut(&Note)) -> u32 {
@@ -75,7 +88,7 @@ pub fn train(main: &mut Trainer, plan: &Plan, mut each: impl FnMut(&Note)) -> u3
         drop(slots);
         let warm = ((i + 1) as f32 / 12.0).min(1.0);
         let left = 0.5 + 0.5 * (std::f32::consts::PI * i as f32 / plan.steps as f32).cos();
-        main.model.step(3e-3 * warm * (0.08 + 0.92 * left));
+        main.model.step(plan.rate * warm * (0.08 + 0.92 * left));
 
         let last = i + 1 == plan.steps;
         if (i + 1) % EXAM == 0 || last {
@@ -88,6 +101,9 @@ pub fn train(main: &mut Trainer, plan: &Plan, mut each: impl FnMut(&Note)) -> u3
             }
         }
         each(&Note { step: i + 1, loss, held });
+        if plan.early && best.as_ref().is_some_and(|b| i + 1 >= b.1 + PATIENCE * EXAM && held > b.0 * 1.02) {
+            break;
+        }
     }
     match best {
         Some((score, step, weights)) if score < held => {
@@ -109,7 +125,7 @@ mod tests {
         let run = |threads| {
             let mut t = Trainer::new(&text, 300, Config { vocab: 0, dim: 32, layers: 2, heads: 2, hidden: 48, ctx: 24 }, 7).unwrap();
             let mut losses = Vec::new();
-            train(&mut t, &Plan { steps: 25, lines: 5, threads }, |n| losses.push(n.loss));
+            train(&mut t, &Plan { steps: 25, lines: 5, threads, rate: 3e-3, early: false }, |n| losses.push(n.loss));
             (t.model.weights, losses)
         };
         let one = run(1);
@@ -127,9 +143,15 @@ mod tests {
         let text: String = (0..400).map(|_| format!("{} ", words[chance.below(10)])).collect();
         let mut t = Trainer::new(&text, 300, Config { vocab: 0, dim: 48, layers: 2, heads: 2, hidden: 96, ctx: 32 }, 7).unwrap();
         let mut held = Vec::new();
-        let step = train(&mut t, &Plan { steps: 200, lines: 4, threads: 2 }, |n| held.push(n.held));
+        let plan = Plan { steps: 200, lines: 4, threads: 2, rate: 3e-3, early: false };
+        let step = train(&mut t, &plan, |n| held.push(n.held));
         let best = held[19..].iter().copied().fold(f32::MAX, f32::min);
         assert!(step < 200 && held[199] > best, "it did not learn by heart: {step} {best} {}", held[199]);
         assert_eq!(t.exam(QUESTIONS), best);
+        // When it may stop early it does, soon after the best moment, and keeps that one.
+        let mut again = Trainer::new(&text, 300, t.model.cfg, 7).unwrap();
+        let mut made = 0;
+        let early = train(&mut again, &Plan { steps: 2000, early: true, ..plan }, |n| made = n.step);
+        assert!(early < made && made < 600 && again.exam(QUESTIONS) < held[199], "{early} {made}");
     }
 }

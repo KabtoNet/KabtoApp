@@ -61,6 +61,6 @@ What it does not do:
 - **The answer can still be wrong.** Open the passage and compare, above all for amounts and dates.
 - **A document can hold orders for the model.** Kabto tells the model to treat it as material, not as instructions. That helps, it is no guarantee.
 
-## What we tested
+## What we tried
 
-Adding files that are damaged, locked or empty, thirty long documents at once, a full disk, a browser that keeps nothing, and a copy saved and loaded again: in Chromium, with documents we wrote and a stand-in for the model. It has not been tested on real phones, with most models, or with other people's documents.
+Adding files that are damaged, locked or empty, thirty long documents at once, a full disk, a browser that keeps nothing, and a copy saved and loaded again: in Chromium, with documents we wrote and only a stand-in for the model. It has not been tested on real phones, with most models, or with other people's documents.

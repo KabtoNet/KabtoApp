@@ -14,8 +14,24 @@
   dialog[open] { animation: dialog-in 160ms cubic-bezier(.2, 0, 0, 1) backwards; }
   dialog[open]::backdrop { animation: fade-in 160ms linear backwards; }
 
+  /* A part of the app, or a new chat, fades in when it is opened. */
+  .view, #home, #suggestions { animation: fade-in 140ms linear backwards; }
+  #latest { animation: fade-in 120ms linear backwards; }
+
+  /* A press is felt at once. */
+  :is(.btn, .side-btn, .icon-btn, .chat-open, #send, #stop, #latest, .composer-row button, .msg-actions button):active:not(:disabled) { opacity: .7; }
+
   /* Drawer. */
   #sidebar { transition: transform 200ms cubic-bezier(.2, 0, 0, 1), visibility 200ms; }
+}
+
+/* The answer is still being written: a small square stands at its end. Still with reduced motion. */
+.msg[data-state="busy"] > .msg-body > :is(p, h1, h2, h3, h4, h5, h6):last-child::after,
+.msg[data-state="busy"] > .msg-body > :is(ul, ol):last-child > li:last-child::after {
+  content: ""; display: inline-block; width: .5em; height: .5em; margin-inline-start: .35em; background: var(--text-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .msg[data-state="busy"] > .msg-body > :last-child::after, .msg[data-state="busy"] > .msg-body > :is(ul, ol):last-child > li:last-child::after { animation: mark-light 1.2s ease-in-out infinite; }
 }
 
 @keyframes mark-light {

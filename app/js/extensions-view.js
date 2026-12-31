@@ -10,7 +10,7 @@ import { $, app, button, catchFocus, confirmIt, copy, el, field, isAbort, mark, 
 const DOCS = 'https://www.kabto.cloud/docs/extensions';
 const E = W.extensions;
 const T = W.tools;
-const BUILT_IN = [E.token, E.coin, E.index, E.calculator, E.dates, E.units, E.text, E.tables, E.web]; // name, line, goes
+const BUILT_IN = { 'xlayer-token': E.token, coin: E.coin, 'ai-index': E.index, calculator: E.calculator, dates: E.dates, units: E.units, text: E.text, tables: E.tables, web: E.web }; // name, line, goes
 export const problem = (e) => {
   if (!(e instanceof ExtensionError)) { console.error(e); return E.errors.unknown; }
   return E.errors[e.kind] ? (typeof E.errors[e.kind] === 'string' ? E.errors[e.kind] : e.message) : e.message || E.errors.unknown;
@@ -76,7 +76,7 @@ function modelNote() {
 }
 
 function extensionRow(x, open) {
-  const known = x.builtIn && BUILT_IN.find((b) => b.name === x.name);
+  const known = x.builtIn && BUILT_IN[x.id];
   const node = el('details', { className: 'row', open });
   node.dataset.id = x.id;
   const state = el('span', { className: 'row-state', textContent: x.builtIn ? '' : E.state[x.enabled ? x.state : 'off'] || '' });

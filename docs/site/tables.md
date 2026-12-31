@@ -40,4 +40,4 @@ Such a model can ask the **Table calculator** itself, for more than the plain qu
 
 ## What we tested
 
-Small tables with known results, sums compared with a second way of adding, a table of 50,000 rows, and hostile cells, on every change. The models were stand-ins: how well a real model uses the tool, or repeats the number, is not tested yet.
+Small tables with known results, sums compared with a second way of adding, a table of 50,000 rows, and hostile cells, on every change. The models were stand-ins: how well a real model uses the tool, or repeats the number, is not known yet.

@@ -292,6 +292,23 @@ fn why(code: i32, host: &str) -> String {
 const HIGH_1252: [char; 32] = ['€', '\u{81}', '‚', 'ƒ', '„', '…', '†', '‡', 'ˆ', '‰', 'Š', '‹', 'Œ', '\u{8d}', 'Ž', '\u{8f}', '\u{90}', '‘', '’', '“', '”', '•', '–', '—', '˜', '™', 'š', '›', 'œ', '\u{9d}', 'ž', 'Ÿ'];
 const HIGH_1251: &str = "ЂЃ‚ѓ„…†‡€‰Љ‹ЊЌЋЏђ‘’“”•–—\u{98}™љ›њќћџ\u{a0}ЎўЈ¤Ґ¦§Ё©Є«¬\u{ad}®Ї°±Ііґµ¶·ё№є»јЅѕї";
 
+/// The upper half of other alphabets that keep a letter in one byte: central Europe, Greek, Turkish, Hebrew, Arabic, the
+/// Baltic, Cyrillic, Thai. Before utf-8 every country had its own, and old pages still do.
+const OTHERS: [(&str, &str); 12] = [
+    ("windows-1250 cp1250", "€\u{fffd}‚\u{fffd}„…†‡\u{fffd}‰Š‹ŚŤŽŹ\u{fffd}‘’“”•–—\u{fffd}™š›śťžź\u{a0}ˇ˘Ł¤Ą¦§¨©Ş«¬\u{ad}®Ż°±˛ł´µ¶·¸ąş»Ľ˝ľżŔÁÂĂÄĹĆÇČÉĘËĚÍÎĎĐŃŇÓÔŐÖ×ŘŮÚŰÜÝŢßŕáâăäĺćçčéęëěíîďđńňóôőö÷řůúűüýţ˙"),
+    ("iso-8859-2 iso8859-2 latin2", "\u{80}\u{81}\u{82}\u{83}\u{84}\u{85}\u{86}\u{87}\u{88}\u{89}\u{8a}\u{8b}\u{8c}\u{8d}\u{8e}\u{8f}\u{90}\u{91}\u{92}\u{93}\u{94}\u{95}\u{96}\u{97}\u{98}\u{99}\u{9a}\u{9b}\u{9c}\u{9d}\u{9e}\u{9f}\u{a0}Ą˘Ł¤ĽŚ§¨ŠŞŤŹ\u{ad}ŽŻ°ą˛ł´ľśˇ¸šşťź˝žżŔÁÂĂÄĹĆÇČÉĘËĚÍÎĎĐŃŇÓÔŐÖ×ŘŮÚŰÜÝŢßŕáâăäĺćçčéęëěíîďđńňóôőö÷řůúűüýţ˙"),
+    ("windows-1253 cp1253", "€\u{fffd}‚ƒ„…†‡\u{fffd}‰\u{fffd}‹\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}‘’“”•–—\u{fffd}™\u{fffd}›\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{a0}΅Ά£¤¥¦§¨©\u{fffd}«¬\u{ad}®―°±²³΄µ¶·ΈΉΊ»Ό½ΎΏΐΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ\u{fffd}ΣΤΥΦΧΨΩΪΫάέήίΰαβγδεζηθικλμνξοπρςστυφχψωϊϋόύώ\u{fffd}"),
+    ("iso-8859-7 iso8859-7", "\u{80}\u{81}\u{82}\u{83}\u{84}\u{85}\u{86}\u{87}\u{88}\u{89}\u{8a}\u{8b}\u{8c}\u{8d}\u{8e}\u{8f}\u{90}\u{91}\u{92}\u{93}\u{94}\u{95}\u{96}\u{97}\u{98}\u{99}\u{9a}\u{9b}\u{9c}\u{9d}\u{9e}\u{9f}\u{a0}‘’£€₯¦§¨©ͺ«¬\u{ad}\u{fffd}―°±²³΄΅Ά·ΈΉΊ»Ό½ΎΏΐΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡ\u{fffd}ΣΤΥΦΧΨΩΪΫάέήίΰαβγδεζηθικλμνξοπρςστυφχψωϊϋόύώ\u{fffd}"),
+    ("windows-1254 cp1254 iso-8859-9 iso8859-9 latin5", "€\u{fffd}‚ƒ„…†‡ˆ‰Š‹Œ\u{fffd}\u{fffd}\u{fffd}\u{fffd}‘’“”•–—˜™š›œ\u{fffd}\u{fffd}Ÿ\u{a0}¡¢£¤¥¦§¨©ª«¬\u{ad}®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏĞÑÒÓÔÕÖ×ØÙÚÛÜİŞßàáâãäåæçèéêëìíîïğñòóôõö÷øùúûüışÿ"),
+    ("windows-1255 cp1255 iso-8859-8 iso-8859-8-i", "€\u{fffd}‚ƒ„…†‡ˆ‰\u{fffd}‹\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}‘’“”•–—˜™\u{fffd}›\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{a0}¡¢£₪¥¦§¨©×«¬\u{ad}®¯°±²³´µ¶·¸¹÷»¼½¾¿\u{5b0}\u{5b1}\u{5b2}\u{5b3}\u{5b4}\u{5b5}\u{5b6}\u{5b7}\u{5b8}\u{5b9}\u{fffd}\u{5bb}\u{5bc}\u{5bd}\u{5be}\u{5bf}\u{5c0}\u{5c1}\u{5c2}\u{5c3}װױײ׳״\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}אבגדהוזחטיךכלםמןנסעףפץצקרשת\u{fffd}\u{fffd}\u{200e}\u{200f}\u{fffd}"),
+    ("windows-1256 cp1256", "€پ‚ƒ„…†‡ˆ‰ٹ‹Œچژڈگ‘’“”•–—ک™ڑ›œ\u{200c}\u{200d}ں\u{a0}،¢£¤¥¦§¨©ھ«¬\u{ad}®¯°±²³´µ¶·¸¹؛»¼½¾؟ہءآأؤإئابةتثجحخدذرزسشصض×طظعغـفقكàلâمنهوçèéêëىيîï\u{64b}\u{64c}\u{64d}\u{64e}ô\u{64f}\u{650}÷\u{651}ù\u{652}ûü\u{200e}\u{200f}ے"),
+    ("windows-1257 cp1257", "€\u{fffd}‚\u{fffd}„…†‡\u{fffd}‰\u{fffd}‹\u{fffd}¨ˇ¸\u{fffd}‘’“”•–—\u{fffd}™\u{fffd}›\u{fffd}¯˛\u{fffd}\u{a0}\u{fffd}¢£¤\u{fffd}¦§Ø©Ŗ«¬\u{ad}®Æ°±²³´µ¶·ø¹ŗ»¼½¾æĄĮĀĆÄÅĘĒČÉŹĖĢĶĪĻŠŃŅÓŌÕÖ×ŲŁŚŪÜŻŽßąįāćäåęēčéźėģķīļšńņóōõö÷ųłśūüżž˙"),
+    ("iso-8859-5 iso8859-5", "\u{80}\u{81}\u{82}\u{83}\u{84}\u{85}\u{86}\u{87}\u{88}\u{89}\u{8a}\u{8b}\u{8c}\u{8d}\u{8e}\u{8f}\u{90}\u{91}\u{92}\u{93}\u{94}\u{95}\u{96}\u{97}\u{98}\u{99}\u{9a}\u{9b}\u{9c}\u{9d}\u{9e}\u{9f}\u{a0}ЁЂЃЄЅІЇЈЉЊЋЌ\u{ad}ЎЏАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюя№ёђѓєѕіїјљњћќ§ўџ"),
+    ("koi8-r", "─│┌┐└┘├┤┬┴┼▀▄█▌▐░▒▓⌠■∙√≈≤≥\u{a0}⌡°²·÷═║╒ё╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡Ё╢╣╤╥╦╧╨╩╪╫╬©юабцдефгхийклмнопярстужвьызшэщчъЮАБЦДЕФГХИЙКЛМНОПЯРСТУЖВЬЫЗШЭЩЧЪ"),
+    ("koi8-u", "─│┌┐└┘├┤┬┴┼▀▄█▌▐░▒▓⌠■∙√≈≤≥\u{a0}⌡°²·÷═║╒ёє╔ії╗╘╙╚╛ґ╝╞╟╠╡ЁЄ╣ІЇ╦╧╨╩╪Ґ╬©юабцдефгхийклмнопярстужвьызшэщчъЮАБЦДЕФГХИЙКЛМНОПЯРСТУЖВЬЫЗШЭЩЧЪ"),
+    ("windows-874 tis-620 iso-8859-11", "€\u{fffd}\u{fffd}\u{fffd}\u{fffd}…\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}‘’“”•–—\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{a0}กขฃคฅฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรฤลฦวศษสหฬอฮฯะ\u{e31}\u{e32}\u{e33}\u{e34}\u{e35}\u{e36}\u{e37}\u{e38}\u{e39}\u{e3a}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{e3f}เแโใไๅๆ\u{e47}\u{e48}\u{e49}\u{e4a}\u{e4b}\u{e4c}\u{e4d}\u{e4e}๏๐๑๒๓๔๕๖๗๘๙๚๛\u{fffd}\u{fffd}\u{fffd}\u{fffd}"),
+];
+
 /// Bytes to text. What the page says about its letters is only a hint: many say utf-8 and are not, and the other way round.
 fn letters(body: &[u8], kind: &str) -> Res<String> {
     let start = String::from_utf8_lossy(&body[..body.len().min(2048)]).to_ascii_lowercase();
@@ -332,6 +349,10 @@ fn letters(body: &[u8], kind: &str) -> Res<String> {
             let broken = t.chars().filter(|c| *c == '\u{fffd}').count();
             let good = t.chars().filter(|c| !c.is_ascii() && *c != '\u{fffd}').count();
             Ok(if broken > good { west(body) } else { t.into_owned() })
+        }
+        name if OTHERS.iter().any(|o| o.0.split(' ').any(|n| n == name)) => {
+            let high: Vec<char> = OTHERS.iter().find(|o| o.0.split(' ').any(|n| n == name)).map_or(Vec::new(), |o| o.1.chars().collect());
+            Ok(body.iter().map(|&b| if b < 0x80 { b as char } else { high.get(b as usize - 0x80).copied().unwrap_or('\u{fffd}') }).collect())
         }
         other => Err(format!("This page is written in {other}, which kabto cannot read yet")),
     }
@@ -394,7 +415,9 @@ alpha α beta β gamma γ delta δ epsilon ε theta θ lambda λ mu μ pi π rho
         }
     }
     match name {
-        "shy" | "zwnj" | "zwj" | "lrm" | "rlm" => Some(String::new()),
+        "shy" | "lrm" | "rlm" => Some(String::new()),
+        "zwnj" => Some("\u{200c}".into()), // Persian and Hindi words are written with them
+        "zwj" => Some("\u{200d}".into()),
         "ensp" | "emsp" | "thinsp" => Some(" ".into()),
         _ => None,
     }
@@ -500,6 +523,14 @@ struct Open {
     main: bool,
     side: bool,
 }
+#[derive(Clone, Default)]
+struct Cell {
+    text: String,
+    across: usize,
+    down: usize,
+}
+/// How many columns of a table are kept.
+const WIDEST: usize = 60;
 #[derive(Default)]
 struct Reader {
     open: Vec<Open>,
@@ -510,7 +541,15 @@ struct Reader {
     line: String,
     before: &'static str,
     item: bool,
-    row: Option<Vec<String>>,
+    row: Option<Vec<Cell>>,
+    /// Cells of the rows above that reach into the next row, by their column.
+    above: Vec<Cell>,
+    /// The row before in this table was one with columns.
+    rows: bool,
+    /// How many bytes were written more than once for such cells.
+    twice: usize,
+    /// Where a raised text such as the 6 in 10<sup>6</sup> begins in the line.
+    raised: Option<usize>,
     blocks: Vec<Block>,
     link: Option<(String, String)>,
     links: Vec<(String, String, bool)>,
@@ -521,16 +560,17 @@ impl Reader {
     }
     /// The words so far become a paragraph, or a part of the cell they stand in.
     fn flush(&mut self) {
+        self.raised = None;
         let text = self.line.trim().to_string();
         self.line.clear();
         if text.is_empty() {
             return; // the "- " of an item waits for its first words
         }
         if let Some(cell) = self.row.as_mut().and_then(|r| r.last_mut()) {
-            if !cell.is_empty() {
-                cell.push('\n');
+            if !cell.text.is_empty() {
+                cell.text.push('\n');
             }
-            cell.push_str(&text);
+            cell.text.push_str(&text);
             return;
         }
         let before = std::mem::take(&mut self.before);
@@ -540,17 +580,75 @@ impl Reader {
     fn end_row(&mut self) {
         self.flush();
         let Some(row) = self.row.take() else { return };
-        let row: Vec<String> = row.into_iter().filter(|c| !c.is_empty()).collect();
+        let full = row.iter().filter(|c| !c.text.is_empty()).count();
+        if full == 0 {
+            self.above.iter_mut().for_each(|c| c.down = c.down.saturating_sub(1));
+            return;
+        }
+        let columns = full >= 2 || (full == 1 && (self.above.iter().any(|c| c.down > 0) || (self.rows && row.len() >= 2)));
         // A table that only puts a page in place has whole pages in its cells.
-        if row.len() < 2 || row.iter().any(|c| c.len() > 400) {
-            for c in row {
-                for l in c.split('\n') {
+        if !columns || row.iter().any(|c| c.text.len() > 400) {
+            for c in row.iter().filter(|c| !c.text.is_empty()) {
+                for l in c.text.split('\n') {
                     self.block(Kind::Text, l.to_string());
                 }
             }
-        } else {
-            let cells: Vec<String> = row.iter().map(|c| c.replace('\n', " ").replace('|', "/")).collect();
-            self.block(Kind::Row, format!("| {} |", cells.join(" | ")));
+            self.above.clear();
+            self.rows = false;
+            return;
+        }
+        // Every word stays in its column: an empty cell stays empty, a cell over two rows stands in both.
+        let mut out: Vec<String> = Vec::new();
+        let mut above = std::mem::take(&mut self.above);
+        let mut own = row.into_iter();
+        loop {
+            let at = out.len();
+            if let Some(c) = above.get_mut(at).filter(|c| c.down > 0) {
+                c.down -= 1;
+                self.twice += c.text.len();
+                out.push(if self.twice < MAX_TEXT { c.text.clone() } else { String::new() });
+                continue;
+            }
+            let Some(c) = own.next().filter(|_| at < WIDEST) else {
+                // Behind the last cell there may still be some from above.
+                if above.iter().skip(at).any(|c| c.down > 0) {
+                    out.push(String::new());
+                    continue;
+                }
+                break;
+            };
+            let text = c.text.replace('\n', " ").replace('|', "/");
+            for i in 0..c.across.clamp(1, WIDEST - at) {
+                let text = if i == 0 { text.clone() } else { String::new() };
+                if c.down > 1 {
+                    above.resize(above.len().max(at + i + 1), Cell::default());
+                    above[at + i] = Cell { text: text.clone(), across: 1, down: c.down - 1 };
+                }
+                out.push(text);
+            }
+        }
+        self.above = above;
+        self.rows = true;
+        self.block(Kind::Row, format!("| {} |", out.join(" | ")));
+    }
+    fn end_table(&mut self) {
+        self.end_row();
+        self.above.clear();
+        self.rows = false;
+    }
+    /// 10<sup>6</sup> is not 106: a raised number is written with raised digits.
+    fn lower(&mut self) {
+        let Some(from) = self.raised.take() else { return };
+        let Some(text) = self.line.get(from..).map(str::trim).filter(|t| !t.is_empty()) else { return };
+        let high: Option<String> = text.chars().map(|c| match c {
+            '0'..='9' => "⁰¹²³⁴⁵⁶⁷⁸⁹".chars().nth(c as usize - '0' as usize),
+            '+' => Some('⁺'),
+            '-' | '−' | '–' => Some('⁻'),
+            _ => None,
+        }).collect();
+        if let Some(high) = high {
+            self.line.truncate(from);
+            self.line.push_str(&high);
         }
     }
     fn words(&mut self, text: &str) {
@@ -574,6 +672,9 @@ impl Reader {
             return;
         }
         for c in text.chars() {
+            if matches!(c, '\u{ad}' | '\u{200b}' | '\u{2060}' | '\u{feff}') {
+                continue; // places where a word may be cut: nobody sees them, and a search would not find the word
+            }
             if !c.is_whitespace() {
                 self.line.push(c);
             } else if !self.line.is_empty() && !self.line.ends_with([' ', '\n']) {
@@ -599,6 +700,21 @@ fn is_in(list: &str, name: &str) -> bool {
     !name.contains(' ') && list.contains(&format!(" {name} "))
 }
 
+/// A formula as it was typed, in LaTeX, when the page has that too: many programs that draw formulas leave it there.
+fn formula(math: &Tag, inside: &str) -> String {
+    let typed = match math.get("alttext") {
+        Some(t) => t,
+        None => {
+            let Some(at) = inside.find("application/x-tex") else { return String::new() };
+            let Some(from) = inside[at..].find('>').map(|n| at + n + 1) else { return String::new() };
+            &inside[from..inside[from..].find('<').map_or(inside.len(), |n| from + n)]
+        }
+    };
+    let typed = typed.trim();
+    let bare = typed.strip_prefix("{\\displaystyle").and_then(|t| t.strip_suffix('}')).unwrap_or(typed);
+    bare.trim().to_string()
+}
+
 /// Title, text and links of a page. No script runs, nothing is loaded. What a person would not see is left out, and the menus
 /// around a text too when there is a text. Every byte is looked at a fixed number of times, whatever the page does.
 fn from_html(html: &str, base: &Address) -> (String, String, Vec<(String, String)>) {
@@ -607,6 +723,7 @@ fn from_html(html: &str, base: &Address) -> (String, String, Vec<(String, String
     let mut title = String::new();
     let mut base = base.clone();
     let mut i = 0;
+    let mut formulas = true; // false: there is no </math> any more
     while i < b.len() {
         if b[i] != b'<' {
             let end = html[i..].find('<').map_or(b.len(), |n| i + n);
@@ -615,7 +732,7 @@ fn from_html(html: &str, base: &Address) -> (String, String, Vec<(String, String
             continue;
         }
         if html[i..].starts_with("<!--") {
-            i = html[i + 4..].find("-->").map_or(b.len(), |n| i + n + 7);
+            i = html[i + 2..].find("-->").map_or(b.len(), |n| i + n + 5); // <!--> is a whole one
             continue;
         }
         if matches!(b.get(i + 1), Some(b'!' | b'?')) {
@@ -637,6 +754,15 @@ fn from_html(html: &str, base: &Address) -> (String, String, Vec<(String, String
             i = end;
             continue;
         }
+        if !t.close && name == "math" && r.hide == 0 && formulas {
+            let end = end_of(html, i, name);
+            formulas = end < b.len();
+            if formulas {
+                r.words(&formula(&t, &html[i..end]));
+                i = html[end..].find('>').map_or(b.len(), |n| end + n + 1);
+                continue;
+            }
+        }
         let head = name.strip_prefix('h').and_then(|n| n.parse::<usize>().ok()).filter(|n| (1..=6).contains(n));
         if t.close {
             if name == "a" {
@@ -651,7 +777,9 @@ fn from_html(html: &str, base: &Address) -> (String, String, Vec<(String, String
                 }
             }
             match name {
-                "tr" | "table" => r.end_row(),
+                "tr" => r.end_row(),
+                "table" => r.end_table(),
+                "sup" => r.lower(),
                 "pre" => {
                     let line = std::mem::take(&mut r.line);
                     if !line.trim().is_empty() {
@@ -692,7 +820,11 @@ fn from_html(html: &str, base: &Address) -> (String, String, Vec<(String, String
                 r.flush();
                 r.close(at);
             }
-            if name == "table" || name == "tr" { r.end_row() } else { r.flush() }
+            match name {
+                "table" => r.end_table(),
+                "tr" => r.end_row(),
+                _ => r.flush(),
+            }
         }
         let style = t.get("style").unwrap_or("").to_ascii_lowercase().replace(' ', "");
         let hide = is_in(NEVER, name) || t.get("hidden").is_some() || t.get("aria-hidden") == Some("true") || style.contains("display:none") || style.contains("visibility:hidden") || style.contains("font-size:0;") || style.ends_with("font-size:0");
@@ -706,6 +838,7 @@ fn from_html(html: &str, base: &Address) -> (String, String, Vec<(String, String
         }
         match name {
             "a" => r.link = t.get("href").map(|h| (h.to_string(), String::new())),
+            "sup" if r.pre == 0 && r.line.ends_with(|c: char| c.is_alphanumeric() || c == ')') => r.raised = Some(r.line.len()),
             "li" => {
                 r.before = "- ";
                 r.item = true;
@@ -716,8 +849,9 @@ fn from_html(html: &str, base: &Address) -> (String, String, Vec<(String, String
             }
             "tr" => r.row = Some(Vec::new()),
             "td" | "th" => {
-                if let Some(row) = r.row.as_mut().filter(|w| w.len() < 60) {
-                    row.push(String::new());
+                if let Some(row) = r.row.as_mut().filter(|w| w.len() < WIDEST) {
+                    let many = |what: &str| t.get(what).and_then(|n| n.trim().parse::<usize>().ok()).unwrap_or(1);
+                    row.push(Cell { text: String::new(), across: many("colspan"), down: many("rowspan").min(1000) });
                 }
             }
             _ => {}
@@ -1080,11 +1214,63 @@ mod tests {
         let (_, _, links) = from_html("<a href='b?x=1&amp;y=2'>B <b>b</b></a><a href=javascript:1>no</a><a href=/c></a><a href='b?x=1&amp;y=2'>again</a>", &Address::read("https://example.com/a/").unwrap());
         assert_eq!(links, [("B b".to_string(), "https://example.com/a/b?x=1&y=2".to_string())]);
     }
+    /// What a model has to find in a page to answer rightly: the fact as it must stand in the text.
+    const FACTS: [(&str, &str); 14] = [
+        // An empty cell in the middle: without it the 4 would be the price of Monday.
+        ("<table><tr><th>Day<th>Morning<th>Evening<tr><td>Monday<td><td>4 euros<tr><td>Tuesday<td>3 euros<td></table>", "| Monday |  | 4 euros |"),
+        ("<table><tr><th>Day<th>Morning<th>Evening<tr><td>Monday<td><td>4 euros<tr><td>Tuesday<td>3 euros<td></table>", "| Tuesday | 3 euros |  |"),
+        // One cell for two rows, and for two columns.
+        ("<table><tr><th>Land<th>City<th>People<tr><td rowspan=2>Norway<td>Oslo<td>709,000<tr><td>Bergen<td>289,000</table>", "| Norway | Bergen | 289,000 |"),
+        ("<table><tr><th>Year<th colspan='2'>Members<th>Fee<tr><td>2024<td>31<td>40<td>12</table>", "| Year | Members |  | Fee |"),
+        ("<table><tr><th>Line<th>First<th>Last<tr><td>7<td>05:10<td rowspan=\"2\">23:40<tr><td>9<td>05:25</table>", "| 9 | 05:25 | 23:40 |"),
+        ("<table><tr><th>Name<th>Phone<tr><td>Anna<td>12 34<tr><td>Bert<td></table>", "| Bert |  |"),
+        ("<p>The sun is 1.5 × 10<sup>11</sup> m away.</p>", "1.5 × 10¹¹ m"),
+        ("<p>An area of 30 m<sup>2</sup> and 10<sup>&minus;3</sup> s, on the 1<sup>st</sup> try.</p>", "30 m² and 10⁻³ s, on the 1st try"),
+        ("<p>It follows that <math alttext=\"{\\displaystyle E=mc^{2}}\"><mi>E</mi><mo>=</mo><mi>m</mi></math>.</p>", "It follows that E=mc^{2}."),
+        ("<p>The root is <span class=katex><math><semantics><mrow><msqrt><mi>a</mi></msqrt></mrow><annotation encoding=\"application/x-tex\">\\sqrt{a} &lt; 2</annotation></semantics></math><span aria-hidden=true>√a</span></span>.</p>", "The root is \\sqrt{a} < 2."),
+        ("<p>Die Donau\u{ad}dampf\u{ad}schiffe fahren im Som&shy;mer.</p>", "Donaudampfschiffe fahren im Sommer"),
+        ("<p>این کتاب&zwnj;ها خوب است</p>", "کتاب\u{200c}ها"),
+        ("<p>Open from 9.</p><!--><p>Closed on Sunday.</p><!-- x -->", "Closed on Sunday."),
+        ("<p>Open from 9.</p><!---><p>Closed on Monday.</p><!-- x -->", "Closed on Monday."),
+    ];
+    #[test]
+    fn facts_stay_right() {
+        let lost: Vec<&str> = FACTS.iter().filter(|(page, fact)| !html(page).contains(fact)).map(|f| f.1).collect();
+        println!("{} of {} facts are right", FACTS.len() - lost.len(), FACTS.len());
+        assert!(lost.is_empty(), "{lost:#?}");
+        // A table that only puts a page in place does not become one, and a table inside a cell does not take its rows along.
+        assert_eq!(html(&format!("<table><tr><td>Menu<td>{}</table>", "word ".repeat(100))).matches('|').count(), 0);
+        assert_eq!(html("<table><tr><td rowspan=9>A<td>1</table><table><tr><td>B<td>2</table>"), "| A | 1 |\n| B | 2 |");
+        assert_eq!(html("<table><tr><td>A<td>1<tr><td><td><tr><td>B<td>2</table>"), "| A | 1 |\n| B | 2 |");
+        assert!(html("<p>one <math> two").contains("one")); // never closed
+    }
+    /// Words in the letters that each country had before utf-8. The bytes are from another program (Python).
+    #[test]
+    fn old_letters() {
+        let all: [(&str, &str, &[u8]); 12] = [
+            ("windows-1250", "Příliš žluťoučký kůň", b"\x50\xf8\xed\x6c\x69\x9a\x20\x9e\x6c\x75\x9d\x6f\x75\xe8\x6b\xfd\x20\x6b\xf9\xf2"),
+            ("iso-8859-2", "Zażółć gęślą jaźń", b"\x5a\x61\xbf\xf3\xb3\xe6\x20\x67\xea\xb6\x6c\xb1\x20\x6a\x61\xbc\xf1"),
+            ("windows-1253", "Καλημέρα κόσμε", b"\xca\xe1\xeb\xe7\xec\xdd\xf1\xe1\x20\xea\xfc\xf3\xec\xe5"),
+            ("iso-8859-7", "Ελληνικά νησιά", b"\xc5\xeb\xeb\xe7\xed\xe9\xea\xdc\x20\xed\xe7\xf3\xe9\xdc"),
+            ("iso-8859-9", "Işık ağaç şöyle", b"\x49\xfe\xfd\x6b\x20\x61\xf0\x61\xe7\x20\xfe\xf6\x79\x6c\x65"),
+            ("windows-1255", "שלום עולם", b"\xf9\xec\xe5\xed\x20\xf2\xe5\xec\xed"),
+            ("windows-1256", "مرحبا بالعالم", b"\xe3\xd1\xcd\xc8\xc7\x20\xc8\xc7\xe1\xda\xc7\xe1\xe3"),
+            ("windows-1257", "Labas rytas ąžuolas", b"\x4c\x61\x62\x61\x73\x20\x72\x79\x74\x61\x73\x20\xe0\xfe\x75\x6f\x6c\x61\x73"),
+            ("iso-8859-5", "Привет мир", b"\xbf\xe0\xd8\xd2\xd5\xe2\x20\xdc\xd8\xe0"),
+            ("koi8-r", "Привет, мир", b"\xf0\xd2\xc9\xd7\xc5\xd4\x2c\x20\xcd\xc9\xd2"),
+            ("koi8-u", "Її ґанок", b"\xb7\xa7\x20\xad\xc1\xce\xcf\xcb"),
+            ("tis-620", "สวัสดีชาวโลก", b"\xca\xc7\xd1\xca\xb4\xd5\xaa\xd2\xc7\xe2\xc5\xa1"),
+        ];
+        let read = all.iter().filter(|(name, text, bytes)| letters(bytes, &format!("text/html; charset={name}")).is_ok_and(|t| t == *text)).count();
+        assert_eq!(read, all.len());
+        assert!(OTHERS.iter().all(|o| o.1.chars().count() == 128));
+        assert!(letters(b"<meta charset=shift_jis>\x82\xa0", "text/html").is_err());
+    }
     #[test]
     fn hostile_html_ends_soon() {
         let began = Instant::now();
         let n = 400_000;
-        for page in ["<", "<a", "<a href=\"", "<!--", "</", "<div>", "<div></p>", "<table><tr><td>", "<script>", "&", "&amp", "&#", "<li>", "<a href=x>", "<b =\"", "\u{0}", "é<é", "<pre>\n", "<title>", "<td>|", "<nav>x"] {
+        for page in ["<", "<a", "<a href=\"", "<!--", "</", "<div>", "<div></p>", "<table><tr><td>", "<script>", "&", "&amp", "&#", "<li>", "<a href=x>", "<b =\"", "\u{0}", "é<é", "<pre>\n", "<title>", "<td>|", "<nav>x", "<math>", "<math></math>", "<sup>2", "&b", "<tr><td rowspan=999>x<td colspan=999>y"] {
             html(&page.repeat(n / page.len()));
             html(&format!("<p>{}", page.repeat(n / page.len())));
         }

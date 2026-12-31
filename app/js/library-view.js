@@ -18,7 +18,8 @@ let turn = 0;
 
 export async function drawLibrary() {
   const mine = ++turn;
-  if (!view.firstChild) view.append(el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: L.title })));
+  if (!view.querySelector(':scope > div.page')) view.replaceChildren( // the first time, the line that says it is loading stands there
+    el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: L.title })));
   let all;
   try { all = await listLibrary(); } catch (e) {
     if (mine === turn) view.firstChild.replaceChildren(heading(), el('p', { className: 'page-line', textContent: libraryProblem(e) }));

@@ -4,9 +4,9 @@ Kabto can prepare a token with you, in a conversation. The token itself is made 
 
 ## How it goes
 
-1. In a chat, write *Launch $NAME*. Or open **More**, then **Launch**.
+1. In the message box, type `/launch`, or write *Launch a token* or *Launch $NAME*. The questions come in the chat, and you answer in the same box. A question about tokens, such as *How do I launch a token?*, goes to the model as always. You can also open **More**, then **Launch**.
 2. Answer one question at a time: name, ticker, what it is about, picture, launchpad, links. With a model, ask for ideas or let it write the text.
-3. Press **Check and launch**. Kabto says what is missing and what can never be changed later.
+3. Press **Check and launch**. In a chat, the form is under *Your token so far*. Kabto says what is missing and what can never be changed later.
 4. Copy each line to the launchpad, read what your wallet shows, and sign there.
 5. Paste the address of your token. For X Layer, Kabto reads the contract and shows what it says.
 6. Stay on the page and work on: posts, a website, a plan for the first days.
@@ -40,4 +40,4 @@ We have no partnership with them. We read their rules on 30 December 2026. When 
 - Most new tokens lose most of their value. Never put in money you need.
 - Creating and selling a token can have legal and tax duties where you live. Ask a professional.
 
-We tested Launch with a stand-in for the wallet and the chain. No real token was made with it yet.
+Launch was tried only with a stand-in for the wallet and the chain. No real token was made with it yet.

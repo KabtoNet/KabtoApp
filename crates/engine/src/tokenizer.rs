@@ -1,6 +1,9 @@
 //! A byte-level BPE tokenizer, made from the text it will read. It splits words like GPT-2 does, so that
 //! llama.cpp and Ollama cut a text into the same pieces when they open an exported model.
-use std::collections::{BTreeMap, HashMap};
+use std::{
+    cmp::Reverse,
+    collections::{BTreeMap, BinaryHeap, HashMap},
+};
 
 #[derive(Default)]
 pub struct Tokenizer {
@@ -81,30 +84,52 @@ impl Tokenizer {
         for w in split(text) {
             *count.entry(w).or_default() += 1;
         }
-        let mut words: Vec<(Vec<u32>, u32)> = count.into_iter().map(|(w, n)| (w.bytes().map(u32::from).collect(), n)).collect();
-        let mut pairs: HashMap<(u32, u32), i64> = HashMap::new();
-        for (w, n) in &words {
-            for p in w.windows(2) {
-                *pairs.entry((p[0], p[1])).or_default() += i64::from(*n);
+        // All words in one row with a gap between them. Each place knows its neighbours, and each pair knows its places, so
+        // that joining a pair costs as much as it is common, and not a walk through the whole text.
+        let mut row = Row::default();
+        let mut times: Vec<i64> = Vec::new();
+        for (w, n) in count {
+            row.ids.extend(w.bytes().map(u32::from).chain([GAP]));
+            times.resize(row.ids.len(), i64::from(n));
+        }
+        row.link();
+        let mut pairs: HashMap<(u32, u32), (i64, Vec<u32>)> = HashMap::new();
+        let more = |pairs: &mut HashMap<(u32, u32), (i64, Vec<u32>)>, pair: (u32, u32), at: usize, n: i64| {
+            if pair.0 != GAP && pair.1 != GAP {
+                let p = pairs.entry(pair).or_default();
+                p.0 += n;
+                p.1.push(at as u32);
             }
+        };
+        let less = |pairs: &mut HashMap<(u32, u32), (i64, Vec<u32>)>, pair: (u32, u32), n: i64| {
+            if let Some(p) = pairs.get_mut(&pair) {
+                p.0 -= n;
+                if p.0 <= 0 {
+                    pairs.remove(&pair);
+                }
+            }
+        };
+        for i in 1..row.ids.len() {
+            more(&mut pairs, (row.ids[i - 1], row.ids[i]), i - 1, times[i]);
         }
         while t.pieces.len() < size {
-            let Some((&best, _)) = pairs.iter().filter(|x| *x.1 > 1).max_by_key(|(p, n)| (**n, std::cmp::Reverse(**p))) else { break };
+            let Some((&best, _)) = pairs.iter().filter(|x| x.1.0 > 1).max_by_key(|(p, n)| (n.0, Reverse(**p))) else { break };
             let id = t.pieces.len() as u32;
             t.join(best);
-            for (w, n) in &mut words {
-                if !w.windows(2).any(|p| (p[0], p[1]) == best) {
-                    continue;
+            let mut places = pairs.remove(&best).map_or_else(Vec::new, |p| p.1);
+            places.sort_unstable(); // in "aaa" the first two are joined
+            for at in places {
+                let at = at as usize;
+                if row.pair(at) != Some(best) {
+                    continue; // it was joined with something else since
                 }
-                for p in w.windows(2) {
-                    *pairs.entry((p[0], p[1])).or_default() -= i64::from(*n);
-                }
-                merge(w, best, id);
-                for p in w.windows(2) {
-                    *pairs.entry((p[0], p[1])).or_default() += i64::from(*n);
-                }
+                let (n, before, behind) = (times[at], row.before(at), row.id(row.next[row.next[at] as usize] as usize));
+                less(&mut pairs, (before.1, best.0), n);
+                less(&mut pairs, (best.1, behind), n);
+                row.join(at, id);
+                more(&mut pairs, (before.1, id), before.0, n);
+                more(&mut pairs, (id, behind), at, n);
             }
-            pairs.remove(&best);
         }
         t
     }
@@ -114,6 +139,9 @@ impl Tokenizer {
         let mut seen: HashMap<&str, Vec<u32>> = HashMap::new();
         for w in split(text) {
             let ids = seen.entry(w).or_insert_with(|| {
+                if w.len() > LONG {
+                    return self.encode_long(w);
+                }
                 let mut ids: Vec<u32> = w.bytes().map(u32::from).collect();
                 while let Some((pair, id)) = ids.windows(2).filter_map(|p| self.rank.get(&(p[0], p[1])).map(|r| ((p[0], p[1]), *r))).min_by_key(|x| x.1) {
                     merge(&mut ids, pair, id);
@@ -125,8 +153,69 @@ impl Tokenizer {
         out
     }
 
+    /// The same for a word that is a whole paragraph, as in Japanese or Chinese, or a long row of data: the next pair comes from
+    /// a list in order, not from reading the word again. A new piece has a higher number than its parts, so the order is the same.
+    fn encode_long(&self, w: &str) -> Vec<u32> {
+        let mut row = Row { ids: w.bytes().map(u32::from).collect(), ..Row::default() };
+        row.link();
+        let rank = |row: &Row, at: usize| row.pair(at).and_then(|p| self.rank.get(&p)).map(|r| Reverse((*r, at as u32)));
+        let mut todo: BinaryHeap<_> = (0..row.ids.len()).filter_map(|i| rank(&row, i)).collect();
+        while let Some(Reverse((id, at))) = todo.pop() {
+            let at = at as usize;
+            if rank(&row, at) == Some(Reverse((id, at as u32))) {
+                row.join(at, id);
+                todo.extend(rank(&row, at));
+                todo.extend(rank(&row, row.before(at).0));
+            }
+        }
+        row.ids.into_iter().filter(|i| *i != GONE).collect()
+    }
+
     pub fn decode(&self, ids: &[u32]) -> Vec<u8> {
         ids.iter().filter_map(|i| self.pieces.get(*i as usize)).flatten().copied().collect()
+    }
+}
+
+/// Words above this many bytes are cut in the way for long ones.
+const LONG: usize = 256;
+/// Between two words, and where a token was joined to the one before.
+const GAP: u32 = u32::MAX;
+const GONE: u32 = u32::MAX - 1;
+
+/// Tokens in a row that can be joined without moving the others.
+#[derive(Default)]
+struct Row {
+    ids: Vec<u32>,
+    next: Vec<u32>,
+    last: Vec<u32>,
+}
+impl Row {
+    fn link(&mut self) {
+        let n = self.ids.len() as u32;
+        self.next = (1..=n).chain([n]).collect();
+        self.last = (0..=n).map(|i| i.wrapping_sub(1)).collect();
+    }
+    fn id(&self, at: usize) -> u32 {
+        self.ids.get(at).copied().unwrap_or(GAP)
+    }
+    /// The place before, and its token.
+    fn before(&self, at: usize) -> (usize, u32) {
+        let b = self.last[at] as usize;
+        (b, self.id(b))
+    }
+    fn pair(&self, at: usize) -> Option<(u32, u32)> {
+        let a = self.id(at);
+        let b = if a == GAP || a == GONE { GAP } else { self.id(self.next[at] as usize) };
+        (b != GAP).then_some((a, b))
+    }
+    /// The token at this place and the next one become `id`.
+    fn join(&mut self, at: usize, id: u32) {
+        let gone = self.next[at] as usize;
+        let next = self.next[gone];
+        self.ids[at] = id;
+        self.ids[gone] = GONE;
+        self.next[at] = next;
+        self.last[next as usize] = at as u32;
     }
 }
 
@@ -178,6 +267,30 @@ mod tests {
         assert!(t.encode(text).len() < text.len());
         let again = Tokenizer::new(t.merges.clone());
         assert_eq!(again.encode(text), t.encode(text));
+    }
+
+    /// The plain way to do it, as the book says: count all pairs, join the most common one, count again.
+    #[test]
+    fn learns_and_reads_like_the_plain_way() {
+        let mut r = crate::math::Rng::new(5);
+        for round in 0..60 {
+            let letters: Vec<char> = if round % 2 == 0 { "ab ".chars().collect() } else { "日本語a。 é\n".chars().collect() };
+            let text: String = (0..600).map(|_| letters[r.below(letters.len())]).collect();
+            let text = if round % 5 == 0 { text.replace(' ', "") } else { text };
+            let mut words: Vec<Vec<u32>> = split(&text).iter().map(|w| w.bytes().map(u32::from).collect()).collect();
+            let mut merges = Vec::new();
+            while merges.len() < 60 {
+                let mut pairs: BTreeMap<(u32, u32), u32> = BTreeMap::new();
+                words.iter().flat_map(|w| w.windows(2)).for_each(|p| *pairs.entry((p[0], p[1])).or_default() += 1);
+                let Some((&best, _)) = pairs.iter().filter(|p| *p.1 > 1).max_by_key(|(p, n)| (**n, Reverse(**p))) else { break };
+                words.iter_mut().for_each(|w| merge(w, best, 256 + merges.len() as u32));
+                merges.push(best);
+            }
+            let t = Tokenizer::learn(&text, 316);
+            assert_eq!(t.merges, merges, "round {round}");
+            assert_eq!(t.encode(&text), words.concat());
+            assert_eq!(split(&text).iter().flat_map(|w| t.encode_long(w)).collect::<Vec<_>>(), words.concat());
+        }
     }
 
     /// The rule of crates/engine/proofs/src/Lib.antt, as it stands there. `merge` does the same in one list, without a copy.

@@ -1,9 +1,9 @@
-// launch-view.js: the Launch page. The person talks, the form beside it fills up, and the finished launch is handed to the site of the
+// launch-view.js: Launch, as a page and inside a chat (showIn). The person talks, the form beside it fills up, and the finished launch is handed to the site of the
 // launchpad, where the own wallet asks. After that the page stays with the token: what the chain says, and the work around it.
 // The rules are in launch.js. A wallet is only asked for its address. Text from people, models and the chain enters as text nodes.
 import * as store from './store.js';
 import { LlmError, converse, wayOf } from './llm.js';
-import { PADS, NO, blank, findToken, firstWords, fit, fromPerson, isSecret, mine, missing, nextAsk, readAnswer, readPrompt, sheet, strangeAddress, tokenPage, troubles, wantsLaunch, workPrompt } from './launch.js';
+import { PADS, NO, blank, findToken, firstWords, fit, fromPerson, isSecret, mine, missing, nextAsk, readAnswer, readPrompt, sheet, strangeAddress, tokenPage, troubles, workPrompt } from './launch.js';
 import { explain, keyMissing, placeOf, ready, setConnection, setStarted } from './models.js';
 import { FileError, isPicture } from './files.js';
 import { render } from './markdown.js';
@@ -50,37 +50,56 @@ const fresh = () => ({ id: store.newId(), plan: blank(), talk: [], skipped: new 
 
 /* ---------- open ---------- */
 
-let first = '';
-/** From the chat: the sentence that asked for a launch. */
-export function begin(text) { first = text; }
-
 export async function drawLaunch() {
   if (!now) { all = read(); now = all[0] ?? fresh(); }
-  if (first) { turn(fresh()); purse = null; }
-  build();
-  if (!now.talk.length) { add('kabto', T.hello); if (!first) ask(); }
-  if (first) { const text = first; first = ''; add('you', text); Object.assign(now.plan, firstWords(text)); ask(); keep(); }
+  build($('view-launch'));
+  if (!now.talk.length) { add('kabto', T.hello); ask(); }
   draw();
 }
 
-function build() {
-  const view = $('view-launch'); if (ui?.view === view && view.contains(ui.box)) return;
+/** From the chat: a new launch that begins with this sentence. Gives its id, for the message that shows it. */
+export function begin(text) {
+  if (now && all.includes(now)) keep(); else all = read();
+  turn(fresh()); purse = null;
+  add('kabto', T.hello); add('you', text); Object.assign(now.plan, firstWords(text)); ask(); keep();
+  return now.id;
+}
+/** The same launch inside a chat: the talk, with the form folded below it. What is typed in the message box comes through send(). */
+export function showIn(view, id) {
+  if (now?.id !== id) {
+    if (now && all.includes(now)) keep(); else all = read();
+    const x = all.find((o) => o.id === id);
+    if (!x) { if (view.contains(ui?.box ?? null)) ui = null; view.replaceChildren(el('p', { className: 'help', textContent: T.gone })); return false; }
+    turn(x); purse = null;
+  }
+  build(view); draw();
+  return true;
+}
+/** Not a launch after all: it leaves the list again. */
+export function drop(id) { all = read().filter((x) => x.id !== id); write(); if (now?.id === id) { turn(null); ui?.box.remove(); ui = null; } }
+/** Stops what the model writes for a launch. False: nothing was on its way. */
+export const stopTalk = () => { const was = !!busy; busy?.abort(); return was; };
+
+function build(view) {
+  if (ui?.view === view && view.contains(ui.box)) return;
+  const inChat = view.id !== 'view-launch'; ui?.box.remove(); // one at a time: the names of the fields are there once
   const log = el('div', { className: 'launch-log', tabIndex: 0 }); log.setAttribute('role', 'log'); log.setAttribute('aria-live', 'off'); log.setAttribute('aria-label', T.talk);
   const input = el('textarea', { id: 'launch-input', rows: 1, maxLength: 4000, placeholder: T.type, enterKeyHint: 'send' }); input.setAttribute('aria-label', T.type);
   const go = el('button', { type: 'submit', className: 'btn btn-main', id: 'launch-send', textContent: T.send }), stop = button(T.stop, () => busy?.abort(), 'btn'); stop.id = 'launch-stop'; stop.hidden = true;
-  const form = el('form', { className: 'launch-form' }, input, go, stop), chips = el('div', { className: 'launch-chips', role: 'group' }), side = el('section', { className: 'launch-side', id: 'launch-side' });
+  const form = inChat ? stop : el('form', { className: 'launch-form' }, input, go, stop), chips = el('div', { className: 'launch-chips', role: 'group' }), side = el('section', { className: 'launch-side', id: 'launch-side' });
   form.onsubmit = (e) => { e.preventDefault(); send(input.value); };
   input.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); } };
   input.oninput = () => { input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 160)}px`; };
   const tools = el('div', { className: 'launch-tools' });
-  const box = el('div', { className: 'page launch' }, el('header', { className: 'launch-head' }, el('div', {}, el('h1', { textContent: T.title, tabIndex: -1 }), el('p', { className: 'page-line', textContent: T.line })), tools),
+  const fold = inChat && el('details', { className: 'launch-fold' }, el('summary', { textContent: T.form }), side);
+  const box = inChat ? el('div', { className: 'launch in-chat' }, log, chips, form, fold, el('p', { className: 'help', id: 'launch-note' })) : el('div', { className: 'page launch' }, el('header', { className: 'launch-head' }, el('div', {}, el('h1', { textContent: T.title, tabIndex: -1 }), el('p', { className: 'page-line', textContent: T.line })), tools),
     el('div', { className: 'launch-cols' }, el('section', { className: 'launch-talk' }, log, chips, form, el('p', { className: 'help', id: 'launch-note' })), side));
   // A field that was changed draws the form again, but not under a finger or a mouse: the button that is being pressed would be gone.
   box.onpointerdown = (e) => { pressed = e.button === 0; };
   side.addEventListener('input', (e) => { typing = e.target; });
   side.addEventListener('change', () => { typing = null; }, true);
   side.addEventListener('focusout', (e) => { if (typing === e.target) e.target.dispatchEvent(new Event('change', { bubbles: true })); }); // typed before the form was drawn again
-  view.replaceChildren(box); ui = { view, box, log, input, go, stop, chips, side, tools };
+  view.replaceChildren(box); ui = { view, box, log, input: inChat ? $('input') : input, go, stop, chips, side, tools, fold, step: '' };
 }
 
 let pressed = false, waits = false, typing = null;
@@ -90,6 +109,7 @@ function later() { if (pressed) waits = true; else setTimeout(draw); }
 function draw() {
   ui.tools.replaceChildren(...(all.length ? [button(T.mine, (e) => mineMenu(e.currentTarget), 'btn')] : []), ...(now.talk.length > 2 ? [button(T.fresh, startNew, 'btn')] : []));
   drawTalk(); drawSide(); drawNote();
+  if (ui.fold && ui.step !== now.step) { turned = true; ui.step = now.step; ui.fold.open = now.step !== 'plan'; }
 }
 const drawNote = () => { $('launch-note').textContent = now.token ? T.noteLive : store.getSettings().model && !keyMissing() ? T.note : T.noteNoModel; };
 function startNew() { if (all.includes(now)) keep(); turn(fresh()); purse = null; add('kabto', T.hello); ask(); draw(); ui.input.focus(); }
@@ -106,15 +126,16 @@ function bubble(m) {
   const said = el('div', { className: 'launch-text' });
   if (m.who === 'ai') said.append(render(m.text)); else said.textContent = m.text;
   const node = el('div', { className: `launch-msg is-${m.who}` }, said);
+  if (ui.fold && m === now.talk.find((o) => o.who === 'you')) node.hidden = true; // the chat shows it above
   if (m.who === 'ai' && m.text) node.append(button(T.copy, (e) => copy(m.text, e.currentTarget), 'btn-text'));
   return node;
 }
-let told = { of: null, n: 0 };
+let told = { of: null, n: 0 }, turned = false; // turned: another step has begun, so its start is shown and not the end
 function drawTalk() {
   ui.log.replaceChildren(...now.talk.map(bubble));
   const news = told.of === now ? now.talk.slice(told.n).filter((m) => m.who !== 'you') : now.talk.slice(-1); told = { of: now, n: now.talk.length };
   if (news.length) say(news.map((m) => m.text).join(' ')); // read once, not the whole talk again
-  drawChips(); requestAnimationFrame(() => { ui.log.scrollTop = ui.log.scrollHeight; });
+  drawChips(); requestAnimationFrame(() => { if (!ui) return; if (ui.fold) { app.launchSaid(); if (now.step !== 'plan' && turned) ui.fold.scrollIntoView({ block: 'start' }); turned = false; } else ui.log.scrollTop = ui.log.scrollHeight; });
 }
 /** The next question, or the word that everything is there. */
 function ask() {
@@ -131,10 +152,10 @@ function drawChips() {
     if (f === 'pad') out.push(chip(T.pads.xeno, () => send('Xeno')), chip(T.pads.pump, () => send('Pump.fun')));
     if (f === 'tax') out.push(...['3', '2', '1', '0'].map((t) => chip(t === '0' ? T.noTax : `${t}%`, () => send(`${t}%`))));
     if (f === 'opening') out.push(...['0', '1', '3', '5'].map((t) => answer(`${t}%`)));
-    if (f === 'wallets') out.push(chip(T.keepAll, () => { now.skipped.add('wallets'); add('you', T.keepAll); ask(); keep(); draw(); }), chip(T.shareIt, () => { addWallet(); [...ui.side.querySelectorAll('.launch-wallet')].at(-1)?.querySelector('input').focus(); }));
+    if (f === 'wallets') out.push(chip(T.keepAll, () => { now.skipped.add('wallets'); add('you', T.keepAll); ask(); keep(); draw(); }), chip(T.shareIt, () => { if (ui.fold) ui.fold.open = true; addWallet(); [...ui.side.querySelectorAll('.launch-wallet')].at(-1)?.querySelector('input').focus(); }));
     if (['website', 'x', 'telegram'].includes(f)) out.push(chip(T.skip, () => send('no')));
     if (!f) out.push(chip(T.check, check));
-    if (now.talk.length <= 3 && wantsLaunch(now.talk.find((m) => m.who === 'you')?.text)) out.push(chip(T.inChat, () => { const text = now.talk.find((m) => m.who === 'you').text; app.go('chat'); $('input').value = text; $('input').dispatchEvent(new Event('input')); }));
+    if (ui.fold && now.talk.length <= 3) out.push(chip(T.inChat, () => app.notLaunch(now.id)));
   }
   ui.chips.replaceChildren(...out);
 }
@@ -144,7 +165,7 @@ function tokenIn(text, pad) {
   const t = findToken(text, pad), same = (a) => a?.trim().toLowerCase() === t.address.toLowerCase();
   return !t || now.plan.wallets.some((w) => same(w.address)) || same(purse?.address) || (now.step === 'plan' && (now.asked === 'wallets' || /\s/.test(text.trim()))) ? null : t;
 }
-async function send(raw) {
+export async function send(raw) {
   const text = String(raw ?? '').trim();
   if (!text || busy) return;
   if (isSecret(text)) { toast(T.seed, true); ui.input.value = ''; return; } // it is not kept, and no model gets it
@@ -197,7 +218,7 @@ async function stream(messages, piece) {
   } catch (e) { return isAbort(e) ? T.stopped : e instanceof LlmError ? explain({ kind: e.kind, where: at, until: e.until, at: e.at }) || e.message : T.failed; } finally { if (!busy || busy === ctl) { busy = null; ui.stop.hidden = true; ui.go.hidden = false; } }
 }
 async function work(text) {
-  if (!ready()) { ui.input.value = text; return; }
+  if (!ready(() => { ui.input.value = ''; work(text); })) { ui.input.value = text; return; }
   add('you', text); keep(); drawTalk();
   const mineNow = now; let said = '';
   const failed = await stream([{ role: 'system', content: workPrompt(now.plan, now.token, now.facts) }, ...now.talk.slice(-12).map((m) => ({ role: m.who === 'you' ? 'user' : 'assistant', content: m.text.slice(0, 4000) }))],
@@ -211,7 +232,7 @@ async function work(text) {
 /* ---------- the picture ---------- */
 
 function choosePicture() { const i = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif' }); i.onchange = () => takePicture(i.files[0]); i.click(); }
-async function takePicture(file) {
+export async function takePicture(file) {
   if (!file) return;
   const mineNow = now;
   try {

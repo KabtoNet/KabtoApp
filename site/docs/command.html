@@ -73,6 +73,7 @@
     <a href="web.html">Web</a>
     <a href="seal.html">Seal: who made it, and since when</a>
     <a href="launch.html">Launch a token</a>
+    <a href="create.html">Create a picture or a video</a>
     <a href="works-with.html">Works with</a>
     <a href="command.html" aria-current="page">The kabto command</a>
     <a href="files.html">Files</a>
@@ -137,18 +138,19 @@ kabto bridge --config mcp.json</code></pre>
 <h2 id="pages-of-the-web">Pages of the web</h2>
 <pre tabindex="0"><code>kabto web</code></pre>
 <p>A page in a browser may only read sites that allow it, and most do not. This command reads a public page for the app and gives back its title, its text and its links. Paste what it prints under Extensions, Web, Read more sites. <a href="web.html">Web</a> says what the app does with it, and when it asks you.</p>
-<p>It needs the program <code>curl</code>, and says so when it is missing. It runs no scripts, sends no cookies, and stops after 3 MB or 25 seconds. Addresses on this computer and in your own network are refused, also behind another name or a redirect.</p>
+<p>It needs the program <code>curl</code>, and says so when it is missing. A table keeps its columns, a formula is given in LaTeX when the page has it, and old pages in the letters of central Europe, Greek, Turkish, Hebrew, Arabic, Cyrillic, the Baltic or Thai can be read. Old Chinese, Japanese and Korean encodings cannot yet.</p>
+<p>It runs no scripts, sends no cookies, and stops after 3 MB or 25 seconds. Addresses on this computer and in your own network are refused, also behind another name or a redirect.</p>
 <h2 id="a-small-model-of-your-own">A small model of your own</h2>
 <pre tabindex="0"><code>kabto train notes.txt
 kabto write notes.kbt &quot;One morning&quot;
 kabto teach notes.kbt &quot;The capital of Kabto is&quot; &quot;a red helmet&quot; --text notes.txt
 kabto export notes.kbt</code></pre>
-<p>It learns to write like your text. <a href="teach.html">Teach</a> says what to expect, and the app does the same in the browser. It keeps the weights that did best on a part of the text it never learned from. On the same system, the same text and options give the same model, however many processor cores there are.</p>
+<p>It learns to write like your text. <a href="teach.html">Teach</a> says what to expect, and the app does the same in the browser. It chooses the size that fits the length of the text, stops when it begins to learn by heart, and keeps the weights that did best on a part of the text it never learned from. <code>--size</code> and <code>--steps</code> choose for yourself. On the same system, the same text and options give the same model, however many processor cores there are.</p>
 <p><code>kabto info</code> says what is in a model file. It reads any GGUF file too: name, license, number of weights and bits for each.</p>
 <h2 id="your-model-for-other-programs">Your model for other programs</h2>
 <pre tabindex="0"><code>kabto serve notes.kbt</code></pre>
 <p>It answers at <code>http://localhost:8410/v1</code> in the OpenAI format: the list of models, chat, and text to go on with, whole or piece by piece. In a program that asks for an address and a key, give this address and any key.</p>
-<p>These are very small models: 0.6 or 2 million weights, about a thousand times fewer than a small chat model. They go on writing in the way of your text. They do not answer questions and do not follow instructions. In a chat, the model goes on from your last message and does not see the others.</p>
+<p>These are very small models: 0.2 to 2 million weights, about a thousand times fewer than a small chat model. They go on writing in the way of your text. They do not answer questions and do not follow instructions. In a chat, the model goes on from your last message and does not see the others.</p>
 <p>Whoever can run programs on your computer can ask it, and it may repeat lines of the text it learned from. With <code>--key</code> and a word of your choice, only programs that send this word get an answer.</p>
 <h2 id="who-can-call">Who can call</h2>
 <p><code>open</code>, <code>bridge</code>, <code>web</code> and <code>serve</code> listen on 127.0.0.1, so other devices cannot reach them. A web page gets an answer from <code>bridge</code>, <code>web</code> and <code>serve</code> only when it is Kabto or a page on this computer. For your own copy of the app, add <code>--page https://my.site</code>.</p>

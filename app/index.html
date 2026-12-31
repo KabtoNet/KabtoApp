@@ -67,6 +67,7 @@
   <!-- An entry is a button with data-go, a place in DRAW of main.js, a section view-... below and a word in W.sidebar. The order here is the order on the screen. -->
   <nav id="nav" aria-label="Kabto">
     <button class="side-btn" type="button" data-go="agent"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.2l1.5 1.5L6.8 4M2.5 10.7l1.5 1.5 2.8-2.7M3 16h3.5M10 5.5h7.5M10 11h7.5M10 16h7.5"/></svg><span>Agent</span></button>
+    <button class="side-btn" type="button" data-go="create"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3zM3 13l4-4 3 3 2.500-2.500L17 14M13 7.500h.01"/></svg><span>Create</span></button>
     <button id="search-chats" class="side-btn" type="button"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM13 13l4 4"/></svg><span>Search chats</span></button>
     <button class="side-btn" type="button" data-go="library"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3.5h3.5v13H3zM6.5 3.5H10v13H6.5zM11.5 4.6l3.3-.9 3 12-3.3.9z"/></svg><span>Library</span></button>
     <button class="side-btn" type="button" data-go="projects"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5h5l2 2.5h8V16h-15z"/></svg><span>Projects</span></button>
@@ -116,6 +117,8 @@
 
   <div id="thread" role="log" aria-live="off" aria-label="Conversation" tabindex="0"></div>
 
+  <button id="latest" type="button" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M5 11l5 5 5-5"/></svg></button>
+
   <ul id="queue" hidden></ul>
 
   <!-- Without a model: first what works now, then the line about the download and what needs it. With one: only #ideas. -->
@@ -153,6 +156,7 @@
   <p class="composer-note">Kabto is an AI and can be wrong. Check what matters.</p>
 
   <section id="view-agent" class="view"></section>
+  <section id="view-create" class="view"></section>
   <section id="view-models" class="view"></section>
   <section id="view-skills" class="view"></section>
   <section id="view-library" class="view"></section>

@@ -4,7 +4,7 @@ import { converse } from './llm.js';
 import { Drawing } from './draw3d.js';
 import { MODEL_PROMPT, fromModel, layOut, placeOf, read, toNumbers } from './scene3d.js';
 import { mesh } from './engine.js';
-import { modelName, needsDownload, openModels, ready } from './models.js';
+import { modelName, needsDownload, ready } from './models.js';
 import { W } from './words.js';
 import { $, button, catchFocus, copy, download, el, isAbort, linkBase, openMenu, painted, say as aloud, toast } from './ui.js';
 
@@ -117,7 +117,7 @@ function drawNote(text = '') {
     if (cannot.length || text) {
       const { model } = store.getSettings();
       if (model && !needsDownload()) { const b = button(S.ask(modelName(model)), () => askModel(), 'btn'); b.title = S.askHint(modelName(model)); kids.push(b); }
-      else kids.push(button(S.needModel, openModels, 'btn-text'));
+      else kids.push(button(S.needModel, () => askModel(), 'btn-text'));
     }
   }
   ui.note.replaceChildren(...kids);
@@ -142,7 +142,7 @@ function say(text) {
 /* ---------- a model builds it ---------- */
 
 async function askModel() {
-  if (asking || !ready()) return;
+  if (asking || !ready(askModel)) return;
   const { provider, baseUrl, model } = store.getSettings();
   asking = new AbortController();
   drawNote();

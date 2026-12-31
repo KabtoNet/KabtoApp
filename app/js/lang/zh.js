@@ -105,7 +105,7 @@ export default {
     whereHere: "留在这台设备上。",
     metered: (mb) => `你似乎在用移动数据。这会用掉 ${size(mb)} 流量。`,
     noRoom: (free, need) => `这个浏览器还能存 ${size(free)}，而这个模型需要 ${size(need)}。请在设备上腾出一些空间，或者选择下面的其他方式。`,
-    others: "适合这台设备的其他模型",
+    others: "其他模型，或其他方式",
     ways: "获得回答的其他方式",
     look: "查找这里的 Ollama、Jan 或 LM Studio",
     lookLine: "这台电脑上装了其中某个应用吗？Kabto 会向它们各自询问模型列表。浏览器可能先征求你的同意，因为这时页面会访问你电脑上的程序。",
@@ -512,13 +512,12 @@ export default {
   models: {
     title: "模型",
     line: "只需要一个。第一种方式就足够开始：无需安装，无需账号。",
-    easy: { best: "最适合此设备", more: "此浏览器中的更多模型", online: "在线", big: "更大的模型，免费", bigLine: "免费，但有每日限额。您需登录 OpenRouter，消息会发送到那里。",
+    easy: { best: "最适合此设备", more: "此浏览器中的更多模型", big: "更大的模型，免费", bigLine: "免费，但有每日限额。您需登录 OpenRouter，消息会发送到那里。",
       uses: { anywhere: "到处可用", everyday: "日常问题", careful: "更仔细的回答", pictures: "能看图片", strongest: "这里最强", smallest: "下载最小", texts: "文本摘要", code: "代码" } },
     groups: {
       browser: { title: "在这个浏览器里", line: "从这里开始。点击下载，稍等，然后对话。你的消息留在这台设备上。" },
       computer: { title: "在你的电脑上", line: "可选，用于更大的模型。安装其中一个应用，Kabto 就能和它通信。" },
       online: { title: "在线", line: "可选，用于最强的模型。你需要在那里有自己的账号，消息会发给该服务。" },
-      open: { title: "开放模型，按开发者分类", line: "来自中国、美国和欧洲。较小的可以在你的电脑上运行，最大的只能通过服务使用。" },
     },
     use: "使用这个模型",
     ready: { title: "已设置", line: "在这里或在输入框切换。密钥只保存在当前标签页：新标签页会重新询问。" },
