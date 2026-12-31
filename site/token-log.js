@@ -3,7 +3,7 @@
 export const START = 79_925_505, START_TIME = Date.UTC(2026, 11, 31, 5, 22, 21); // the block of the newest burn in the HTML
 export const DEAD = '0x000000000000000000000000000000000000dead';
 const EVENT = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'; // Transfer(address,address,uint256)
-const SIZES = [2000, 500, 100], AT_ONCE = 6, MOST_BLOCKS = 600_000, AGAIN = 30; // blocks in one question, questions at once, a limit, and blocks read twice
+const SIZES = [2000, 100], BATCH = 10, AT_ONCE = 5, MOST_BLOCKS = 400_000, AGAIN = 30; // blocks in one question, questions in one message, messages at once, a limit, and blocks read twice
 export const hex = (n) => `0x${n.toString(16)}`;
 const topic = (a) => `0x${a.slice(2).toLowerCase().padStart(64, '0')}`;
 const isAddress = (a) => /^0x[0-9a-f]{40}$/i.test(a ?? ''), isHash = (h) => /^0x[0-9a-f]{64}$/i.test(h ?? '');
@@ -16,17 +16,30 @@ export function move(log, token) {
   return from && to ? { id: `${log.transactionHash}:${Number(log.logIndex)}`, tx: log.transactionHash.toLowerCase(), block: Number(log.blockNumber), from, to, amount: BigInt(log.data) } : null;
 }
 
-/** All moves to the burn address, and to and from the wallet, in the blocks from..to. Throws when a part is missing: a list with a hole would be wrong. */
-export async function readMoves(rpc, { token, wallet, from, to }) {
+/** All moves to the burn address, and to and from the wallet, in the blocks from..to. Throws when a part is missing: a list with a hole would be wrong.
+ *  `many` takes a list of questions and gives a list of answers, or undefined for a question that failed. Public servers answer for 100 blocks at a time.
+ *  sells: false when the counter of the wallet did not move, so it cannot have sent anything. */
+export async function readMoves(many, { token, wallet, from, to, sells = true, told }) {
   if (to - from > MOST_BLOCKS) throw new Error('too many blocks for a page');
-  const filters = [[EVENT, null, [topic(DEAD), topic(wallet)]], [EVENT, topic(wallet)]], found = new Map();
-  const ask = async (topics, a, b) => { const logs = await rpc('eth_getLogs', [{ address: token, topics, fromBlock: hex(a), toBlock: hex(b) }]); if (!Array.isArray(logs)) throw new Error('no list'); for (const l of logs) { const m = move(l, token); if (m && m.amount) found.set(m.id, m); } };
+  const filters = [[EVENT, null, [topic(DEAD), topic(wallet)]], ...(sells ? [[EVENT, topic(wallet)]] : [])], found = new Map();
+  const question = ([topics, a, b]) => ['eth_getLogs', [{ address: token, topics, fromBlock: hex(a), toBlock: hex(b) }]];
+  const take = (logs) => { if (!Array.isArray(logs)) return false; for (const l of logs) { const m = move(l, token); if (m && m.amount) found.set(m.id, m); } return true; };
   let size = 0;
-  for (const s of SIZES) try { await ask(filters[0], Math.max(from, to - s + 1), to); size = s; break; } catch { /* a smaller step */ }
+  for (const s of SIZES) if (take((await many([question([filters[0], Math.max(from, to - s + 1), to])]))[0])) { size = s; break; }
   if (!size) throw new Error('no logs');
   const jobs = [];
-  for (const topics of filters) for (let b = to; b >= from; b -= size) jobs.push([topics, Math.max(from, b - size + 1), b]);
-  const work = async () => { for (let j; (j = jobs.shift());) for (let turn = 0; ; turn++) try { await ask(...j); break; } catch (e) { if (turn === 2) throw e; await new Promise((r) => { setTimeout(r, 500 * (turn + 1)); }); } };
+  for (let b = to; b >= from; b -= size) for (const topics of filters) jobs.push([topics, Math.max(from, b - size + 1), b]);
+  const all = jobs.length; let done = 0;
+  const work = async () => {
+    while (jobs.length) {
+      let part = jobs.splice(0, BATCH);
+      for (let turn = 0; part.length; turn++) {
+        if (turn === 4) throw new Error('X Layer stopped answering');
+        if (turn) await new Promise((r) => { setTimeout(r, 700 * turn); });
+        const got = await many(part.map(question)), left = part.filter((_, k) => !take(got[k])); done += part.length - left.length; part = left; told?.(done / all);
+      }
+    }
+  };
   await Promise.all(Array.from({ length: AT_ONCE }, work));
   return [...found.values()].sort((a, b) => b.block - a.block || (a.id < b.id ? 1 : -1));
 }
@@ -60,9 +73,9 @@ export function kept(token) {
 export function keep(token, to, rows) { try { localStorage.setItem(KEY, JSON.stringify({ token, to, rows: rows.slice(0, 800).map((m) => [m.id, m.tx, m.block, m.from, m.to, String(m.amount), m.time ?? 0]) })); } catch { /* a private window */ } }
 
 /** What was kept and what is new, without a double. */
-export async function upTo(rpc, head, { token, wallet, old }) {
+export async function upTo(many, head, { token, wallet, old, sells, told }) {
   const from = old ? Math.max(START + 1, old.to - AGAIN) : START + 1; if (head < from) return old ?? { to: head, rows: [] };
-  const fresh = await readMoves(rpc, { token, wallet, from, to: head }), ids = new Set(fresh.map((m) => m.id)), times = new Map((old?.rows ?? []).map((m) => [m.id, m.time]));
+  const fresh = await readMoves(many, { token, wallet, from, to: head, sells, told }), ids = new Set(fresh.map((m) => m.id)), times = new Map((old?.rows ?? []).map((m) => [m.id, m.time]));
   for (const m of fresh) m.time ||= times.get(m.id) || 0;
   return { to: head, rows: [...fresh, ...(old?.rows ?? []).filter((m) => m.block < from && !ids.has(m.id))] };
 }

@@ -65,11 +65,14 @@ def t_with_github(p): # the address is back: everything comes back
     expect(p.locator('header [aria-label=GitHub]')).to_be_visible(); expect(p.locator('footer [aria-label=GitHub]')).to_be_visible(); p.locator('#install').screenshot(path=str(SHOTS / 'site-install.png'))
     p.set_viewport_size({'width': 360, 'height': 740}); assert wide(p) <= 360; p.unroute('https://api.github.com/**'); p.route('https://api.github.com/**', lambda r: r.abort()); p.goto(URL); expect(p.locator('[data-until=files]')).to_be_visible(); expect(p.locator('#terminal')).to_be_hidden()
 FEES, WALLET, DEAD, KABTO = '0x8ccbc7287025de1f7ed11ab4767b58195a8e01a0', '0x02e87cb5af4082696f67d7b41cb24d97cd6a8595', '0x000000000000000000000000000000000000dead', '0xa965a7468286dd7914bb5068f7092a973ca17777'
-def chain(p, burned=30_000_000, ours=0, fees=5.5, moves=(), sent=(), old=True, most=2000): # a stand-in for the X Layer server. moves: (block, from, to, how many), sent: (block, to, OKB, data)
-    state = {'moves': list(moves), 'burned': burned, 'head': 80_000_000, 'asked': [], 'down': False}; t = lambda b: 1798694541 + (b - 79_925_505); pad = lambda a: '0x' + a[2:].rjust(64, '0')
+def chain(p, burned=30_000_000, ours=0, fees=5.5, moves=(), sent=(), old=True, most=100): # a stand-in for the X Layer server. moves: (block, from, to, how many), sent: (block, to, OKB, data)
+    state = {'moves': list(moves), 'burned': burned, 'head': 80_000_000, 'asked': [], 'down': False, 'posts': 0, 'most': 0}; t = lambda b: 1798694541 + (b - 79_925_505); pad = lambda a: '0x' + a[2:].rjust(64, '0')
     def answer(r):
-        q = json.loads(r.request.post_data); m, a = q['method'], q['params']; state['asked'].append(m); d = a[0].get('data', '') if m == 'eth_call' else ''; v = None
         if state['down']: r.abort(); return
+        q = json.loads(r.request.post_data); state['posts'] += 1; state['most'] = max(state['most'], len(q) if isinstance(q, list) else 1)
+        r.fulfill(json=[one(x) for x in q] if isinstance(q, list) else one(q), headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'})
+    def one(q):
+        m, a = q['method'], q['params']; state['asked'].append(m); d = a[0].get('data', '') if m == 'eth_call' else ''; v = None
         if m == 'eth_getLogs':
             f = a[0]; lo, hi = int(f['fromBlock'], 16), int(f['toBlock'], 16); fits = lambda want, x: want is None or x in (want if isinstance(want, list) else [want])
             if hi - lo < most: v = [{'address': KABTO, 'topics': [f['topics'][0], pad(x), pad(y)], 'data': '0x' + hex(n * 10**18)[2:].rjust(64, '0'), 'blockNumber': hex(b), 'transactionHash': '0x' + f'{b:064x}', 'logIndex': '0x1'} for b, x, y, n in state['moves'] if lo <= b <= hi and fits(f['topics'][1], pad(x)) and (len(f['topics']) < 3 or fits(f['topics'][2], pad(y)))]
@@ -77,7 +80,7 @@ def chain(p, burned=30_000_000, ours=0, fees=5.5, moves=(), sent=(), old=True, m
             b = int(a[0], 16); v = {'timestamp': hex(t(b)), 'transactions': [{'hash': '0x' + f'{x:064x}', 'from': WALLET, 'to': y, 'value': hex(int(n * 10**18)), 'input': z} for x, y, n, z in sent if x == b] if a[1] else []}
         elif m == 'eth_getTransactionCount': v = hex(5 + sum(1 for x in sent if a[1] == 'latest' or x[0] <= int(a[1], 16))) if old or a[1] == 'latest' else None
         else: v = hex(196 if m == 'eth_chainId' else state['head'] if m == 'eth_blockNumber' else 268 * 10**17 if m == 'eth_getBalance' else 10**27 if d == '0x18160ddd' else int(fees * 10**18) if d == '0x209d2b04' else state['burned'] * 10**18 if d.endswith('dead') else ours * 10**18)
-        r.fulfill(json={'jsonrpc': '2.0', 'id': q['id'], **({'result': v} if v is not None else {'error': {'code': -32000, 'message': 'no'}})}, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'})
+        return {'jsonrpc': '2.0', 'id': q['id'], **({'result': v} if v is not None else {'error': {'code': -32000, 'message': 'no'}})}
     for u in ('https://rpc.xlayer.tech/**', 'https://xlayerrpc.okx.com/**'): p.route(u, answer)
     return state
 def t_token_numbers(p): # fresh from the chain, and without the chain the last check with its date
@@ -89,7 +92,7 @@ def t_token_numbers(p): # fresh from the chain, and without the chain the last c
 def t_token_lists(p): # every burn and what the wallet did, read live: newest first, no double, no hole, and what happens now lights up
     pool = '0x2f145f6d38016d762b1f9b50325905330fa83e44'; burns = [(79_930_000 + i * 3000, FEES, DEAD, 1000 + i) for i in range(9)]; total = 24_146_562 + sum(b[3] for b in burns)
     c = chain(p, burned=total, moves=[*burns, (79_970_000, pool, WALLET, 10_000_000), (79_925_505, FEES, DEAD, 2_021_994)], sent=[(79_940_000, '0x2f9d654c82d59c041d2d51049933100b12747b1c', 0, '0xabcd'), (79_970_000, pool, 1, '0x12'), (79_980_000, '0x' + '77' * 20, 1.5, '0x')])
-    p.goto(URL + '/token.html'); b, w = p.locator('[data-list=burns]'), p.locator('[data-list=wallet]'); expect(b).to_contain_text('All 14 burns, newest first. Together they are the number above.'); rows = b.locator('tbody tr:visible'); expect(rows).to_have_count(7); expect(rows.first).to_contain_text('1,008'); expect(rows.first).to_contain_text('From the fees')
+    p.goto(URL + '/token.html'); b, w = p.locator('[data-list=burns]'), p.locator('[data-list=wallet]'); expect(b).to_contain_text('All 14 burns, newest first. Together they are the number above.', timeout=60_000); assert c['posts'] < 260 and c['most'] == 10, c; rows = b.locator('tbody tr:visible'); expect(rows).to_have_count(7); expect(rows.first).to_contain_text('1,008'); expect(rows.first).to_contain_text('From the fees')
     assert rows.first.locator('time').get_attribute('datetime') == '2026-12-31T13:17:16.000Z', rows.first.locator('time').get_attribute('datetime')
     expect(w).to_contain_text('has sent 8 transactions in all.'); said = w.locator('tbody tr:visible').all_inner_texts(); assert 'Sent 1.5 OKB to 0x7777' in said[0] and 'Bought, or got from 0x2f14' in said[1] and '+10,000,000' in said[1] and 'Recorded a seal' in said[2] and 'Recorded the first seal' in said[3], said
     p.locator('.token-lists').scroll_into_view_if_needed(); p.wait_for_timeout(200); p.locator('.token-now').screenshot(path=str(SHOTS / 'site-token-lists.png')); b.get_by_role('button', name='Show all 14').click(); expect(b.locator('tbody tr:visible')).to_have_count(14); assert p.evaluate("document.activeElement.textContent") == 'See it'; expect(b.locator('tbody')).not_to_contain_text('Not read')
@@ -97,7 +100,7 @@ def t_token_lists(p): # every burn and what the wallet did, read live: newest fi
     c['asked'].clear(); c['moves'].append((80_000_010, '0x' + '99' * 20, DEAD, 500)); c['burned'] += 500; c['head'] += 20; expect(b.locator('tbody tr').first).to_contain_text('By 0x9999', timeout=25_000); assert b.locator('tr.is-new').count() == 1; assert c['asked'].count('eth_getLogs') <= 4, c['asked']
     p.reload(); expect(b).to_contain_text('All 15 burns'); assert c['asked'].count('eth_getLogs') <= 8, 'a second visit reads everything again'
 def t_token_lists_wrong(p): # small steps, a server without old blocks, a number that does not fit, and silence
-    c = chain(p, burned=24_146_562 + 5_000, moves=[(79_990_000, FEES, DEAD, 1_000)], sent=[(79_980_000, WALLET, 0, '0x')], old=False, most=500); p.goto(URL + '/token.html'); b, w = p.locator('[data-list=burns]'), p.locator('[data-list=wallet]')
+    c = chain(p, burned=24_146_562 + 5_000, moves=[(79_990_000, FEES, DEAD, 1_000)], sent=[(79_980_000, WALLET, 0, '0x')], old=False, most=2000); p.goto(URL + '/token.html'); b, w = p.locator('[data-list=burns]'), p.locator('[data-list=wallet]')
     expect(b).to_contain_text('The number above differs by 4,000 from this list.', timeout=20_000); expect(w).to_contain_text('could not be read here'); p.evaluate("localStorage.setItem('kabto.token.moves','{\"token\":1}')"); c['down'] = True; p.reload(); p.wait_for_timeout(600); expect(b.locator('tbody tr')).to_have_count(5); assert 'NaN' not in p.locator('.token-now').inner_text()
 def t_rules(p): # no page asks for something that the security rules refuse
     chain(p)

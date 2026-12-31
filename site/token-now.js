@@ -13,6 +13,14 @@ async function post(url, method, params) {
   const a = await r.json(); if (a.error || a.result === undefined) throw new Error('no answer');
   return a.result;
 }
+/** Several questions in one message. An answer that failed is undefined. A server that takes no lists is asked one by one. */
+async function many(url, list) {
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(list.map(([method, params], id) => ({ jsonrpc: '2.0', id, method, params }))), signal: AbortSignal.timeout(15_000), credentials: 'omit', referrerPolicy: 'no-referrer' }), a = await r.json();
+    if (Array.isArray(a)) return list.map((_, id) => { const x = a.find((o) => o?.id === id); return x && !x.error ? x.result : undefined; });
+  } catch { return list.map(() => undefined); }
+  return Promise.all(list.map(([m, p]) => post(url, m, p).catch(() => undefined)));
+}
 const okb = (n) => `${(Number(n / 10n ** 12n) / 1e6).toLocaleString('en-US', { maximumFractionDigits: 2 })} OKB`;
 
 let server = '';
@@ -65,7 +73,8 @@ async function readLists(numbers) {
   if (busy || !lists.every(Boolean)) return; busy = true;
   const [, block, , burned, , , , count] = numbers, rpc = (m, p) => post(server, m, p), wallet = TOKEN.wallet.toLowerCase(), fees = TOKEN.fees.toLowerCase(), head = Number(block), again = () => { readLists(numbers); };
   try {
-    log = await upTo(rpc, head, { token: TOKEN.address, wallet, old: log });
+    const told = (part) => { if (!lists[0].drawn) put('burns-line', `Reading the newer burns from X Layer: ${Math.round(part * 100)}%`); };
+    log = await upTo((list) => many(server, list), head, { token: TOKEN.address, wallet, old: log, sells: count !== counted, told });
     if (count !== counted) { sent = await readSent(rpc, { wallet, head }); counted = count; }
     const burns = log.rows.filter((m) => m.to === BURN), ours = log.rows.filter((m) => m.from === wallet || m.to === wallet);
     // The time of a row is the time of its block: asked for once, and only for rows that are seen.
