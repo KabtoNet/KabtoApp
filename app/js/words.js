@@ -1156,6 +1156,75 @@ export const W = {
     steps: (contract, ml, slh) => `ML-DSA-65, the check built into X Layer\n${ml}\neth_call with the public key (1952 bytes), the signature (3309) and the message, one after the other. The answer is 1 for good, 0 for bad.\n\nSLH-DSA-SHA2-128s, the check built into X Layer\n${slh}\neth_call with the public key (32 bytes), the message (32) and the signature (7856).\n\nThe contract of Kabto Seal\n${contract}\nlook(maker, file, note): since when a seal is on record, and whether the maker has ended.\ncheck(file, note, key, backup, signature): is this seal good? Free, nothing is written.`,
   },
 
+  // The page prize.html.
+  prize: {
+    now: "The prize",
+    prize: "In the contract now",
+    until: "Open until",
+    amount: (n) => `${n} $KABTO`,
+    notYet: "The contract is not on the chain yet. Do not send anything.",
+    empty: "Nothing lies here yet.",
+    gone: "Nothing lies here any more. It was won or burned: the address shows which.",
+    left: (d, h) => `7 January 2027, 00:00 UTC. ${d === 1 ? "1 day" : `${d} days`} and ${h === 1 ? "1 hour" : `${h} hours`} left.`,
+    over: "It ended on 7 January 2027, 00:00 UTC.",
+    burn: "Burn what is left",
+    burned: "Burned.",
+    tryTitle: "Try your luck",
+    tryLine: "Your browser makes up a signature and asks X Layer if it fits. It is free, and nothing is written.",
+    roll: "Make up a signature",
+    no: (n) => `X Layer says no. ${n === 1 ? "1 try" : `${n.toLocaleString("en")} tries`} on this page.`,
+    wow: "X Layer says yes. Do not close this page.",
+    howTitle: "How to win",
+    how: ["Take the public words. Their hashes, one after the other, are the public key. Nobody made it from a secret, so nobody has the secret, we included.", "Take the message below for your own address. It names you, so nobody can steal your answer.", "Forge an ML-DSA-65 signature that fits both. That is 3,309 bytes.", "Bring it to the contract. If X Layer says yes, the contract sends you everything at once. Nobody has to agree."],
+    honest: "We expect that nobody succeeds: this is a standard of NIST, made to hold against quantum computers too. If nobody does, anybody can burn the prize when the time is over.",
+    ownTitle: "Bring a signature",
+    ownLine: "X Layer checks it for free. Your wallet opens only when it fits.",
+    address: "Your address on X Layer",
+    addressHint: "The prize goes there.",
+    sign: "Sign this message:",
+    signature: "Your signature",
+    signatureHint: "3,309 bytes as hex.",
+    check: "Check it",
+    noOwn: "X Layer says no. This signature does not fit.",
+    badAddress: "That is not an address on X Layer.",
+    badSignature: "That is not a signature of 3,309 bytes in hex.",
+    claim: "Take the prize",
+    won: "You broke it. The prize is yours.",
+    textTitle: "The whole challenge as a text",
+    textLine: "Everything you need, without this page.",
+    save: "Save the text",
+    copy: "Copy",
+    limitsTitle: "What you should know",
+    limits: ["Nobody can take the tokens back out, we included.", "The contract was tested by us. No outside firm has reviewed it.", "The prize is paid in $KABTO. Its price can fall to nothing.", "X Layer and Pump.fun do not run this and have not approved it.", "Only the signature counts. Do not attack servers, wallets or people."],
+    text: (at, words, check, end) => `KABTO: TRY TO BREAK IT
+
+Forge one post-quantum signature. The contract pays the prize by itself.
+If nobody does, anybody can burn it from ${end}.
+
+CONTRACT on X Layer (chain 196)
+${at}
+
+PUBLIC WORDS
+${words}
+
+PUBLIC KEY, 1952 bytes
+sha256(words + byte 0), sha256(words + byte 1) ... sha256(words + byte 60),
+one after the other. It was not made from a secret, so nobody has one.
+
+MESSAGE, 32 bytes
+sha256("Kabto prize v1\\n" + 196 as 32 bytes + contract as 20 bytes + your address as 20 bytes)
+
+SIGNATURE, 3309 bytes
+ML-DSA-65 (FIPS 204), in the form of the check that is built into X Layer:
+${check}
+eth_call with key + signature + message. The answer is 1 for yes.
+
+TO WIN
+claim(your address, signature)
+
+Only the signature counts. No attacks on servers, wallets or people.
+https://www.kabto.cloud/app/prize`,
+  },
   // The list of records on xlayer.html.
   records: {
     title: "Newest records",
@@ -1695,6 +1764,50 @@ export const W = {
   },
 
   // The page check.html: one file and one seal, without the app.
+  // An answer that others can check by asking the same model again: see repeat.js.
+  repeat: {
+    way: "An answer others can check",
+    wayLine: "A small model answers on this device, and anybody can run it again",
+    title: "An answer others can check",
+    line: "The model answers on this device and always takes its most likely word. The same model then gives the same answer everywhere. You seal it, and others run it again.",
+    ask: "Your question",
+    askHint: "Only this question goes to the model, nothing else of your chat. Whoever gets the link can read the question and the answer.",
+    model: "Model",
+    here: "This model is in this browser already.",
+    download: (name, mb) => `${name} is downloaded once from huggingface.co: ${size(mb)}.`,
+    go: "Get the answer",
+    stop: "Stop",
+    stopped: "Stopped.",
+    starting: "Starting the model",
+    answering: "The model is answering",
+    odd: "The model gave no answer that can be sealed. Ask in another way.",
+    readyLine: "Seal it, so that nobody can change a word of it.",
+    seal: "Seal this answer",
+    asked: "Question",
+    said: (model) => `Answer of ${model}`,
+    cut: "The answer reached its limit and ends here.",
+    book: "Answer of an AI",
+    sealed: "The answer is sealed",
+    sealedLine: "Copy the link. Whoever opens it can check the seal and ask the model again. Put it on record to show since when it stands.",
+    wait: "This answer waits for you. To seal it, you need a key, once:",
+    offer: "Seal an answer of an AI",
+    offerLine: "Show what a model really said. Others can ask it again and get the same words.",
+    post: (ask) => `I asked an open AI model: "${ask.length > 120 ? `${ask.slice(0, 120)}…` : ask}"\n\nDo not trust my screenshot. Run it again and check the answer yourself.`,
+    page: "Somebody sealed this answer of an AI. The check below says whether a word was changed. Then you can ask the model again.",
+    checkTitle: "Did the model really say this?",
+    checkLine: "Ask it again on your own device. Nothing is sent, and no account is needed.",
+    again: "Ask the model again",
+    unknown: "This version of Kabto cannot run the model that is named here.",
+    engine: "This answer was made with another version of the engine. The result can differ.",
+    result: { same: "Yes, the same answer", words: "The same words, other numbers", other: "No, another answer" },
+    sameLine: (n) => `Word for word. All the numbers the model worked out for ${n === 1 ? "this one step" : `these ${n} steps`} are the same too.`,
+    wordsLine: "The words fit, but the numbers behind them do not. Another engine can do that, or somebody changed the record.",
+    otherLine: (at) => `On this device the model says something else. The first difference is at letter ${at}. This is its answer here:`,
+    numbers: "Compare the numbers",
+    inRecord: "In the record:",
+    onDevice: "On this device:",
+    limit: "This shows what this model answers to this question when it always takes its most likely word. It does not show that the answer is right.",
+  },
   sealPage: {
     chooseFile: "Choose the file",
     sealOne: "This link brings the seal of a file. Now choose that file.",

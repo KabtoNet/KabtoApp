@@ -666,6 +666,7 @@ function waysButton(m) {
   const T = W.thread, b = button('', () => openMenu(b, T.ways, [{ title: T.waysTitle, items: [
     ...Object.keys(T.how).map((how) => ({ name: T.how[how], line: T.howLine[how], act: () => retry(m, { how }) })),
     { name: T.otherModel, line: T.otherLine, act: () => chooseModel(b, () => retry(m)) },
+    { name: W.repeat.way, line: W.repeat.wayLine, act: async () => (await part_('./repeat-view.js')).askSheet(chat.messages.slice(0, chat.messages.indexOf(m)).findLast((o) => o.role === 'user')?.content ?? '', app.sealAnswer) },
   ] }]), 'msg-ways');
   b.setAttribute('aria-label', T.ways);
   b.setAttribute('aria-expanded', 'false');
@@ -1870,6 +1871,7 @@ Object.assign(app, {
   openPage: async (m, i) => (await webPanel()).open(book(), m, i),
   async askPage({ title, text }) { if (!await leave()) return; newChat(); attached = [{ name: title, parts: [{ at: '', text }] }]; drawFiles(); input.focus(); },
   keepChat: (c) => save(c),
+  sealAnswer: async (record) => { const v = await import('./seal-view.js'); v.giveAnswer(record); if (part === 'seal') await v.drawSeal(); else go('seal'); },
   sealWords: async (text) => { (await import('./seal-view.js')).giveWords(text); go('seal'); },
   seal: async (file, kind, made) => { (await import('./seal-view.js')).giveSeal(file, kind, made); go('seal'); },
   go,

@@ -1,6 +1,7 @@
 // sealed.js: what this person has sealed. The list and the seals stay in this browser; an export is a file of the person's own.
 import * as S from './seal.js';
 import { WORDS_MOST } from './seal-link.js';
+import { readAnswer } from './repeat.js';
 
 const DB = 'kabto-sealed', MOST = 5000;
 export const BOOK_MOST = 40_000_000; // letters in an export
@@ -40,7 +41,7 @@ export async function read(raw, work) {
       const s = await S.readSeal(one?.seal);
       if (s.lost || s.badList || !(await work('verify', { key: s.key, message: s.message, signature: s.signature })).ok) throw new Error('seal');
       // Sealed words come with the seal, or the link could not show them any more. They have to be the ones that were sealed.
-      const said = typeof one.said === 'string' && one.said.length <= WORDS_MOST && S.hex(await S.sha256(S.utf8(one.said))) === S.hex(s.file) ? { said: one.said } : {};
+      const said = typeof one.said === 'string' && (one.said.length <= WORDS_MOST || readAnswer(one.said)) && S.hex(await S.sha256(S.utf8(one.said))) === S.hex(s.file) ? { said: one.said } : {};
       const l = lineOf(s, one.seal, { ...said, tx: s.tx ?? null, at: Number.isFinite(one.at) && one.at > 0 && one.at < Date.now() ? one.at : Date.now() });
       if (have.has(l.id)) { out.had++; continue; }
       have.add(l.id); await put(l); out.added++;

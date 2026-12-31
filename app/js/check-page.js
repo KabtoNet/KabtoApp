@@ -4,15 +4,16 @@ import * as S from './seal.js';
 import { checker, dropZone, example, picker } from './seal-check.js';
 import { WORDS_NAME, openLink, wordsFile } from './seal-link.js';
 import { showText } from './seal-list.js';
+import { ANSWER_NAME, readAnswer } from './repeat.js';
 import { W } from './words.js';
 import { $, el } from './ui.js';
 
-const T = W.sealPage, page = $('check'), about = el('p', { className: 'where', id: 'check-link' }), out = el('div', { id: 'seal-result' });
+const T = W.sealPage, page = $('check'), about = el('p', { className: 'where', id: 'check-link' }), out = el('div', { id: 'seal-result' }), again = el('div');
 about.setAttribute('role', 'status');
 // Is there a key in this browser? Only then is the part of the app that knows it loaded.
 const me = async () => { try { if (indexedDB.databases && !(await indexedDB.databases()).some((d) => d.name === 'kabto-maker')) return null; return await (await import('./maker.js')).me(); } catch { return null; } };
 const c = checker({ out, me }), slot = el('div'), ours = example(c.take, c.fail), take = (...a) => { ours.clear(); c.take(...a); };
-page.append(el('section', { className: 'part', id: 'seal-look' }, el('h2', { className: 'sr-only', textContent: W.seal.choose }), about, slot, ours.node, out),
+page.append(el('section', { className: 'part', id: 'seal-look' }, el('h2', { className: 'sr-only', textContent: W.seal.choose }), about, slot, ours.node, out, again),
   el('section', { className: 'part' }, el('h2', { textContent: T.meansTitle }), el('p', { className: 'part-line', textContent: T.means }), el('p', { className: 'part-line', textContent: T.goes }),
     el('p', { className: 'part-line' }, el('a', { href: '../docs/seal.html', textContent: T.more }), ' ', el('a', { href: 'xlayer.html', textContent: W.seal.whyMore }), ' ', el('a', { href: './#v=seal', textContent: T.own }))));
 dropZone(document.body, take, c.fail);
@@ -26,6 +27,15 @@ async function start() {
   about.textContent = bad ? T.badLink : s?.badList || s?.lost ? T.badLink : link?.maker ? T.maker(S.codeOf(link.maker)) : s ? (s.count ? T.seals(s.count) : (s.says.name ? T.seal(s.says.name.slice(0, 80)) : T.sealOne)) : link?.tx ? T.recorded : '';
   // Words come with the link itself: nothing to choose. They are shown as they came, and the check says whether they are the ones that were sealed.
   const said = !bad && !s?.badList && !s?.lost && link?.said;
+  const r = readAnswer(said || '');
+  if (r) { // the answer of a model: the seal says that nobody changed it, and the model itself says whether it is its answer
+    about.textContent = W.repeat.page; ours.clear(); ours.node.hidden = true;
+    const V = await import('./repeat-view.js');
+    slot.replaceChildren(V.answerText(r)); again.replaceChildren(V.checkAgain(r));
+    c.take([{ file: new File([said], ANSWER_NAME), path: ANSWER_NAME }], '', null, true);
+    return;
+  }
+  again.replaceChildren();
   if (said) {
     about.textContent = T.words; ours.clear(); ours.node.hidden = true;
     const seen = showText(said); // letters that hide or turn the text around are written out: people read this, not the bytes

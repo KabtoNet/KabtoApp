@@ -26,6 +26,7 @@ export const app = {
   openPage() {},      // openPage(message, i): the web page an answer comes from, at that passage
   askPage() {},       // askPage(page): a new chat with the text of this page
   keepChat() {},      // keepChat(chat): writes it to disk, after a page was added
+  sealAnswer() {},    // opens Seal with an answer that others can check
   sealWords() {},     // opens Seal with these words ready
   seal() {},          // seal(file, kind, madeWith): opens Seal with this file ready
   skillsChanged() {}, // a skill was added, changed, removed or switched

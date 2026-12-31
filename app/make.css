@@ -232,4 +232,11 @@ body.alone .page { padding-block: var(--sp-8); }
 .launch.in-chat > .btn { justify-self: start; }
 
 .sealed-words { margin: var(--sp-4) 0; padding: var(--sp-4) var(--sp-5); border-inline-start: 3px solid var(--text); font-size: 1.35em; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.repeat-text { margin: var(--sp-4) 0; padding: var(--sp-4) var(--sp-5); border: 1px solid var(--line); border-radius: var(--radius, 12px); overflow-wrap: anywhere; white-space: pre-wrap; }
+.repeat-text p:not(.label, .where) { margin: 0 0 var(--sp-4); font-size: 1.1em; line-height: 1.5; }
+.repeat-text > :last-child { margin-bottom: 0; }
+.repeat-stream { white-space: pre-wrap; overflow-wrap: anywhere; }
+.repeat-offer { margin-top: var(--sp-5); }
 #seal-words-form { margin-block-start: var(--sp-4); }
+.prize-steps li { margin-bottom: var(--sp-3); }
+.prize-message { overflow-wrap: anywhere; }

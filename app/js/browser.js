@@ -388,6 +388,18 @@ export async function* chat({ model: id, messages, tools = [], signal, onProgres
   } finally { signal?.removeEventListener('abort', stop); release(free); }
 }
 
+/** One question, asked so that everybody gets the same answer to it: see repeat.js. The model has to be here already. */
+export async function repeat(id, { ask, most, signal, onProgress, onText }) {
+  const model = find(id), free = await turn(signal);
+  try {
+    await ensure(model, { download: false, onProgress, signal });
+    let run_ = null;
+    await run({ type: 'repeat', ask, most }, (d) => { if (d.type === 'text') onText?.(d.text); if (d.type === 'run') run_ = d.run; }, signal);
+    if (!run_) throw aborted();
+    return run_;
+  } catch (e) { if (e?.reason === 'memory' || e?.reason === 'crash') kill(); throw e; } finally { release(free); }
+}
+
 // The next job starts when the worker has really finished the last one.
 function release(free) {
   const busy = [...jobs.keys()];

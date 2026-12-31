@@ -22,6 +22,7 @@ self.onmessage = async ({ data }) => {
     if (data.type === 'download') await download(data.model, post, mine.ctl.signal);
     else if (data.type === 'start') await startModel(data.model);
     else if (data.type === 'hear') await hear(data, post, mine);
+    else if (data.type === 'repeat') await again(data, post, mine);
     else if (data.type === 'chat') await answer(data.messages, data.tools ?? [], post, mine, data.push, data.wish);
     post({ type: 'end' });
   } catch (e) {
@@ -308,6 +309,29 @@ async function prompt(messages, tools) {
   if (!urls.length || !processor) return tokenizer.apply_chat_template(list, { ...options, return_dict: true });
   const text = tokenizer.apply_chat_template(list, { ...options, tokenize: false });
   return processor(text, await Promise.all(urls.map(openPicture)));
+}
+
+// The same question gives the same answer on every device: always the most likely word, on the processor. Every number the model
+// gives for its next word goes into one fingerprint, so a second run compares the sums and not only the words. See repeat.js.
+async function again({ ask, most }, post, mine) {
+  if (!model || spec.gpu) throw new Problem('model', 'The model is not started.', 'missing');
+  const inputs = await prompt([{ role: 'user', content: ask }], []), before = inputs.input_ids.dims.at(-1);
+  if (before > spec.maxPrompt) throw new Problem('limit', 'The question is too long for this model.', 'long');
+  const criteria = new lib.InterruptableStoppingCriteria(), forward = model.forward, sha = async (b) => new Uint8Array(await crypto.subtle.digest('SHA-256', b));
+  mine.stop = () => criteria.interrupt();
+  let chain = new Uint8Array(32), steps = 0;
+  model.forward = async (given) => {
+    const out = await forward(given), { data, dims } = out.logits, last = data.slice(data.length - dims.at(-1)); // the numbers for the next word
+    chain = await sha(await new Blob([chain, last]).arrayBuffer()); steps++;
+    return out;
+  };
+  const streamer = new lib.TextStreamer(tokenizer, { skip_prompt: true, skip_special_tokens: true, callback_function: (text) => { if (text && !mine.ctl.signal.aborted) post({ type: 'text', text }); } });
+  try {
+    const ids = (await model.generate({ ...inputs, max_new_tokens: most, do_sample: false, streamer, stopping_criteria: criteria })).tolist()[0].slice(before).map(Number);
+    if (mine.ctl.signal.aborted) return;
+    const words = tokenizer.decode(ids, { skip_special_tokens: true }), numbers = await sha(await new Blob([chain, Uint32Array.from(ids)]).arrayBuffer());
+    post({ type: 'run', run: { answer: words, tokens: ids.length, steps, numbers: Array.from(numbers, (x) => x.toString(16).padStart(2, '0')).join(''), end: ids.length >= most ? 'length' : 'stop' } });
+  } finally { model.forward = forward; }
 }
 
 async function answer(messages, tools, post, mine, push, wish) {

@@ -1,7 +1,7 @@
 // seal-link.js: a seal inside a link, in the part after #. A browser never sends that part to the server of the page.
 //   #s=…  the file's fingerprint, both keys and the signature, 5325 bytes      &n=…  the note      &l=…  the list, for many files
 //   #t=…  instead of s: the transaction that recorded the seal. The keys and the signature are read from X Layer. Much shorter.
-//   &w=…  words that were sealed: the page then needs no file, it makes the file from them and checks it.
+//   &w=…  words that were sealed, or the record of an answer: the page then needs no file, it makes the file from them and checks it.
 //   #m=…  only a maker: the page then says whether a seal is from this one.
 import { SIZE, b64, hex, join, readSeal, unb64, unhex, utf8, writeSeal } from './seal.js';
 import { readList, makeList } from './seal-list.js';
@@ -36,7 +36,7 @@ export async function openLink(hash) {
   const q = new URLSearchParams(String(hash).replace(/^#/, '').replace(/&amp;/g, '&')), get = (k) => q.get(k);
   if (!get('s') && !get('t') && !get('m')) return null;
   if (get('m')) { if (!/^[0-9a-f]{64}$/.test(get('m'))) throw new Error('link'); return { maker: unhex(get('m'), 32) }; }
-  const note = words.decode(un64(get('n') ?? '', 12_000)), list = get('l') ? openList(un64(get('l'), LINK_MOST)) : null, said = get('w') ? words.decode(un64(get('w'), 6000)) : '';
+  const note = words.decode(un64(get('n') ?? '', 12_000)), list = get('l') ? openList(un64(get('l'), LINK_MOST)) : null, said = get('w') ? words.decode(un64(get('w'), 11_000)) : '';
   if (get('t')) { if (!/^[0-9a-f]{64}$/.test(get('t'))) throw new Error('link'); return { tx: `0x${get('t')}`, note, list, said }; }
   const b = un64(get('s'), 8000), a = 32 + SIZE.key, c = a + SIZE.backup;
   if (b.length !== c + SIZE.signature) throw new Error('link');
