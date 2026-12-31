@@ -4,7 +4,7 @@
 import { CHAIN } from './address.js';
 
 // Read on the sites themselves on 2026-12-30: xeno.cash/docs (launch, tokenomics, fees, receivers, buyback, opening-buy, safety) and
-// pump.fun. When a site changes, its own form is right and this list is wrong: the page says so too.
+// pump.fun. Flap: its own form at flap.sh/launch?chain=xlayer and docs.flap.sh, read on 2026-12-31. When a site changes, its own form is right and this list is wrong: the page says so too.
 export const PADS = {
   xeno: {
     name: 'Xeno', chain: 'X Layer', page: 'https://xeno.cash/launch', docs: 'https://xeno.cash/docs', site: 'https://xeno.cash', evm: true,
@@ -12,13 +12,19 @@ export const PADS = {
     // the tax on every trade -> the part of it that is the creator fee. The rest is Xeno's.
     taxes: { 3: 2, 2.5: 1.625, 2: 1.25, 1.5: 0.875, 1: 0.5, 0: 0 }, wallets: 7, buyback: 10, opening: 5,
   },
+  flap: {
+    name: 'Flap', chain: 'X Layer', page: 'https://flap.sh/launch?chain=xlayer', docs: 'https://docs.flap.sh/flap/', site: 'https://flap.sh', evm: true,
+    most: { name: 32, ticker: 10, about: 500 }, pairs: ['OKB', 'USDT0'], dexes: ['Uniswap', 'PotatoSwap'],
+    // the same tax on buys and on sells, 0 to 10 percent, shared out in whole percents. On X Layer its token addresses end in 7777 (with a tax) or 1111.
+    tax: 10, split: ['creator', 'burn', 'dividend', 'liquidity'], ends: /(?:7777|1111)$/i,
+  },
   pump: {
     name: 'Pump.fun', chain: 'Solana', page: 'https://pump.fun/create', docs: 'https://pump.fun/docs', site: 'https://pump.fun', evm: false,
     most: { name: 32, ticker: 10, about: 500 },
   },
 };
-export const FIELDS = ['name', 'ticker', 'about', 'website', 'x', 'telegram', 'pad', 'pair', 'tax', 'opening'];
-export const blank = () => ({ name: '', ticker: '', about: '', website: '', x: '', telegram: '', pad: '', pair: 'OKB', tax: '', opening: '', buyback: 0, wallets: [] });
+export const FIELDS = ['name', 'ticker', 'about', 'website', 'x', 'telegram', 'pad', 'pair', 'tax', 'opening', 'dex'];
+export const blank = () => ({ name: '', ticker: '', about: '', website: '', x: '', telegram: '', pad: '', pair: 'OKB', tax: '', opening: '', buyback: 0, wallets: [], dex: '', split: { creator: 100, burn: 0, dividend: 0, liquidity: 0 } });
 
 const line = (v, most) => String(v ?? '').replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, most);
 const web = (v, hosts) => {
@@ -28,8 +34,8 @@ const web = (v, hosts) => {
 };
 const handle = (v, home, hosts) => { const s = line(v, 300), m = /^@?([A-Za-z0-9_]{3,32})$/.exec(s); return m ? `${home}${m[1]}` : web(s, hosts); };
 
-/** One field, read from anything. '' means: this is not a value for it. */
-export function fit(field, value) {
+/** One field, read from anything. '' means: this is not a value for it. pad: the launchpad of the plan, for the fields that depend on it. */
+export function fit(field, value, pad = 'xeno') {
   const s = line(value, 2000);
   if (field === 'name') return line(s.replace(/^["'\u201c\u2018]+|["'\u201d\u2019]+$/g, ''), 32);
   if (field === 'ticker') { const t = s.replace(/^\$/, '').toUpperCase().replace(/[^\p{L}\p{N}]/gu, '').slice(0, 10); return t.length < 2 ? '' : t; }
@@ -37,9 +43,14 @@ export function fit(field, value) {
   if (field === 'website') return web(s);
   if (field === 'x') return handle(s, 'https://x.com/', ['x.com', 'twitter.com']);
   if (field === 'telegram') return handle(s, 'https://t.me/', ['t.me', 'telegram.me']);
-  if (field === 'pad') { const pump = /\bpump(?:\W?fun)?\b|\bsol(?:ana)?\b/i.test(s), xeno = /\bxeno\b|\bx\s*layer\b|\bok[xb]\b/i.test(s); return pump === xeno ? '' : pump ? 'pump' : 'xeno'; } // both: not a choice yet
-  if (field === 'pair') return PADS.xeno.pairs.find((p) => p === s.toUpperCase()) ?? '';
+  if (field === 'pad') {
+    const pump = /\bpump(?:\W?fun)?\b|\bsol(?:ana)?\b/i.test(s), flap = /\bflap(?:\.sh)?\b/i.test(s), xeno = /\bxeno\b/i.test(s) || (!flap && /\bx\s*layer\b|\bok[xb]\b/i.test(s));
+    return pump + flap + xeno !== 1 ? '' : pump ? 'pump' : flap ? 'flap' : 'xeno'; // two of them: not a choice yet
+  }
+  if (field === 'pair') { const u = s.toUpperCase(); return (PADS[pad]?.pairs ?? PADS.xeno.pairs).find((p) => p === u || (p === 'USDT0' && u === 'USDT')) ?? ''; }
+  if (field === 'dex') return pad !== 'flap' ? '' : /\bpotato/i.test(s) ? 'PotatoSwap' : /\buni(?:swap)?\b/i.test(s) ? 'Uniswap' : '';
   const n = /-?\d+(?:[.,]\d+)?/.exec(s)?.[0].replace(',', '.');
+  if (field === 'tax' && pad === 'flap') return n !== undefined && Number(n) >= 0 && Number(n) <= PADS.flap.tax && Math.round(Number(n) * 10) === Number(n) * 10 ? String(Number(n)) : /^\s*(no|none|zero)\b/i.test(s) ? '0' : '';
   if (field === 'tax') return n !== undefined && Object.hasOwn(PADS.xeno.taxes, String(Number(n))) ? String(Number(n)) : /^\s*(no|none|zero)\b/i.test(s) ? '0' : '';
   if (field === 'opening') return n !== undefined && Number(n) >= 0 && Number(n) <= PADS.xeno.opening ? String(Number(n)) : /^\s*(no|none|zero|nothing)\b/i.test(s) ? '0' : '';
   return '';
@@ -75,16 +86,30 @@ export function firstWords(text) {
 /* ---------- what is asked, in this order ---------- */
 
 // must: without it the launchpad says no. Everything else can be skipped, and a skipped question is not asked again.
-const ORDER = [['name', true], ['ticker', true], ['about', true], ['picture', true], ['pad', true], ['website', false], ['x', false], ['telegram', false], ['tax', true], ['opening', false], ['wallets', false]];
-const only = { tax: 'xeno', opening: 'xeno', wallets: 'xeno' };
-const has = (plan, f, picture) => (f === 'picture' ? Boolean(picture) : f === 'wallets' ? plan.wallets.length > 0 || plan.buyback > 0 : plan[f] !== '');
+const ORDER = [['name', true], ['ticker', true], ['about', true], ['picture', true], ['pad', true], ['website', false], ['x', false], ['telegram', false], ['tax', true], ['dex', true], ['opening', false], ['wallets', false], ['split', false]];
+const only = { tax: ['xeno', 'flap'], opening: ['xeno'], wallets: ['xeno'], dex: ['flap'], split: ['flap'] };
+const here = (f, pad) => !only[f] || only[f].includes(pad);
+const has = (plan, f, picture) => (f === 'picture' ? Boolean(picture) : f === 'wallets' ? plan.wallets.length > 0 || plan.buyback > 0 : f === 'split' ? plan.tax === '0' : plan[f] !== '');
 export const NO = /^\s*(?:no|none|nope|skip|nothing|later|next|not yet|non|aucun|rien|passe|plus tard|ninguno|ninguna|nada|omitir|saltar|\u4e0d|\u65e0|\u6ca1\u6709|\u4e0d\u7528|\u4e0d\u8981|\u8df3\u8fc7|-)\s*[.!\u3002]?\s*$/i;
 
 /** The next thing to ask, or '' when the plan can be checked. skipped: a Set of fields. */
 export function nextAsk(plan, picture, skipped) {
-  return ORDER.find(([f]) => (!only[f] || only[f] === plan.pad) && !has(plan, f, picture) && !skipped.has(f))?.[0] ?? '';
+  return ORDER.find(([f]) => here(f, plan.pad) && !has(plan, f, picture) && !skipped.has(f))?.[0] ?? '';
 }
-export const missing = (plan, picture) => ORDER.filter(([f, must]) => must && (!only[f] || only[f] === plan.pad) && !has(plan, f, picture)).map(([f]) => f);
+export const missing = (plan, picture) => ORDER.filter(([f, must]) => must && here(f, plan.pad) && !has(plan, f, picture)).map(([f]) => f);
+/** The shares of a Flap tax, read from anything: whole percents. */
+export const splitOf = (v) => Object.fromEntries(PADS.flap.split.map((k) => [k, Math.min(100, Math.max(0, Math.round(Number(v?.[k]) || 0)))]));
+const splitSum = (plan) => PADS.flap.split.reduce((n, k) => n + (plan.split?.[k] || 0), 0);
+/** After the launchpad changed: a pair or a fee of the other one is not kept. */
+export function settle(plan) {
+  if (!plan.pad) return plan;
+  if (plan.tax !== '' && !fit('tax', plan.tax, plan.pad)) plan.tax = '';
+  if (!fit('pair', plan.pair, plan.pad)) plan.pair = 'OKB';
+  if (plan.pad !== 'flap') plan.dex = '';
+  return plan;
+}
+/** Does this address look like a token that Flap made on X Layer? */
+export const flapLike = (address) => PADS.flap.ends.test(String(address ?? ''));
 
 /** How much of the creator fee is left for the wallet that launches. */
 export const mine = (plan) => Math.round((100 - plan.wallets.reduce((n, w) => n + (Number(w.part) || 0), 0) - (Number(plan.buyback) || 0)) * 1e4) / 1e4; // 33.3 + 33.3 + 33.4 is 100
@@ -107,6 +132,10 @@ export function troubles(plan) {
     if (Number(plan.opening) > 0) look('opening', plan.opening);
     if (plan.wallets.length) look('forGood');
   }
+  if (plan.pad === 'flap' && plan.tax !== '' && plan.tax !== '0') {
+    if (splitSum(plan) !== 100) stop('split', splitSum(plan));
+    if (plan.split.dividend > 0) look('dividend');
+  }
   if (KNOWN.has(plan.ticker) || KNOWN.has(plan.name.toUpperCase().replace(/[^A-Z0-9]/g, ''))) look('known', plan.ticker);
   if (/\b(guarantee[ds]?|risk[- ]?free|\d+\s?x\b|to the moon|passive income|profits?|returns?|get rich|will (?:pump|moon|rise|go up)|price target|dividends?|roi)\b/i.test(plan.about)) look('promise');
   if (/\b(official|partner(?:ed|ship)?|backed by|endorsed)\b/i.test(plan.about)) look('partner');
@@ -124,6 +153,10 @@ export function sheet(plan) {
     if (plan.buyback > 0) rows.push(['buyback', `${plan.buyback}%`]);
     rows.push(['opening', `${plan.opening || 0}%`]);
   }
+  if (plan.pad === 'flap') {
+    rows.push(['pair', plan.pair], ['dex', plan.dex], ['tax', plan.tax === '0' ? 'No tax' : `${plan.tax}% on buys, ${plan.tax}% on sells`]);
+    if (plan.tax !== '0') for (const k of PADS.flap.split) rows.push(['split', `${plan.split[k]}%`, k]);
+  }
   return rows.filter(([, v]) => v);
 }
 
@@ -132,9 +165,9 @@ export function sheet(plan) {
 /** The one address in what the person pasted: {address, pad}, or null. Solana addresses are 32 bytes in base 58. Two addresses are
  *  no answer, and neither is a piece of something longer, such as a transaction. */
 export function findToken(text, pad) {
-  const s = String(text ?? ''), one = (list, by) => (new Set(list.map(([m]) => (by === 'xeno' ? m.toLowerCase() : m))).size === 1 ? { address: list[0][0], pad: by } : null);
-  const evm = pad === 'pump' ? [] : [...s.matchAll(/(?<![0-9a-z])0x[0-9a-f]{40}(?![0-9a-z])/gi)];
-  if (evm.length || pad === 'xeno') return one(evm, 'xeno');
+  const s = String(text ?? ''), one = (list, by) => (new Set(list.map(([m]) => (by === 'pump' ? m : m.toLowerCase()))).size === 1 ? { address: list[0][0], pad: by } : null);
+  const evm = pad === 'pump' ? [] : [...s.matchAll(/(?<![0-9a-z])0x[0-9a-f]{40}(?![0-9a-z])/gi)], on = PADS[pad]?.evm ? pad : 'xeno';
+  if (evm.length || PADS[pad]?.evm) return one(evm, on);
   return one([...s.matchAll(/(?<![0-9A-Za-z])[1-9A-HJ-NP-Za-km-z]{32,44}(?![0-9A-Za-z])/g)].filter(([m]) => bytes58(m) === 32), 'pump');
 }
 /** Does a text of the model hold something like an address that is not the one of the token? One wrong letter sends people elsewhere.
@@ -165,20 +198,20 @@ export const tokenPage = (pad, address) => (pad === 'pump' ? `https://pump.fun/c
 /** The model reads what the person wrote. It fills in words, never an address, a share or anything that moves money. */
 export const readPrompt = (plan, asked) => `You help a person prepare the launch of a crypto token in the app Kabto. The app asks the questions and has the form. You read the last message and answer with ONE JSON object and nothing else:
 {"fields": {}, "say": ""}
-fields: only what the person just said, or asked you to write for them. Keys and limits: name (32 letters), ticker (2 to 10 letters or digits), about (what the token is about, 500 letters), website, x, telegram (only links or names the person gave), pad ("xeno" for X Layer or "pump" for Solana), pair ("OKB" or "USDC"), tax (0, 1, 1.5, 2, 2.5 or 3), opening (0 to 5).
+fields: only what the person just said, or asked you to write for them. Keys and limits: name (32 letters), ticker (2 to 10 letters or digits), about (what the token is about, 500 letters), website, x, telegram (only links or names the person gave), pad ("xeno" for Xeno on X Layer, "flap" for Flap on X Layer, or "pump" for Pump.fun on Solana), pair (Xeno: "OKB" or "USDC"; Flap: "OKB" or "USDT0"), tax (Xeno: 0, 1, 1.5, 2, 2.5 or 3; Flap: 0 to 10, the same on buys and sells), opening (Xeno only, 0 to 5), dex (Flap only: "Uniswap" or "PotatoSwap", where the token moves once 80% is sold).
 say: one to three short sentences in the language of the person. Answer their question, or give the ideas they asked for. Do not ask the next question: the app does it. Leave it empty when there is nothing to add.
 Rules: never invent a link, an address, a number, a partner or a user. Never promise or predict a price, a profit or a return, and say no when asked to. Do not copy the name of a known coin, brand or person. Wallet addresses and shares are typed into the form by the person: say so when they give you one. Kabto never asks for a seed phrase or a private key.
 The form now: ${JSON.stringify(Object.fromEntries(FIELDS.map((f) => [f, plan[f]])))}
 The app just asked for: ${asked || 'nothing, the form is complete'}`;
 
 /** What came back, reduced to what fits. Returns {fields, say}, or null when it is not an answer in this form. */
-export function readAnswer(text) {
+export function readAnswer(text, pad = 'xeno') {
   const s = String(text ?? '').replace(/<think>[\s\S]*?<\/think>/g, ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
   if (a < 0 || b <= a) return null;
   let raw; try { raw = JSON.parse(s.slice(a, b + 1)); } catch { return null; }
   if (!raw || typeof raw !== 'object') return null;
   const fields = {};
-  for (const f of FIELDS) { const v = raw.fields?.[f]; if (typeof v === 'string' || typeof v === 'number') { const ok = fit(f, v); if (ok) fields[f] = ok; } }
+  for (const f of FIELDS) { const v = raw.fields?.[f]; if (typeof v === 'string' || typeof v === 'number') { const ok = fit(f, v, fields.pad || pad); if (ok) fields[f] = ok; } } // pad comes before the fields that depend on it
   return { fields, say: typeof raw.say === 'string' ? raw.say.slice(0, 1500).trim() : '' };
 }
 
@@ -189,7 +222,8 @@ export function fromPerson(fields, now, all) {
   if (out.website && !said.includes(out.website.replace(/^https:\/\/(www\.)?/, '').toLowerCase())) delete out.website;
   for (const f of ['x', 'telegram']) if (out[f] && !said.includes(out[f].split('/').at(-1).toLowerCase())) delete out[f];
   for (const f of ['tax', 'opening']) if (out[f] && !(last.match(/\d+(?:[.,]\d+)?/g) ?? []).some((n) => Number(n.replace(',', '.')) === Number(out[f])) && !(out[f] === '0' && /\b(?:no|none|zero|without|sans|aucune?|sin|ninguna?)\b|[\u4e0d\u65e0\u6ca1\u96f6]/.test(last))) delete out[f];
-  if (out.pair && !last.includes(out.pair.toLowerCase())) delete out.pair;
+  if (out.pair && !last.includes(out.pair.toLowerCase().replace(/0$/, ''))) delete out.pair;
+  if (out.dex && !last.includes(out.dex.toLowerCase().slice(0, 4))) delete out.dex;
   return out;
 }
 
@@ -197,6 +231,6 @@ export function fromPerson(fields, now, all) {
 export const workPrompt = (plan, token, facts) => `You help the maker of a crypto token with the work around it: texts for a website, posts, a plan for the first weeks, answers to questions, ideas for something useful to build. Write in the language of the person, short and plain.
 What is true about the token:
 - Name: ${plan.name || 'unknown'}. Ticker: ${plan.ticker || 'unknown'}. About: ${plan.about || 'nothing written yet'}
-- ${token.pad === 'pump' ? 'It was launched on Pump.fun, on Solana' : 'It is on X Layer'}. Contract address: ${token.address}
+- ${token.pad === 'pump' ? 'It was launched on Pump.fun, on Solana' : token.pad === 'flap' ? 'It was launched on Flap, on X Layer' : 'It is on X Layer'}. Contract address: ${token.address}
 ${plan.website ? `- Website: ${plan.website}\n` : ''}${plan.x ? `- X: ${plan.x}\n` : ''}${plan.telegram ? `- Telegram: ${plan.telegram}\n` : ''}${facts.map((f) => `- ${f}`).join('\n')}
 Rules: use only these facts and what the person tells you. Never invent users, numbers, partners, audits or listings. Never promise or predict a price, a profit or a return, and never tell anyone to buy. No plan to trade with own wallets to make volume, no paid praise that is not marked as paid. When a text names the token, give the full contract address exactly as above. Creating a token can have legal and tax duties: say so when a question touches them, and that you are not a lawyer.`;

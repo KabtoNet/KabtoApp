@@ -56,4 +56,19 @@ ok('the model fills in words, never an address or a share', () => {
   a.deepEqual(L.fromPerson(f, 'find a name', 'find a name'), { name: 'Blue' }, 'a link, a fee or a buy that nobody said'); a.deepEqual(L.fromPerson(f, '3% and I buy 5%, in USDC', 'www.Blue.example, @blue_shale'), { name: 'Blue', website: 'https://blue.example', x: 'https://x.com/blue_shale', tax: '3', opening: '5', pair: 'USDC' });
   a.deepEqual(L.fromPerson({ tax: '0', opening: '3' }, 'no fee, and 13 friends', ''), { tax: '0' });
 });
+ok('Flap, on X Layer', () => {
+  a.equal(L.fit('pad', 'launch it on Flap'), 'flap'); a.equal(L.fit('pad', 'flap.sh on x layer'), 'flap'); a.equal(L.fit('pad', 'x layer'), 'xeno'); a.equal(L.fit('pad', 'flap or xeno?'), '');
+  a.equal(L.fit('tax', '7%', 'flap'), '7'); a.equal(L.fit('tax', '10', 'flap'), '10'); a.equal(L.fit('tax', '11', 'flap'), ''); a.equal(L.fit('tax', '7%'), ''); a.equal(L.fit('tax', 'none', 'flap'), '0');
+  a.equal(L.fit('pair', 'usdt', 'flap'), 'USDT0'); a.equal(L.fit('pair', 'USDC', 'flap'), ''); a.equal(L.fit('dex', 'PotatoSwap please', 'flap'), 'PotatoSwap'); a.equal(L.fit('dex', 'uniswap'), '');
+  const p = plan({ pad: 'flap', tax: '5' }), skip = new Set(['website', 'x', 'telegram']);
+  a.equal(L.nextAsk(p, {}, skip), 'dex'); p.dex = 'Uniswap'; a.equal(L.nextAsk(p, {}, skip), 'split'); skip.add('split'); a.equal(L.nextAsk(p, {}, skip), ''); a.deepEqual(L.missing(p, {}), []);
+  a.deepEqual(L.troubles(p).filter((t) => t.stop), []); p.split = L.splitOf({ creator: 60, burn: 30 }); a.deepEqual(L.troubles(p).map((t) => t.what), ['split']);
+  p.split = L.splitOf({ creator: 50, dividend: 50 }); a.deepEqual(L.troubles(p).map((t) => t.what), ['dividend']);
+  a.deepEqual(L.sheet(p).slice(3, 7), [['pair', 'OKB'], ['dex', 'Uniswap'], ['tax', '5% on buys, 5% on sells'], ['split', '50%', 'creator']]);
+  p.tax = '0'; a.equal(L.nextAsk(p, {}, new Set(['website', 'x', 'telegram'])), ''); a.ok(!L.sheet(p).some(([k]) => k === 'split'));
+  const q = plan({ pad: 'flap', tax: '10', pair: 'USDT0', dex: 'Uniswap' }); q.pad = 'xeno'; L.settle(q); a.equal(q.tax, ''); a.equal(q.pair, 'OKB'); a.equal(q.dex, '');
+  const t = L.findToken(`0x${'a'.repeat(36)}7777`, 'flap'); a.equal(t.pad, 'flap'); a.ok(L.flapLike(t.address)); a.ok(!L.flapLike(W2));
+  a.deepEqual(L.readAnswer('{"fields":{"pad":"flap","tax":8,"dex":"PotatoSwap"},"say":""}').fields, { pad: 'flap', tax: '8', dex: 'PotatoSwap' });
+  a.ok(L.workPrompt(p, t, []).includes('launched on Flap'));
+});
 console.log(`all passed: ${n}`);

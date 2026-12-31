@@ -3,7 +3,7 @@
 // The rules are in launch.js. A wallet is only asked for its address. Text from people, models and the chain enters as text nodes.
 import * as store from './store.js';
 import { LlmError, converse, wayOf } from './llm.js';
-import { PADS, NO, blank, findToken, firstWords, fit, fromPerson, isSecret, mine, missing, nextAsk, readAnswer, readPrompt, sheet, strangeAddress, tokenPage, troubles, workPrompt } from './launch.js';
+import { PADS, NO, blank, findToken, firstWords, fit, flapLike, fromPerson, isSecret, mine, missing, nextAsk, readAnswer, readPrompt, settle, sheet, splitOf, strangeAddress, tokenPage, troubles, workPrompt } from './launch.js';
 import { explain, keyMissing, placeOf, ready, setConnection, setStarted } from './models.js';
 import { FileError, isPicture } from './files.js';
 import { render } from './markdown.js';
@@ -26,10 +26,11 @@ function read() {
   const text = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
   return (Array.isArray(raw) ? raw : []).slice(0, MOST).filter((x) => x && typeof x === 'object' && typeof x.id === 'string').map((x) => {
     const plan = blank(), p = x.plan ?? {};
-    for (const k of ['name', 'ticker', 'about', 'website', 'x', 'telegram', 'pad', 'pair', 'tax', 'opening']) { const v = fit(k, p[k]); if (v) plan[k] = v; }
+    for (const k of ['name', 'ticker', 'about', 'website', 'x', 'telegram', 'pad', 'pair', 'tax', 'opening', 'dex']) { const v = fit(k, p[k], plan.pad); if (v) plan[k] = v; }
+    if (p.split && typeof p.split === 'object') plan.split = splitOf(p.split);
     plan.buyback = Math.min(100, Math.max(0, Number(p.buyback) || 0));
     plan.wallets = (Array.isArray(p.wallets) ? p.wallets : []).slice(0, 8).map((w) => ({ label: text(w?.label, 40), address: text(w?.address, 60), part: Math.min(100, Math.max(0, Number(w?.part) || 0)) }));
-    const token = findToken(x.token?.address, x.token?.pad === 'pump' ? 'pump' : 'xeno');
+    const token = findToken(x.token?.address, ['pump', 'flap'].includes(x.token?.pad) ? x.token.pad : 'xeno');
     const small = /^data:image\/(?:webp|png);base64,[A-Za-z0-9+/=]+$/.test(x.small ?? '') ? x.small : '';
     return { id: x.id.slice(0, 60), plan, token, at: Number(x.at) || Date.now(), step: token ? 'live' : x.step === 'hand' && !missing(plan, small).length ? 'hand' : 'plan', asked: text(x.asked, 20), small, facts: (Array.isArray(x.facts) ? x.facts : []).filter((f) => typeof f === 'string').slice(0, 20).map((f) => f.slice(0, 700)),
       skipped: new Set((Array.isArray(x.skipped) ? x.skipped : []).filter((s) => typeof s === 'string')), talk: (Array.isArray(x.talk) ? x.talk : []).slice(-TALK).filter((m) => ['you', 'kabto', 'ai'].includes(m?.who)).map((m) => ({ who: m.who, text: text(m.text, 20_000) })) };
@@ -139,9 +140,18 @@ function drawTalk() {
 }
 /** The next question, or the word that everything is there. */
 function ask() {
+  settle(now.plan);
   const f = now.step === 'plan' ? nextAsk(now.plan, picture || now.small, now.skipped) : '';
   now.asked = f;
-  if (now.step === 'plan') { const text = f ? T.ask[f] : T.complete; add('kabto', text); }
+  if (now.step === 'plan') add('kabto', f ? askOf(f) : T.complete);
+}
+/** The question for a field: some are asked another way for Flap. */
+const askOf = (f) => (now.plan.pad === 'flap' && T.askFlap[f]) || T.ask[f];
+const againOf = (k) => (now.plan.pad === 'flap' && T.againFlap[k]) || T.again[k];
+function setSplit(split) { now.plan.split = splitOf(split); now.skipped.add('split'); keep(); draw(); }
+function splitChips(chip) {
+  const say = (text, split) => chip(text, () => { add('you', text); setSplit(split); ask(); keep(); draw(); });
+  return [say(T.split.all, { creator: 100 }), say(T.split.half, { creator: 50, burn: 50 }), say(T.split.burn, { burn: 100 }), chip(T.split.own, () => { now.skipped.add('split'); if (ui.fold) ui.fold.open = true; ui.side.querySelector('#launch-split-creator')?.focus(); ask(); keep(); draw(); })];
 }
 function drawChips() {
   const chip = (text, act) => button(text, act, 'btn'), out = [], answer = (text) => chip(text, () => send(text)), f = now.asked;
@@ -149,8 +159,10 @@ function drawChips() {
   if (now.step === 'live') out.push(...T.work.map(({ name, ask: a }) => chip(name, () => send(a))));
   else if (now.step === 'plan') {
     if (f === 'picture') out.push(chip(T.choose, choosePicture));
-    if (f === 'pad') out.push(chip(T.pads.xeno, () => send('Xeno')), chip(T.pads.pump, () => send('Pump.fun')));
-    if (f === 'tax') out.push(...['3', '2', '1', '0'].map((t) => chip(t === '0' ? T.noTax : `${t}%`, () => send(`${t}%`))));
+    if (f === 'pad') out.push(chip(T.pads.flap, () => send('Flap')), chip(T.pads.xeno, () => send('Xeno')), chip(T.pads.pump, () => send('Pump.fun')));
+    if (f === 'tax') out.push(...(now.plan.pad === 'flap' ? ['5', '3', '1', '0'] : ['3', '2', '1', '0']).map((t) => chip(t === '0' ? T.noTax : `${t}%`, () => send(`${t}%`))));
+    if (f === 'dex') out.push(...PADS.flap.dexes.map((d) => answer(d)));
+    if (f === 'split') out.push(...splitChips(chip));
     if (f === 'opening') out.push(...['0', '1', '3', '5'].map((t) => answer(`${t}%`)));
     if (f === 'wallets') out.push(chip(T.keepAll, () => { now.skipped.add('wallets'); add('you', T.keepAll); ask(); keep(); draw(); }), chip(T.shareIt, () => { if (ui.fold) ui.fold.open = true; addWallet(); [...ui.side.querySelectorAll('.launch-wallet')].at(-1)?.querySelector('input').focus(); }));
     if (['website', 'x', 'telegram'].includes(f)) out.push(chip(T.skip, () => send('no')));
@@ -178,8 +190,8 @@ export async function send(raw) {
   keep(); // before the model: the person may leave while it answers
   const f = now.asked, mineNow = now;
   if (f && NO.test(text)) {
-    if (['name', 'ticker', 'about', 'picture', 'pad', 'tax'].includes(f)) add('kabto', T.needed); else now.skipped.add(f);
-  } else if (store.getSettings().model && !keyMissing() && !['tax', 'opening', 'pad'].some((k) => k === f && fit(k, text) && text.length < 12)) await byModel(text, f);
+    if (['name', 'ticker', 'about', 'picture', 'pad', 'tax', 'dex'].includes(f)) add('kabto', T.needed); else now.skipped.add(f);
+  } else if (store.getSettings().model && !keyMissing() && !['tax', 'opening', 'pad', 'dex'].some((k) => k === f && fit(k, text, now.plan.pad) && text.length < 12)) await byModel(text, f);
   else byHand(text, f);
   if (now !== mineNow) return;
   ask(); keep(); draw(); catchFocus(byFinger.matches ? null : ui.input);
@@ -187,18 +199,18 @@ export async function send(raw) {
 /** Without a model: the message is the answer to the question. */
 function byHand(text, f) {
   if (f === 'picture') { add('kabto', T.pictureHow); return; }
-  if (!f || f === 'wallets') { add('kabto', T.useForm); return; }
+  if (!f || f === 'wallets' || f === 'split') { add('kabto', T.useForm); return; }
   let is = f === 'name' ? text.replace(/^(?:it(?:'s| is)|call it|the name is|name:)\s+/i, '') : text;
   if (f === 'name' && is.length > 40) is = ''; // a sentence, not a name: half of it would be wrong
   if (f === 'ticker' && /\s/.test(is)) is = /\$[\p{L}\p{N}]{2,10}(?![\p{L}\p{N}])/u.exec(is)?.[0] ?? '';
-  const v = fit(f, is);
-  if (v) now.plan[f] = v; else add('kabto', T.again[f] ?? T.useForm);
+  const v = fit(f, is, now.plan.pad);
+  if (v) now.plan[f] = v; else add('kabto', againOf(f) ?? T.useForm);
 }
 async function byModel(text, f) {
   const mineNow = now, before = { ...now.plan }; let raw = '';
-  const failed = await stream([{ role: 'system', content: readPrompt(now.plan, f && T.ask[f]) }, ...now.talk.slice(-9).map((m) => ({ role: m.who === 'you' ? 'user' : 'assistant', content: m.text.slice(0, 2000) }))], (t) => { raw += t; });
+  const failed = await stream([{ role: 'system', content: readPrompt(now.plan, f && askOf(f)) }, ...now.talk.slice(-9).map((m) => ({ role: m.who === 'you' ? 'user' : 'assistant', content: m.text.slice(0, 2000) }))], (t) => { raw += t; });
   if (now !== mineNow) return; // another launch is open
-  const got = failed ? null : readAnswer(raw);
+  const got = failed ? null : readAnswer(raw, now.plan.pad);
   if (failed) add('kabto', failed);
   if (failed === T.stopped || now.step !== 'plan') return;
   if (!got || (!Object.keys(got.fields).length && !got.say)) { byHand(text, f); return; }
@@ -263,16 +275,21 @@ function drawSide() {
 const face = () => (picture || now.small ? el('img', { className: 'launch-face', src: picture?.url ?? now.small, alt: '' }) : el('span', { className: 'launch-face' }));
 
 function planForm() {
-  const p = now.plan, put = (k, input) => { input.id = `launch-${k}`; input.value = p[k]; input.onchange = () => { const v = fit(k, input.value); if (isSecret(input.value)) { input.value = p[k]; toast(T.seed, true); return; } if (input.value.trim() && !v) { toast(T.again[k] ?? T.useForm, true); input.value = p[k]; return; } p[k] = v; input.value = v; if (now.asked === k && v) ask(); keep(); later(); }; return input; };
+  const p = settle(now.plan), put = (k, input) => { input.id = `launch-${k}`; input.value = p[k]; input.onchange = () => { const v = fit(k, input.value, p.pad); if (isSecret(input.value)) { input.value = p[k]; toast(T.seed, true); return; } if (input.value.trim() && !v) { toast(againOf(k) ?? T.useForm, true); input.value = p[k]; return; } p[k] = v; input.value = v; if (k === 'pad') { settle(p); drawSide(); } if (now.asked === k && v) ask(); keep(); later(); }; return input; };
   const box = (k, most) => field(T.fields[k], put(k, el(k === 'about' ? 'textarea' : 'input', { maxLength: most, ...(k === 'about' ? { rows: 3 } : {}) })));
   const select = (k, options) => field(T.fields[k], put(k, el('select', {}, ...options.map(([value, textContent]) => el('option', { value, textContent })))));
   const out = [el('div', { className: 'launch-top' }, face(), el('div', {}, el('h2', { textContent: p.name || T.yours, tabIndex: -1 }), el('p', { className: 'where', textContent: p.ticker ? `$${p.ticker}` : T.noTicker })), button(picture || now.small ? T.change : T.choose, choosePicture, 'btn')),
-    box('name', 32), box('ticker', 11), box('about', 500), select('pad', [['', T.chooseOne], ['xeno', T.pads.xeno], ['pump', T.pads.pump]])];
+    box('name', 32), box('ticker', 11), box('about', 500), select('pad', [['', T.chooseOne], ['xeno', T.pads.xeno], ['flap', T.pads.flap], ['pump', T.pads.pump]])];
   if (p.pad) out.push(el('p', { className: 'help', textContent: T.padLine[p.pad] }));
   out.push(box('website', 300), box('x', 300), box('telegram', 300));
   if (p.pad === 'xeno') {
     out.push(select('pair', PADS.xeno.pairs.map((x) => [x, x])), select('tax', [['', T.chooseOne], ...Object.keys(PADS.xeno.taxes).map(Number).sort((a, b) => b - a).map((t) => [String(t), t ? T.taxLine(t, PADS.xeno.taxes[t]) : T.noTax])]), select('opening', [['', T.chooseOne], ...[0, 1, 2, 3, 4, 5].map((n) => [String(n), `${n}%`])]));
     if (p.tax !== '0' || p.wallets.length || p.buyback > 0) out.push(receivers());
+  }
+  if (p.pad === 'flap') {
+    if (!PADS.flap.pairs.includes(p.pair)) p.pair = 'OKB';
+    out.push(select('pair', PADS.flap.pairs.map((x) => [x, x])), select('dex', [['', T.chooseOne], ...PADS.flap.dexes.map((d) => [d, d])]), select('tax', [['', T.chooseOne], ...[10, 5, 3, 2, 1, 0].map((t) => [String(t), t ? T.flapTax(t) : T.noTax])]));
+    if (p.tax !== '' && p.tax !== '0') out.push(shares());
   }
   const bad = troubles(p), gone = missing(p, picture || now.small);
   out.push(notices(bad), el('div', { className: 'get-row' }, button(T.check, check, 'btn btn-main')), gone.length ? el('p', { className: 'help', textContent: T.missing(gone.map((f) => T.fields[f]).join(', ')) }) : null);
@@ -280,6 +297,14 @@ function planForm() {
 }
 const notices = (list) => (list.length ? el('ul', { className: 'launch-notes' }, ...list.map((t) => el('li', { className: t.stop ? 'is-stop' : '', textContent: T.trouble[t.what](t.about) }))) : null);
 
+/** Where a Flap tax goes: four whole percents that add up to 100. */
+function shares() {
+  const p = now.plan, sum = () => PADS.flap.split.reduce((n, k) => n + p.split[k], 0), left = el('p', { className: 'where', id: 'launch-split-sum', textContent: T.split.sum(sum()) });
+  const cells = PADS.flap.split.map((k) => { const o = el('input', { id: `launch-split-${k}`, inputMode: 'numeric', maxLength: 3, value: String(p.split[k]) });
+    o.onchange = () => { p.split = splitOf({ ...p.split, [k]: o.value }); o.value = String(p.split[k]); left.textContent = T.split.sum(sum()); now.skipped.add('split'); keep(); later(); };
+    return field(T.split.names[k], o, T.split.lines[k]); });
+  return el('fieldset', { className: 'launch-get' }, el('legend', { textContent: T.fields.split }), el('p', { className: 'help', textContent: T.split.line }), ...cells, left);
+}
 function addWallet() { if (now.plan.wallets.length >= PADS.xeno.wallets) { toast(T.trouble.many(PADS.xeno.wallets), true); return; } now.plan.wallets.push({ label: '', address: '', part: 0 }); now.skipped.add('wallets'); keep(); drawSide(); }
 function receivers() {
   const p = now.plan, rows = p.wallets.map((w, i) => {
@@ -305,8 +330,8 @@ function hand() {
   const p = now.plan, pad = PADS[p.pad];
   const rows = sheet(p).map((row) => {
     let [k, value, part, label] = row;
-    const name = k === 'wallet' ? T.walletRow(label || T.wallet.label, part) : T.fields[k]; if (k === 'tax' && p.tax === '0') value = T.noTax;
-    return el('div', { className: 'launch-row' }, el('div', {}, el('span', { className: 'help', textContent: name }), el('span', { className: 'launch-value', textContent: value })), ...(['pair', 'tax', 'opening', 'buyback'].includes(k) ? [] : [button(T.copy, (e) => copy(value, e.currentTarget), 'btn')]));
+    const name = k === 'wallet' ? T.walletRow(label || T.wallet.label, part) : k === 'split' ? T.split.names[part] : T.fields[k]; if (k === 'tax') value = p.tax === '0' ? T.noTax : p.pad === 'flap' ? T.flapTax(p.tax) : value;
+    return el('div', { className: 'launch-row' }, el('div', {}, el('span', { className: 'help', textContent: name }), el('span', { className: 'launch-value', textContent: value })), ...(['pair', 'tax', 'opening', 'buyback', 'dex', 'split'].includes(k) ? [] : [button(T.copy, (e) => copy(value, e.currentTarget), 'btn')]));
   });
   const paste = el('input', { id: 'launch-address', spellcheck: false, autocapitalize: 'off', placeholder: p.pad === 'pump' ? T.pasteSol : '0x' });
   const got = () => { const t = tokenIn(paste.value, p.pad); if (!t) { toast(T.notAddress, true); return; } found(t); };
@@ -330,7 +355,7 @@ function walletBox(pad) {
       const address = pad === 'pump' ? await solanaAddress() : await (async () => { const w = await wallet(go, T.which); return w && walletAddress(w); })();
       if (!address) { said.textContent = T.noWallet; return; }
       let line = T.connected(`${address.slice(0, 6)}...${address.slice(-4)}`);
-      if (pad === 'xeno') { const have = await balanceOf(address).catch(() => null); line += ` ${have === null ? T.balanceUnknown : have === 0n ? T.noOkb : T.haveOkb(okb(have))}`; }
+      if (PADS[pad].evm) { const have = await balanceOf(address).catch(() => null); line += ` ${have === null ? T.balanceUnknown : have === 0n ? T.noOkb : T.haveOkb(okb(have))}`; }
       purse = { pad, address, line }; tell(); if ($('launch-purse')) $('launch-purse').textContent = said.textContent;
     } catch (e) { said.textContent = e?.code === 4001 ? T.refused : T.walletFailed; } finally { go.disabled = false; }
   }, 'btn');
@@ -343,7 +368,7 @@ function walletBox(pad) {
 async function found(token) {
   now.token = token; now.step = 'live'; now.asked = ''; now.facts = [];
   add('kabto', T.foundSay); keep(); draw();
-  if (token.pad === 'xeno') await readChain();
+  if (PADS[token.pad].evm) await readChain();
 }
 async function readChain() {
   const mineNow = now, { address } = now.token;
@@ -360,12 +385,35 @@ async function readChain() {
   } catch (e) { if (report !== mark) return; report = { state: 'bad', text: e?.name === 'ChainError' ? e.message : T.chainFailed }; }
   drawSide();
 }
+/** Who bought and who sold it in the last 24 hours, read on X Layer. Kept until another launch is opened. */
+let trades = null;
+async function readTrades() {
+  const mineNow = now, mark = trades = { id: now.id, state: 'reading' }; drawSide();
+  try {
+    const { readFlows, tellFlows } = await import('./flows.js');
+    const f = await readFlows(mineNow.token.address, 24, { rpcUrl: store.getSettings().rpcUrl });
+    if (trades !== mark) return;
+    const t = tellFlows(f); trades = { id: mineNow.id, state: 'read', t };
+    mineNow.facts = [...mineNow.facts.filter((x) => !x.startsWith('Last 24 hours: ')), `Last 24 hours: ${[t.line, ...t.facts].join(' ')}`.slice(0, 700)]; keep();
+  } catch (e) { if (trades !== mark) return; trades = { id: mineNow.id, state: 'bad', text: e?.name === 'ChainError' ? e.message : T.chainFailed }; }
+  drawSide();
+}
+function tradesPart() {
+  const r = trades, box = el('section', { className: 'launch-trades', id: 'launch-trades' }, el('h3', { textContent: T.flows.title }));
+  box.setAttribute('aria-live', 'polite');
+  if (r.state === 'reading') box.append(el('p', { className: 'where', textContent: T.flows.reading }));
+  else if (r.state === 'bad') box.append(el('p', { className: 'where is-stop', textContent: r.text }));
+  else box.append(el('p', { className: 'where', textContent: r.t.line }), ...r.t.facts.map((f) => el('p', { className: 'where', textContent: f })), ...(r.t.foot ? [el('p', { className: 'help', textContent: r.t.foot })] : []));
+  return box;
+}
 function live() {
   const p = now.plan, t = now.token, r = report;
   const out = [el('div', { className: 'launch-top' }, face(), el('div', {}, el('h2', { textContent: p.name || T.yours, tabIndex: -1 }), el('p', { className: 'where', textContent: `${p.ticker ? `$${p.ticker}, ` : ''}${PADS[t.pad].chain}` })),
       button(T.edit, () => { now.token = null; now.facts = []; report = null; now.asked = ''; now.step = missing(p, picture || now.small).length ? 'plan' : 'hand'; if (now.step === 'plan') ask(); keep(); draw(); }, 'btn')),
     el('div', { className: 'launch-row' }, el('div', {}, el('span', { className: 'help', textContent: T.address }), el('code', { className: 'launch-value', textContent: t.address })), button(T.copy, (e) => copy(t.address, e.currentTarget), 'btn')),
-    el('div', { className: 'get-row' }, el('a', { className: 'btn', href: tokenPage(t.pad, t.address), target: '_blank', rel: 'noopener noreferrer', textContent: t.pad === 'pump' ? T.onPump : T.onExplorer }), ...(t.pad === 'xeno' ? [button(T.readAgain, readChain, 'btn')] : []))];
+    el('div', { className: 'get-row' }, el('a', { className: 'btn', href: tokenPage(t.pad, t.address), target: '_blank', rel: 'noopener noreferrer', textContent: t.pad === 'pump' ? T.onPump : T.onExplorer }), ...(PADS[t.pad].evm ? [button(T.readAgain, readChain, 'btn'), button(T.flows.ask, readTrades, 'btn')] : []))];
+  if (t.pad === 'flap' && !flapLike(t.address)) out.push(notices([{ stop: false, what: 'flapEnd' }]));
+  if (trades?.id === now.id) out.push(tradesPart());
   if (t.pad === 'pump') out.push(el('p', { className: 'where', textContent: T.solanaOnly }));
   else if (!r) out.push(el('p', { className: 'where', textContent: T.notRead }));
   else if (r.state === 'reading') out.push(el('p', { className: 'where', textContent: T.reading }));
