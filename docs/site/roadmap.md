@@ -35,6 +35,7 @@ What works, what needs more testing, and what does not exist. State on 31 Decemb
 - Speaking instead of typing: tried with the real model and one recording in English, not in other languages or on phones
 - Recording a seal on X Layer itself: the contract is on the chain since 31 December 2026, and the first seal was recorded on that day. Short links and ending a key are untried there
 - Five newer models in the browser: Qwen3.5 0.8B and 2B, that see pictures and use extensions, SmolLM2 360M, Granite 4.0 1B and Qwen 2.5 Coder 1.5B. SmolLM2 answered one question in a real browser, the others were not tried
+- Bonsai 1.7B in the browser, with one bit for each weight: its files and settings were checked on Hugging Face, it was not run on a real graphics chip
 - [Any model from Hugging Face](models.md): the search was tried on the real site, a download of such a model only with a stand-in
 - The larger models in the browser, on many kinds of computers and phones
 - OpenRouter and Hugging Face, with many real accounts

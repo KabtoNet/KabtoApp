@@ -538,7 +538,7 @@ export const W = {
       free: "Also free", isFree: "Free", computer: "An app on this computer", computerLine: "Ollama, LM Studio or Jan. No account. Messages stay on this computer, unless you choose a cloud model there.",
       big: "Larger models online", isLimited: "Free, with limits", bigLine: "A free account at OpenRouter, a limited number of questions a day. OpenRouter and the company that runs the model see your messages.",
       paid: "Costs money", costs: "Paid", others: "GPT, Claude, Gemini, Grok", othersLine: "An account with credit at OpenRouter. OpenRouter and the maker or its host see your messages.",
-      uses: { anywhere: "Works anywhere", everyday: "Everyday questions", careful: "More careful answers", pictures: "Looks at pictures", strongest: "The strongest here", smallest: "The smallest download", texts: "Summaries of a text", code: "Code" } },
+      uses: { anywhere: "Works anywhere", everyday: "Everyday questions", careful: "More careful answers", pictures: "Looks at pictures", strongest: "The strongest here", smallest: "The smallest, no graphics chip", texts: "Summaries of a text", code: "Code", light: "The smallest download" } },
     groups: {
       browser: { title: "In this browser", line: "Free, no account. Press Download, wait, then chat. Your messages stay on this device." },
       computer: { title: "On your computer", line: "Free, no account, for larger models. You install one of these apps, and Kabto talks to it. Messages stay on this computer, unless you choose a cloud model there." },

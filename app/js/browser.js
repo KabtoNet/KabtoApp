@@ -65,7 +65,7 @@ export const BROWSER_MODELS = [
   {
     id: 'smollm2-360m', use: 'smallest', name: 'SmolLM2 360M', sizeMB: 367, gpu: false,
     needs: 'Any recent browser on a computer, about 2 GB of free memory. No graphics chip needed.',
-    license: 'Apache-2.0', good: 'The smallest download. Very simple answers, in English only. It is often wrong.',
+    license: 'Apache-2.0', good: 'The smallest download that needs no graphics chip. Very simple answers, in English only. It is often wrong.',
     repo: 'HuggingFaceTB/SmolLM2-360M-Instruct', revision: 'a10cc1512eabd3dde888204e902eca88bddb4951', dtype: 'q8',
     files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'onnx/model_quantized.onnx'],
     minMemoryGB: 4, maxPrompt: 2500, budgetChars: 4000, maxNew: 768,
@@ -85,6 +85,15 @@ export const BROWSER_MODELS = [
     repo: 'onnx-community/Qwen2.5-Coder-1.5B-Instruct', revision: '774cc908b6c2be23bc4e8d4e401e4f8b8fba7daf', dtype: 'q4f16',
     files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'onnx/model_q4f16.onnx'],
     minMemoryGB: 8, maxPrompt: 6000, budgetChars: 12000, maxNew: 1536,
+  },
+  // One bit for each weight. Its cache stays in 32 bits, so the room for a chat is kept smaller. minBufferMB: the whole weight file, so any one table fits.
+  {
+    id: 'bonsai-1.7b', use: 'light', name: 'Bonsai 1.7B', sizeMB: 301, gpu: true, minBufferMB: 291,
+    needs: 'A browser with WebGPU and about 3 GB of free memory.',
+    license: 'Apache-2.0', good: 'New here, and not tried on many computers yet. A model of 1.7 billion weights, made by Prism ML with one bit for each, so the download is small. Expect mistakes.',
+    repo: 'onnx-community/Bonsai-1.7B-ONNX', revision: '89d9efdafdad2249a8c8f1568ecf2f1707866d31', dtype: 'q1',
+    files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'chat_template.jinja', 'onnx/model_q1.onnx', 'onnx/model_q1.onnx_data'],
+    minMemoryGB: 4, maxPrompt: 4000, budgetChars: 6500, maxNew: 1024,
   },
 ];
 

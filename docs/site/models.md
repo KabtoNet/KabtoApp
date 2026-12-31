@@ -64,13 +64,14 @@ In Models, **Pick for me** asks three questions and gives at most three open mod
 | Qwen3 1.7B | 1.4 GB | WebGPU, 8 GB of memory, a good graphics chip | Longer, more careful answers |
 | Qwen3.5 0.8B, new | 665 MB | WebGPU, about 3 GB of free memory | Quick answers, pictures, extensions |
 | Qwen3.5 2B, new | 1.6 GB | WebGPU, 8 GB of memory, a good graphics chip | More careful answers, pictures, extensions |
-| SmolLM2 360M, new | 367 MB | A computer with a recent browser. No graphics chip needed. | The smallest download. Very simple answers, in English only. |
+| SmolLM2 360M, new | 367 MB | A computer with a recent browser. No graphics chip needed. | The smallest download without a graphics chip. Very simple answers, in English only. |
 | Granite 4.0 1B, new | 1.3 GB | WebGPU, 8 GB of memory, a good graphics chip | Summaries and questions about a text |
 | Qwen 2.5 Coder 1.5B, new | 1.4 GB | WebGPU, 8 GB of memory, a good graphics chip | Code: short functions and explanations |
+| Bonsai 1.7B, new | 301 MB | WebGPU, about 3 GB of free memory | The smallest download: 1.7 billion weights with one bit each. Expect mistakes. |
 
 The new ones have not been tried on many computers yet. If one fails, take another and tell us.
 
-All eight have the Apache-2.0 license. WebGPU lets a page use your graphics chip. The app checks what your device can run.
+All nine have the Apache-2.0 license. WebGPU lets a page use your graphics chip. The app checks what your device can run.
 
 The files come from huggingface.co. It sees your IP address and which model you take, not your messages. A paused download goes on from where it was, also after you closed the tab.
 
