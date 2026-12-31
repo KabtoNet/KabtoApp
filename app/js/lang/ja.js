@@ -513,7 +513,7 @@ export default {
     title: "モデル",
     line: "必要なのはひとつだけです。始めるには最初の方法で十分です。インストールもアカウントも不要です。",
     easy: { best: "この端末に最適", more: "このブラウザのほかのモデル", big: "より大きなモデル、無料", bigLine: "1 日の上限つきで無料。OpenRouter にログインし、メッセージはそこへ送られます。",
-      uses: { anywhere: "どこでも動く", everyday: "ふだんの質問", careful: "よりていねいな回答", pictures: "画像を見られる", strongest: "ここで最も強力", smallest: "最小のダウンロード", texts: "文章の要約", code: "コード" } },
+      uses: { anywhere: "どこでも動く", everyday: "ふだんの質問", careful: "よりていねいな回答", pictures: "画像を見られる", strongest: "ここで最も強力", smallest: "最小・GPU不要", texts: "文章の要約", code: "コード", light: "最小のダウンロード" } },
     groups: {
       browser: { title: "このブラウザ内", line: "ここから始めます。ダウンロードを押して待ち、チャットします。メッセージはこの端末から出ません。" },
       computer: { title: "パソコン上", line: "任意です。より大きいモデル向けです。これらのアプリのひとつをインストールすると、Kabtoがそれと通信します。" },

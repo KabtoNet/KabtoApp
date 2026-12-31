@@ -501,7 +501,7 @@ export default {
     title: "Modèles",
     line: "Un seul suffit. La première façon permet de commencer : rien à installer, pas de compte.",
     easy: { best: "Le mieux pour cet appareil", more: "Autres modèles dans ce navigateur", big: "Plus grands modèles, gratuits", bigLine: "Gratuit avec des limites par jour. Vous vous connectez à OpenRouter, et vos messages y vont.",
-      uses: { anywhere: "Marche partout", everyday: "Questions de tous les jours", careful: "Réponses plus soignées", pictures: "Regarde les images", strongest: "Le plus fort ici", smallest: "Le plus petit téléchargement", texts: "Résumés d'un texte", code: "Code" } },
+      uses: { anywhere: "Marche partout", everyday: "Questions de tous les jours", careful: "Réponses plus soignées", pictures: "Regarde les images", strongest: "Le plus fort ici", smallest: "Le plus petit, sans puce graphique", texts: "Résumés d'un texte", code: "Code", light: "Le plus petit téléchargement" } },
     groups: {
       browser: { title: "Dans ce navigateur", line: "Commencez ici. Appuyez sur Télécharger, attendez, puis discutez. Vos messages restent sur cet appareil." },
       computer: { title: "Sur votre ordinateur", line: "Facultatif, pour de plus grands modèles. Vous installez une de ces applis, et Kabto lui parle." },

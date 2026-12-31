@@ -680,7 +680,7 @@ export default {
     title: "Modelos",
     line: "Solo necesitas uno. La primera opción basta para empezar: nada que instalar, sin cuenta.",
     easy: { best: "Lo mejor para este dispositivo", more: "Más modelos en este navegador", big: "Modelos más grandes, gratis", bigLine: "Gratis con límites diarios. Inicias sesión en OpenRouter y tus mensajes van allí.",
-      uses: { anywhere: "Funciona en todas partes", everyday: "Preguntas de cada día", careful: "Respuestas más cuidadas", pictures: "Mira imágenes", strongest: "El más potente aquí", smallest: "La descarga más pequeña", texts: "Resúmenes de un texto", code: "Código" } },
+      uses: { anywhere: "Funciona en todas partes", everyday: "Preguntas de cada día", careful: "Respuestas más cuidadas", pictures: "Mira imágenes", strongest: "El más potente aquí", smallest: "El más pequeño, sin chip gráfico", texts: "Resúmenes de un texto", code: "Código", light: "La descarga más pequeña" } },
     groups: {
       browser: { title: "En este navegador", line: "Empieza aquí. Pulsa Descargar, espera y chatea. Tus mensajes se quedan en este dispositivo." },
       computer: { title: "En tu computadora", line: "Opcional, para modelos más grandes. Instalas una de estas apps y Kabto habla con ella." },

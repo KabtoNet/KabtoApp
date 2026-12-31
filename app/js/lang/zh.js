@@ -513,7 +513,7 @@ export default {
     title: "模型",
     line: "只需要一个。第一种方式就足够开始：无需安装，无需账号。",
     easy: { best: "最适合此设备", more: "此浏览器中的更多模型", big: "更大的模型，免费", bigLine: "免费，但有每日限额。您需登录 OpenRouter，消息会发送到那里。",
-      uses: { anywhere: "到处可用", everyday: "日常问题", careful: "更仔细的回答", pictures: "能看图片", strongest: "这里最强", smallest: "下载最小", texts: "文本摘要", code: "代码" } },
+      uses: { anywhere: "到处可用", everyday: "日常问题", careful: "更仔细的回答", pictures: "能看图片", strongest: "这里最强", smallest: "最小，无需显卡", texts: "文本摘要", code: "代码", light: "下载最小" } },
     groups: {
       browser: { title: "在这个浏览器里", line: "从这里开始。点击下载，稍等，然后对话。你的消息留在这台设备上。" },
       computer: { title: "在你的电脑上", line: "可选，用于更大的模型。安装其中一个应用，Kabto 就能和它通信。" },
