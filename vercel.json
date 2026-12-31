@@ -7,14 +7,14 @@
   "trailingSlash": true,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "kabto-app.vercel.app"
         }
       ],
-      "destination": "https://www.kabto.cloud/:path*",
+      "destination": "https://www.kabto.cloud/$1",
       "permanent": false
     }
   ],
