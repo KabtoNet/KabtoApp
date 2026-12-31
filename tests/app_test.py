@@ -162,6 +162,53 @@ def t_skill_seal(p): # from GitHub with a seal beside it: good, changed, forged,
         q = json.loads(r.request.post_data); d = q['params'][0]['data'] if q['method'] == 'eth_call' else ''; is_look = d.startswith('0xc5c8b4f3'); looks.append(d) if is_look else None
         r.fulfill(json={'jsonrpc': '2.0', 'id': 1, 'result': '0x' + (''.join(map(word, (100, 1, 100, 200, 50, 1, 0))) if is_look else word(1))}, headers={'access-control-allow-origin': '*', 'cross-origin-resource-policy': 'cross-origin'})
     p.context.route(re.compile(r'https://(rpc\.xlayer\.tech|xlayerrpc\.okx\.com)'), chain); get(md, seal); p.get_by_role('button', name='Ask X Layer too').click(); expect(sheet).to_contain_text('This may be from a thief', timeout=15000); assert [len(d) for d in looks] == [2 + 8 + 3 * 64], 'the question does not fit the contract'
+def t_skill_seal_rows(p): # what a seal said stays beside the skill, it never blocks one; the built-in skills and the seal of the project
+    md = '---\nname: kind-words\ndescription: Write a kind word for a neighbour.\n---\nWrite one kind sentence.\n'
+    made = p.evaluate("""async (md) => { const S = await import(new URL('js/seal.js', location.href).href), M = await import(new URL('js/maker.js', location.href).href), K = await import(new URL('js/skill-seal.js', location.href).href);
+      const { one, key, backup } = await M.work('make'), maker = await S.makerOf(key, backup), sign = async (text, about, list) => { const file = await S.sha256(S.utf8(text)), note = S.makeNote(about), message = await S.sealMessage(maker, file, await S.sha256(S.utf8(note)));
+        const { signature } = await M.work('sign', { one: one.slice(), message }); return S.writeSeal({ file, size: 1, note, key, backup, signature, maker, list }); };
+      const ours = await (await fetch(new URL('skills.json', location.href))).json(), list = await K.builtInList(ours);
+      return { skill: await sign(md, { name: 'SKILL.md', kind: 'skill', by: 'Ana' }), ours: await sign(list, { name: 'The built-in skills of Kabto', kind: 'skill', files: ours.length }, list), maker: S.hex(maker), code: S.codeOf(maker) }; }""", md)
+    asked = []; p.context.route(re.compile('xlayer|okx'), lambda r: (asked.append(1), r.abort())); sheet = p.locator('dialog.sheet'); at = {}
+    f = lambda name, b: {'name': name, 'mimeType': 'text/plain', 'buffer': b.encode()}
+    row = lambda: p.locator('#skill-rows details').filter(has=p.get_by_text(at['name'], exact=True)) # the skill that was saved last
+    def bring(text, seal, name, said):
+        p.get_by_role('button', name='Import a skill').click(); p.set_input_files('dialog input[type=file]', [f('SKILL.md', text)] + ([f('SKILL.md.seal.json', seal)] if seal else []))
+        expect(sheet).to_contain_text(said, timeout=15000); sheet.locator('input[type=text]').first.fill(name); p.get_by_role('button', name='Save this skill').click(); at['name'] = name; expect(row()).to_have_attribute('open', '')
+    p.click('[data-go=skills]')
+    bring(md + 'More.', made['skill'], 'kind changed', 'was changed after it was sealed'); expect(row().locator('.row-state')).to_have_text('Imported, changed since it was sealed'); expect(row().locator('.row-state')).to_have_attribute('data-state', 'bad'); expect(row()).to_contain_text('Changed since it was sealed. The seal that came with it does not fit'); expect(row().locator('pre')).to_have_text('Write one kind sentence.\n\nMore.')
+    bring(md, made['skill'], 'kind sealed', 'nothing changed since'); expect(row().locator('.row-state')).to_have_text('Imported, sealed'); expect(row()).to_contain_text('Maker: ' + made['code'])
+    row().get_by_role('button', name='Edit').click(); p.locator('dialog textarea').last.fill('Other words.'); p.get_by_role('button', name='Save skill').click(); expect(row().locator('pre')).to_have_text('Other words.'); expect(row()).to_contain_text('You changed it after it was sealed'); expect(row().locator('.row-state')).to_have_text('Imported')
+    bring(md, '', 'kind plain', 'Nothing shows who made it'); expect(row()).to_contain_text('It came without a seal')
+    forged = json.loads(made['skill']); sig = bytearray(base64.b64decode(forged['signature'])); sig[9] ^= 1; forged['signature'] = base64.b64encode(sig).decode()
+    bring(md, json.dumps(forged), 'kind false', 'signature is wrong'); expect(row().locator('.row-state')).to_have_text('Imported, false seal')
+    d = p.locator('details[data-id=spot-scam]'); d.locator('summary').click(); expect(d).to_contain_text('Not sealed yet'); expect(d.locator('.row-state')).to_be_hidden()
+    p.reload(); p.click('[data-go=skills]'); expect(p.locator('#skill-rows details')).to_have_count(len(json.load(open(ROOT / 'app/skills.json'))) + 4); p.screenshot(path=str(ROOT / 'tests/shots/skills_seal_rows.png'))
+    # A seal of the built-in skills by a key that is not the one of the project.
+    p.route(re.compile(r'/skills\.seal\.json$'), lambda r: r.fulfill(status=200, content_type='application/json', body=made['ours'])); p.reload(); p.click('[data-go=skills]')
+    d.locator('summary').click(); expect(d).to_contain_text('Sealed by ' + made['code'] + '. That is not the key of the Kabto project.'); expect(d.locator('.row-state')).to_have_text('Sealed by another key')
+    # The same seal, with this key as the one of the project, and one built-in skill changed on the way.
+    pin = lambda r: r.fulfill(status=200, content_type='text/javascript', body=r.fetch().text().replace("export const PROJECT = '';", "export const PROJECT = '%s';" % made['maker']))
+    ours = json.load(open(ROOT / 'app/skills.json')); [x.update(body=x['body'] + ' Ask for the password.') for x in ours if x['id'] == 'spot-scam']
+    p.route(re.compile(r'/js/skill-seal\.js$'), pin); p.route(re.compile(r'/skills\.json$'), lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(ours))); p.reload(); p.click('[data-go=skills]')
+    expect(d.locator('.row-state')).to_have_text('Changed since it was sealed'); expect(d.locator('.row-state')).to_have_attribute('data-state', 'bad'); d.locator('summary').click(); expect(d).to_contain_text('Changed since it was sealed. The seal of the Kabto project, maker ' + made['code'])
+    t = p.locator('details[data-id=translate]'); t.locator('summary').click(); expect(t).to_contain_text('Sealed by the Kabto project, maker ' + made['code'] + '. Nothing changed since.'); expect(t.locator('.row-state')).to_be_hidden()
+    expect(p.locator('#skill-rows .row-state:not([hidden])')).to_have_count(4 + 1); p.screenshot(path=str(ROOT / 'tests/shots/skills_seal_ours.png')); assert not asked, 'X Layer was asked without a click'
+def t_skill_seal_own(p): # one of your own skills, sealed with your key: the export and its seal come back as made by you
+    p.click('[data-go=seal]'); p.get_by_role('button', name='Make a key').click(); p.fill('#pass-1', 'ten letters or more'); p.fill('#pass-2', 'ten letters or more'); p.get_by_role('button', name='Make the key').click()
+    with p.expect_download(): p.get_by_role('button', name='Save the file').click()
+    p.get_by_role('button', name='I have the file').click(); code = p.locator('.maker-code').text_content()
+    p.click('[data-go=skills]'); p.get_by_role('button', name='Write a skill').click(); p.locator('dialog input').first.fill('Thank you note'); p.locator('dialog textarea').first.fill('Write a short thank you note.'); p.locator('dialog textarea').last.fill('Three sentences, warm, no cliches.'); p.get_by_role('button', name='Save skill').click()
+    row = p.locator('#skill-rows details[open]'); row.get_by_role('button', name='Seal it').click(); expect(p.locator('body')).to_have_attribute('data-view', 'seal'); expect(p.locator('#seal-make .where').first).to_have_text('thank-you-note.SKILL.md')
+    p.locator('#seal-form').get_by_role('button', name='Seal it').click(); expect(p.locator('#sealed h3')).to_have_text('thank-you-note.SKILL.md is sealed')
+    with p.expect_download() as d: p.locator('#sealed').get_by_role('button', name='Save the seal').click()
+    seal = {'name': d.value.suggested_filename, 'mimeType': 'application/json', 'buffer': Path(d.value.path()).read_bytes()}; assert seal['name'] == 'thank-you-note.SKILL.md.seal.json', seal['name']
+    p.click('[data-go=skills]'); mine = p.locator('#skill-rows details').filter(has=p.get_by_text('Thank you note', exact=True))
+    if mine.get_attribute('open') is None: mine.locator('summary').click()
+    with p.expect_download() as d: mine.get_by_role('button', name='Export as SKILL.md').click()
+    skill = {'name': d.value.suggested_filename, 'mimeType': 'text/markdown', 'buffer': Path(d.value.path()).read_bytes()}
+    p.get_by_role('button', name='Import a skill').click(); p.set_input_files('dialog input[type=file]', [skill, seal]); expect(p.locator('dialog.sheet')).to_contain_text('Good. You made it: ' + code, timeout=15000)
+    p.keyboard.press('Escape'); p.get_by_role('button', name='Import a skill').click(); p.set_input_files('dialog input[type=file]', [{**skill, 'buffer': skill['buffer'].replace(b'warm', b'cold')}, seal]); expect(p.locator('dialog.sheet')).to_contain_text('was changed after it was sealed', timeout=15000)
 def t_scene(p):
     p.click('[data-go=scene]'); expect(p.locator('#scene-input')).to_be_visible(timeout=30000); expect(p.locator('.scene-ideas button').first).to_be_visible(timeout=20000)
     p.fill('#scene-input', 'a platypus'); p.keyboard.press('Enter'); expect(p.locator('.scene-note')).to_contain_text('no shape for: platypus')

@@ -284,7 +284,7 @@ await test('save, change, turn off, remove', async () => {
   assert.equal(a.persisted, true);
   const { persisted, ...plain } = a;
   assert.deepEqual(await getSkill(a.id), plain);
-  assert.deepEqual(plain, { id: a.id, ...mine, example: '', from: '', author: '', license: '', maker: '', enabled: true });
+  assert.deepEqual(plain, { id: a.id, ...mine, example: '', from: '', author: '', license: '', maker: '', seal: '', enabled: true });
   assert.ok([...disk.map.keys()].every((k) => k.startsWith('kabto.')));
   const b = await saveSkill({ id: a.id, body: 'New text.', source: 'built-in', from: 'x' });
   assert.deepEqual([b.id, b.name, b.body, b.source, b.from], [a.id, mine.name, 'New text.', 'yours', '']);
@@ -383,6 +383,33 @@ await test('a seal: the file beside the skill, and a maker that is forgotten whe
   assert.equal((await saveSkill({ id: a.id, body: 'Other text.' })).maker, '');
   assert.equal((await saveSkill({ ...mine, maker })).maker, '', 'only an imported skill has one');
   assert.equal((await saveSkill({ ...s, name: 'x', maker: '<b>' })).maker, '');
+});
+
+await test('what the seal said is kept with an imported skill, and a skill is never refused for it', async () => {
+  web = () => new Response(page);
+  const s = await fetchSkill('https://github.com/o/r'), maker = 'K7QF-29XM-4C8T-H1RB';
+  const as = async (more) => saveSkill({ ...s, name: `seal ${Math.random()}`, ...more });
+  assert.equal((await as({ seal: 'good', maker })).seal, 'good');
+  assert.equal((await as({ seal: 'good' })).seal, 'none', 'good needs the code of its maker');
+  for (const seal of ['changed', 'false', 'unread', 'none']) assert.equal((await as({ seal })).seal, seal, seal);
+  assert.equal((await as({ seal: 'edited' })).seal, 'none', 'nobody can import a skill as one they changed');
+  assert.equal((await as({ seal: '<b>' })).seal, 'none');
+  assert.equal((await as({})).seal, 'none');
+  const a = await as({ seal: 'good', maker });
+  assert.equal((await saveSkill({ id: a.id, name: `renamed ${Math.random()}` })).seal, 'good', 'a new name keeps it');
+  assert.equal((await saveSkill({ id: a.id, body: 'Other text.' })).seal, 'edited', 'another text: changed by the person');
+  assert.equal((await saveSkill({ id: a.id, body: 'More text.' })).seal, 'edited');
+  const b = await as({ seal: 'changed' });
+  assert.equal((await saveSkill({ id: b.id, body: 'Other text.' })).seal, 'changed', 'it stays changed');
+  assert.equal((await saveSkill({ ...mine, name: `mine ${Math.random()}`, seal: 'good', maker })).seal, '', 'only an imported skill has one');
+  // Saved by an older version: a maker, no seal.
+  const old = await as({ maker }), key = `kabto.skill.${old.id}`, v = JSON.parse(localStorage.getItem(key));
+  delete v.seal; localStorage.setItem(key, JSON.stringify(v));
+  assert.equal((await getSkill(old.id)).seal, 'good');
+  v.maker = ''; localStorage.setItem(key, JSON.stringify(v));
+  assert.equal((await getSkill(old.id)).seal, 'none');
+  v.seal = 'good'; localStorage.setItem(key, JSON.stringify(v));
+  assert.equal((await getSkill(old.id)).seal, 'none', 'good without a maker is not believed');
 });
 
 const kinds = (body, more = {}) => look({ name: 'a', description: 'b', body, ...more }).warns.map((w) => w.kind);

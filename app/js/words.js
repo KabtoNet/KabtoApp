@@ -2019,6 +2019,28 @@ export const W = {
       ask: "Ask X Layer too",
       askLine: "This sends the seal's public key, its signature and two fingerprints to X Layer, a public blockchain. It shows if the maker has ended this key.",
       by: (code) => `The seal was good when you imported it. Maker: ${code}.`,
+      // Next to an imported skill: what its seal said when it came.
+      row: {
+        none: "It came without a seal. Nothing shows who made it.",
+        changed: "Changed since it was sealed. The seal that came with it does not fit this text.",
+        false: "Its seal does not count: the signature is wrong, or the maker ended the key.",
+        unread: "Its seal could not be read or checked.",
+        edited: "You changed it after it was sealed, so the seal does not cover it any more.",
+        flags: { good: "sealed", changed: "changed since it was sealed", false: "false seal" },
+      },
+      // Next to a built-in skill: the seal of the Kabto project, in app/skills.seal.json.
+      ours: {
+        good: (code) => `Sealed by the Kabto project, maker ${code}. Nothing changed since.`,
+        changed: (code) => `Changed since it was sealed. The seal of the Kabto project, maker ${code}, does not fit this text.`,
+        notIn: "Not sealed: it is newer than the seal of the Kabto project.",
+        other: (code) => `Sealed by ${code}. That is not the key of the Kabto project.`,
+        false: "The seal of the built-in skills is false: its signature is wrong.",
+        none: "Not sealed yet. The built-in skills come with this app, from the same place.",
+        unread: "The seal of the built-in skills could not be read or checked.",
+        flagChanged: "Changed since it was sealed",
+        flagOther: "Sealed by another key",
+        flagFalse: "False seal",
+      },
     },
     errors: {
       format: "This is not a skill Kabto can read. A SKILL.md starts with a name and a description between two lines of three dashes.",

@@ -93,6 +93,15 @@ async function turnOn(s) {
 
 function skillRow(s, open, list) {
   const mine = s.source !== 'built-in', imported = s.source === 'imported', found = imported ? look(s) : null;
+  // What the seal says, next to the skill: for an imported one what it said when it came, for a built-in one the seal of the project.
+  const R = S.seal.row, flags = [imported && S.imported, found?.warns.length && S.look.flag, imported && R.flags[s.seal]].filter(Boolean);
+  const state = el('span', { className: 'row-state', textContent: flags.join(', '), hidden: !flags.length });
+  if (imported && (s.seal === 'changed' || s.seal === 'false')) state.dataset.state = 'bad';
+  const sealed = imported ? line('help', s.seal === 'good' ? S.seal.by(s.maker) : R[s.seal] ?? R.none) : mine ? null : line('help', '');
+  if (!mine) {
+    const put = (r) => { const said = ourLine(r, s.id); sealed.textContent = said.text; if (said.flag) { state.textContent = said.flag; state.hidden = false; state.dataset.state = 'bad'; } };
+    if (ourSealDone) put(ourSealDone); else projectSeal(list.filter((x) => x.source === 'built-in')).then(put);
+  }
   const node = el('details', { className: 'row', open });
   node.dataset.id = s.id;
   const name = `${s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'skill'}.SKILL.md`;
@@ -106,10 +115,10 @@ function skillRow(s, open, list) {
   });
   const tryIt = button(s.enabled ? S.tryIt : S.tryOff, async () => { if (s.enabled || await turnOn(s)) app.useSkill(s.id, s.example); }, 'btn btn-main');
   node.append(
-    el('summary', {}, el('span', { className: 'row-name', textContent: s.name }), imported ? el('span', { className: 'row-state', textContent: found.warns.length ? `${S.imported}, ${S.look.flag}` : S.imported }) : null,
+    el('summary', {}, el('span', { className: 'row-name', textContent: s.name }), state,
       el('span', { className: 'row-line', textContent: s.description })),
     el('div', { className: 'row-body' },
-      imported ? line('help', [s.from ? `${S.from(s.from)}.` : '', s.maker ? S.seal.by(s.maker) : ''].filter(Boolean).join(' ')) : null,
+      imported && s.from ? line('help', `${S.from(s.from)}.`) : null, sealed,
       imported ? lookBox(found) : null,
       line('label', S.told), el('pre', { className: 'text', tabIndex: 0, textContent: s.body }),
       written ? line('help', written) : null,
@@ -174,16 +183,33 @@ function edit(skill = null, copy = false, list = []) {
 
 /* ---------- a seal beside a skill: what js/seal.js and js/maker.js say about it ---------- */
 
-/** {state: 'good' | 'changed' | 'forged' | 'unreadable' | 'failed', code, you, says, seal}. Nothing leaves the device. */
+const verifier = async () => { const { work } = await import('./maker.js'); return async (key, message, signature) => (await work('verify', { key, message, signature })).ok; };
+
+/** {state: 'none' | 'good' | 'changed' | 'false' | 'unread', code, you, says, seal}: skillSeal() in skill-seal.js. Nothing leaves the device. */
 async function checkSeal(raw, text) {
-  let seal;
   try {
-    const [{ readSeal, codeOf, sha256 }, { me, work }] = await Promise.all([import('./seal.js'), import('./maker.js')]);
-    try { seal = await readSeal(text); } catch { return { state: 'unreadable' }; }
+    if (!text) return { state: 'none' };
+    const [{ skillSeal }, { me }] = await Promise.all([import('./skill-seal.js'), import('./maker.js')]);
+    const [r, my] = await Promise.all([skillSeal(raw, text, await verifier()), me()]);
     const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
-    const [hash, { ok }, my] = await Promise.all([sha256(raw), work('verify', { key: seal.key, message: seal.message, signature: seal.signature }), me()]);
-    return { state: !ok ? 'forged' : same(hash, seal.file) ? 'good' : 'changed', code: codeOf(seal.maker), you: !!my && same(my.id, seal.maker), says: seal.says.by ?? '', seal };
-  } catch (e) { console.error(e); return { state: 'failed' }; }
+    return { ...r, you: !!my && !!r.seal && same(my.id, r.seal.maker), says: r.seal?.says.by ?? '' };
+  } catch (e) { console.error(e); return { state: 'unread' }; }
+}
+
+/** The seal of the project over the built-in skills, read once while the app is open: builtInSeal() in skill-seal.js. */
+let ourSeal = null, ourSealDone = null;
+const projectSeal = (ours) => (ourSeal ??= (async () => {
+  const [{ builtInSeal }, res] = await Promise.all([import('./skill-seal.js'), fetch(new URL('../skills.seal.json', import.meta.url))]);
+  if (!res.ok) return { state: 'unread', each: new Map() };
+  return (ourSealDone = await builtInSeal(ours, await res.text(), await verifier()));
+})().catch((e) => { console.error(e); ourSeal = null; return { state: 'unread', each: new Map() }; }));
+/** One line about the seal of a built-in skill, and a word beside its name when it does not fit. */
+function ourLine(r, id) {
+  const T = S.seal.ours, one = r.each.get(id);
+  if (r.state === 'good') return one === 'same' ? { text: T.good(r.code) } : one === 'changed' ? { text: T.changed(r.code), flag: T.flagChanged } : { text: T.notIn };
+  if (r.state === 'other') return { text: T.other(r.code), flag: T.flagOther };
+  if (r.state === 'false') return { text: T.false, flag: T.flagFalse };
+  return { text: r.state === 'none' ? T.none : T.unread };
 }
 
 /** X Layer says if it agrees, and if the maker ended this key. {text, bad}. */
@@ -201,10 +227,11 @@ async function askChain(seal) {
 /** Fills `dd`. Resolves with the code of the maker, or '' when the seal says nothing good. */
 async function sealFact(dd, given, raw, text) {
   const T = S.seal;
-  if (!text) { dd.textContent = T.none; return; }
+  if (!text) { dd.textContent = T.none; given.seal = 'none'; return; }
   dd.textContent = T.checking;
   const r = await checkSeal(raw, text);
-  if (r.state !== 'good') { dd.textContent = T[r.state]; dd.parentElement.dataset.ok = 'no'; return; }
+  given.seal = r.state;
+  if (r.state !== 'good') { dd.textContent = { changed: T.changed, false: T.forged }[r.state] ?? T.unreadable; dd.parentElement.dataset.ok = 'no'; return; }
   given.maker = r.code;
   const chain = el('p', { className: 'help' });
   chain.setAttribute('role', 'status');
@@ -212,7 +239,7 @@ async function sealFact(dd, given, raw, text) {
     chain.textContent = W.seal.chainAsking;
     const said = await askChain(r.seal);
     chain.textContent = said.text;
-    if (said.bad) { given.maker = ''; dd.parentElement.dataset.ok = 'no'; }
+    if (said.bad) { given.maker = ''; given.seal = 'false'; dd.parentElement.dataset.ok = 'no'; }
   }), 'btn');
   dd.replaceChildren(el('p', { textContent: r.you ? T.byYou(r.code) : T.good(r.code) }), r.says && !r.you ? line('help', T.saysName(r.says)) : '', r.you ? '' : line('help', T.compare),
     ask, line('help', T.askLine), chain);
@@ -256,13 +283,13 @@ function importSkill() {
       page.append(field(I.file, file, I.fileHint), field(I.url, url, I.urlHint), el('div', { className: 'get-row' }, get, status));
 
       function preview(s, from, raw, sealText) {
-        const said = statusLine(), given = { maker: '' };
+        const said = statusLine(), given = { maker: '', seal: 'none' };
         const name = el('input', { type: 'text', value: s.name, maxLength: 64, autocomplete: 'off' });
         const h = el('h3', { tabIndex: -1, textContent: I.review });
         const save = button(I.save, once(async () => {
           try {
             await checked; // the seal first, so that the maker is kept with the skill
-            const saved = await saveSkill({ name: name.value.trim(), description: s.description, body: s.body, author: s.author, license: s.license, maker: given.maker, source: 'imported', from });
+            const saved = await saveSkill({ name: name.value.trim(), description: s.description, body: s.body, author: s.author, license: s.license, maker: given.maker, seal: given.seal, source: 'imported', from });
             setEnabled(saved.id, false);
             box.close();
             toast(saved.persisted === false ? S.errors.storage : S.saved, saved.persisted === false);

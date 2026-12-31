@@ -72,4 +72,18 @@ A [seal](seal.md) shows which key signed a file and that nobody changed it since
 
 Your device checks the seal and shows the code of the maker. Compare it with the code the maker shows on a page you trust. A button asks X Layer too: that sends the public key, the signature and two fingerprints there.
 
-A seal does not show that a skill is good or safe. When you change the text of the skill, Kabto forgets the seal.
+The seal of a whole folder counts too, made with Seal a folder: then the line for `SKILL.md` in its list must fit.
+
+Kabto never refuses a skill because of its seal. It writes beside the skill what the seal said when it came: sealed, with the code of the maker; changed since it was sealed; a false seal; or no seal at all. When you change the text of the skill yourself, it says that you changed it after it was sealed.
+
+A seal does not show that a skill is good or safe.
+
+## Seal your own skill
+
+Open your skill and press Seal it. Seal opens with the skill as a file. Save the seal, then press Export as SKILL.md, and give people both files. When someone imports the two together, Kabto shows your maker code and that nothing changed.
+
+## The built-in skills
+
+The built-in skills can carry one seal of the Kabto project, with a line for each skill. Kabto then says beside each one whether it is the skill that was sealed. A skill that was changed is marked, and the others are not. Until the project has sealed them, each says Not sealed yet.
+
+The built-in skills come with the app, from the same place. So their seal helps most with a copy: on a mirror, in a fork or on a disk.
