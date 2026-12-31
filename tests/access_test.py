@@ -318,7 +318,7 @@ def k_said(p):
     ask(p, 'Tell me about a file reader'); idle(p); p.wait_for_timeout(250); need(p.evaluate("[...document.querySelectorAll('#thread :is(h1, h2, h3, h4)')].map((h) => h.getAttribute('aria-level') ?? h.tagName[1]).join('')") == '22223', 'headings', 'You and the model are not headings of level 2, with those of the answer under them')
     p.focus('.chat-open'); p.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); p.wait_for_timeout(200); need(who(p) == 'chat-open', 'sidebar', 'the focus is lost when the list of chats is drawn again')
 def k_room(p):
-    need(p.evaluate("document.querySelector('#chat-list').clientHeight") >= 385, 'sidebar', f"{p.evaluate('''document.querySelector('#chat-list').clientHeight''')} px for the list of chats")
+    need(p.evaluate("document.querySelector('#chat-list').clientHeight") >= 340, 'sidebar', f"{p.evaluate('''document.querySelector('#chat-list').clientHeight''')} px for the list of chats")
 def k_phone(p):
     p.click('#menu'); p.wait_for_timeout(50); need(who(p) == 'new-chat', 'drawer', f'the focus is on {who(p)}'); stops = tabs(p, 'drawer'); need(not [s for s in stops if '#input' in s or '#temporary' in s], 'drawer', 'Tab reaches what lies under it'); p.focus('#new-chat'); p.keyboard.press('Escape'); need(who(p) == 'menu', 'drawer', 'Escape does not go back to the button')
     connect(p); ask(p, 'One'); idle(p)

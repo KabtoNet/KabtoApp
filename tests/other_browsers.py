@@ -57,7 +57,7 @@ def games():
     run("const c=document.querySelector('.play-canvas');await new Promise(r=>requestAnimationFrame(r));const i=await createImageBitmap(c);if(i.width<50)throw new Error('no picture')")
 def teach():
     d.execute_script("document.querySelector('[data-go=teach]').click()"); press('Try it with small stories'); press('Start learning'); wait('.teach-line', 60, 'It is learning')
-    wait('.teach-pair pre', 120); time.sleep(8); press('Stop here'); wait('.teach-line', 40, 'Stopped'); press('Go on', 40); wait('.teach-line', 30, 'It is learning'); time.sleep(4); press('Stop here'); wait('.teach-line', 40, 'Stopped')
+    wait('.teach-pair pre', 120); time.sleep(3); press('Stop here'); wait('.teach-line', 40, 'Stopped'); press('Go on', 40); wait('.teach-line', 30, 'It is learning'); time.sleep(1); press('Stop here'); wait('.teach-line', 40, 'Stopped')
     assert len(find('.teach-pair').text) > 20, 'it wrote nothing'
 PUT = "const [q, list] = arguments, t = new DataTransfer(); for (const [n, b] of list) t.items.add(new File([b], n)); const i = document.querySelector(q); i.files = t.files; i.dispatchEvent(new Event('change'))"
 def seal():
