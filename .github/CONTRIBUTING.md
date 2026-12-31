@@ -85,7 +85,7 @@ sh crates/engine/build.sh         # only for crates/engine: makes app/engine/kab
 - **An open model.** One line in `app/js/open-models.js`: its name in the library of Ollama, the memory it needs, its license as its maker states it.
 - **A project in the index.** `site/projects.json`, with its license as its own repository states it.
 - **A text of the app.** They are in `app/js/words.js`, in short and plain English. A new sentence shows in English in every language until it is translated.
-- **A translation.** One file for each language in `app/js/lang/`, with the same tree as `words.js`. Run `node tests/lang_test.mjs`, then choose the language beside Settings and read it on the screen. Say in the pull request whether you speak it natively.
+- **A translation.** One file for each language in `app/js/lang/`, with the same tree as `words.js`, and one in `app/js/lang/reports/` with the tree of `report-words.js`. Run `node tests/lang_test.mjs`, then choose the language beside Settings and read it on the screen. Say in the pull request whether you speak it natively.
 - **A new file of the app.** Its name goes in the lists of `build.sh` and `app/sw.js`. A language is different: `build.sh` and `LANGS` in `words.js` name it, and `sw.js` keeps it when it is first used.
 
 ## House rules

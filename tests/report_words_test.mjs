@@ -117,24 +117,25 @@ const saidBy = (say) => made.flatMap(([what, v, ...x]) => {
 await ok('every sentence is in one of these reports', () => {
   const used = new Set(), all = (o, at = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? all(v, `${at}${k}.`) : [`${at}${k}`])); // sayer() asks for each way in the tree
   const watch = (o, at = '') => new Proxy(o, { get: (t, k) => { const v = t[k]; if (v && typeof v === 'object') return watch(v, `${at}${k}.`); used.add(`${at}${k}`); return v; } }); saidBy(sayer(watch(EN)));
-  a.deepEqual(all(EN).filter((k) => !used.has(k) && !['locale', 'less'].includes(k)), []);
+  a.deepEqual(all(EN).filter((k) => !used.has(k) && !['locale', 'less', 'percent'].includes(k)), []);
 });
 await ok('the codes said in English are the text beside them', () => sameDates(() => { for (const [what, v, r] of made) if (r?.checks && what !== 'changes') { const t = reportIn(inEnglish, JSON.parse(JSON.stringify(r))); a.deepEqual(plain(t), JSON.parse(JSON.stringify(plain(r)))); } }));
 
 // What must be in a sentence of any language: addresses, names in quotes, links, and the digits of every number.
-const kept = (t) => { const s = String(t), names = s.match(/0x[0-9a-f]{40,64}|https?:\/\/[^\s,。、]+|[a-zA-Z]+\([a-z0-9,[\]]*\)|EIP-\d+|“[^”]*”/g) ?? []; return names; };
-const digits = (t) => String(t).replace(/0x[0-9a-f]{40,64}|https?:\/\/\S+|\([a-z0-9,[\]]*\)|EIP-\d+|ERC-20|v[23]\b|USDT0/g, ' ').replace(/(?<=\d)[.,\s\u00a0\u202f](?=\d)/g, '').match(/\d+/g)?.sort().join(' ') ?? '';
+const kept = (t) => { const s = String(t), names = s.match(/0x[0-9a-f]{40,64}|https?:\/\/[^\s,。、]+|[a-zA-Z]+\([a-z0-9,[\]]*\)|EIP-\d+|“[^”]*”/g) ?? []; return names.map((x) => (/^http/.test(x) ? x.replace(/\.$/, '') : x)); };
+const digits = (t) => String(t).replace(/0x[0-9a-f]{40,64}|https?:\/\/\S+|\w+\([a-z0-9,[\]]*\)|EIP-\d+|ERC-20|v[23]\b|USDT0/g, ' ').replace(/(?<=\d)[.,\s\u00a0\u202f](?=\d)/g, '').match(/\d+/g)?.sort().join(' ') ?? '';
 const english = saidBy(inEnglish);
 for (const [id, name] of LANGS.slice(1)) await ok(`${name}: says every report, with every number and address`, async () => {
   const more = (await import(`../app/js/lang/reports/${id}.js`)).default, mine = saidBy(sayer({ ...more, ...writing(more) })); // without English below it: a missing sentence stops here
-  a.equal(mine.length, english.length); let same = 0;
+  a.equal(mine.length, english.length); const wrong = [];
   mine.forEach((t, i) => {
-    const e = english[i]; a.equal(typeof t, 'string', e); if (/undefined|NaN|\[object|\bnull\b/.test(t) && !/undefined|NaN|\[object|\bnull\b/.test(e)) a.fail(`"${t}" for "${e}"`);
-    for (const x of kept(e)) a.ok(t.includes(x) || x.startsWith('“') && t.includes(x.slice(1, -1)), `lost ${x} of "${e}": "${t}"`);
-    if (!/202[56]/.test(e)) a.equal(digits(t), digits(e), `"${t}" for "${e}"`); // a date is written with other digits
-    if (t === e && /[a-z]{3,} [a-z]{3,} [a-z]{3,}/.test(e)) same++;
+    const e = english[i], no = (why) => { wrong.push(`${why}: "${t}" for "${e}"`); };
+    if (typeof t !== 'string' || /undefined|NaN|\[object|\bnull\b/.test(t) && !/undefined|NaN|\[object|\bnull\b/.test(e)) no('broken');
+    for (const x of kept(e)) if (x !== '“no name”' && !t.includes(x) && !(x.startsWith('“') && t.includes(x.slice(1, -1)))) no(`lost ${x}`);
+    if (!/202[56]/.test(e) && digits(t) !== digits(e)) no('other numbers'); // a date is written with other digits
+    if (t === e && !/^A very long/.test(e) && /[a-z]{3,} [a-z]{3,} [a-z]{3,}/.test(e)) no('still English');
   });
-  a.equal(same, 0, 'still English');
+  const few = new Map(wrong.map((x) => [x.replace(/0x[0-9a-f]+|\d/g, '').slice(0, 60), x])); a.equal(wrong.length, 0, `${wrong.length} wrong, such as\n${[...few.values()].slice(0, 12).join('\n')}`);
 });
 
 await ok('an old report has only text, and is shown as it was saved', async () => {

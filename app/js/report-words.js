@@ -6,8 +6,8 @@ const num = (n) => n.toLocaleString('en-US'), plural = (n, one, many = `${one}s`
 const last = (n) => (n === 1 ? 'the last hour' : `the last ${n} hours`), cost = (c) => (c ? ` for about ${c}` : ''), by = (b) => (b ? ` (${b})` : '');
 
 export const EN = {
-  // How numbers and dates are written. A language gives only these two, reportLanguage() makes n, day and date from them.
-  locale: 'en-GB', less: (n) => `less than ${n}`,
+  // How numbers and dates are written. A language gives only these three, writing() makes n, day and date from them.
+  locale: 'en-GB', percent: '%', less: (n) => `less than ${n}`,
   n: (n) => n, day: (ms) => new Date(ms).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }), date: (ms) => new Date(ms).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'medium' }),
   glue: ' ', // between two sentences
   under: (n) => `under ${n}`, about: (time) => `about ${time}`,
@@ -256,7 +256,7 @@ export function sayer(all) {
 }
 export const inEnglish = sayer(EN);
 /** Several sentences after each other. */
-export const together = (say, codes) => codes.map(say).join(say(['glue']));
+export const together = (say, codes) => codes.map((c) => { const t = say(c); if (typeof t !== 'string') throw new TypeError('no sentence'); return t; }).join(say(['glue']));
 
 /** Puts the English words beside the codes of a report that was just read. */
 export function written(r) {
