@@ -3,13 +3,13 @@ import { addTo, createCollection, dropped, forgetJob, inWords, job, listDocs, li
 import { drawLibraryChip, libraryProblem, openPassage } from './library-chat.js';
 import { ACCEPT } from './files.js';
 import { keyWords } from './passages.js';
-import { W } from './words.js';
+import { DATES, W } from './words.js';
 import { $, app, button, confirmIt, download, el, field, openSheet, say, toast } from './ui.js';
 
 const L = W.library;
 const view = $('view-library');
 const SHOWN = 100; // documents of a collection that are drawn before someone asks for all
-const day = (ts) => new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const day = (ts) => new Date(ts).toLocaleDateString(DATES, { day: 'numeric', month: 'short', year: 'numeric' });
 const allShown = new Set(), asked = new Map(); // collection -> what was searched for in it
 let opened = null; // ids of the collections that are open, null before the first drawing
 let turn = 0;

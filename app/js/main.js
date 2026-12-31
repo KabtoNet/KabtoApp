@@ -3,13 +3,12 @@ import * as store from './store.js';
 import { LlmError, converse, fitMessages, wayOf } from './llm.js';
 import { another, cutAt, languageFor, longest, loopAt, summaryRules, tidy } from './answers.js';
 import { BROWSER_MODELS, STARTERS, remove as removeModel, support } from './browser.js';
-import { OpenRouterError, finishLogin } from './openrouter.js';
 import { letters, wish } from './tuning.js';
 import { CHAIN, findAddress, findToken, findTx } from './address.js';
 import { clean, patch, render, write } from './markdown.js';
 import { clearSkills, getSkill, listSkills, pick, saveSkill, setEnabled as setSkillOn } from './skills.js';
 import * as ext from './extensions.js';
-import { LANG, LANGS, LANG_KEY, W, sayPage } from './words.js';
+import { DATES, LANG, LANGS, LANG_KEY, W, sayPage } from './words.js';
 import { $, answerLanguage, app, button, byFinger, confirmIt, copy, download, el, field, inTauri, isAbort, local, mark, openMenu, openSheet, say, toast, wide } from './ui.js';
 import { budget, canSee, canUseTools, drawModels, goOn, isStarted, modelName, chooseModel, explain, isFreeOnline, lookHere, modelPanel, mostPrompt, needsDownload, openModels, placeOf, probe, ready, setConnection, setStarted, showConnected, unfinished, useDevice, useOnline, waitingChat, wantModel, whenReady, wordsFor } from './models.js';
 import { isFixed, isLocal } from './providers.js';
@@ -17,7 +16,6 @@ import { asText, corrections, forgetAll, learn, recall } from './learned.js';
 import { ACCEPT, FileError, isPicture, readFile, readPicture } from './files.js';
 import { keyWords, sources } from './passages.js';
 import { drawLibraryChip, library, libraryBody, libraryError, libraryLine, libraryWays, readLibrary, sameLibrary, setLibrary, withSources } from './library-chat.js';
-import { answerFrom, forModel } from './tables-ask.js';
 import { tableCard } from './tables-view.js';
 import { askDelete, askWhere, drawProject, dropProject, filesOf, fitting, loadProjects, nextProject, projectOf, readAlong, setProject } from './projects.js';
 import { addWeb, linksIn, webQuestion, withoutNumbers } from './web-tools.js';
@@ -184,7 +182,7 @@ function dayOf(c) {
   if (c.updatedAt >= days(1)) return S.yesterday;
   if (c.updatedAt >= days(7)) return S.week;
   if (c.updatedAt >= days(30)) return S.month;
-  return new Date(c.updatedAt).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  return new Date(c.updatedAt).toLocaleDateString(DATES, { month: 'long', year: 'numeric' });
 }
 
 function chatRow(c) {
@@ -514,6 +512,21 @@ const pictures = (m) => (m.images?.length ? [el('div', { className: 'msg-picture
 // What an export of ChatGPT or Claude names and does not hold.
 const lostOf = (m) => (m.lost ?? []).map((f) => el('p', { className: 'msg-file is-lost', textContent: W.imported.lost(f.name, f.picture) }));
 
+/** What can be done about an answer that failed: the step that helps most stands first, and is the one that looks like a button. */
+function waysOut(m) {
+  const again = button(W.thread.retry, () => retry(m)), { kind, reason, at } = m.error ?? {};
+  if (!m.error || kind === 'rounds' || kind === 'library') return [again];
+  const models = (name) => button(name, openModels), other = button(W.thread.otherModel, () => chooseModel(other, () => retry(m)));
+  other.setAttribute('aria-expanded', 'false');
+  const list = m.role === 'token' ? [again, button(W.errors.openSettings, () => go('settings'))]
+    : kind === 'auth' ? [models(at?.bridge ? W.sidebar.models : W.settings.keyPlaceholder), again, other]
+      : reason === 'long' ? [button(W.sidebar.newChat, askNewChat), other, again]
+        : ['model', 'denied', 'credit', 'images', 'tools'].includes(kind) || ['memory', 'crash', 'unsupported'].includes(reason) ? [other, again]
+          : kind === 'offline' ? [again, models(W.sidebar.models), other] : [again, freeWay(m), other];
+  list[0].className = 'btn';
+  return list.filter(Boolean);
+}
+
 // Builds or refreshes the article of one message.
 function paint(m) {
   let node = nodes.get(m);
@@ -595,9 +608,7 @@ function paint(m) {
       const failed = m.error || (m.stopped && !['length', 'repeat'].includes(m.stopped));
       if (m.missed && isLast(m) && !m.error) kids.push(el('p', { className: 'msg-long' }, el('span', { textContent: W.long.note(m.missed) }), sumButton()));
       if (!m.calls) actions.push(...versionPicker(m));
-      if (failed && isLast(m)) actions.push(...libraryWays(m, chat.messages.findLast((o) => o.role === 'user'), () => { chat.library = library(); retry(m); }), button(W.thread.retry, () => retry(m)));
-      { const way = freeWay(m); if (way) actions.push(way); }
-      if (m.error && !['limit', 'rounds', 'library'].includes(m.error.kind)) actions.push(m.role === 'token' ? button(W.errors.openSettings, () => go('settings')) : button(W.sidebar.models, openModels));
+      if (failed && isLast(m)) actions.push(...libraryWays(m, chat.messages.findLast((o) => o.role === 'user'), () => { chat.library = library(); retry(m); }), ...waysOut(m));
       if (m.role === 'token' && m.report) {
         if (!m.holders && m.report.supply) actions.push(button(W.token.who, (e) => whoHolds(m, e.target)));
         if (!m.report.kind && m.report.supply) actions.push(button(W.token.flows, (e) => whoTrades(m, e.target)));
@@ -682,7 +693,7 @@ function reportCard(r) {
     el('div', { className: 'report-head' }, el('h3', { textContent: r.name || W.token.unnamed }), r.symbol ? el('span', { className: 'report-symbol', textContent: r.symbol }) : null),
     el('dl', { className: 'report-facts' },
       fact(r.kind === 'tx' ? F.hash : F.address, r.address), fact(F.chain, chain), ...(r.facts ?? [[F.supply, r.supply], [F.decimals, r.decimals], [F.block, r.block?.toLocaleString('en-US')]]).map(([name, value]) => fact(name, value)),
-      fact(F.readAt, r.readAt ? new Date(r.readAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'medium' }) : null)),
+      fact(F.readAt, r.readAt ? new Date(r.readAt).toLocaleString(DATES, { dateStyle: 'medium', timeStyle: 'medium' }) : null)),
     r.summary ? el('p', { className: 'report-summary', textContent: r.summary }) : null,
     el('ul', { className: 'checks' }, ...r.checks.map((c) => {
       const li = el('li', { className: 'check' }, el('span', { className: 'check-title', textContent: c.title }),
@@ -779,19 +790,28 @@ function toBottom(force) {
 /* ---------- asking ---------- */
 
 let storageWarned = false;
+// A browser may clear a site when the disk is full, or when nobody came for some days. It is asked once in a visit not to. Firefox
+// would show a question for it, so there it stays a button in Settings.
+let askedToKeep = false;
+function askToKeep() {
+  if (askedToKeep || inTauri || /firefox/i.test(navigator.userAgent)) return;
+  askedToKeep = true;
+  Promise.resolve(navigator.storage?.persist?.()).catch(() => {});
+}
 // half: the answer that is being written, marked as stopped until the whole one is there.
 async function save(c, half = null) {
   if (c.temporary) return;
   try {
     const { persisted, news } = await store.saveChat({ ...c, messages: c.messages.filter((m) => !m.ghost).map((m) => (m === half ? { ...m, stopped: true } : m)) }, { quiet: !!half });
-    if (!persisted && !storageWarned) { storageWarned = true; toast(W.errors.storage, true); }
+    if (!persisted && !storageWarned) { storageWarned = true; toast(W.errors.storage, true, { name: W.settings.everything.export, act: exportAll }); }
+    if (persisted) askToKeep();
     if (news.length) { // another tab wrote in this chat too
       const last = c.messages.at(-1)?.ghost ? c.messages.pop() : null;
       store.weave(c.messages, news);
       if (last) c.messages.push(last);
       if (c === chat) { drawThread(); toBottom(); }
     }
-  } catch (e) { console.error(e); toast(W.errors.storage, true); }
+  } catch (e) { console.error(e); toast(W.errors.storage, true, { name: W.settings.everything.export, act: exportAll }); }
   if (!half) await drawChats();
 }
 
@@ -1175,7 +1195,7 @@ const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => wor
   webQuestion(c, { before: shelf?.message.sources, room: roomFor(!!files) });
   // A model that may not know tools gets the answer to a simple question about a table worked out.
   delete m.table;
-  const worked = canUseTools() !== true && ext.isOn('tables') ? answerFrom(until) : null;
+  const worked = canUseTools() !== true && ext.isOn('tables') && until.some((o) => o.files?.some((f) => f.tables?.length)) ? (await askTables())?.answerFrom(until) ?? null : null;
   if (worked) { m.table = worked; if (run?.msg === m) paint(m); }
   const about = store.getAbout();
   let calls = 0;
@@ -1239,10 +1259,12 @@ async function searchWords(question, langs, signal) {
   return readWords(said, question);
 }
 
+let tablesAsk = null; // tables-ask.js, loaded with the first table
+const askTables = async () => { try { tablesAsk ??= await part_('./tables-ask.js'); } catch (e) { console.error(e); } return tablesAsk; };
 // Puts what Kabto worked out on a table under the last question.
 function withTable(history, R) {
-  const at = R ? history.findLastIndex((o) => o.role === 'user') : -1;
-  return at < 0 ? history : history.with(at, { ...history[at], question: history[at].question ?? history[at].content, content: `${history[at].content}\n\n${ext.outside(forModel(R))}` });
+  const at = R && tablesAsk ? history.findLastIndex((o) => o.role === 'user') : -1;
+  return at < 0 ? history : history.with(at, { ...history[at], question: history[at].question ?? history[at].content, content: `${history[at].content}\n\n${ext.outside(tablesAsk.forModel(R))}` });
 }
 
 // The run goes on with another message: the one before is finished.
@@ -1677,6 +1699,7 @@ async function review(targetId, alts = {}) {
   const at = chat.messages.findIndex((o) => o.id === targetId), c = chat;
   if (at < 0) return;
   const kept = await filesOf(c.project); // a moment: nothing else may have begun meanwhile
+  if (c === chat && versionsOf(chat.messages[at])?.table) await askTables();
   if (c !== chat || run) return;
   const files = sameLibrary(chat, at) ?? readFiles(chat, kept, at), way = wayOf(store.getSettings()), language = languageOf(chat, null, at);
   const history = [...withTable(files ? files.put(chat.messages.slice(0, at + 1), way.tier !== 'large') : chat.messages.slice(0, at + 1), versionsOf(chat.messages[at]).table), message('user', { content: W.check.prompt() })];
@@ -1706,11 +1729,19 @@ async function correct(m) {
 
 async function drawSettings() { (await import('./settings-view.js')).drawSettings({ exportAll, importAll, clearAll, clearChats, showKeys }); }
 
+const savedGames = () => { try { const l = JSON.parse(local.get('kabto.games') || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
+/** Games from an export: what is here stays, the others come behind, as many as games-view.js keeps. */
+async function importGames(list) {
+  const { cleanGame } = await import('./games.js'), here = savedGames(), ids = new Set(here.map((g) => g?.id));
+  const more = list.map(cleanGame).filter((g) => g && !ids.has(g.id));
+  if (more.length) local.set('kabto.games', JSON.stringify([...here, ...more].slice(0, 24)));
+}
+
 async function exportAll() {
   try {
     const mine = (await listSkills()).filter((s) => s.source !== 'built-in').map(({ name, description, body: text, source, from, author, license, enabled }) => ({ name, description, body: text, source, from, author, license, enabled }));
     const { withLibraryIn } = await import('./library.js');
-    download(`kabto-${new Date().toISOString().slice(0, 10)}.json`, await withLibraryIn(await store.exportAll({ tasks: await (await import('./agent-store.js')).exportJobs(), skills: mine, extensions: ext.exportExtensions(), about: store.getAbout().text, corrections: corrections().map(({ ask, answer }) => ({ ask, answer })) })), 'application/json');
+    download(`kabto-${new Date().toISOString().slice(0, 10)}.json`, await withLibraryIn(await store.exportAll({ tasks: await (await import('./agent-store.js')).exportJobs(), skills: mine, extensions: ext.exportExtensions(), about: store.getAbout().text, corrections: corrections().map(({ ask, answer }) => ({ ask, answer })), games: savedGames() })), 'application/json');
     toast(W.toast.exportedAll);
   } catch { toast(W.toast.exportFailed, true); }
 }
@@ -1742,13 +1773,14 @@ async function importAll(file) {
     for (const x of list(data.extensions)) { try { ext.setEnabled(ext.addExtension({ name: x.name, url: x.url }).id, false); } catch { /* here already, or not allowed */ } }
     for (const c of list(data.corrections).reverse()) if (typeof c?.ask === 'string' && typeof c.answer === 'string') learn(c.ask, c.answer);
     if (typeof data.about === 'string' && !store.getAbout().text) { store.saveAbout({ text: data.about, on: false }); }
+    if (Array.isArray(data.games)) await importGames(list(data.games));
     if (Array.isArray(data.tasks)) await (await import('./agent-store.js')).importJobs(data.tasks);
     const documents = data.library ? await (await import('./library.js')).importLibrary(data.library) : 0;
     await loadSkills();
     await drawChats();
     drawLibraryChip();
     if (part === 'settings') await drawSettings(); // the text about you, the library and the space changed
-    toast(W.settings.everything.imported(chats, added, documents, places));
+    if (store.unsaved()) toast(W.errors.storage, true); else toast(W.settings.everything.imported(chats, added, documents, places));
   } catch (e) { console.error(e); toast(e?.name === 'LibraryError' ? libraryError(e.kind) : W.settings.everything.importFailed, true); }
 }
 
@@ -1768,7 +1800,7 @@ async function clearChats() {
 }
 
 async function clearAll() {
-  if (!await confirmIt(W.confirm.everything)) return;
+  if (!await confirmIt({ ...W.confirm.everything, text: `${W.confirm.everything.text} ${W.settings.everything.exportNot}` })) return;
   try {
     later = [];
     if (run) { run.discard = true; await stopRun(); }
@@ -2074,7 +2106,7 @@ try {
   if (inTauri) document.querySelector('.brand').removeAttribute('href'); // there is no site around the desktop app
   drawWords();
   // Back from openrouter.ai: this comes before anything reads the address or the settings.
-  const login = await finishLogin().catch((e) => (e instanceof OpenRouterError ? e : { message: W.errors.unknown }));
+  const login = /[?&](code|error)=/.test(location.search) ? await import('./openrouter.js').then((o) => o.finishLogin()).catch((e) => (e?.name === 'OpenRouterError' ? e : { message: W.errors.unknown })) : null;
   const known = Promise.all([loadSkills(), loadProjects()]); // a first message does not wait for them, a link to one does
   if (location.hash || location.search) await known;
   if (/^#v=/.test(location.hash) && $('more-list').querySelector(`[data-go="${CSS.escape(new URLSearchParams(location.hash.slice(1)).get('v') ?? '')}"]`)) more = true; // a link to a part shows where it is

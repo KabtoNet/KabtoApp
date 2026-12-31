@@ -176,7 +176,7 @@ def t_games(p):
     p.fill('#game-input', 'a fox collects gems in the snow'); p.keyboard.press('Enter'); expect(p.locator('.play-panel h2')).to_have_text('Fox and the Gems', timeout=20000); expect(p.locator('.scene-note')).to_contain_text('A robot finished it')
     p.fill('#game-input', 'add wolves'); p.keyboard.press('Enter'); expect(p.locator('.play-panel h2')).to_have_text('Fox and the Gems', timeout=20000); expect(p.locator('.game-busy')).to_be_hidden(timeout=20000)
     p.fill('#game-input', 'turn it into a race'); p.keyboard.press('Enter'); expect(p.locator('.play-panel h2')).to_have_text('Fox Kart Cup', timeout=20000); p.get_by_role('button', name='Undo').click(); expect(p.locator('.play-panel h2')).to_have_text('Fox and the Gems', timeout=20000)
-    p.click('.play-go'); expect(p.locator('.play[data-mode=play]')).to_be_visible(); expect(p.locator('.play-goal')).to_contain_text('0 of'); p.keyboard.press('Escape'); expect(p.locator('.play-panel h2')).to_have_text('Paused')
+    p.click('.play-go'); expect(p.locator('.play[data-mode=play]')).to_be_visible(); expect(p.locator('.play-goal')).to_contain_text('0 of'); expect(p.locator('.play-life svg')).to_have_count(3); assert p.evaluate("()=>[...document.querySelectorAll('.play-life svg, .play-tools svg')].every(s=>s instanceof SVGSVGElement&&s.querySelector('path').getBBox().width>3&&s.getBoundingClientRect().width>10)"), 'a sign of the game is not drawn'; p.screenshot(path=str(ROOT / 'tests/shots/game_signs.png')); p.keyboard.press('Escape'); expect(p.locator('.play-panel h2')).to_have_text('Paused')
     p.get_by_role('button', name='Share', exact=True).click()
     with p.expect_download(timeout=60000) as d: p.get_by_role('button', name=re.compile('^Game file')).click()
     page = Path(d.value.path()).read_text(); assert 'makeWorld' in page and 'http://localhost' not in page and len(page) > 200000, len(page)
@@ -831,6 +831,44 @@ def t_import(p): # a ChatGPT export: once without its pictures, as an older vers
     # The browser is full: the words are kept, the pictures are not, and the screen says it.
     p.evaluate("()=>{const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(...a){if(this.name==='chats'&&JSON.stringify(a[0]).includes('data:image'))queueMicrotask(()=>this.transaction.abort());return put.apply(this,a)}}")
     chat['id'] = 'g2'; load(pack(('conversations.json', json.dumps([chat])), (A + '-door.png', draw('#c22')))); expect(sheet).to_contain_text('did not fit'); p.keyboard.press('Escape'); assert p.evaluate("async()=>{const c=await (await import('/app/js/store.js')).getChat('gpt-g2');return [c.messages.length, c.messages.some(m=>m.images), c.messages.filter(m=>m.lost).length]}") == [4, False, 2]
+IDB = """const box=(names,mode='readonly')=>new Promise((y,n)=>{const o=indexedDB.open('kabto');o.onerror=()=>n(o.error);o.onsuccess=()=>{const t=o.result.transaction(names,mode);t.oncomplete=()=>o.result.close();y(t)}}),got=(r)=>new Promise((y,n)=>{r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});"""
+def load(p, data, name='k.json'): p.click('[data-go=settings]'); p.set_input_files('#view-settings input[type=file]', {'name': name, 'mimeType': 'application/json', 'buffer': data if isinstance(data, bytes) else json.dumps(data).encode()})
+def export(p):
+    p.click('[data-go=settings]')
+    with p.expect_download() as d: p.click('#set-export')
+    return json.loads(Path(d.value.path()).read_bytes())
+def wipe(p): p.evaluate("()=>{localStorage.clear();sessionStorage.clear();return indexedDB.databases().then(l=>l.forEach(x=>indexedDB.deleteDatabase(x.name)))}"); p.goto('about:blank'); p.goto(URL); expect(p.locator('.chat-item')).to_have_count(0)
+def t_backup_whole(p): # out, everything deleted, in again, out again: the second file says the same as the first
+    pic = 'data:image/png;base64,iVBORw0KGgo='; U = lambda i, **k: {'id': i, 'role': 'user', 'content': 'question ' + i, 'ts': 5, **k}; A = lambda i, **k: {'id': i, 'role': 'assistant', 'content': 'answer \u00e9 \U0001F642 ' + i, 'ts': 6, 'model': 'm', **k}
+    chats = [{'id': 'one', 'title': 'All of it', 'skill': '', 'pinned': True, 'project': 'pro', 'createdAt': 3, 'updatedAt': 9000, 'pages': [{'url': 'https://a.example/', 'title': 'P', 'text': 'words', 'links': [], 'at': 4, 'cut': False, 'by': 'page'}], 'messages': [U('a', images=[{'name': 'n', 'url': pic, 'w': 1, 'h': 1}], files=[{'name': 'f.txt', 'parts': [{'at': '', 'text': 'inside'}]}]),
+        A('b', calls=[{'id': 'c1', 'name': 'x', 'args': {'q': [1, {'z': None}]}}]), {'id': 'c', 'role': 'tool', 'content': 'r', 'ts': 7, 'callId': 'c1', 'name': 'x', 'isError': False, 'state': 'done', 'call': {'tool': 'x', 'host': 'h', 'data': '{}', 'builtIn': False}}, A('d', ms=12, tokens=3, stopped=True, alts={'at': 1, 'all': [[A('e')], None]}), {'id': 's', 'role': 'summary', 'content': 'short', 'ts': 8, 'n': 4}]},
+        {'id': 'two', 'title': 'Two', 'skill': '', 'pinned': False, 'createdAt': 1, 'updatedAt': 2, 'messages': [U('z')]}]
+    game = {'id': 'g1', 'title': 'Fox', 'raw': {'kind': 'quest', 'hero': {'thing': 'fox'}}, 'said': ['a fox collects gems'], 'when': 5, 'best': 40, 'marks': [True, False, True]}
+    load(p, {'app': 'kabto', 'version': 1, 'chats': chats, 'projects': [{'id': 'pro', 'name': 'P', 'instructions': 'be kind', 'files': [{'name': 'a.txt', 'parts': [{'at': '', 'text': 'deep'}]}], 'createdAt': 1, 'updatedAt': 2}], 'skills': [{'name': 'mine', 'description': 'does it', 'body': 'Do it well.'}], 'extensions': [{'name': 'Notes', 'url': 'https://notes.example/mcp'}], 'about': 'I teach', 'corrections': [{'ask': 'what is x', 'answer': 'y'}],
+        'games': [game, {**game, 'id': 'g2', 'link': 'https://evil.example/#g'}, {'id': 'bad'}, 7, {**game, 'id': '<b>'}], 'tasks': [{'id': 'job', 'task': 'Find it', 'state': 'done', 'plan': [], 'updatedAt': 4, 'createdAt': 3, 'result': {'text': 'found', 'missing': ''}}], 'library': [{'id': 'lib', 'name': 'Docs', 'documents': [{'name': 'd.txt', 'added': 3, 'size': 4, 'parts': [{'at': '', 'text': 'The door is blue and heavy.'}]}]}]})
+    expect(p.locator('#toast')).to_contain_text('Loaded: 2 chats'); one = export(p)
+    assert one['chats'][0]['messages'] == chats[0]['messages'] and [c['id'] for c in one['chats']] == ['one', 'two'], one['chats'][0]
+    assert [g['id'] for g in one['games']] == ['g1', 'g2'] and one['games'][0]['raw'] == game['raw'] and one['games'][0]['best'] == 40 and 'evil.example' not in json.dumps(one), one['games']
+    wipe(p); load(p, one); expect(p.locator('#toast')).to_contain_text('Loaded: 2 chats'); two = export(p)
+    for k in one:
+        if k not in ('exportedAt', 'projects', 'library'): assert one[k] == two[k], (k, one[k], two[k])
+    same = lambda o: json.dumps(o).replace(' ', ''); strip = lambda l: [{k: v for k, v in x.items() if k not in ('createdAt', 'updatedAt')} for x in l]; assert same(strip(one['projects'])) == same(strip(two['projects'])) and same(strip(one['library'])) == same(strip(two['library']))
+    load(p, two); expect(p.locator('#toast')).to_contain_text('Loaded: 0 chats'); assert len(export(p)['games']) == 2
+def t_backup_no_room(p): # a file is loaded while the browser refuses to write: never "Loaded"
+    p.evaluate("()=>{const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(...a){const r=put.apply(this,a);if(this.name==='heads')this.transaction.abort();return r}}")
+    load(p, {'app': 'kabto', 'chats': [{'id': 'one', 'title': 'One', 'updatedAt': 5, 'messages': [{'role': 'user', 'content': 'q'}]}]}); expect(p.locator('#toast')).to_contain_text('not saving chats'); expect(p.locator('.chat-item')).to_have_count(1)
+def t_store_newer(p): # a chat with a kind of message from a later version: an older app keeps it, and it comes back
+    p.evaluate('async()=>{' + IDB + """await (async()=>{const t=await box(['chats','heads'],'readwrite'),c={id:'late',title:'Late',skill:'',createdAt:5,updatedAt:5,messages:[{id:'q',role:'user',content:'before',ts:1},{id:'n',role:'poem',content:'from later',ts:2,lines:[1,2]},{id:'a',role:'assistant',content:'after',ts:3,model:'m'}]};t.objectStore('chats').put(c);t.objectStore('heads').put({id:'late',title:'Late',skill:'',updatedAt:5});await new Promise(r=>t.addEventListener('complete',r))})()}""")
+    p.reload(); connect(p); mode['v'] = 'text'; p.locator('.chat-item', has_text='Late').locator('.chat-open').click(); expect(answer(p)).to_contain_text('after'); ask(p, 'More'); idle(p); expect(p.locator('.msg')).to_have_count(4)
+    raw = p.evaluate('async()=>{' + IDB + "return got((await box(['chats'])).objectStore('chats').get('late'))}"); assert raw['unknown'] == [{'after': 'q', 'm': {'id': 'n', 'role': 'poem', 'content': 'from later', 'ts': 2, 'lines': [1, 2]}}] and len(raw['messages']) == 4, raw
+    assert export(p)['chats'][0]['unknown'][0]['m']['content'] == 'from later'
+    p.evaluate('async()=>{' + IDB + "const t=await box(['chats'],'readwrite'),s=t.objectStore('chats'),c=await got(s.get('late'));c.unknown[0].m.role='assistant';s.put(c);await new Promise(r=>t.addEventListener('complete',r))}")
+    got = p.evaluate("async()=>{const c=await (await import('./js/store.js')).getChat('late');return [c.messages.map(m=>m.id).slice(0,3),c.unknown]}"); assert got == [['q', 'n', 'a'], None], got
+def t_store_first(p): # the database of the first version, without the box for projects
+    p.goto(URL.replace('/app/', '/robots.txt')); p.evaluate("""async()=>{for(const d of await indexedDB.databases())await new Promise(r=>{const q=indexedDB.deleteDatabase(d.name);q.onsuccess=q.onerror=r});await new Promise(r=>{const o=indexedDB.open('kabto',1);o.onupgradeneeded=()=>{for(const s of ['chats','heads'])o.result.createObjectStore(s,{keyPath:'id'})};o.onsuccess=()=>{const t=o.result.transaction(['chats','heads'],'readwrite');t.objectStore('chats').put({id:'first',title:'The first',createdAt:5,updatedAt:5,messages:[{role:'user',content:'old words'}]});t.objectStore('heads').put({id:'first',title:'The first',updatedAt:5});t.oncomplete=()=>{o.result.close();r()}}})}""")
+    p.goto(URL); expect(p.locator('.chat-item')).to_have_count(1); p.locator('.chat-open').click(); expect(p.locator('.msg').first).to_contain_text('old words'); p.click('[data-go=projects]'); expect(p.locator('#view-projects h1')).to_be_visible(); assert p.evaluate("async()=>{const s=await import('./js/store.js');await s.saveProject({name:'P'},[]);return (await s.listProjects()).length}") == 1
+def t_store_keep(p): # after the first chat that was saved, the browser is asked once not to clear this site
+    p.evaluate("()=>{window.asked=0;navigator.storage.persist=async()=>{window.asked++;return true}}"); connect(p); assert p.evaluate('window.asked') == 0; mode['v'] = 'text'; ask(p, 'Hi'); idle(p); ask(p, 'Again'); idle(p); assert p.evaluate('window.asked') == 1
 def t_stop(p):
     connect(p); mode['v'] = 'slow'; ask(p, 'Long'); expect(answer(p)).to_contain_text('word3', timeout=5000); p.click('#stop'); idle(p); expect(answer(p)).to_contain_text('word3')
 def t_index_tool(p):
@@ -1255,6 +1293,37 @@ def t_launch_in_chat(p): # the whole talk stays in the chat, in the one message 
     p.reload(); p.locator('.chat-open', has_text='/launch').or_(p.locator('.chat-open', has_text='Launch a token')).first.click(); expect(p.locator('#thread #launch-go')).to_be_visible(); p.click('#sidebar [data-go=launch]'); expect(p.locator('#view-launch #launch-go')).to_be_visible(); expect(p.locator('#launch-go')).to_have_count(1); p.click('[data-go=chat]'); expect(p.locator('#thread #launch-go')).to_be_visible(); expect(p.locator('#launch-go')).to_have_count(1)
     p.set_viewport_size({'width': 390, 'height': 800}); p.wait_for_timeout(200); assert p.evaluate('document.documentElement.scrollWidth') <= 390; p.screenshot(path=str(ROOT / 'tests/shots/launch_chat_phone.png')); p.set_viewport_size({'width': 1280, 'height': 800})
     p.click('#new-chat'); ask(p, '/launch Flint'); expect(last).to_contain_text('What is its ticker'); connect(p); p.click('#new-chat'); mode['v'] = 'text'; ask(p, 'What is a token?'); expect(answer(p)).to_contain_text('Hello')
+FULL = "(() => { const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (...a) { const r = put.apply(this, a); queueMicrotask(() => { try { this.transaction.abort(); } catch {} }); return r; }; })()" # the disk is full: every write is undone
+def t_first_ways_out(p): # an answer that failed: the step that helps stands first and looks like a button
+    connect(p); ways = p.locator('.msg.assistant').last.locator('.msg-actions button'); refused = {}
+    p.route('**/chat/completions', lambda r: r.fulfill(status=refused['code'], headers={'access-control-allow-origin': '*', 'cross-origin-resource-policy': 'cross-origin'}, json={'error': {'message': refused['said']}}))
+    for code, said, first in ((401, 'bad key', 'Paste your key'), (404, 'model not found', 'Another model'), (402, 'Insufficient credits', 'Another model'), (429, 'Too many requests', 'Retry'), (500, 'broken', 'Retry'), (400, "This model's maximum context length is 90 tokens", 'New chat')):
+        refused.update(code=code, said=said); p.click('#new-chat'); ask(p, 'Hi there'); idle(p); expect(ways.first).to_have_text(first); expect(ways.first).to_have_class('btn'); expect(ways.filter(has_text='Another model')).to_have_count(1)
+    p.unroute('**/chat/completions'); mode['v'] = 'text'; ways.filter(has_text='Another model').click(); p.locator('.menu-item[aria-current]').click(); idle(p); expect(answer(p)).to_contain_text('Hello there') # chosen, and it answers at once
+def t_first_full(p): # chats that are not saved: said until it is closed, with the button that saves them
+    connect(p); p.evaluate(FULL); mode['v'] = 'text'; ask(p, 'Keep this'); idle(p); box = p.locator('#toast'); expect(box).to_contain_text('not saving chats'); p.wait_for_timeout(8000); expect(box).to_contain_text('not saving chats')
+    with p.expect_download() as d: box.get_by_role('button', name='Export everything').click()
+    assert 'Keep this' in Path(d.value.path()).read_text(); expect(box).to_contain_text('exported')
+def t_first_phone(p): # 360 x 740: the button of the first answer is in sight, names are whole, Send stays in its row, the model that is suggested stands first
+    p.set_viewport_size({'width': 360, 'height': 740}); whole = lambda q: p.locator(q).evaluate('o => o.scrollWidth <= o.clientWidth')
+    seen_ = lambda q: p.locator(q).evaluate("o => { const r = o.getBoundingClientRect(), c = document.querySelector('#composer').getBoundingClientRect(); return r.top > 56 && r.bottom <= c.top; }")
+    p.evaluate("document.documentElement.dataset.size='larger'"); b = p.locator('#composer').bounding_box(); assert b['y'] + b['height'] <= 740, 'the largest letters push the message box out'; p.evaluate("delete document.documentElement.dataset.size")
+    assert whole('#connection span'), 'the name of the model is cut'; p.fill('#input', 'What is the difference between a virus and a bacterium?'); p.click('#send'); expect(p.locator('#download-model')).to_be_visible(); p.wait_for_timeout(500); assert seen_('#download-model'), 'the one button is out of sight'
+    p.evaluate("localStorage['kabto.settings']=JSON.stringify({provider:'custom',baseUrl:'http://localhost:1/v1',model:'x',saved:[]})"); p.goto(URL); p.reload(); p.set_input_files('#attach-file', {'name': 'rental agreement 2026 final version.txt', 'mimeType': 'text/plain', 'buffer': b'The deposit is 1,880 euros. ' * 9})
+    expect(p.locator('#file-chips .chip')).to_contain_text('rental'); a, b = p.locator('#attach').bounding_box(), p.locator('#send').bounding_box(); assert abs(a['y'] + a['height'] / 2 - b['y'] - b['height'] / 2) < 6, 'Send fell into a row of its own'
+    p.click('#menu'); p.click('[data-go=models]'); expect(p.locator('.get-model').first).to_contain_text('Suggested for this device'); expect(p.locator('.get-model').first.locator('input')).to_be_checked()
+    p.set_viewport_size({'width': 1280, 'height': 800}); assert p.locator('#more-list .side-btn > span').evaluate_all('l => l.filter((o) => o.scrollWidth > o.clientWidth).map((o) => o.textContent)') == []
+def t_first_no_chip(p): # 3D without a graphics card: one sentence in the middle, and no box that does nothing
+    q = p.context.new_page(); q.set_default_timeout(8000); q.add_init_script("const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return /webgl/.test(k)?null:g.call(this,k,...a)}")
+    for v in ('scene', 'game'): q.goto(URL + f'#v={v}'); q.reload(); expect(q.locator(f'#view-{v} .game-none')).to_contain_text('graphics acceleration'); expect(q.locator(f'#view-{v} .scene-form')).to_be_hidden()
+def t_first_create(p): # nothing written: said where one looks, not only under a button that scrolled away
+    p.click('[data-go=create]'); p.locator('#view-create .btn-main').first.click(); expect(p.locator('#toast')).to_contain_text('Say first what you want to see')
+def t_first_languages(p): # what a first visit shows is in the language of the person: the proposal, its reason, the ideas, the dates
+    for lang, good, cat, game, month in (('fr', 'Réponses courtes', 'Un astronaute à cheval', 'Cat vs Zombies|Ninja', 'novembre'), ('ru', 'Короткие ответы', 'Космонавт на лошади', 'Ninja Cat vs Zombies', 'ноябрь')):
+        p.evaluate("l=>{localStorage.clear();localStorage['kabto.interface']=l;localStorage['kabto.more']='open'}", lang); p.goto(URL); p.reload(); p.fill('#input', 'Hi'); p.keyboard.press('Enter'); expect(p.locator('.get-card')).to_contain_text(good); expect(p.locator('.get')).not_to_contain_text('graphics chip')
+        p.click('[data-go=scene]'); idea = p.locator('#view-scene .scene-ideas button').first; expect(idea).to_contain_text(cat); expect(p.locator('#view-scene .scene-bar .btn').last).to_be_enabled(timeout=20000); idea.click(); expect(p.locator('.scene-said')).to_have_text('An astronaut riding a horse on the moon'); expect(p.locator('#view-scene .scene-note')).to_have_text('')
+        p.click('[data-go=game]'); expect(p.locator('.play-panel h2')).to_have_text(re.compile(game), timeout=30000)
+        p.evaluate("async()=>(await import(new URL('js/store.js',location.href).href)).importChats([{id:'old',title:'Old one',createdAt:Date.UTC(2020,10,9),updatedAt:Date.UTC(2020,10,9),messages:[{id:'a',role:'user',content:'x',ts:1}]}])"); p.goto(URL); p.reload(); expect(p.locator('#chat-list')).to_contain_text(re.compile(month + ' 2020'))
 def t_launch_languages(p): # every part opens in every language that has sentences, on a small screen; ideas do in French what they do in English
     p.set_viewport_size({'width': 390, 'height': 800}); names = None; ids = "[...document.querySelectorAll('#view-settings [id]')].map(o=>o.id).filter(i=>!/\\d/.test(i)).join()"
     for lang, html in (('', 'en'), ('fr', 'fr'), ('zh', 'zh-Hans'), ('es', 'es'), ('pt', 'pt'), ('ja', 'ja'), ('ru', 'ru'), ('de', 'de')):
@@ -1274,7 +1343,7 @@ with sync_playwright() as pw:
         p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Content Security' in m.text else None)
         try: p.goto(URL); p.wait_for_timeout(300); fn(p); errs = [e for e in errs if not any(x in e for x in errs_ok)]; assert not errs, errs; print('ok   ', name)
         except Exception as e:
-            bad += 1; print('FAIL ', name, f'(line {traceback.extract_tb(e.__traceback__)[1].lineno})', '\n      ', str(e)[:500].replace('\n', '\n       ')); p.screenshot(path=str(ROOT / f'tests/shots/fail_{name}.png'))
+            bad += 1; print('FAIL ', name, f'(line {traceback.extract_tb(e.__traceback__)[:2][-1].lineno})', '\n      ', str(e)[:500].replace('\n', '\n       ')); p.screenshot(path=str(ROOT / f'tests/shots/fail_{name}.png'))
         c.close()
     b.close()
 print('FAILED' if bad else 'all passed', bad or ''); sys.exit(bool(bad))

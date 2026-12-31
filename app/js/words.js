@@ -268,6 +268,31 @@ export const W = {
       crash: "The model stopped. Try again, or choose a smaller model.",
       remove: "Delete this model",
       removed: "Model deleted",
+      // What each model is good for, what it needs, and why a browser cannot run one.
+      good: {
+        "qwen2.5-0.5b": "Short answers and rewording. It makes many mistakes.",
+        "qwen3-0.6b": "Quick everyday answers. It still makes mistakes.",
+        "qwen3-1.7b": "Longer, more careful answers. Text only.",
+        "qwen3.5-0.8b": "New here, and not tried on many computers yet. It can look at a picture and use extensions.",
+        "qwen3.5-2b": "New here, and not tried on many computers yet. More careful answers, pictures and extensions.",
+        "smollm2-360m": "The smallest download. Very simple answers, in English only. It is often wrong.",
+        "granite-4.0-1b": "New here, and not tried on many computers yet. Made by IBM for summaries and questions about a text.",
+        "qwen2.5-coder-1.5b": "New here, and not tried on many computers yet. For code: short functions and explanations.",
+      },
+      needs: {
+        plain: "Any recent browser on a computer, about 2.5 GB of free memory. No graphics chip needed. Slow.",
+        chip: "A browser with WebGPU and about 3 GB of free memory.",
+        strong: "A computer with WebGPU, 8 GB of memory or more, and a good graphics chip.",
+        light: "Any recent browser on a computer, about 2 GB of free memory. No graphics chip needed.",
+      },
+      cannot: {
+        address: "A model can run in the browser only on an https address or on localhost.",
+        old: "This browser is too old to run a model. Update it, or use Chrome, Edge, Firefox or Safari.",
+        files: "This browser does not let the page keep files. A private window does that. Open a normal window.",
+        memory: (has, need) => `This device reports ${has} GB of memory. A model here needs ${need} GB.`,
+        phone: "A phone may not have enough memory. If the page closes by itself, use another choice.",
+        chip: "This browser gives no access to a suitable graphics chip (WebGPU), so only the small model runs, slowly.",
+      },
     },
     openrouter: {
       name: "OpenRouter",
@@ -2463,7 +2488,7 @@ export const W = {
       same: "The language I write in",
       next: "Suggest what to ask next",
       nextHint: "Up to three short questions under the last answer. The model writes them at the end of its answer, so each answer takes a little longer. The smallest models are not asked for them.",
-      hint: "Kabto asks the model for this language. Small models know fewer languages, and may go back to English. The app itself is in English.",
+      hint: "Kabto asks the model for this language. Small models know fewer languages, and may go back to English. This does not change the language of the app.",
     },
     tuning: {
       title: "Answer options",
@@ -2593,6 +2618,7 @@ export const W = {
     everything: {
       export: "Export everything",
       exportHint: "Saves one file with your chats, your projects, your skills, your library, what you wrote about yourself and the addresses of your extensions. No key or token is in it.",
+      exportNot: "Your saved games are in the file too. Not in it: your launches, the models you taught, downloaded models, and your Seal key with its list. Teach and Seal can save theirs.",
       import: "Load a saved file",
       importHint: "Adds the chats, projects, skills, corrections and documents of a Kabto export to what is here. Extensions come back turned off.",
       importOther: "Coming from ChatGPT or Claude? Ask for your data in the settings there, then load the .zip file here. The text of your chats comes over. Pictures and files come over when they are in the .zip file, which is so for ChatGPT, not for Claude. The file is read on this device.",
@@ -2802,6 +2828,7 @@ if (lang !== "en") {
   } catch { lang = "en"; }
 }
 export const LANG = lang;
+export const DATES = LANG === "en" ? "en-GB" : document.documentElement.lang; // how a date is written
 
 /** The text that stands in index.html, in the language of the person. */
 export function sayPage(root) {

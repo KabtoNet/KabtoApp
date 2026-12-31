@@ -47,7 +47,7 @@ export async function drawGames() {
   ui = { stage, wrap, input, go, note, name: said, ideas, undo, fresh, list, save, busy };
   // The words and the box first: a graphics card can take seconds to start.
   busy.hidden = false; save.disabled = true; undo.hidden = fresh.hidden = true; said.textContent = S.start; said.classList.add('open');
-  drawIdeas(read(S.first[0]).raw);
+  drawIdeas(read(plain(S.first[0])).raw);
   await painted();
   try {
     play = new Play(stage, S.ui, {
@@ -106,7 +106,7 @@ async function build(raw, tested) {
 }
 
 async function draw({ keepPlaying = false, text = '' } = {}) {
-  const mark = ++turn, raw = now?.raw ?? read(S.first[0]).raw;
+  const mark = ++turn, raw = now?.raw ?? read(plain(S.first[0])).raw;
   ui.busy.hidden = false; ui.undo.hidden = !before.length; ui.fresh.hidden = !now; ui.go.textContent = now ? S.update : S.create; ui.input.placeholder = now ? S.placeholderNext : S.placeholder; ui.save.disabled = false;
   ui.name.textContent = now ? titleOf(raw) : S.start; ui.name.title = now ? ui.name.textContent : ''; ui.name.classList.toggle('open', !now);
   drawIdeas(raw);

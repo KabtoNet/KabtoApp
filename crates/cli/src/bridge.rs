@@ -28,6 +28,8 @@ use std::{
 const HEADERS: &str = "Content-Type, Accept, Authorization, Mcp-Session-Id, MCP-Protocol-Version, Mcp-Method, Mcp-Name";
 const MAX_SESSIONS: usize = 6;
 const MAX_WAIT: Duration = Duration::from_secs(600);
+/// The longest line of a program. A picture is a few million letters.
+const MAX_LINE: u64 = 64 * 1024 * 1024;
 
 /* ---------- just enough JSON ---------- */
 
@@ -217,11 +219,17 @@ impl Session {
         let s = Arc::new(Session { of, child: Mutex::new(child), input: Mutex::new(Some(input)), waiting: Mutex::new(Some(HashMap::new())), used: Mutex::new(Instant::now()) });
         let me = s.clone();
         std::thread::spawn(move || {
-            for line in BufReader::new(output).lines() {
-                let Ok(line) = line else { break };
-                me.heard(&line);
+            let mut output = BufReader::new(output);
+            let mut line = Vec::new();
+            loop {
+                line.clear();
+                match (&mut output).take(MAX_LINE).read_until(b'\n', &mut line) {
+                    Ok(n) if n > 0 && (n as u64) < MAX_LINE => me.heard(String::from_utf8_lossy(&line).trim_end_matches(['\n', '\r'])),
+                    _ => break,
+                }
             }
             me.waiting.lock().unwrap().take(); // everyone who waits is told by the closed channel
+            me.end(); // it says nothing any more: nothing of it stays behind
         });
         Ok(s)
     }
@@ -257,22 +265,71 @@ impl Session {
         to.flush()
     }
     /// Closes the input, which tells the program to end, and stops it when it does not. `npx` starts the real program as a
-    /// child of its own: stopping only npx would leave that one running, but it sees the closed input.
+    /// child of its own, so those are looked up first and stopped too: a program that ends leaves its children running.
     fn end(self: &Arc<Self>) {
-        self.input.lock().unwrap().take();
         let me = self.clone();
         std::thread::spawn(move || {
+            let first = me.input.lock().unwrap().is_some();
+            let id = me.child.lock().unwrap().id();
+            let behind = if first { family(id) } else { Vec::new() };
+            me.input.lock().unwrap().take();
             for _ in 0..30 {
-                if !matches!(me.child.lock().unwrap().try_wait(), Ok(None)) {
+                if !matches!(me.child.lock().unwrap().try_wait(), Ok(None)) && behind.is_empty() {
                     return;
                 }
                 std::thread::sleep(Duration::from_millis(100));
             }
             let mut c = me.child.lock().unwrap();
-            let _ = c.kill();
-            let _ = c.wait();
+            if matches!(c.try_wait(), Ok(None)) {
+                if cfg!(windows) {
+                    quiet("taskkill", &["/PID", &id.to_string(), "/T", "/F"]);
+                }
+                let _ = c.kill();
+                let _ = c.wait();
+            }
+            // The number of a program that ended can belong to another one by now: only the same number with the same words counts.
+            let now = running();
+            for p in behind.iter().filter(|p| now.iter().any(|n| n.id == p.id && n.words == p.words)) {
+                quiet("kill", &["-KILL", &p.id.to_string()]);
+            }
         });
     }
+}
+
+/// A program that runs, as the list of the system names it.
+#[derive(Clone)]
+struct Running {
+    id: u32,
+    parent: u32,
+    words: String,
+}
+/// Every program that runs. Nothing on Windows, where taskkill knows the children by itself, or when there is no `ps`.
+fn running() -> Vec<Running> {
+    if cfg!(windows) {
+        return Vec::new();
+    }
+    let Ok(out) = Command::new("ps").args(["-A", "-o", "pid=,ppid=,args="]).stdin(Stdio::null()).stderr(Stdio::null()).output() else { return Vec::new() };
+    String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .filter_map(|l| {
+            let mut w = l.split_whitespace();
+            Some(Running { id: w.next()?.parse().ok()?, parent: w.next()?.parse().ok()?, words: w.collect::<Vec<_>>().join(" ") })
+        })
+        .collect()
+}
+/// The children of a program, and theirs.
+fn family(of: u32) -> Vec<Running> {
+    let all = running();
+    let (mut found, mut at): (Vec<Running>, usize) = (Vec::new(), 0);
+    let mut parent = of;
+    loop {
+        found.extend(all.iter().filter(|p| p.parent == parent && p.id != of).cloned());
+        let Some(next) = found.get(at) else { return found };
+        (parent, at) = (next.id, at + 1);
+    }
+}
+fn quiet(program: &str, args: &[&str]) {
+    let _ = Command::new(program).args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
 }
 
 /// On Windows `npx` is a file named npx.cmd, which only opens under that name.
@@ -458,6 +515,7 @@ impl Bridge {
         let waits = run.waiting.lock().unwrap().as_mut().map(|w| w.insert(id.to_string(), to)).is_some();
         if !waits || run.say(body).is_err() {
             self.sessions.lock().unwrap().remove(&name);
+            run.end();
             return refuse(stream, 500, id, -32603, "The program has ended. Its own window or this one may say why");
         }
         // A stream, because news can come before the answer, and because an answer can take minutes.

@@ -93,6 +93,7 @@
   .play-tray { gap: 5px; padding-inline: 8px; }
   .play-tray button { flex: 1 1 0; min-width: 0; padding-inline: 6px; font-size: 13.5px; }
   .play-hint { inset-block-end: 14px; font-size: 13px; }
+  .play-big:not(.low) { inset-block-start: 40%; } /* under the hint, not behind it */
   .play .play-hint, .play[data-kind="defend"] .play-hint { inset: 92px 0 auto; }
   .play-chain { inset: 58px auto auto 12px; }
   .play-panel { padding-inline: 14px; }

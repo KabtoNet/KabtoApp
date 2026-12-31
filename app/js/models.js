@@ -2,12 +2,13 @@
 import * as store from './store.js';
 import { LlmError, listModels, supportsImages, supportsTools, tellLocal } from './llm.js';
 import { BROWSER_MODELS, support, line, load, cached, downloaded, remove, unload } from './browser.js';
-import { KEYS_PAGE, OpenRouterError, startLogin, listModels as openRouterModels } from './openrouter.js';
 import { TABLE, hostOf, isBridge, isFixed, isLocal, known, more, nameOf, provider as entry } from './providers.js';
 import { CLOSED, MAKERS, familyOf } from './open-models.js';
 import { isTuned } from './tuning.js';
 import { W } from './words.js';
 import { $, app, button, catchFocus, copy, el, field, inTauri, isAbort, local, onPhone, openMenu, openSheet, say, toast } from './ui.js';
+
+const openRouter = () => import('./openrouter.js'); // only for those who use it
 
 const B = W.connect.browser;
 const F = W.first;
@@ -366,7 +367,7 @@ export function modelPanel({ then, focus, sheet = false } = {}) {
       status.textContent = note || (full ? F.noRoom(can.freeMB, Math.ceil(need)) : current ? B.ready(m.name) : '');
       status.dataset.state = full || (note && isBad(note)) ? 'error' : '';
       reason.textContent = [can.reason, line().metered && !whole[id] ? F.metered(Math.ceil(need)) : ''].filter(Boolean).join(' ');
-      if (answer) drawCard(m);
+      if (answer) { drawCard(m); (line().metered ? bar : others).before(reason); } // what a download costs stands before the button, the rest after it
       panel.progress();
       go.hidden ||= !answer && current;
       drop.hidden = answer || !have[id] || !!getting;
@@ -394,8 +395,9 @@ export function modelPanel({ then, focus, sheet = false } = {}) {
       const s = store.getSettings();
       const first = (test) => BROWSER_MODELS.find((m) => test(m.id))?.id;
       const id = getting?.id || instead || before || (can.models.includes(wanted) && wanted) || (s.provider === 'browser' && s.model) || first((x) => whole[x]) || first((x) => have[x] && can.models.includes(x)) || can.recommended;
-      if (!rows.size) {
-        for (const m of BROWSER_MODELS) {
+      if (!rows.size) { // the suggested one first, what does not run here last
+        const turn = (m) => (m.id === can.recommended ? 0 : can.models.includes(m.id) ? 1 : 2);
+        for (const m of [...BROWSER_MODELS].sort((a, b) => turn(a) - turn(b))) {
           const r = el('input', { type: 'radio', name: `model-${place}`, value: m.id });
           r.onchange = () => panel.label();
           rows.set(m.id, r);
@@ -445,7 +447,7 @@ export function modelPanel({ then, focus, sheet = false } = {}) {
   panels[place] = panel;
   panel.progress();
   if (!getting) status.textContent = W.app.loading;
-  panel.refresh().then(() => { if (focus) go.focus({ preventScroll: true }); });
+  panel.refresh().then(() => { if (focus) go.focus({ preventScroll: true }); if (place === 'thread') go.scrollIntoView({ block: 'nearest' }); }); // on a small screen the one button is in sight
   return node;
 }
 const isBad = (note) => note !== B.stopped;
@@ -503,7 +505,7 @@ async function modelsOf(d, signal) {
   if (/[^\x21-\x7e]/.test(d.key)) throw new LlmError('auth', W.errors.auth);
   await checkKey(d.key, signal);
   const names = W.connect.openrouter;
-  return (await openRouterModels({ signal })).map((m) => ({ id: m.id, label: m.name, group: m.free ? names.free : names.paid }));
+  return (await (await openRouter()).listModels({ signal })).map((m) => ({ id: m.id, label: m.name, group: m.free ? names.free : names.paid }));
 }
 
 function keepSetup(d) {
@@ -625,7 +627,7 @@ function providerRow(p) {
       app.modelChanged();
     } catch (e) {
       if (mine !== testing || isAbort(e)) return;
-      if (e instanceof OpenRouterError) { setStatus('error', e.message); return; }
+      if (e?.name === 'OpenRouterError') { setStatus('error', e.message); return; }
       if (!(e instanceof LlmError)) { setStatus('error', e.code ? e.message : W.errors.unknown); return; }
       const hint = !isLocal(d.baseUrl) || inTauri ? '' : onPhone ? W.connect.phoneNote : p === 'custom' ? '' : W.connect.browserNote; // custom: the bridge is the way
       const badAddress = e.kind === 'bad' && !/^https?:\/\/[^/]/.test(d.baseUrl);
@@ -671,11 +673,11 @@ function providerRow(p) {
   if (p === 'openrouter' && !inTauri) {
     const connect = button(own.connect, async () => {
       setStatus('checking', own.connecting);
-      try { await startLogin(); } catch (e) { setStatus('error', e instanceof OpenRouterError ? e.message : W.errors.unknown); }
+      try { await (await openRouter()).startLogin(); } catch (e) { setStatus('error', e?.name === 'OpenRouterError' ? e.message : W.errors.unknown); }
     }, 'btn');
     connect.id = 'openrouter-connect';
     account = el('div', { className: 'field' }, connect, el('p', { className: 'help', textContent: own.keyNote }),
-      el('p', { className: 'help' }, el('a', { href: KEYS_PAGE, target: '_blank', rel: 'noopener noreferrer', textContent: own.keysPage })));
+      el('p', { className: 'help' }, el('a', { href: 'https://openrouter.ai/settings/keys', target: '_blank', rel: 'noopener noreferrer', textContent: own.keysPage })));
   }
   const node = el('details', { className: 'row', id: `model-${p}` },
     el('summary', {}, el('span', { className: 'row-name', textContent: own.name }), state, el('span', { className: 'row-line', textContent: own.line })),
@@ -921,7 +923,7 @@ export async function chooseModel(anchor, then = null) {
   const here = (m) => have[BROWSER_MODELS.indexOf(m)];
   const best = s.model ? null : mine.find((m) => m.id === can.recommended); // nothing chosen yet: say which one to take
   const entry = (m) => ({
-    name: E.uses[m.use] ?? m.name, line: m.use ? `${m.name}. ${m.good}` : m.good, on: inUse(m.id), state: inUse(m.id) ? W.models.inUse : here(m) ? W.models.downloaded : B.size(m.sizeMB),
+    name: E.uses[m.use] ?? m.name, whole: true, line: m.use ? `${m.name}. ${m.good}` : m.good, on: inUse(m.id), state: inUse(m.id) ? W.models.inUse : here(m) ? W.models.downloaded : B.size(m.sizeMB),
     act() {
       if (here(m) && !getting) {
         if (started && started !== m.id) { unload(); started = ''; }

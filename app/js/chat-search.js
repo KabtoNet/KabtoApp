@@ -2,7 +2,7 @@
 // kept in memory, so typing does not wait for the disk. Capitals and accents do not matter.
 import * as store from './store.js';
 import { byArrows } from './projects.js';
-import { W } from './words.js';
+import { DATES, W } from './words.js';
 import { el, openSheet } from './ui.js';
 
 const S = W.search;
@@ -73,7 +73,7 @@ export async function searchChats({ project = null, nameOf = () => '' } = {}) {
         const found = lookFor(chats, input.value), some = found.slice(0, input.value.trim() ? SHOWN : 8), asked = !!input.value.trim();
         first = asked ? some[0] : null;
         rows.replaceChildren(...some.map((r) => {
-          const name = nameOf(r.chat.project), day = new Date(r.chat.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+          const name = nameOf(r.chat.project), day = new Date(r.chat.updatedAt).toLocaleDateString(DATES, { day: 'numeric', month: 'short', year: 'numeric' });
           const line = r.text && r.want.length ? piece(r) : null;
           return el('button', { type: 'button', className: 'pick', onclick: () => open(r) }, el('span', { className: 'row-name' }, ...marked(r.chat.title || W.sidebar.untitled, r.want)), line && el('span', { className: 'row-line search-piece' }, ...line), el('span', { className: 'search-where', textContent: [day, !project && name].filter(Boolean).join(', ') }));
         }));

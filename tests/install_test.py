@@ -15,6 +15,7 @@ files, code = {}, 404
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
+        if self.path.startswith('/plain/'): self.send_response(302); self.send_header('Location', '/' + self.path[7:]); self.end_headers(); return
         b = files.get(self.path[1:]); self.send_response(code if b is None else 200); self.end_headers(); self.wfile.write(b or b'Not Found')
 s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=s.serve_forever, daemon=True).start()
 def publish(content, sum=None): files.clear(); files[NAME] = content; files['SHA256SUMS.txt'] = f'{"0" * 64}  other.zip\n{sum or hashlib.sha256(content).hexdigest()}  {NAME}\n'.encode()
@@ -30,6 +31,7 @@ with tempfile.TemporaryDirectory() as d:
     publish(packed({'kabto': b'#!/bin/sh\nexit 1\n'})); r = go(); check(r.returncode == 1 and b'does not run' in r.stderr and not bin.exists(), 'a program that does not run here')
     publish(one); r = go(); check(r.returncode == 0 and b'kabto 1.0 is in' in r.stdout and (bin / 'kabto').stat().st_mode & 0o777 == 0o755 and (share / 'dist/app/index.html').read_text() == '<p>1' and b'does not look in' in r.stdout, 'installed, with the app')
     publish(packed({'kabto': b'#!/bin/sh\necho kabto 2.0\n', 'dist/app/index.html': b'<p>2'})); r = go(PATH=f'{bin}:{os.environ["PATH"]}'); check(r.returncode == 0 and subprocess.run([bin / 'kabto'], capture_output=True).stdout == b'kabto 2.0\n' and not (share / 'dist/old.txt').exists() and b'Try: kabto help' in r.stdout, 'a newer one replaces it whole')
+    r = go(KABTO_FROM=f'http://127.0.0.1:{s.server_port}/plain'); check(r.returncode == 1 and b'could not be downloaded' in r.stderr, 'sent on to an address without https: not followed')
     (home / 'notes.kbt').write_text('mine'); r = go('--uninstall'); check(r.returncode == 0 and not (bin / 'kabto').exists() and not share.exists() and (home / 'notes.kbt').exists(), 'removed, without the files of the person')
     r = go('--uninstall'); check(r.returncode == 0 and b'Nothing was removed' in r.stdout, 'removed twice')
     r = go('--what'); check(r.returncode == 1, 'an unknown option')

@@ -502,6 +502,8 @@ const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 const num = (v) => (Number.isFinite(v) && v > 0 ? Math.round(v) : 0);
 const list = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []);
+// What is drawn as it is: an object in the place of a word would stop the drawing of the whole task.
+const words = (o, deep = 1) => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, deep && k === 'at' && isObject(x) ? words(x, 0) : x]).filter(([k, x]) => ['string', 'number', 'boolean'].includes(typeof x) || (deep && k === 'at' && isObject(x))));
 const strings = (v, n, max) => list(v, n).filter((x) => typeof x === 'string').map((x) => x.slice(0, max));
 const PICTURE = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 
@@ -531,7 +533,7 @@ export function cleanJob(v, { elsewhere = false } = {}) {
     library: isObject(v.library) && str(v.library.id, 128) ? { id: str(v.library.id, 128), name: str(v.library.name, 80) } : null,
     files: list(v.files, 5).filter((f) => isObject(f) && Array.isArray(f.parts)).map((f) => ({ name: str(f.name, 120) || 'file', parts: list(f.parts, 2000).filter((p) => typeof p?.text === 'string').map((p) => ({ at: str(p.at, 80), text: p.text.slice(0, 2_000_000) })), ...(Array.isArray(f.tables) ? { tables: cleanTables(f.tables) } : {}) })),
     denied: strings(v.denied, 100, 40_000), changes: num(v.changes), shortened: num(v.shortened), private: v.private === true, model: str(v.model, 300), createdAt: num(v.createdAt), updatedAt: num(v.updatedAt),
-    ...(isObject(v.why) && typeof v.why.kind === 'string' ? { why: { kind: str(v.why.kind, 20), ...(v.why.tool ? { tool: str(v.why.tool, 100), data: str(v.why.data, 2000) } : {}), ...(isObject(v.why.error) ? { error: v.why.error } : {}) } } : {}),
+    ...(isObject(v.why) && typeof v.why.kind === 'string' ? { why: { kind: str(v.why.kind, 20), ...(v.why.tool ? { tool: str(v.why.tool, 100), data: str(v.why.data, 2000) } : {}), ...(isObject(v.why.error) ? { error: words(v.why.error) } : {}) } } : {}),
     ...(isObject(v.result) ? { result: { text: str(v.result.text, 60_000), missing: str(v.result.missing, 20_000), ...(v.result.cut === true ? { cut: true } : {}) } } : {}),
   };
   const pages = cleanPages(v.pages); // of the web, read for this task

@@ -7,7 +7,7 @@ use std::{
     io::{BufRead, BufReader, Read, Write},
     net::{TcpListener, TcpStream},
     sync::atomic::{AtomicUsize, Ordering},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 pub const SITE: &str = "https://www.kabto.cloud";
@@ -16,6 +16,26 @@ pub const MAX_HEAD: usize = 16 * 1024;
 const MAX_BODY: usize = 4 * 1024 * 1024;
 /// A browser opens about six at a time. More than this at once is not a person.
 const MAX_CALLS: usize = 128;
+/// For a whole question, head and body. A caller that sends one letter now and then would hold its place for ever.
+const MAX_ASK: Duration = Duration::from_secs(20);
+/// For a caller that does not take what it asked for.
+const MAX_DEAF: Duration = Duration::from_secs(60);
+
+/// Reads until a moment, however slowly the bytes come.
+struct Until<'a> {
+    stream: &'a mut TcpStream,
+    end: Instant,
+}
+impl Read for Until<'_> {
+    fn read(&mut self, to: &mut [u8]) -> std::io::Result<usize> {
+        let left = self.end.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(std::io::ErrorKind::TimedOut.into());
+        }
+        self.stream.set_read_timeout(Some(left))?;
+        self.stream.read(to)
+    }
+}
 
 /// Kabto's own pages, and those the person added.
 pub fn pages(more: Vec<String>) -> Vec<String> {
@@ -38,7 +58,10 @@ impl Asked {
     }
 }
 pub fn read(stream: &mut TcpStream) -> Result<Asked, u16> {
-    let mut r = BufReader::new(stream);
+    read_within(stream, MAX_ASK)
+}
+fn read_within(stream: &mut TcpStream, wait: Duration) -> Result<Asked, u16> {
+    let mut r = BufReader::new(Until { stream, end: Instant::now() + wait });
     let mut head = Vec::new();
     while !head.ends_with(b"\r\n\r\n") {
         let n = (&mut r).take((MAX_HEAD - head.len()) as u64).read_until(b'\n', &mut head).map_err(|_| 400u16)?;
@@ -47,6 +70,10 @@ pub fn read(stream: &mut TcpStream) -> Result<Asked, u16> {
         }
     }
     let head = String::from_utf8(head).map_err(|_| 400u16)?;
+    // A line that ends in another way than the rest could be read as two by the server this is handed to.
+    if head.split("\r\n").any(|l| l.bytes().any(|b| b != b'\t' && b.is_ascii_control())) {
+        return Err(400);
+    }
     let mut lines = head.split("\r\n");
     let mut first = lines.next().unwrap_or("").split(' ');
     let (method, path) = (first.next().unwrap_or("").to_string(), first.next().unwrap_or("").to_string());
@@ -120,7 +147,7 @@ pub fn forever(listener: &TcpListener, serve: impl Fn(TcpStream) + Send + Sync) 
     let calls = AtomicUsize::new(0);
     std::thread::scope(|s| {
         for mut stream in listener.incoming().flatten() {
-            let _ = stream.set_read_timeout(Some(Duration::from_secs(20)));
+            let _ = stream.set_write_timeout(Some(MAX_DEAF));
             let _ = stream.set_nodelay(true);
             if calls.fetch_add(1, Ordering::SeqCst) >= MAX_CALLS {
                 calls.fetch_sub(1, Ordering::SeqCst);
@@ -167,6 +194,36 @@ pub fn ask(port: u16, method: &str, path: &str, origin: &str, wait: Duration) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+    /// What `read_within` makes of a caller that does this.
+    fn heard(call: impl FnOnce(TcpStream) + Send + 'static) -> Result<Asked, u16> {
+        let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        let at = l.local_addr().unwrap();
+        std::thread::spawn(move || call(TcpStream::connect(at).unwrap()));
+        read_within(&mut l.accept().unwrap().0, Duration::from_millis(600))
+    }
+    #[test]
+    fn a_slow_caller_does_not_hold_its_place() {
+        let began = Instant::now();
+        let got = heard(|mut s| {
+            // Never silent for long, and never done.
+            for b in b"GET / HTTP/1.1\r\nX: ".iter().chain(std::iter::repeat_n(&b'a', 200)) {
+                if s.write_all(&[*b]).is_err() {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+        });
+        assert!(got.is_err() && began.elapsed() < Duration::from_secs(3), "{:?}", began.elapsed());
+        let whole = heard(|mut s| s.write_all(b"POST /a HTTP/1.1\r\nHost: x\r\nContent-Length: 2\r\n\r\nhi").unwrap()).ok().unwrap();
+        assert_eq!((whole.method.as_str(), whole.path.as_str(), whole.head("host"), whole.body.as_str()), ("POST", "/a", "x", "hi"));
+    }
+    #[test]
+    fn a_line_hidden_in_another_is_refused() {
+        for bad in ["GET /a\nX:1 HTTP/1.1\r\nHost: x\r\n\r\n", "GET /a HTTP/1.1\r\nAuthorization: a\nX: 1\r\n\r\n", "GET /a HTTP/1.1\r\nAccept: a\rb\r\n\r\n", "GET /\0 HTTP/1.1\r\n\r\n"] {
+            assert_eq!(heard(move |mut s| s.write_all(bad.as_bytes()).unwrap()).err(), Some(400), "{bad:?}");
+        }
+        assert!(heard(|mut s| s.write_all(b"GET /a HTTP/1.1\r\nHost:\tx\r\n\r\n").unwrap()).is_ok());
+    }
     #[test]
     fn only_kabto_and_this_computer() {
         let all = pages(vec!["https://my.site".into()]);
