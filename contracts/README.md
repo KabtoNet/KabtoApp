@@ -33,6 +33,7 @@ node contracts/test.mjs                     # 66 checks in a real EVM, with real
 node contracts/chain.mjs 8545 & node contracts/chain.mjs 8546 empty &
 sh build.sh && python3 contracts/app_test.py   # the app, a stand-in wallet and the contract together
 KABTO_PORTS=8645,8646 python3 contracts/app_test.py   # when the two chains listen on other ports
+python3 contracts/prize_page_test.py        # the page of the prize: it starts its own two chains, with a stand-in token
 ```
 
 [`film/film.py`](film/film.py) makes the film about Seal from the real app and the same test chain. It says so in the picture.

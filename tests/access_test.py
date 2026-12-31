@@ -247,7 +247,7 @@ def app_screens(p, see):
     p.click('.play-go'); p.wait_for_timeout(200); see('game playing'); p.keyboard.press('Escape'); expect(p.locator('.play-panel h2')).to_be_visible(); see('game paused')
 
 SEAL = None
-PAGES = ['index.html', 'privacy.html', 'docs/index.html', 'docs/models.html', 'docs/roadmap.html', 'docs/works-with.html', 'docs/seal.html', '404.html', 'app/xlayer.html', 'app/check.html']
+PAGES = ['index.html', 'privacy.html', 'docs/index.html', 'docs/models.html', 'docs/roadmap.html', 'docs/works-with.html', 'docs/seal.html', '404.html', 'app/xlayer.html', 'app/prize.html', 'app/check.html']
 def site_screens(p, see):
     p.route(re.compile(r'^https://\w+\.(xlayer|okx)'), chain)
     for page in PAGES if p.viewport_size['width'] != 768 or '--all' in sys.argv else PAGES[:1] + PAGES[-1:]: p.goto(SITE + page, wait_until='load'); p.wait_for_timeout(150); see(f'site {page}')
