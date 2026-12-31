@@ -1,0 +1,37 @@
+Number,Name,Group,Price in euros,In stock,Place
+A-1001,Chain 9-speed,Drivetrain,18.90,42,Rack 1
+A-1002,Chain 10-speed,Drivetrain,24.50,31,Rack 1
+A-1003,Chain 11-speed,Drivetrain,31.00,17,Rack 1
+A-1010,Cassette 11-32,Drivetrain,39.90,12,Rack 1
+A-1011,Cassette 11-36,Drivetrain,44.90,9,Rack 1
+A-1020,Bottom bracket BSA,Drivetrain,27.00,14,Rack 2
+B-2001,Brake pads resin,Brakes,9.80,120,Rack 3
+B-2002,Brake pads metal,Brakes,14.20,86,Rack 3
+B-2010,Brake disc 160 mm,Brakes,22.40,25,Rack 3
+B-2011,Brake disc 180 mm,Brakes,25.90,0,Rack 3
+B-2020,Brake cable steel,Brakes,3.10,200,Drawer 7
+B-2031,Hydraulic fluid mineral 100 ml,Brakes,8.60,18,Cabinet 2
+C-3001,Tyre 28x1.40 city,Wheels,21.50,36,Rack 5
+C-3002,Tyre 28x1.75 touring,Wheels,28.90,22,Rack 5
+C-3003,Tyre 29x2.25 trail,Wheels,47.00,11,Rack 5
+C-3010,Inner tube 28 inch Presta,Wheels,5.40,150,Rack 6
+C-3011,Inner tube 29 inch Presta,Wheels,6.20,64,Rack 6
+C-3020,Spoke steel 292 mm,Wheels,0.60,900,Drawer 9
+C-3030,Rim tape 19 mm,Wheels,4.30,55,Drawer 9
+D-4001,Saddle comfort,Seat,34.00,8,Rack 7
+D-4002,Saddle race,Seat,59.00,5,Rack 7
+D-4010,Seat post 27.2 mm,Seat,26.00,13,Rack 7
+E-5001,Front light 40 lux,Lights,36.50,19,Cabinet 1
+E-5002,Front light 80 lux,Lights,64.90,7,Cabinet 1
+E-5010,Rear light with brake signal,Lights,29.90,16,Cabinet 1
+E-5020,Hub dynamo 6 V,Lights,72.00,4,Cabinet 1
+F-6001,Bell brass,Extras,12.50,27,Drawer 2
+F-6002,Kick stand 24-28 inch,Extras,15.90,20,Rack 8
+F-6003,Mudguard set 28 inch,Extras,32.00,10,Rack 8
+F-6004,Child seat up to 22 kg,Extras,119.00,3,Rack 8
+F-6010,Folding lock 90 cm,Extras,79.90,6,Cabinet 1
+F-6011,Chain lock 110 cm,Extras,54.90,12,Cabinet 1
+F-6020,Helmet size M,Extras,69.00,9,Rack 9
+F-6021,Helmet size L,Extras,69.00,0,Rack 9
+F-6030,Pannier 20 litres,Extras,58.00,14,Rack 9
+F-6040,Pump with gauge,Extras,42.00,7,Rack 9

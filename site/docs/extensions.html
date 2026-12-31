@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Extensions. Kabto docs</title>
+<meta name="description" content="An extension gives the model tools, such as a calculator or a search. Seven are built in, and you can add others.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#110f0e">
+<link rel="canonical" href="{{domain}}/docs/extensions.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kabto">
+<meta property="og:url" content="{{domain}}/docs/extensions.html">
+<meta property="og:title" content="Extensions">
+<meta property="og:description" content="An extension gives the model tools, such as a calculator or a search. Seven are built in, and you can add others.">
+<meta property="og:image" content="{{domain}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open models. Your skills. One app. A samurai helmet, half metal, half letters.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Extensions">
+<meta name="twitter:description" content="An extension gives the model tools, such as a calculator or a search. Seven are built in, and you can add others.">
+<meta name="twitter:image" content="{{domain}}/assets/og.png">
+<link rel="icon" href="../assets/favicon.png" sizes="48x48" type="image/png">
+<link rel="preload" href="../app/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app/tokens.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../site.js"></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="frame top-row">
+    <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+    <nav class="menu" id="menu" popover aria-label="Main">
+      <a href="../index.html#chat">Chat</a>
+      <a href="../index.html#library">Library</a>
+      <a href="../index.html#models">Models</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#extensions">Extensions</a>
+      <a href="../index.html#index">Index</a>
+      <details class="drop">
+        <summary>Docs <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m6.5 8.5 3.5 3.5 3.5-3.5"/></svg></summary>
+        <div class="drop-box">
+          <a href="../docs/"><strong>Start</strong><span>Your first answer, and all pages</span></a>
+          <a href="../docs/chat.html"><strong>Chat</strong><span>Versions, long chats, your old chats</span></a>
+          <a href="../docs/agent.html"><strong>Agent</strong><span>A task in several steps</span></a>
+          <a href="../docs/library.html"><strong>Library</strong><span>Ask your own documents</span></a>
+          <a href="../docs/models.html"><strong>Models</strong><span>Where the AI runs, and where messages go</span></a>
+          <a href="../docs/check.html"><strong>Check an answer</strong><span>Because an AI can be wrong</span></a>
+          <a href="../docs/faq.html"><strong>FAQ</strong><span>Short answers</span></a>
+          <a href="../docs/roadmap.html"><strong>Roadmap</strong><span>What works and what does not exist</span></a>
+        </div>
+      </details>
+      <a href="../index.html#install">Install</a>
+      <a href="../token.html">$KABTO</a>
+    </nav>
+    <div class="social" data-social></div>
+    <a class="btn btn-s" href="../app/">Open the app</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="frame doc">
+  <nav class="doc-nav" aria-label="All pages of the docs">
+    <a href="index.html">Start</a>
+    <a href="chat.html">Chat</a>
+    <a href="agent.html">Agent</a>
+    <a href="models.html">Models</a>
+    <a href="skills.html">Skills</a>
+    <a href="extensions.html" aria-current="page">Extensions</a>
+    <a href="web.html">Web</a>
+    <a href="seal.html">Seal: who made it, and since when</a>
+    <a href="launch.html">Launch a token</a>
+    <a href="works-with.html">Works with</a>
+    <a href="command.html">The kabto command</a>
+    <a href="files.html">Files</a>
+    <a href="library.html">Library</a>
+    <a href="games.html">Games</a>
+    <a href="3d.html">3D</a>
+    <a href="teach.html">Teach</a>
+    <a href="the-index.html">The index</a>
+    <a href="check.html">Check this answer</a>
+    <a href="download.html">Install</a>
+    <a href="faq.html">FAQ</a>
+    <a href="roadmap.html">Roadmap</a>
+    <a href="token.html">$KABTO</a>
+  </nav>
+  <article class="prose">
+    <h1>Extensions</h1>
+<p>An extension gives the model tools, such as a calculator or a search. Seven are built in, and you can add others.</p>
+<h2 id="what-you-need">What you need</h2>
+<p>A model that supports tools. Of those that run in this browser, only the Qwen3.5 ones do. Many larger ones do: choose one in <a href="models.html">Models</a>. If your model cannot use tools, the app says so.</p>
+<p>Some models write their request for a tool as plain text, or slightly wrong. Kabto reads the shapes that common open models use. A request that arrives cut or unclear is not guessed: the model is told, and can ask again.</p>
+<h2 id="built-in">Built in</h2>
+<p>These four run in this page and send nothing:</p>
+<ul>
+<li><strong>Calculator.</strong> Exact arithmetic: 0.1 + 0.2 is 0.3. Percentages, roots, averages, and whole numbers of up to 3,000 digits. It says when a result is rounded.</li>
+<li><strong>Dates and time.</strong> The time now, a date plus some days or months, days between two dates, another time zone. Holidays are not known.</li>
+<li><strong>Unit converter.</strong> Length, weight, time, area, volume, speed, data, energy, power, pressure, temperature. No currencies.</li>
+<li><strong>Text counter.</strong> Counts letters, words, lines, or how often a word occurs. It can also reverse or sort a text.</li>
+</ul>
+<p>And two that read a source:</p>
+<ul>
+<li><strong>Open-source AI index.</strong> Searches the list of projects on this site. The search happens on your device.</li>
+<li><strong>X Layer token reader.</strong> Reads what a token on the X Layer blockchain says and can do. It never connects a wallet, signs or sends anything. The address goes to a public X Layer server, which also sees your IP address.</li>
+</ul>
+<p>And one that is off until you turn it on:</p>
+<ul>
+<li><strong><a href="web.html">Web</a>.</strong> Reads pages of the web, looks things up on Wikipedia and tells the weather. It asks before each new site.</li>
+</ul>
+<p>Each has a switch. Every tool that is on is described to the model with every question, so a small model does better with few.</p>
+<h2 id="add-a-program-from-the-list">Add a program from the list</h2>
+<p>Under Extensions, More to add, there are 13 programs that others made: files, memory, notes, a browser, a search and more. For each the app says who made it, its license, and where data goes.</p>
+<p>They run on your computer. You need Node.js and the <code>kabto</code> command.</p>
+<ol>
+<li>Open one and click Add. Copy the line into a terminal.</li>
+<li>Paste the token that the terminal prints, and click Connect.</li>
+</ol>
+<p>The program runs with your own rights, and npx fetches its newest version from npm. We did not review its code. Give a program one folder, not your whole disk.</p>
+<p>What we checked, on 30 December 2026 on Linux: seven of them did what we asked (files, memory, MCPVault, Playwright, Chrome developer tools, ESLint, the test server). The other six start and list their tools, but we did not try the service behind them: Context7, AntV charts, Brave Search, Tavily, Notion, MongoDB. Four of these need a key of your own, which you give to the terminal and never to Kabto.</p>
+<p>The <code>kabto</code> command is not published yet: it comes with version 0.2. See <a href="../index.html#install">Install</a>.</p>
+<h2 id="add-any-other-server">Add any other server</h2>
+<p>You can add any server that uses MCP, an open standard for tools, over Streamable HTTP. Kabto speaks the versions of 2026-07-28, 2025-11-25, 2025-06-18 and 2025-03-26.</p>
+<ol>
+<li>Open Extensions in the app and click Add.</li>
+<li>Paste the server's address. It starts with <code>https://</code> and often ends in <code>/mcp</code>.</li>
+<li>If the server needs a token, paste it in its own field. It stays in this tab only.</li>
+<li>Click Connect and read the list of tools. Turn off the ones you do not need.</li>
+</ol>
+<p>If it does not connect, the server may not accept calls from a web page. Ask whoever runs it about CORS. Some servers want you to sign in on their own page (OAuth). Kabto cannot do that yet: it says so, and takes an access token if the server can give you one.</p>
+<h2 id="any-program-on-your-computer">Any program on your computer</h2>
+<p>Many MCP servers are not an address but a program (stdio). The <code>kabto</code> command gives such a program an address:</p>
+<pre tabindex="0"><code>kabto bridge npx -y @modelcontextprotocol/server-filesystem ./notes</code></pre>
+<p>It prints an address and a token. Paste both in the app, under Extensions, Add. The token is new each time, only this computer can call the address, and only from Kabto. Stop it with Ctrl+C. For two programs at a time, give the second one another port: <code>kabto bridge --port 8421 ...</code>. Or start all of them at once from the file that other apps use: <code>kabto bridge --config mcp.json</code>. More in <a href="command.html">The kabto command</a>.</p>
+<h2 id="you-decide-what-leaves">You decide what leaves</h2>
+<p>Before a call to a server you added, Kabto stops and shows the server, the tool and the exact data. You choose:</p>
+<ul>
+<li><strong>Allow once.</strong> This call only.</li>
+<li><strong>Allow for this chat.</strong> This tool runs without asking until you open another chat. Kabto asks again if the tool changes, if another extension answered in between, or if the chat reads files, pictures or the library: text from outside could be steering the model.</li>
+<li><strong>Deny.</strong> Nothing is sent.</li>
+</ul>
+<p>What the tool finds then goes to the model you chose. A result of more than 20,000 characters is cut, with a note. Pictures are shown to you and not sent to the model.</p>
+<p>When a server changes the name, the description or the data of a tool, that tool is off until you read the change and turn it on again.</p>
+<p>Add only servers you trust. A server sees what is sent to it and can send back anything, including text that tries to give the model orders. Kabto treats it as data, shows it as plain text, and takes out the marks that could pass for a message from you. A model can still be fooled by ordinary words.</p>
+<h2 id="read-a-token">Read a token</h2>
+<p>Paste the address of a token on X Layer, alone, and send it. This works without any model. Each check has one of four answers:</p>
+<ul>
+<li><strong>No problem found.</strong> This one check found nothing wrong. It is not an approval.</li>
+<li><strong>Look closer.</strong> This can hurt holders. Read why.</li>
+<li><strong>Note.</strong> A fact worth knowing.</li>
+<li><strong>Unknown.</strong> We could not tell, so we do not guess.</li>
+</ul>
+<div class="table" tabindex="0"><table>
+<thead><tr><th scope="col">Check</th><th scope="col">What it tells you</th><th scope="col">What it does not prove</th></tr></thead>
+<tbody>
+<tr><td>Network</td><td>Which chain and block were read</td><td>That the server told the truth</td></tr>
+<tr><td>Contract</td><td>There is code at this address</td><td>What the code does, or that anyone reviewed it</td></tr>
+<tr><td>Name and symbol</td><td>What the token calls itself, and hidden characters</td><td>Who made it. Anyone can copy a name.</td></tr>
+<tr><td>Supply</td><td>The total the contract reports</td><td>Who holds it, or that it cannot change</td></tr>
+<tr><td>Owner</td><td>Which address has the owner's powers</td><td>Who is behind it. "No owner" does not mean nobody has control.</td></tr>
+<tr><td>Upgradeable code</td><td>Whether the rules can be swapped for new ones</td><td>That the code is fixed. Only common patterns are recognised.</td></tr>
+<tr><td>Minting</td><td>Signs that new tokens can be created</td><td>That it is impossible, when no sign is found</td></tr>
+<tr><td>Pause or trading switch</td><td>Signs that transfers can be stopped</td><td>Same limit</td></tr>
+<tr><td>Blacklist</td><td>Signs that chosen addresses can be blocked</td><td>Same limit</td></tr>
+<tr><td>Tax or fee changes</td><td>Signs that the fee can be changed</td><td>Same limit</td></tr>
+<tr><td>Burn addresses</td><td>Tokens sent to two addresses nobody is known to control</td><td>Every way of burning tokens</td></tr>
+<tr><td>Recent transfers</td><td>Transfers seen in the last blocks read</td><td>Holders or real people. A contract can write fake transfers.</td></tr>
+<tr><td>Holders</td><td>Always "Unknown" for now</td><td>Whether a few wallets hold most of it</td></tr>
+<tr><td>Liquidity</td><td>What some pools hold</td><td>The price, or that you could sell</td></tr>
+<tr><td>Liquidity lock</td><td>Pool shares sent to burn addresses</td><td>That liquidity is locked. Locker contracts are not recognised.</td></tr>
+</tbody></table></div>
+<p>Pools are read on Uniswap v2 and v3 only, against WOKB, USDT0, USDT, USDC, USDC.e and USDG. The token may trade elsewhere.</p>
+<p>A copy of a token has the same name and a different address, so compare it with the project's own official page. A report without a single "Look closer" does not make a token safe. This is not financial advice.</p>
+    <nav class="doc-next" aria-label="Next page"><a href="web.html">Next: Web</a></nav>
+  </article>
+</main>
+<footer class="foot">
+  <div class="frame">
+    <div class="foot-grid">
+      <div class="foot-lead">
+        <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+        <p>A free chat app for open AI models, in your browser.</p>
+        <div class="social" data-social></div>
+      </div>
+      <nav aria-labelledby="foot-1">
+        <h2 class="label" id="foot-1">Product</h2>
+        <a href="../app/">App</a>
+        <a href="../index.html#chat">Chat</a>
+        <a href="../index.html#library">Library</a>
+        <a href="../index.html#models">Models</a>
+        <a href="../index.html#skills">Skills</a>
+        <a href="../index.html#extensions">Extensions</a>
+        <a href="../index.html#make">Games and 3D</a>
+        <a href="../index.html#index">Index</a>
+        <a href="../index.html#install">Install</a>
+      </nav>
+      <nav aria-labelledby="foot-2">
+        <h2 class="label" id="foot-2">Docs</h2>
+        <a href="../docs/">Start</a>
+        <a href="../docs/skills.html">Write a skill</a>
+        <a href="../docs/extensions.html">Add an extension</a>
+        <a href="../docs/faq.html">FAQ</a>
+        <a href="../docs/roadmap.html">Roadmap</a>
+      </nav>
+      <nav aria-labelledby="foot-3">
+        <h2 class="label" id="foot-3">Legal</h2>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../privacy.html#licenses">Licenses</a>
+        <a href="https://github.com/tonyzedginidze/awesome-opensource-ai" target="_blank" rel="noopener noreferrer">Index source</a>
+      </nav>
+    </div>
+    <div class="foot-text">
+      <p>Project names belong to their owners. Not affiliated with OKX or X Layer. Being listed is not an endorsement, in either direction. Index data: Awesome Open Source AI, public domain (CC0). Typeface: Geist, under the SIL Open Font License.</p>
+      <p>Answers come from an AI and can be wrong. Nothing here is financial advice.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,308 @@
+// launch-view.js: the Launch page. The person talks, the form beside it fills up, and the finished launch is handed to the site of the
+// launchpad, where the own wallet asks. After that the page stays with the token: what the chain says, and the work around it.
+// The rules are in launch.js. A wallet is only asked for its address. Text from people, models and the chain enters as text nodes.
+import * as store from './store.js';
+import { LlmError, converse, wayOf } from './llm.js';
+import { PADS, NO, blank, findToken, firstWords, fit, mine, missing, nextAsk, readAnswer, readPrompt, sheet, tokenPage, troubles, wantsLaunch, workPrompt } from './launch.js';
+import { explain, keyMissing, placeOf, ready, setConnection, setStarted } from './models.js';
+import { FileError, isPicture } from './files.js';
+import { render } from './markdown.js';
+import { balanceOf, okb } from './seal.js';
+import { solanaAddress, wallet, walletAddress } from './wallet.js';
+import { $, app, button, confirmIt, copy, download, el, field, isAbort, local, openMenu, say, toast } from './ui.js';
+import { W } from './words.js';
+
+const T = W.launch, KEY = 'kabto.launch', MOST = 8, TALK = 60;
+let all = [];          // {id, plan, talk, skipped, asked, token, facts, step, small, at}
+let now = null;
+let picture = null;    // {blob, url}: 512 x 512 for the launchpad and a small one to show, of the open launch. Only a tiny copy is kept.
+let ui = null, busy = null, purse = null;
+
+/* ---------- what is kept, on this device ---------- */
+
+function load() {
+  let raw = null; try { raw = JSON.parse(local.get(KEY) ?? ''); } catch { /* nothing yet */ }
+  const text = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+  all = (Array.isArray(raw) ? raw : []).slice(0, MOST).filter((x) => x && typeof x === 'object' && typeof x.id === 'string').map((x) => {
+    const plan = blank(), p = x.plan ?? {};
+    for (const k of ['name', 'ticker', 'about', 'website', 'x', 'telegram', 'pad', 'pair', 'tax', 'opening']) { const v = fit(k, p[k]); if (v) plan[k] = v; }
+    plan.buyback = Math.min(100, Math.max(0, Number(p.buyback) || 0));
+    plan.wallets = (Array.isArray(p.wallets) ? p.wallets : []).slice(0, 8).map((w) => ({ label: text(w?.label, 40), address: text(w?.address, 60), part: Math.min(100, Math.max(0, Number(w?.part) || 0)) }));
+    const token = findToken(x.token?.address, x.token?.pad === 'pump' ? 'pump' : 'xeno');
+    return { id: x.id.slice(0, 60), plan, token, at: Number(x.at) || Date.now(), step: token ? 'live' : x.step === 'hand' ? 'hand' : 'plan', asked: text(x.asked, 20),
+      small: /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(x.small ?? '') ? x.small : '', facts: (Array.isArray(x.facts) ? x.facts : []).filter((f) => typeof f === 'string').slice(0, 20).map((f) => f.slice(0, 700)),
+      skipped: new Set((Array.isArray(x.skipped) ? x.skipped : []).filter((s) => typeof s === 'string')), talk: (Array.isArray(x.talk) ? x.talk : []).slice(-TALK).filter((m) => ['you', 'kabto', 'ai'].includes(m?.who)).map((m) => ({ who: m.who, text: text(m.text, 20_000) })) };
+  });
+}
+function keep() {
+  now.at = Date.now();
+  if (!all.includes(now)) { all.unshift(now); all.length = Math.min(all.length, MOST); }
+  local.set(KEY, JSON.stringify(all.map((x) => ({ ...x, skipped: [...x.skipped], talk: x.talk.slice(-TALK) }))));
+}
+const fresh = () => ({ id: store.newId(), plan: blank(), talk: [], skipped: new Set(), asked: '', token: null, facts: [], step: 'plan', small: '', at: Date.now() });
+
+/* ---------- open ---------- */
+
+let first = '';
+/** From the chat: the sentence that asked for a launch. */
+export function begin(text) { first = text; }
+
+export async function drawLaunch() {
+  if (!now) { load(); now = all[0] ?? fresh(); }
+  if (first) { if (busy) busy.abort(); now = fresh(); picture = null; purse = null; }
+  build();
+  if (!now.talk.length) { add('kabto', T.hello); if (!first) ask(); }
+  if (first) { const text = first; first = ''; add('you', text); Object.assign(now.plan, firstWords(text)); ask(); }
+  draw();
+}
+
+function build() {
+  const view = $('view-launch'); if (ui?.view === view && view.contains(ui.box)) return;
+  const log = el('div', { className: 'launch-log', tabIndex: 0 }); log.setAttribute('role', 'log'); log.setAttribute('aria-label', T.talk);
+  const input = el('textarea', { id: 'launch-input', rows: 1, maxLength: 4000, placeholder: T.type, enterKeyHint: 'send' }); input.setAttribute('aria-label', T.type);
+  const go = el('button', { type: 'submit', className: 'btn btn-main', id: 'launch-send', textContent: T.send }), stop = button(T.stop, () => busy?.abort(), 'btn'); stop.id = 'launch-stop'; stop.hidden = true;
+  const form = el('form', { className: 'launch-form' }, input, go, stop), chips = el('div', { className: 'launch-chips', role: 'group' }), side = el('section', { className: 'launch-side', id: 'launch-side' });
+  form.onsubmit = (e) => { e.preventDefault(); send(input.value); };
+  input.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(input.value); } };
+  input.oninput = () => { input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 160)}px`; };
+  const tools = el('div', { className: 'launch-tools' });
+  const box = el('div', { className: 'page launch' }, el('header', { className: 'launch-head' }, el('div', {}, el('h1', { textContent: T.title, tabIndex: -1 }), el('p', { className: 'page-line', textContent: T.line })), tools),
+    el('div', { className: 'launch-cols' }, el('section', { className: 'launch-talk' }, log, chips, form, el('p', { className: 'help', id: 'launch-note' })), side));
+  view.replaceChildren(box); ui = { view, box, log, input, go, stop, chips, side, tools };
+}
+
+function draw() {
+  ui.tools.replaceChildren(...(all.length ? [button(T.mine, (e) => mineMenu(e.currentTarget), 'btn')] : []), ...(now.talk.length > 2 ? [button(T.fresh, startNew, 'btn')] : []));
+  drawTalk(); drawSide(); drawNote();
+}
+const drawNote = () => { $('launch-note').textContent = now.token ? T.noteLive : store.getSettings().model && !keyMissing() ? T.note : T.noteNoModel; };
+function startNew() { busy?.abort(); if (all.includes(now)) keep(); now = fresh(); picture = null; purse = null; add('kabto', T.hello); ask(); draw(); ui.input.focus(); }
+function mineMenu(from) {
+  openMenu(from, T.mine, [{ title: T.mine, items: all.map((x) => ({ name: x.plan.name || x.plan.ticker || T.untitled, line: x.token ? T.states.live : x.step === 'hand' ? T.states.hand : T.states.plan, act: () => { busy?.abort(); now = x; picture = null; draw(); } })) },
+    { title: T.open, items: [{ name: T.remove, act: async () => { if (!await confirmIt({ title: T.remove, text: T.removeText, yes: T.removeYes })) return; busy?.abort(); all = all.filter((x) => x !== now); local.set(KEY, all.length ? JSON.stringify(all.map((x) => ({ ...x, skipped: [...x.skipped] }))) : ''); now = all[0] ?? null; picture = null; await drawLaunch(); } }] }]);
+}
+
+/* ---------- the talk ---------- */
+
+function add(who, text) { const m = { who, text }; now.talk.push(m); return m; }
+function bubble(m) {
+  const said = el('div', { className: 'launch-text' });
+  if (m.who === 'ai') said.append(render(m.text)); else said.textContent = m.text;
+  const node = el('div', { className: `launch-msg is-${m.who}` }, said);
+  if (m.who === 'ai' && m.text) node.append(button(T.copy, (e) => copy(m.text, e.currentTarget), 'btn-text'));
+  return node;
+}
+function drawTalk() {
+  ui.log.replaceChildren(...now.talk.map(bubble));
+  drawChips(); requestAnimationFrame(() => { ui.log.scrollTop = ui.log.scrollHeight; });
+}
+/** The next question, or the word that everything is there. */
+function ask() {
+  const f = now.step === 'plan' ? nextAsk(now.plan, picture || now.small, now.skipped) : '';
+  now.asked = f;
+  if (now.step === 'plan') { const text = f ? T.ask[f] : T.complete; add('kabto', text); say(text); }
+}
+function drawChips() {
+  const chip = (text, act) => button(text, act, 'btn'), out = [], answer = (text) => chip(text, () => send(text)), f = now.asked;
+  if (busy) { ui.chips.replaceChildren(); return; }
+  if (now.step === 'live') out.push(...T.work.map(({ name, ask: a }) => chip(name, () => send(a))));
+  else if (now.step === 'plan') {
+    if (f === 'picture') out.push(chip(T.choose, choosePicture));
+    if (f === 'pad') out.push(chip(T.pads.xeno, () => send('Xeno')), chip(T.pads.pump, () => send('Pump.fun')));
+    if (f === 'tax') out.push(...['3', '2', '1', '0'].map((t) => chip(t === '0' ? T.noTax : `${t}%`, () => send(`${t}%`))));
+    if (f === 'opening') out.push(...['0', '1', '3', '5'].map((t) => answer(`${t}%`)));
+    if (f === 'wallets') out.push(chip(T.keepAll, () => { now.skipped.add('wallets'); add('you', T.keepAll); ask(); keep(); draw(); }), chip(T.shareIt, () => { addWallet(); ui.side.querySelector('.launch-wallet input')?.focus(); }));
+    if (['website', 'x', 'telegram'].includes(f)) out.push(chip(T.skip, () => send('no')));
+    if (!f) out.push(chip(T.check, check));
+    if (now.talk.length <= 3 && wantsLaunch(now.talk.find((m) => m.who === 'you')?.text)) out.push(chip(T.inChat, () => { const text = now.talk.find((m) => m.who === 'you').text; app.go('chat'); $('input').value = text; $('input').dispatchEvent(new Event('input')); }));
+  }
+  ui.chips.replaceChildren(...out);
+}
+
+const seedLike = (text) => { const w = text.trim().split(/\s+/); return [12, 15, 18, 21, 24].includes(w.length) && w.every((x) => /^[a-z]{3,8}$/.test(x)); };
+async function send(raw) {
+  const text = String(raw ?? '').trim();
+  if (!text || busy) return;
+  if (seedLike(text)) { toast(T.seed, true); ui.input.value = ''; return; } // it is not kept, and no model gets it
+  ui.input.value = ''; ui.input.style.height = 'auto';
+  const token = findToken(text, now.token?.pad ?? now.plan.pad ?? '');
+  if (token && !now.token && text.length < 200) { add('you', text); drawTalk(); return found(token); }
+  if (now.token) return work(text);
+  add('you', text);
+  if (now.step === 'hand') { now.step = 'plan'; }
+  const f = now.asked;
+  if (f && NO.test(text)) {
+    if (['name', 'ticker', 'about', 'picture', 'pad', 'tax'].includes(f)) add('kabto', T.needed); else now.skipped.add(f);
+  } else if (store.getSettings().model && !keyMissing() && !['tax', 'opening', 'pad'].some((k) => k === f && fit(k, text) && text.length < 12)) await byModel(text, f);
+  else byHand(text, f);
+  ask(); keep(); draw();
+}
+/** Without a model: the message is the answer to the question. */
+function byHand(text, f) {
+  if (f === 'picture') { add('kabto', T.pictureHow); return; }
+  if (!f || f === 'wallets') { add('kabto', T.useForm); return; }
+  const v = fit(f, f === 'name' ? text.replace(/^(?:it(?:'s| is)|call it|the name is|name:)\s+/i, '') : text);
+  if (v) now.plan[f] = v; else add('kabto', T.again[f] ?? T.useForm);
+}
+async function byModel(text, f) {
+  let raw = '';
+  const failed = await stream([{ role: 'system', content: readPrompt(now.plan, f && T.ask[f]) }, ...now.talk.slice(-9).map((m) => ({ role: m.who === 'you' ? 'user' : 'assistant', content: m.text.slice(0, 2000) }))], (t) => { raw += t; });
+  const got = failed ? null : readAnswer(raw);
+  if (failed) add('kabto', failed);
+  if (!got || (!Object.keys(got.fields).length && !got.say)) { byHand(text, f); return; }
+  Object.assign(now.plan, got.fields);
+  if (got.say) add('ai', got.say);
+}
+/** One answer of the model in use, piece by piece. Returns what went wrong, or ''. */
+async function stream(messages, piece) {
+  const { provider, baseUrl, model } = store.getSettings(), at = placeOf({ provider, baseUrl });
+  const turned = messages.reduce((l, m) => { if (l.length > 1 && l.at(-1).role === m.role) l.at(-1).content += `\n${m.content}`; else if (!(l.length === 1 && m.role === 'assistant')) l.push({ ...m }); return l; }, []);
+  const ctl = busy = new AbortController(); ui.stop.hidden = false; ui.go.hidden = true;
+  const wait = el('div', { className: 'launch-msg is-ai is-wait', textContent: T.thinking }); ui.log.append(...(now.talk.at(-1).who === 'you' ? [bubble(now.talk.at(-1))] : []).filter(() => ui.log.childElementCount < now.talk.length), wait); ui.chips.replaceChildren(); ui.log.scrollTop = ui.log.scrollHeight;
+  try {
+    for await (const e of converse({ provider, baseUrl, key: store.getKey({ provider, baseUrl }), model, messages: turned, signal: ctl.signal, sampling: wayOf(store.getSettings()).sampling })) if (e.type === 'text') piece(e.text, wait);
+    setConnection('ok'); setStarted(model); return '';
+  } catch (e) { return isAbort(e) ? T.stopped : e instanceof LlmError ? explain({ kind: e.kind, where: at, until: e.until, at: e.at }) || e.message : T.failed; } finally { busy = null; ui.stop.hidden = true; ui.go.hidden = false; }
+}
+async function work(text) {
+  if (!ready()) { ui.input.value = text; return; }
+  add('you', text); drawTalk();
+  let said = '';
+  const failed = await stream([{ role: 'system', content: workPrompt(now.plan, now.token, now.facts) }, ...now.talk.slice(-12).map((m) => ({ role: m.who === 'you' ? 'user' : 'assistant', content: m.text.slice(0, 4000) }))],
+    (t, box) => { said += t; box.classList.remove('is-wait'); box.replaceChildren(render(said)); ui.log.scrollTop = ui.log.scrollHeight; });
+  if (said.trim()) add('ai', said.trim()); if (failed) add('kabto', failed);
+  keep(); drawTalk();
+}
+
+/* ---------- the picture ---------- */
+
+function choosePicture() { const i = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif' }); i.onchange = () => takePicture(i.files[0]); i.click(); }
+async function takePicture(file) {
+  if (!file) return;
+  try {
+    if (!isPicture(file) || file.size > 30e6) throw new FileError('picture');
+    const from = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => { throw new FileError('picture'); });
+    const side = Math.min(from.width, from.height), square = (n) => { const c = el('canvas', { width: n, height: n }), pen = c.getContext('2d'); pen.imageSmoothingQuality = 'high'; pen.drawImage(from, (from.width - side) / 2, (from.height - side) / 2, side, side, 0, 0, n, n); return c; };
+    const blob = await new Promise((r) => { square(512).toBlob(r, 'image/png'); }), had = Boolean(picture || now.small);
+    picture = { blob, url: square(128).toDataURL('image/png') }; now.small = square(96).toDataURL('image/webp', 0.8); from.close();
+    if (!had && now.asked === 'picture') { add('kabto', T.pictureOk); ask(); }
+    keep(); draw();
+  } catch { toast(T.pictureBad, true); }
+}
+
+/* ---------- the form beside the talk ---------- */
+
+function drawSide() { const at = ui.side.scrollTop; ui.side.replaceChildren(...(now.step === 'live' ? live() : now.step === 'hand' ? hand() : planForm())); ui.side.scrollTop = at; }
+const face = () => (picture || now.small ? el('img', { className: 'launch-face', src: picture?.url ?? now.small, alt: '' }) : el('span', { className: 'launch-face' }));
+
+function planForm() {
+  const p = now.plan, put = (k, input) => { input.id = `launch-${k}`; input.value = p[k]; input.onchange = () => { const v = fit(k, input.value); if (input.value.trim() && !v) { toast(T.again[k] ?? T.useForm, true); input.value = p[k]; return; } p[k] = v; input.value = v; if (now.asked === k && v) ask(); keep(); draw(); }; return input; };
+  const box = (k, most) => field(T.fields[k], put(k, el(k === 'about' ? 'textarea' : 'input', { maxLength: most, ...(k === 'about' ? { rows: 3 } : {}) })));
+  const select = (k, options) => field(T.fields[k], put(k, el('select', {}, ...options.map(([value, textContent]) => el('option', { value, textContent })))));
+  const out = [el('div', { className: 'launch-top' }, face(), el('div', {}, el('h2', { textContent: p.name || T.yours }), el('p', { className: 'where', textContent: p.ticker ? `$${p.ticker}` : T.noTicker })), button(picture || now.small ? T.change : T.choose, choosePicture, 'btn')),
+    box('name', 32), box('ticker', 11), box('about', 500), select('pad', [['', T.chooseOne], ['xeno', T.pads.xeno], ['pump', T.pads.pump]])];
+  if (p.pad) out.push(el('p', { className: 'help', textContent: T.padLine[p.pad] }));
+  out.push(box('website', 300), box('x', 300), box('telegram', 300));
+  if (p.pad === 'xeno') {
+    out.push(select('pair', PADS.xeno.pairs.map((x) => [x, x])), select('tax', [['', T.chooseOne], ...Object.keys(PADS.xeno.taxes).map(Number).sort((a, b) => b - a).map((t) => [String(t), t ? T.taxLine(t, PADS.xeno.taxes[t]) : T.noTax])]), select('opening', [['', T.chooseOne], ...[0, 1, 2, 3, 4, 5].map((n) => [String(n), `${n}%`])]));
+    if (p.tax !== '0') out.push(receivers());
+  }
+  const bad = troubles(p), gone = missing(p, picture || now.small);
+  out.push(notices(bad), el('div', { className: 'get-row' }, button(T.check, check, 'btn btn-main')), gone.length ? el('p', { className: 'help', textContent: T.missing(gone.map((f) => T.fields[f]).join(', ')) }) : null);
+  return out.filter(Boolean);
+}
+const notices = (list) => (list.length ? el('ul', { className: 'launch-notes' }, ...list.map((t) => el('li', { className: t.stop ? 'is-stop' : '', textContent: T.trouble[t.what](t.about) }))) : null);
+
+function addWallet() { now.plan.wallets.push({ label: '', address: '', part: 0 }); now.skipped.add('wallets'); keep(); drawSide(); }
+function receivers() {
+  const p = now.plan, rows = p.wallets.map((w, i) => {
+    const cell = (k, props) => { const o = el('input', { value: k === 'part' ? w.part || '' : w[k], ...props }); o.setAttribute('aria-label', `${T.wallet[k]} ${i + 1}`); o.placeholder = T.wallet[k]; o.onchange = () => { w[k] = k === 'part' ? Math.min(100, Math.max(0, Number(o.value.replace(',', '.')) || 0)) : o.value.trim(); keep(); drawSide(); }; return o; };
+    const drop = button('\u00d7', () => { p.wallets.splice(i, 1); keep(); drawSide(); }, 'icon-btn'); drop.setAttribute('aria-label', T.wallet.remove(i + 1));
+    return el('div', { className: 'launch-wallet' }, cell('label', { maxLength: 40 }), cell('part', { inputMode: 'decimal', maxLength: 5, className: 'is-part' }), drop, cell('address', { maxLength: 60, spellcheck: false, autocapitalize: 'off', className: 'is-address' }));
+  });
+  const back = el('input', { id: 'launch-buyback', inputMode: 'numeric', maxLength: 3, value: p.buyback || '' }); back.onchange = () => { p.buyback = Math.min(100, Math.max(0, Math.round(Number(back.value) || 0))); now.skipped.add('wallets'); keep(); drawSide(); };
+  return el('fieldset', { className: 'launch-get' }, el('legend', { textContent: T.who }), el('p', { className: 'help', textContent: T.whoLine }), ...rows, el('div', { className: 'get-row' }, button(T.addWallet, addWallet, 'btn')), field(T.fields.buyback, back, T.buybackLine), el('p', { className: 'where', id: 'launch-mine', textContent: T.left(mine(p)) }));
+}
+
+function check() {
+  const gone = missing(now.plan, picture || now.small), bad = troubles(now.plan).filter((t) => t.stop);
+  if (gone.length || bad.length) { toast(gone.length ? T.missing(gone.map((f) => T.fields[f]).join(', ')) : T.trouble[bad[0].what](bad[0].about), true); return; }
+  now.step = 'hand'; add('kabto', T.handSay(PADS[now.plan.pad].name)); keep(); draw(); ui.side.scrollIntoView({ block: 'nearest' }); ui.side.querySelector('h2')?.focus();
+}
+
+/* ---------- handed to the launchpad ---------- */
+
+function hand() {
+  const p = now.plan, pad = PADS[p.pad];
+  const rows = sheet(p).map(([k, value, part, label]) => {
+    const name = k === 'wallet' ? T.walletRow(label || T.wallet.label, part) : T.fields[k];
+    return el('div', { className: 'launch-row' }, el('div', {}, el('span', { className: 'help', textContent: name }), el('span', { className: 'launch-value', textContent: value })), ...(['pair', 'tax', 'opening', 'buyback'].includes(k) ? [] : [button(T.copy, (e) => copy(value, e.currentTarget), 'btn')]));
+  });
+  const paste = el('input', { id: 'launch-address', spellcheck: false, autocapitalize: 'off', placeholder: p.pad === 'pump' ? T.pasteSol : '0x' });
+  const got = () => { const t = findToken(paste.value, p.pad); if (!t) { toast(T.notAddress, true); return; } found(t); };
+  paste.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); got(); } };
+  const save = button(T.savePicture, () => { download(`${p.ticker.toLowerCase() || 'token'}.png`, picture.blob, 'image/png'); }, 'btn');
+  return [el('div', { className: 'launch-top' }, face(), el('div', {}, el('h2', { textContent: T.ready, tabIndex: -1 }), el('p', { className: 'where', textContent: `${p.name}, $${p.ticker}` })), button(T.edit, () => { now.step = 'plan'; now.asked = ''; keep(); draw(); }, 'btn')),
+    notices(troubles(p)),
+    part(1, T.stepWallet, el('p', { className: 'where', textContent: T.walletLine[p.pad] }), walletBox(p.pad)),
+    part(2, T.stepOpen(pad.name), el('p', { className: 'where', textContent: T.openLine(pad.name) }), ...rows, el('div', { className: 'get-row' }, ...(picture ? [save] : [button(T.choose, choosePicture, 'btn')]), el('a', { className: 'btn btn-main', id: 'launch-go', href: pad.page, target: '_blank', rel: 'noopener noreferrer', textContent: T.openPad(pad.name) }), el('a', { href: pad.docs, target: '_blank', rel: 'noopener noreferrer', textContent: T.docs(pad.name) }))),
+    part(3, T.stepSign, el('p', { className: 'where', textContent: T.signLine[p.pad] }), el('p', { className: 'where', textContent: T.forGood[p.pad] })),
+    part(4, T.stepAddress, field(T.pasteLabel, paste, T.pasteHint), el('div', { className: 'get-row' }, button(T.show, got, 'btn btn-main')))].filter(Boolean);
+}
+const part = (n, title, ...kids) => el('section', { className: 'launch-step' }, el('h3', { textContent: `${n}. ${title}` }), ...kids);
+
+function walletBox(pad) {
+  const said = el('p', { className: 'where', id: 'launch-purse' }); said.setAttribute('role', 'status');
+  const tell = () => { said.textContent = purse && purse.pad === pad ? purse.line : ''; };
+  const go = button(T.connect, async () => {
+    go.disabled = true; said.textContent = T.connecting;
+    try {
+      const address = pad === 'pump' ? await solanaAddress() : await (async () => { const w = await wallet(go, T.which); return w && walletAddress(w); })();
+      if (!address) { said.textContent = T.noWallet; return; }
+      let line = T.connected(`${address.slice(0, 6)}...${address.slice(-4)}`);
+      if (pad === 'xeno') { const have = await balanceOf(address).catch(() => null); line += ` ${have === null ? T.balanceUnknown : have === 0n ? T.noOkb : T.haveOkb(okb(have))}`; }
+      purse = { pad, address, line }; tell();
+    } catch (e) { said.textContent = e?.code === 4001 ? T.refused : T.walletFailed; } finally { go.disabled = false; }
+  }, 'btn');
+  go.id = 'launch-connect'; tell();
+  return el('div', {}, el('div', { className: 'get-row' }, go, el('a', { href: 'https://web3.okx.com/download', target: '_blank', rel: 'noopener noreferrer', textContent: T.getOkx })), said);
+}
+
+/* ---------- the token is there ---------- */
+
+async function found(token) {
+  now.token = token; now.step = 'live'; now.asked = ''; now.facts = [];
+  add('kabto', T.foundSay); keep(); draw();
+  if (token.pad === 'xeno') await readChain();
+}
+let report = null;
+async function readChain() {
+  const mineNow = now, { address } = now.token;
+  report = { id: mineNow.id, state: 'reading' }; drawSide();
+  try {
+    const r = await (await import('./chain.js')).readToken(address, { rpcUrl: store.getSettings().rpcUrl });
+    const same = !mineNow.plan.ticker || !r.symbol || r.symbol.toUpperCase() === mineNow.plan.ticker;
+    report = { id: mineNow.id, state: 'read', r, same };
+    if (!mineNow.plan.name && r.name) mineNow.plan.name = fit('name', r.name);
+    if (!mineNow.plan.ticker && r.symbol) mineNow.plan.ticker = fit('ticker', r.symbol);
+    mineNow.facts = [r.supply ? `Supply: ${r.supply}` : '', ...r.checks.map((c) => `${c.title}: ${c.text}`)].filter(Boolean).slice(0, 14).map((f) => f.slice(0, 500));
+    keep();
+  } catch (e) { report = { id: mineNow.id, state: 'bad', text: e?.name === 'ChainError' ? e.message : T.chainFailed }; }
+  if (now === mineNow && now.step === 'live') drawSide();
+}
+function live() {
+  const p = now.plan, t = now.token, r = report?.id === now.id ? report : null;
+  const out = [el('div', { className: 'launch-top' }, face(), el('div', {}, el('h2', { textContent: p.name || T.yours, tabIndex: -1 }), el('p', { className: 'where', textContent: `${p.ticker ? `$${p.ticker}, ` : ''}${PADS[t.pad].chain}` }))),
+    el('div', { className: 'launch-row' }, el('div', {}, el('span', { className: 'help', textContent: T.address }), el('code', { className: 'launch-value', textContent: t.address })), button(T.copy, (e) => copy(t.address, e.currentTarget), 'btn')),
+    el('div', { className: 'get-row' }, el('a', { className: 'btn', href: tokenPage(t.pad, t.address), target: '_blank', rel: 'noopener noreferrer', textContent: t.pad === 'pump' ? T.onPump : T.onExplorer }), ...(t.pad === 'xeno' ? [button(T.readAgain, readChain, 'btn')] : []))];
+  if (t.pad === 'pump') out.push(el('p', { className: 'where', textContent: T.solanaOnly }));
+  else if (!r) out.push(el('p', { className: 'where', textContent: T.notRead }));
+  else if (r.state === 'reading') out.push(el('p', { className: 'where', textContent: T.reading }));
+  else if (r.state === 'bad') out.push(el('p', { className: 'where is-stop', textContent: r.text }));
+  else {
+    if (!r.same) out.push(notices([{ stop: true, what: 'other', about: r.r.symbol }]));
+    out.push(el('h3', { textContent: T.chainSays }), el('dl', { className: 'launch-facts' }, ...r.r.checks.map((c) => el('div', { className: `is-${c.state}` }, el('dt', { textContent: c.title }), el('dd', { textContent: c.text })))), el('p', { className: 'help', textContent: T.notAudit }));
+  }
+  out.push(el('h3', { textContent: T.tell }), el('p', { className: 'where', textContent: T.tellLine }), el('div', { className: 'get-row' }, button(T.sealIt, () => app.seal(new File([`${p.name} ($${p.ticker})\n${PADS[t.pad].chain}\n${t.address}\n`], `${(p.ticker || 'token').toLowerCase()}-address.txt`, { type: 'text/plain' }), 'text', ''), 'btn')));
+  return out;
+}

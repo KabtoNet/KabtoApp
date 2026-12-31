@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""The public site from dist/, in Chromium: python3 tests/site_test.py [part of a name]. GitHub is a stand-in, nothing leaves this computer."""
+import json, pathlib, re, sys, threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+CSP = next(h['value'] for r in json.loads((ROOT / 'vercel.json').read_text())['headers'] if r['source'] == '/((?!app/).*)' for h in r['headers'])
+SHOTS = ROOT / 'tests/shots'
+SHOTS.mkdir(parents=True, exist_ok=True)
+
+
+class Site(SimpleHTTPRequestHandler):
+    def __init__(s, *a): super().__init__(*a, directory=str(ROOT / 'dist'))
+    def log_message(s, *a): pass
+    def end_headers(s):
+        if not s.path.startswith('/app/'): s.send_header('Content-Security-Policy', CSP)
+        super().end_headers()
+    def send_error(s, code, *a, **k): # as the host does it: 404.html at the address that was asked for
+        data = (ROOT / 'dist/404.html').read_bytes()
+        s.send_response(code); s.send_header('Content-Type', 'text/html'); s.send_header('Content-Length', str(len(data))); s.end_headers(); s.wfile.write(data)
+
+
+server = ThreadingHTTPServer(('localhost', 0), Site); server.daemon_threads = True
+threading.Thread(target=server.serve_forever, daemon=True).start()
+URL = f'http://localhost:{server.server_port}'
+SHIFT = "new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)window.moved=(window.moved||0)+e.value}).observe({type:'layout-shift',buffered:true})"
+wide = lambda p: p.evaluate('document.documentElement.scrollWidth')
+
+
+def walk(p):
+    for _ in range(p.evaluate('Math.ceil(document.documentElement.scrollHeight / 600)')): p.mouse.wheel(0, 600); p.wait_for_timeout(120)
+
+
+def t_first(p): # one click from the page to the question, waiting in the app
+    p.goto(URL); expect(p.locator('h1')).to_be_in_viewport(ratio=1); expect(p.locator('#ask')).to_be_in_viewport(ratio=1); assert p.evaluate('window.moved||0') < .01
+    p.fill('#ask-1', 'Why is the sky blue? & more #1'); p.keyboard.press('Enter'); p.wait_for_url('**/app/**'); expect(p.locator('#input')).to_have_value('Why is the sky blue? & more #1')
+    p.goto(URL); p.click('#ask button'); p.wait_for_url('**/app/'); expect(p.locator('#input')).to_be_visible()
+    p.goto(URL); p.locator('.chip').nth(1).click(); expect(p.locator('.play-go')).to_be_visible(timeout=60000) # a game, without a model
+def t_light(p): # what is far down is not loaded at the start, and nothing jumps
+    got = []; p.on('request', lambda r: got.append(r.url.removeprefix(URL))); p.goto(URL); p.wait_for_timeout(800); first = list(got)
+    assert not [u for u in first if 'projects.json' in u or 'skills.json' in u], first; assert sum('.woff2' in u for u in first) == 1, first
+    walk(p); p.wait_for_timeout(500); assert p.evaluate('window.moved||0') < .01, p.evaluate('window.moved'); assert any('projects.json' in u for u in got); assert not [u for u in got if not u.startswith('/') and not u.startswith('https://api.github.com/repos/')], got # GitHub is asked once, for the files of the release
+    expect(p.locator('#results .row')).to_have_count(6); expect(p.locator('#skill-list a')).to_have_count(6)
+def t_skills(p):
+    p.goto(f'{URL}/#skills'); tabs = p.locator('#skill-list [role=tab]'); expect(tabs).to_have_count(6); tabs.first.focus(); p.keyboard.press('ArrowDown'); expect(tabs.nth(1)).to_have_attribute('aria-selected', 'true'); expect(p.locator('#skill-text h3')).to_have_text(tabs.nth(1).inner_text())
+    expect(p.get_by_role('link', name=re.compile(r'^See all \d+ in the app'))).to_have_attribute('href', 'app/#v=skills')
+def t_index(p):
+    p.goto(URL); p.wait_for_timeout(300); p.keyboard.press('/'); expect(p.locator('#search')).to_be_focused(); p.keyboard.type('whisper'); expect(p.locator('#results .row-name').first).to_contain_text('isper'); p.locator('.row-main').first.click(); expect(p.locator('.row-panel')).to_be_visible(); assert 's=whisper' in p.url
+    p.goto(f'{URL}/?s=ollama'); expect(p.locator('#results .row-name').first).to_have_text('Ollama'); expect(p.locator('#search')).to_be_in_viewport()
+    p.fill('#search', 'zzzzqq'); expect(p.locator('#results')).to_contain_text('Nothing found'); p.fill('#search', 'x' * 50000); expect(p.locator('#results')).to_contain_text('Nothing found')
+    p.route('**/projects.json', lambda r: r.abort()); p.goto(f'{URL}/#index'); expect(p.locator('#results')).to_contain_text('did not load')
+def t_without_github(p): # no address of the code: no button, no icon, no request, no sentence that leads nowhere
+    code = (ROOT / 'dist/settings.js').read_text(); p.route('**/settings.js', lambda r: r.fulfill(body=re.sub(r"GITHUB = '[^']*'", "GITHUB = ''", code), content_type='text/javascript'))
+    p.goto(URL); walk(p); expect(p.locator('[data-until=files]')).to_be_visible(); expect(p.locator('[data-until=command]')).to_be_visible()
+    for hidden in ('#terminal', '#unsigned', '#get-line', '[data-system]'): assert not [n for n in p.locator(hidden).all() if n.is_visible()], hidden
+    assert p.locator('[aria-label=GitHub]').count() == 0; assert not [n.inner_text() for n in p.locator('a:visible, button:visible').all() if not (n.inner_text().strip() or n.get_attribute('aria-label'))]
+def t_with_github(p): # the address is back: everything comes back
+    code = (ROOT / 'dist/settings.js').read_text(); p.route('**/settings.js', lambda r: r.fulfill(body=re.sub(r"GITHUB = '[^']*'", "GITHUB = 'https://github.com/example/kabto'", code), content_type='text/javascript')); asked = []
+    names = ['Kabto-windows-x64-setup.exe', 'Kabto-linux-x64.AppImage', 'Kabto-command-linux-x64']; files = [{'name': n, 'size': 9_400_000} for n in names]
+    p.route('https://api.github.com/**', lambda r: (asked.append(r.request.url), r.fulfill(json={'tag_name': 'v0.2.0', 'assets': files}, headers={'access-control-allow-origin': '*'})))
+    p.goto(URL); expect(p.locator('#get-line a').first).to_have_attribute('href', 'https://github.com/example/kabto/releases/latest/download/Kabto-linux-x64.AppImage'); assert asked == ['https://api.github.com/repos/example/kabto/releases/latest'], asked
+    expect(p.locator('[data-until]:visible')).to_have_count(0); expect(p.locator('[data-system]:visible')).to_have_count(3); expect(p.locator('[data-system=windows] .files a')).to_contain_text('.exe'); expect(p.locator('[data-system=mac]')).to_contain_text('No file for this system yet')
+    expect(p.locator('#terminal')).to_be_visible(); expect(p.locator('#line-sh')).to_have_text('curl -fsSL https://raw.githubusercontent.com/example/kabto/main/install.sh | sh'); expect(p.locator('#line-ps')).to_contain_text('example/kabto/main/install.ps1'); expect(p.locator('#unsigned a')).to_have_attribute('href', 'https://github.com/example/kabto/releases')
+    expect(p.locator('header [aria-label=GitHub]')).to_be_visible(); expect(p.locator('footer [aria-label=GitHub]')).to_be_visible(); p.locator('#install').screenshot(path=str(SHOTS / 'site-install.png'))
+    p.set_viewport_size({'width': 360, 'height': 740}); assert wide(p) <= 360; p.unroute('https://api.github.com/**'); p.route('https://api.github.com/**', lambda r: r.abort()); p.goto(URL); expect(p.locator('[data-until=files]')).to_be_visible(); expect(p.locator('#terminal')).to_be_hidden()
+def t_rules(p): # no page asks for something that the security rules refuse
+    p.route('https://api.github.com/**', lambda r: r.fulfill(json={'tag_name': 'v0.0.0', 'assets': []}, headers={'access-control-allow-origin': '*'}))
+    bad = []; p.on('console', lambda m: m.type == 'error' and bad.append((p.url, m.text[:160])))
+    for f in sorted((ROOT / 'dist').glob('*.html')):
+        if f.name not in ('404.html',): p.goto(f'{URL}/{f.name}'); p.wait_for_timeout(300)
+    assert not bad, bad
+    p.goto(URL + '/token.html'); w = p.evaluate("[...document.querySelectorAll('.token-bar i')].map(x=>x.getBoundingClientRect().width)"); assert abs(w[0] - 2 * w[1]) < 12 and abs(w[1] - w[2]) < 1, w
+def t_lost(p):
+    r = p.goto(f'{URL}/docs/old/page/that-moved'); assert r.status == 404; expect(p.locator('h1')).to_have_text('This page does not exist'); assert p.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(17, 15, 14)'; expect(p.locator('header [aria-label=X]')).to_be_visible(); p.screenshot(path=str(SHOTS / 'site-404.png'))
+    p.locator('main').get_by_role('link', name=re.compile('^Docs')).click(); expect(p.locator('h1')).to_have_text('Start')
+def t_phone(p):
+    p.set_viewport_size({'width': 360, 'height': 740})
+    for path in ('/', '/docs/', '/docs/models.html', '/docs/library.html', '/privacy.html', '/nothing/here'):
+        p.goto(URL + path); p.wait_for_timeout(300); assert wide(p) <= 360, (path, wide(p)); p.click('.menu-btn'); expect(p.locator('#menu')).to_be_visible(); p.locator('#menu summary').click(); expect(p.locator('#menu .drop-box a').first).to_be_visible(); assert wide(p) <= 360; p.keyboard.press('Escape'); p.keyboard.press('Escape'); expect(p.locator('#menu')).to_be_hidden()
+    p.goto(URL); expect(p.locator('#ask')).to_be_in_viewport(ratio=1); p.click('.menu-btn'); p.locator('#menu').get_by_role('link', name='Library', exact=True).first.click(); expect(p.locator('#menu')).to_be_hidden(); expect(p.locator('#library-title')).to_be_in_viewport()
+def t_keyboard(p): # every stop is visible and has a name
+    p.goto(URL); p.keyboard.press('Tab'); expect(p.locator('.skip')).to_be_focused(); expect(p.locator('.skip')).to_be_in_viewport(); n = 0
+    for _ in range(140):
+        p.keyboard.press('Tab')
+        got = p.evaluate("""() => { const n = document.activeElement; if (n === document.body) return null; const b = n.getBoundingClientRect(), s = getComputedStyle(n), f = n.closest('.ask, .bar');
+          return { name: (n.innerText || n.getAttribute('aria-label') || n.labels?.[0]?.textContent || '').trim(), seen: b.width > 0 && b.height > 0, ring: s.outlineStyle !== 'none' || !!f, html: n.outerHTML.slice(0, 90) } }""")
+        if not got: break
+        n += 1; assert got['name'] and got['seen'] and got['ring'], got
+    assert n > 60, n
+def t_still(b): # reduced motion
+    c = b.new_context(reduced_motion='reduce', viewport={'width': 1280, 'height': 800}); p = c.new_page(); p.goto(URL); walk(p); assert p.evaluate("document.getAnimations().filter((a) => a.playState === 'running').length") == 0; c.close()
+def t_no_script(b): # everything can be read, and nothing waits for a script
+    c = b.new_context(java_script_enabled=False, viewport={'width': 1280, 'height': 800}); p = c.new_page(); p.goto(URL)
+    for id in ('chat', 'library', 'in-this-browser', 'on-your-computer', 'online', 'skill-panel', 'make', 'seal', 'teach', 'install', 'faq'): expect(p.locator(f'#{id}')).to_be_visible()
+    assert 'The app needs JavaScript' in p.locator('body').inner_text(); expect(p.locator('#approve button').first).to_be_hidden(); expect(p.locator('.bar')).to_be_hidden(); expect(p.locator('#results')).to_be_hidden(); p.screenshot(path=str(SHOTS / 'site-no-script.png'), full_page=True)
+    p.locator('.faq summary').first.click(); expect(p.locator('.faq p').first).to_be_visible(); p.goto(URL + '/docs/'); expect(p.locator('h1')).to_have_text('Start'); c.close()
+
+
+bad, only = 0, sys.argv[1:]
+with sync_playwright() as pw:
+    b = pw.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+    for name, fn in [(k[2:], v) for k, v in list(globals().items()) if k.startswith('t_')]:
+        if only and not any(o in name for o in only): continue
+        c = b.new_context(viewport={'width': 1280, 'height': 800}, service_workers='block'); p = c.new_page(); p.set_default_timeout(10000); p.add_init_script(SHIFT); errs = []
+        p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if 'Content Security' in m.text else None)
+        try: fn(b if name in ('still', 'no_script') else p); assert not errs, errs; print('ok   ', name)
+        except Exception as e:
+            bad += 1; print('FAIL ', name, '\n      ', str(e)[:700].replace('\n', '\n       '))
+            if p.url != 'about:blank': p.screenshot(path=str(SHOTS / f'fail_site_{name}.png'))
+        c.close()
+    b.close()
+print('FAILED' if bad else 'all passed', bad or ''); sys.exit(bool(bad))

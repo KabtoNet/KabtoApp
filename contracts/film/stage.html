@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- The stage of film.py: one picture of the app, a caption, a pointer. film.py sets every frame with put(). -->
+<style>
+@font-face { font-family: Geist; src: url("../../app/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1920px; height: 1080px; overflow: hidden; background: #110f0e; color: #f3f0ec; font-family: Geist, sans-serif; }
+#win { position: absolute; left: 160px; top: 64px; width: 1600px; height: 740px; overflow: hidden; border-radius: 18px; background: #1a1918; }
+#win::after { content: ""; position: absolute; inset: 0; border: 2px solid #322e2a; border-radius: 18px; }
+#win img { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#hand { position: absolute; left: 0; top: 0; width: 34px; filter: drop-shadow(0 2px 5px #000a); }
+#ring { position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin: -30px; border: 3px solid #f3f0ec; border-radius: 50%; }
+#cap { position: absolute; left: 160px; right: 160px; top: 846px; text-align: center; font-size: 56px; font-weight: 500; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+#test { position: absolute; right: 160px; bottom: 34px; font-size: 28px; color: #b7b1a4; }
+#small { position: absolute; left: 160px; bottom: 24px; width: 64px; }
+#text { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; padding: 0 150px; gap: 56px; background: #1a1918; }
+#text p { font-size: 32px; color: #b7b1a4; }
+#text div { font-size: 78px; font-weight: 500; letter-spacing: -.02em; margin-top: 10px; }
+#text u { text-decoration-thickness: 6px; text-underline-offset: 14px; }
+#card { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; text-align: center; background: #110f0e; }
+#card img { width: 430px; margin-bottom: 44px; }
+#card h1 { white-space: pre-line; font-size: 104px; font-weight: 600; letter-spacing: -.035em; line-height: 1.12; }
+#card p { font-size: 42px; color: #b7b1a4; margin-top: 28px; line-height: 1.4; white-space: pre-line; }
+[hidden] { display: none !important; }
+</style>
+<div id="win"><img id="a" alt=""><img id="b" alt=""><div id="text" hidden></div><div id="ring"></div>
+<svg id="hand" viewBox="0 0 24 34"><path d="M2 2 L2 26 L8 20.5 L12 30 L16 28.3 L12 19 L20.5 19 Z" fill="#f3f0ec" stroke="#110f0e" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+<p id="cap"></p><p id="test">Recorded on a test chain</p><img id="small" src="../../site/assets/logo/kabto.webp" alt="">
+<div id="card" hidden><img src="../../site/assets/logo/kabto.webp" alt=""><h1></h1><p></p></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const pic = async (img, src) => { if (img.dataset.src === src) return; img.dataset.src = src; img.src = src; await img.decode(); };
+async function put(s) {
+  $('card').hidden = !s.card; $('small').hidden = !!s.card; $('win').hidden = !!s.card; $('test').hidden = !s.test;
+  $('cap').textContent = s.cap ?? ''; $('cap').style.opacity = s.capOn ?? 1;
+  if (s.card) { const [h, p] = $('card').querySelectorAll('h1, p'); h.textContent = s.card[0]; p.textContent = s.card[1]; h.style.opacity = s.one; p.style.opacity = s.two; $('card').firstElementChild.style.opacity = s.logo; return; }
+  $('text').hidden = !s.text;
+  if (s.text) { $('text').replaceChildren(...s.text.map(([label, before, letter, after], i) => { const box = document.createElement('section'), p = document.createElement('p'), d = document.createElement('div'), u = document.createElement(i ? 'u' : 'span'); p.textContent = label; u.textContent = letter; d.append(before, u, after); box.append(p, d); box.style.opacity = i ? s.two : 1; return box; })); }
+  // Two pictures: the last one stays below while the next one comes.
+  await pic($('a'), s.under); await pic($('b'), s.img); $('b').style.opacity = s.mix;
+  const k = 1600 / s.cam[2];
+  for (const i of [$('a'), $('b')]) { i.style.width = `${s.size[0]}px`; i.style.transform = `scale(${k}) translate(${-s.cam[0]}px, ${-s.cam[1]}px)`; }
+  const at = s.hand && [(s.hand[0] - s.cam[0]) * k, (s.hand[1] - s.cam[1]) * k];
+  $('hand').style.display = $('ring').style.display = at && !s.text ? '' : 'none';
+  if (at) { $('hand').style.transform = `translate(${at[0]}px, ${at[1]}px)`; $('ring').style.transform = `translate(${at[0]}px, ${at[1]}px) scale(${0.4 + s.press * 0.8})`; $('ring').style.opacity = s.press ? 1 - s.press : 0; }
+}
+</script>

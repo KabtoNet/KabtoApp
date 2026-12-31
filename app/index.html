@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Kabto</title>
+<meta name="description" content="A free app for open AI models. Choose a model, give it skills, connect extensions.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#110f0e">
+<script src="js/look.js"></script>
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="icons/favicon-16.png" sizes="16x16">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="make.css">
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/store.js">
+<link rel="modulepreload" href="js/llm.js">
+<link rel="modulepreload" href="js/answers.js">
+<link rel="modulepreload" href="js/browser.js">
+<link rel="modulepreload" href="js/openrouter.js">
+<link rel="modulepreload" href="js/open-models.js">
+<link rel="modulepreload" href="js/providers.js">
+<link rel="modulepreload" href="js/address.js">
+<link rel="modulepreload" href="js/markdown.js">
+<link rel="modulepreload" href="js/math.js">
+<link rel="modulepreload" href="js/skills.js">
+<link rel="modulepreload" href="js/extensions.js">
+<link rel="modulepreload" href="js/words.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/models.js">
+<link rel="modulepreload" href="js/learned.js">
+<link rel="modulepreload" href="js/files.js">
+<link rel="modulepreload" href="js/passages.js">
+<link rel="modulepreload" href="js/library.js">
+<link rel="modulepreload" href="js/library-chat.js">
+<link rel="modulepreload" href="js/projects.js">
+<link rel="modulepreload" href="js/extensions-view.js">
+<link rel="modulepreload" href="js/worked.js">
+<link rel="modulepreload" href="js/device-tools.js">
+<link rel="modulepreload" href="js/web-tools.js">
+<link rel="modulepreload" href="js/extension-list.js">
+<link rel="modulepreload" href="js/read-calls.js">
+<script type="module" src="js/start.js"></script>
+</head>
+<body data-view="home">
+
+<a class="skip" href="#input">Skip to the message box</a>
+
+<aside id="sidebar" aria-label="Kabto">
+  <a class="brand" href="../">
+    <img src="logo.webp" alt="Kabto" width="46" height="39">
+  </a>
+  <div class="side-new">
+    <button id="new-chat" class="side-btn" type="button"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg><span>New chat</span></button>
+    <label id="private"><span>Temporary</span><input id="private-on" class="switch" type="checkbox" role="switch"></label>
+  </div>
+  <!-- An entry is a button with data-go, a place in DRAW of main.js, a section view-... below and a word in W.sidebar. The order here is the order on the screen. -->
+  <nav id="nav" aria-label="Kabto">
+    <button class="side-btn" type="button" data-go="agent"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5.2l1.5 1.5L6.8 4M2.5 10.7l1.5 1.5 2.8-2.7M3 16h3.5M10 5.5h7.5M10 11h7.5M10 16h7.5"/></svg><span>Agent</span></button>
+    <button id="search-chats" class="side-btn" type="button"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zM13 13l4 4"/></svg><span>Search chats</span></button>
+    <button class="side-btn" type="button" data-go="library"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3.5h3.5v13H3zM6.5 3.5H10v13H6.5zM11.5 4.6l3.3-.9 3 12-3.3.9z"/></svg><span>Library</span></button>
+    <button class="side-btn" type="button" data-go="projects"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5h5l2 2.5h8V16h-15z"/></svg><span>Projects</span></button>
+  </nav>
+  <h2 class="side-label" id="chats-label">Chats</h2>
+  <ul id="chat-list" aria-labelledby="chats-label" data-empty="No chats yet."></ul>
+  <!-- Before its button: More opens upwards, so the button does not move away under the pointer. -->
+  <div id="more-list" role="group" aria-labelledby="more">
+    <button class="side-btn" type="button" data-go="models" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5h10v10H5zM8 2v3M12 2v3M8 15v3M12 15v3M2 8h3M2 12h3M15 8h3M15 12h3"/></svg><span>Models</span></button>
+    <button class="side-btn" type="button" data-go="skills" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14H5zM8 7h4M8 10h4M8 13h2"/></svg><span>Skills</span></button>
+    <button class="side-btn" type="button" data-go="extensions" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3v4M13 3v4M4 7h12v4H4zM7 11v3h6v-3M10 14v4"/></svg><span>Extensions</span></button>
+    <button class="side-btn" type="button" data-go="game" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6h8a4 4 0 0 1 4 4.6l-.5 2.6a1.9 1.9 0 0 1-3.4.8L13 12.5H7L5.9 14a1.9 1.9 0 0 1-3.4-.8L2 10.6A4 4 0 0 1 6 6zM5.5 9.3h3M7 7.8v3M12.5 9.3h.01M14.5 9.3h.01"/></svg><span>Games</span></button>
+    <button class="side-btn" type="button" data-go="scene" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6.5 3.7v7.6L10 17.5l-6.5-3.7V6.2zM3.5 6.2L10 10l6.5-3.8M10 10v7.5"/></svg><span>3D</span></button>
+    <button class="side-btn" type="button" data-go="teach" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4L2 8l8 4 8-4zM5 9.6V14c2.6 2 7.4 2 10 0V9.6M18 8v5"/></svg><span>Teach</span></button>
+    <button class="side-btn" type="button" data-go="launch" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5c3 1.8 4.2 4.6 4.2 7.6L12.6 14H7.4l-1.6-3.9c0-3 1.200-5.800 4.200-7.600zM10 7.500h.01M7.800 14l-1 3.500M12.200 14l1 3.500"/></svg><span>Launch</span></button>
+    <button class="side-btn" type="button" data-go="seal" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6 2.2v4.6c0 3.7-2.5 6.6-6 8.2-3.5-1.6-6-4.5-6-8.2V4.7zM7.3 9.8l2 2 3.6-3.8"/></svg><span>Seal</span></button>
+    <button class="side-btn" type="button" data-go="web" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 4h15v12h-15zM2.5 7.5h15M5 5.8h.01M7 5.8h.01"/></svg><span>Web</span></button>
+  </div>
+  <button id="more" class="side-btn" type="button" aria-expanded="false" aria-controls="more-list"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 12l4-4 4 4"/></svg><span>More</span></button>
+  <div class="side-foot">
+    <button class="side-btn" type="button" data-go="settings"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h7M14 6h3M10 4h4v4h-4zM3 14h3M10 14h7M6 12h4v4H6z"/></svg><span>Settings</span></button>
+    <select id="speaks" class="side-speaks" aria-label="Language of Kabto"></select>
+  </div>
+</aside>
+
+<main id="main">
+  <header class="topbar">
+    <button id="menu" class="icon-btn" type="button" aria-label="Open sidebar" aria-controls="sidebar">
+      <svg class="icon icon-menu" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3zM8 4v12"/></svg>
+      <svg class="icon icon-close" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+    </button>
+    <button id="back" class="btn" type="button" data-go="chat" hidden>Back to chat</button>
+    <button id="in-project" type="button" hidden></button>
+    <p id="topbar-title"><button id="rename" type="button" hidden></button></p>
+    <button id="getting" class="btn" type="button" hidden></button>
+    <button id="temporary" class="btn" type="button" hidden></button>
+  </header>
+
+  <section id="home" aria-labelledby="home-title">
+    <img src="helmet.webp" alt="" width="198" height="168">
+    <h1 id="home-title">What do you want to do?</h1>
+    <div id="first" hidden></div>
+    <p id="home-note"></p>
+  </section>
+
+  <div id="thread" role="log" aria-live="off" aria-label="Conversation" tabindex="0"></div>
+
+  <ul id="queue" hidden></ul>
+
+  <div id="suggestions" aria-label="Ideas to start with" role="group"></div>
+
+  <form id="composer" autocomplete="off">
+    <label class="sr-only" for="input">Message</label>
+    <textarea id="input" rows="1" placeholder="Ask anything, or type / for a skill" enterkeyhint="send"></textarea>
+    <div class="composer-row">
+      <button id="connection" type="button" data-state="off" aria-expanded="false"><span>Choose a model</span></button>
+      <button id="open-skills" type="button" aria-haspopup="dialog">Skill</button>
+      <button id="open-library" type="button" aria-haspopup="dialog" hidden>Library</button>
+      <button id="open-extensions" type="button" aria-expanded="false">Extensions</button>
+      <button id="attach" type="button">File</button>
+      <input id="attach-file" type="file" multiple hidden>
+      <span id="file-chips"></span>
+      <span id="skill-chip" hidden></span>
+      <span id="library-chip" hidden></span>
+      <span id="project-chip" hidden></span>
+      <button id="stop" type="button" aria-label="Stop">
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path class="solid" d="M5 5h10v10H5z"/></svg>
+      </button>
+      <button id="send" type="submit" aria-label="Send">
+        <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg>
+      </button>
+    </div>
+  </form>
+
+  <p class="composer-note">Kabto is an AI and can be wrong. Check what matters.</p>
+
+  <section id="view-agent" class="view"></section>
+  <section id="view-models" class="view"></section>
+  <section id="view-skills" class="view"></section>
+  <section id="view-library" class="view"></section>
+  <section id="view-projects" class="view"></section>
+  <section id="view-extensions" class="view"></section>
+  <section id="view-game" class="view"></section>
+  <section id="view-scene" class="view"></section>
+  <section id="view-teach" class="view"></section>
+  <section id="view-launch" class="view"></section>
+  <section id="view-seal" class="view"></section>
+  <section id="view-web" class="view"></section>
+  <section id="view-settings" class="view"></section>
+</main>
+
+<div id="toast"></div>
+<p id="said" class="sr-only" role="status"></p>
+
+<noscript><p class="noscript">Kabto needs JavaScript. Turn it on and reload the page.</p></noscript>
+</body>
+</html>

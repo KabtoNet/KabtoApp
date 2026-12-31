@@ -1,0 +1,672 @@
+# Questions as people type them, to test which skill Kabto chooses by itself. tests/skills_test.mjs reads this file.
+#   skill-id | question     the skill that fits. No skill at all is acceptable too, another one is a mistake.
+#   - | question            no skill fits: choosing any is a mistake.
+#   - ~skill-id | question  a mistake that is known: Kabto chooses this one today. Do not add a "~" to hide a new mistake.
+# The three sets were written one after the other. Each was run once before anything was changed with its help:
+#   first set     124 that fit: 79 right, 2 wrong, 43 none.   210 that do not fit: 2 chosen.
+#   second set     63 that fit: 50 right, 0 wrong, 13 none.    98 that do not fit: 9 chosen.
+#   third set      62 that fit: 57 right, 0 wrong,  5 none.   101 that do not fit: 10 chosen. Many of these were made to fool it.
+
+# first set
+write-email | Write an email to my son's teacher, he is ill and stays home until Thursday
+write-email | Can you draft an email to our supplier asking where the delivery is?
+write-email | Help me answer this email from my boss
+write-email | I need an email to cancel my gym membership
+rewrite-clearly | Rewrite this paragraph so it sounds less stiff
+rewrite-clearly | Make this text shorter please
+rewrite-clearly | Can you simplify this text for my neighbours?
+rewrite-clearly | Shorten this paragraph to two sentences
+summarize | Summarize this report for me
+summarize | Can you give me a summary of this article?
+summarize | Summarise the thread below in three points
+summarize | What are the main points of this text?
+translate | Translate this into Portuguese
+translate | Can you translate this menu to English?
+translate | Please translate the following paragraph into Dutch
+translate | How do you say "see you tomorrow" in Italian?
+explain-simply | Explain inflation in simple words
+explain-simply | Explain to me like I'm a beginner what a mortgage is
+explain-simply | Can you explain how a heat pump works, in simple words?
+explain-simply | Explain the concept of compound interest step by step
+plan-project | Plan a birthday party for 20 children
+plan-project | Make a plan to move house in March
+plan-project | Help me plan a trip to Lisbon with my parents
+plan-project | I want a plan to learn guitar in six months
+write-code | Write a script that renames all photos in a folder
+write-code | Write a Python program that counts words
+write-code | Can you write a SQL query for the ten best customers?
+write-code | Write a regex that matches phone numbers
+review-code | Review this function
+review-code | Check this code for bugs
+review-code | Can you review my Python script?
+review-code | Find the bug in this JavaScript
+find-mistakes | Correct this sentence
+find-mistakes | Check the spelling of this text
+find-mistakes | Proofread this text before I send it
+find-mistakes | Fix the grammar in my paragraph
+make-table | Make a table from these notes
+make-table | Put this in a table
+make-table | Turn this list into a table
+make-table | Can you create a table with the prices below?
+compare-options | Compare these two phones for me
+compare-options | Help me choose between two apartments
+compare-options | Compare the options and tell me which one to choose
+compare-options | Should I repair my washing machine or buy a new one?
+read-license | Read this license and tell me if I can use it at work
+read-license | Explain this software license
+read-license | What does the Apache license allow?
+read-license | Can you explain the terms of this model license?
+reply-review | Answer this bad review on Google
+reply-review | Write a reply to this customer review
+reply-review | Reply to this review from a guest
+reply-review | A customer left us one star, help me respond
+write-complaint | Write a complaint about a broken washing machine
+write-complaint | Write a complaint letter to the airline, my bag never arrived
+write-complaint | Help me write a complaint to the phone company
+write-complaint | I want my money back for shoes that fell apart, write to the shop
+cover-letter | Write a cover letter for a job as a nurse
+cover-letter | Write an application letter for this job
+cover-letter | Can you write a cover letter from my CV and this job ad?
+cover-letter | Help me with a cover letter for a bakery
+improve-cv | Improve my CV
+improve-cv | Improve this resume for a warehouse job
+improve-cv | Can you make my CV better?
+improve-cv | Rewrite the experience section of my resume
+social-post | Write a post for Instagram about our new opening hours
+social-post | Write a Facebook post for my flower shop
+social-post | Write a social media post about our summer sale
+social-post | Can you write a LinkedIn post about my new job?
+product-text | Write a product description for a wooden lamp
+product-text | Write a description for this product in my shop
+product-text | Write a listing to sell my old bike
+product-text | Describe this handmade soap for my online shop
+write-quote | Write a quote for painting two rooms
+write-quote | Write a quote for a customer: 3 hours of work and 40 euros of parts
+write-quote | Make an estimate for this garden job
+write-quote | Prepare a quote for a client who wants a website
+payment-reminder | Write a payment reminder for invoice 204
+payment-reminder | Remind a customer that the invoice is not paid
+payment-reminder | Write a reminder for an unpaid invoice
+payment-reminder | My client is 3 weeks late with the payment, write something polite
+job-ad | Write a job ad for a part-time cook
+job-ad | Write a job offer for our garage
+job-ad | We are hiring a cleaner, write the ad
+job-ad | Can you write a job posting for a receptionist?
+write-procedure | Write instructions for closing the shop in the evening
+write-procedure | Write a procedure for cleaning the coffee machine
+write-procedure | Make a checklist for opening the restaurant
+write-procedure | Write step by step instructions for new staff
+read-letter | Explain this letter from the tax office
+read-letter | What does this letter from my insurance want from me?
+read-letter | Read this letter and tell me what I have to do
+read-letter | Help me understand this official letter
+read-contract | Read this rental contract before I sign
+read-contract | Explain this contract to me
+read-contract | Check this contract for traps
+read-contract | What should I look at in this lease?
+plan-meals | Plan meals for a week for four people
+plan-meals | Make a meal plan and a shopping list
+plan-meals | What can I cook with eggs, rice and spinach?
+plan-meals | Plan my dinners for this week, no meat
+make-quiz | Make a quiz from this chapter
+make-quiz | Quiz me on this text
+make-quiz | Make flashcards from my biology notes
+make-quiz | Create ten questions to test me on this lesson
+prepare-interview | Prepare me for a job interview at a hotel
+prepare-interview | Help me prepare for an interview on Monday
+prepare-interview | Practice a job interview with me
+prepare-interview | What questions will they ask in an interview for a driver?
+prepare-appointment | Prepare my doctor's appointment
+prepare-appointment | Help me prepare for a doctor's appointment tomorrow
+prepare-appointment | Prepare questions for my appointment with the dentist
+prepare-appointment | I see the doctor on Friday, what should I tell her about my back?
+spot-scam | Is this message a scam?
+spot-scam | Check if this email is a scam
+spot-scam | I got a text from my bank with a link, is it real?
+spot-scam | Check this message for signs of fraud
+spreadsheet-formula | Write an Excel formula that adds up column B when column A says paid
+spreadsheet-formula | Give me a formula for Google Sheets to count empty cells
+spreadsheet-formula | Fix this Excel formula
+spreadsheet-formula | How do I calculate VAT in Excel?
+explain-error | Explain this error message
+explain-error | What does this error mean?
+explain-error | Fix this error: cannot read properties of undefined
+explain-error | My printer shows error 0x0000011b, what now?
+- | Hi, how are you?
+- | Good morning
+- | thanks, that was great
+- | ok
+- | yes please
+- | continue
+- | go on
+- | why?
+- | Can you say that again?
+- | Who are you?
+- | What can you do?
+- | Which model are you?
+- | Tell me a joke
+- | Tell me something interesting
+- | What is the capital of Australia?
+- | How many people live in Paris?
+- | Who wrote Don Quixote?
+- | How long does it take to boil an egg?
+- | How old is the universe?
+- | When did the Berlin wall fall?
+- | Why is the sky blue?
+- | What is 17% of 340?
+- | Convert 12 miles to kilometres
+- | What day is it today?
+- | What is the weather tomorrow?
+- | Is it going to rain in Lyon?
+- | Find a good restaurant near me
+- | Find a plumber in Marseille
+- | Book a table for two
+- | Table tennis rules
+- | What is a table in a database?
+- | Is a pivot table hard to learn?
+- | The table is broken
+- | Write a poem about the sea
+- | Write a short story about a dragon
+- | Write a haiku
+- | Write a song for my sister
+- | Write a letter to Santa
+- | Write my wedding speech
+- | Write a novel with me
+- | Write in capital letters from now on
+- | Write less
+- | Write back in French
+- | Make it funnier
+- | Make it longer
+- | Make a cake for ten people
+- | Make me a logo
+- | Make a picture of a cat
+- | Make a game with a spaceship
+- | Make a list of rivers in Africa
+- | Make a website for my shop
+- | Create a password for me
+- | Create a character for my game
+- | Give me ideas for a birthday present
+- | Give me ten names for a cat
+- | Give me a list of French cheeses
+- | Give me advice
+- | Read me a story
+- | Read the news to me
+- | Read this
+- | Check my bank balance
+- | Check the time in Tokyo
+- | Check again
+- | Is this true?
+- | Fix my bike
+- | Fix it
+- | How do I fix a leaking tap?
+- | How do I change a tyre?
+- | How do I write a book?
+- | How do I get better at chess?
+- | How do contracts work in France?
+- | What is a contract?
+- | What is a cover letter?
+- | What is a license plate?
+- | My license plate was stolen
+- | My driving license has expired
+- | What is an email address?
+- | My email does not work
+- | Where is my email saved?
+- | Email is so slow today
+- | What is an invoice?
+- | Do I need an invoice for my taxes?
+- | What is the best CV font?
+- | What does CV mean?
+- | My CV is two pages long
+- | Is my CV too long?
+- | What is phishing?
+- | I lost money to a scam last year
+- | What is Python?
+- | Python or JavaScript?
+- | Is Rust faster than Go?
+- | How does a compiler work?
+- | What is an error margin?
+- | To err is human, who said that?
+- | Who won the world cup in 2018?
+- | What is the plot of Hamlet?
+- | Recommend a film for tonight
+- | Review of the last James Bond film
+- | Review my day with me
+- | What did the reviewers say about Dune?
+- | Is this restaurant any good?
+- | Which is better, tea or coffee?
+- | Compare
+- | Should I learn piano?
+- | Should I call her?
+- | I feel sad today
+- | I had a fight with my brother
+- | I cannot sleep
+- | My head hurts
+- | What is ibuprofen?
+- | Is it dangerous to eat raw eggs?
+- | Doctor Who, best season?
+- | Who is the best doctor in town?
+- | What should I do this weekend?
+- | Let's play chess
+- | Let's play a quiz game
+- | Play twenty questions with me
+- | Test
+- | This is a test
+- | test test 1 2 3
+- | hello world
+- | asdf
+- | ???
+- | Plan B
+- | The plan did not work
+- | What is the plan of the government?
+- | My project is late
+- | Project Gutenberg
+- | What is project management?
+- | Cook
+- | I am hungry
+- | Is rice healthy?
+- | How much salt is in bread?
+- | Translate does not work on my phone
+- | What does translate mean?
+- | Who invented translation?
+- | Summary offences in the UK
+- | Is a summary the same as an abstract?
+- | Do not translate anything
+- | Do not write an email yet
+- | Please stop summarizing everything
+- | Never mind
+- | Explain
+- | Explain yourself
+- | Explain why you said that
+- | Can you explain?
+- | What do you mean?
+- | Post office opening hours
+- | How do I post a parcel to Canada?
+- | What is the price of a stamp?
+- | Instagram is down
+- | How many followers does Messi have on Instagram?
+- | Quote Shakespeare
+- | Give me a quote from Gandhi
+- | Who said this quote?
+- | Letter to the editor, what is that?
+- | What comes after the letter K?
+- | Excel crashes when I open it
+- | What is Excel?
+- | Formula 1 results
+- | What is the formula of water?
+- | What is the formula for the area of a circle?
+- | Interview with the vampire, who plays Lestat?
+- | I had an interview yesterday
+- | Is an appointment with a notary expensive?
+- | What time is my appointment?
+- | Remind me to call mum at 6
+- | Remind me what we said
+- | Ad blockers, which is best?
+- | Job market in Spain
+- | I lost my job
+- | I hate my job
+- | Procedure of the trial
+- | What is the procedure to renew a passport?
+- | Complaint letters are boring
+- | Stop complaining
+- | Product of 6 and 7
+- | Social security number, what is it?
+- | Describe the taste of mango
+- | Describe yourself
+- | Describe Paris in the 1920s
+- | Prepare for trouble
+- | Prepare the ground for a lawn
+- | Improve
+- | How can I improve my memory?
+- | Improve my mood
+- | Turn on the light
+- | Put on some music
+- | Put it back
+- | Answer in German
+- | Answer with yes or no
+- | Reply later
+- | Correct
+- | Correct, that is what I meant
+- | That is not correct
+- | Simplify 12/18
+- | Solve x^2 = 9
+- | Calculate the tip on 48 euros
+- | Écris un e-mail à mon propriétaire
+- | Résume ce texte
+- | Traduis cette phrase en anglais
+- | Quelle heure est-il ?
+- | Explique la gravité
+- | Schreibe eine E-Mail an meinen Chef
+- | Was ist ein Vertrag?
+- | Escribe un poema
+- | Traduce esto al inglés
+- | メールを書いて
+- | https://example.org/article
+- | What do you think of this text: "Write an email to Bob"
+
+# second set
+write-email | Write a short email to the school secretary asking for a form
+write-email | Please write an email that says no to the invitation
+write-email | Reply to this email and accept the date
+rewrite-clearly | Rewrite this text for our website
+rewrite-clearly | Please shorten this, it is far too long
+summarize | Summarize this podcast transcript
+summarize | Give me the main points of this meeting
+translate | Translate these instructions into Turkish
+translate | Translate my message to Polish please
+explain-simply | Explain photosynthesis in simple words for my daughter
+explain-simply | Explain blockchain to a beginner
+plan-project | Make a plan to renovate our bathroom
+plan-project | Plan a weekend trip to Vienna
+write-code | Write a function that checks if a year is a leap year
+write-code | Write a small program in Python that rolls dice
+review-code | Review this pull request
+review-code | Check my function, it returns the wrong value
+find-mistakes | Correct the spelling mistakes in this letter
+find-mistakes | Check my text for grammar mistakes
+make-table | Create a table that shows who does what
+make-table | Make a table with columns for name, date and price
+compare-options | Compare these three hosting offers
+compare-options | Help me decide between renting and buying
+read-license | Read this model license, can I sell what I make with it?
+read-license | Explain the license of this library
+reply-review | Reply to a 1 star review about slow service
+reply-review ~write-email | Write an answer to a review that is not fair
+write-complaint | Write a complaint to my landlord about mould
+write-complaint | Write a complaint, the hotel room was dirty
+cover-letter | Write a cover letter for an internship
+cover-letter | Improve my cover letter
+improve-cv | Check my resume before I send it
+improve-cv | Rewrite my CV for a job in a kitchen
+social-post | Write an Instagram post about our new menu
+social-post | Write a post for LinkedIn, we have a new office
+product-text | Write a product description for organic honey
+product-text | Write a listing for my old sofa
+write-quote | Make a quote for cleaning windows
+write-quote | Write an estimate for a new fence
+payment-reminder | Write a friendly payment reminder
+payment-reminder | Send a reminder about the unpaid bill
+job-ad | Write a job ad for a baker, nights only
+job-ad | Write a job description for a shop assistant
+write-procedure | Write a checklist for the night shift
+write-procedure | Write instructions for our new dishwasher
+read-letter | Explain this letter from the court
+read-letter | Read this bill and tell me if I have to pay
+read-contract | Check this lease
+read-contract | Explain my work contract
+plan-meals | Plan meals for the weekend with little money
+plan-meals | Plan a vegetarian menu for six guests
+make-quiz | Make a quiz about the planets
+make-quiz | Make ten flashcards for French verbs
+prepare-interview | Prepare for my interview at the post office
+prepare-interview | Prepare me for a job interview in English
+prepare-appointment | Prepare my visit to the doctor
+prepare-appointment | Prepare questions for the doctor
+spot-scam | Check this SMS, is it a scam?
+spot-scam | Is this offer a scam or real?
+spreadsheet-formula | Write a formula that finds duplicates in Excel
+spreadsheet-formula | Explain this Excel formula to me
+explain-error | Explain this error code
+explain-error | Fix this error in my code
+- | Write an essay about climate change
+- ~write-email | Write a message in a bottle story
+- | Write a review of my favourite book
+- | Write a will
+- | Write a rap
+- | Write a prayer for my grandmother
+- | Write a business plan
+- | Write an invitation for my wedding
+- | Write a thank you card for my teacher
+- | Write a recipe for bread
+- | Write a dialogue between two robots
+- | Write a joke about doctors
+- | Write the number pi to ten digits
+- | Write a speech for my father's birthday
+- | Read my horoscope
+- | Read the room
+- | Read this poem aloud
+- | Check the traffic to the airport
+- | Check my symptoms
+- | Check if the shop is open
+- | Check out this song
+- | Check the price of gold
+- | Fix my marriage
+- | Fix the sink
+- | Fix a date for the meeting
+- | Explain the joke
+- | Explain the offside rule
+- | Explain what you did
+- | Explain the French revolution
+- | Compare Paris and Rome
+- | Compare notes with me
+- | Choose a number between 1 and 10
+- | Choose a name for my dog
+- | Plan my wedding speech
+- | Plan a bank robbery scene for my film
+- | Plan my day
+- | Prepare a salad
+- | Prepare the invoice for Mr Weber
+- | Prepare my taxes
+- | Make a new folder
+- | Make a decision for me
+- | Make a menu for my website
+- | Make a video
+- | Make a reservation for tonight
+- | Make a sentence with the word river
+- | Make a bet
+- | Make ten copies
+- | Improve this photo
+- | Improve my English
+- | Improve my sleep
+- | Create a logo for my cafe
+- | Create an account
+- | Create an invoice
+- | Describe a sunset
+- | Describe the Mona Lisa
+- | Answer this question
+- | Answer the phone
+- | Answer my riddle
+- | Reply in one word
+- | Remind me tomorrow
+- | Remind me of my appointment
+- | Turn this photo into a drawing
+- | Turn off the alarm
+- | Put the kettle on
+- | Cook rice, how long?
+- | Cook the books, meaning?
+- | Find my phone
+- | Find a job for me
+- | Find a doctor
+- | Find a good name for my shop
+- | Find the area of a triangle
+- | Correct me if I am wrong
+- | Simplify my life
+- | Simplify this fraction
+- | Shorten my trousers
+- | Practise Spanish with me
+- | Practice makes perfect
+- | Review the restaurant I went to
+- | Reviews of the new phone
+- | Drafts folder is empty
+- | Function rooms in Leeds
+- | Code of Hammurabi
+- | Script for a short film
+- | Menu of the day
+- | Party leaders in Spain
+- | Trip to the moon, who was first?
+- | Steps per day, how many are healthy?
+- | Meeting notes are lost
+- | Points on my licence
+- | Error is human
+- | Job interview tomorrow, wish me luck
+- | Dinner was great
+- | Agreement between France and Germany 1963
+- | Offers this week at the supermarket
+- | Post it
+- | Contract law books
+- | Estimate the age of this tree
+- | Estimate how many people live here
+
+# third set
+write-email | Draft an email to all parents about the school trip
+write-email | Write an email asking for a refund of my train ticket
+rewrite-clearly | Simplify this paragraph, my readers are not experts
+rewrite-clearly | Rewrite my text so it is clearer
+summarize | Summarize these three pages
+summarize | Summarize the chat below
+translate | Translate the letter into Arabic
+translate | Translate "good luck" into Japanese
+explain-simply | Explain in simple words what a black hole is
+explain-simply | Explain the idea of supply and demand to a child
+plan-project | Make a plan for our garden project
+plan-project | Plan a trip to Scotland by train
+write-code | Write a bash script that backs up a folder
+write-code | Write a query that finds double entries
+review-code | Check this script before I run it
+review-code | Review this Rust function
+find-mistakes | Correct my text
+find-mistakes | Proofread this paragraph
+make-table | Make a table of my monthly costs
+make-table | Turn these notes into a table
+compare-options | Compare these two job offers
+compare-options | Compare both products and help me decide
+read-license | Explain the terms of this license
+read-license | Read the license below, may I change the code?
+reply-review | Reply to this review, the guest is wrong
+reply-review | Answer this Google review for my salon
+write-complaint | Write a complaint about bad service at the bank
+write-complaint | Write a complaint to the shop, the toaster is broken
+cover-letter | Write a cover letter for my first job
+cover-letter | Write an application letter to the city library
+improve-cv | Improve my CV, I am a driver
+improve-cv | Improve the experience part of my resume
+social-post | Write a Facebook post about our open day
+social-post | Write a post about the new playground
+product-text | Write a product description for these earrings
+product-text | Describe this product for my shop
+write-quote | Write a quote for moving a piano
+write-quote | Prepare an estimate for a customer, two days of work
+payment-reminder | Write a second payment reminder, it is six weeks late
+payment-reminder | Remind my customer of invoice 12
+job-ad | Write a job ad for a nurse in a small clinic
+job-ad | Write a job offer for a summer job at the pool
+write-procedure | Write a procedure for returns in our shop
+write-procedure | Make a checklist for the end of the day
+read-letter | Explain this letter from the school
+read-letter | Read this official letter
+read-contract | Explain this phone contract
+read-contract | Read this lease, can they raise the rent?
+plan-meals | Plan dinners for five days, one of us is vegan
+plan-meals | Plan meals with what is in my fridge: leeks, eggs, cheese
+make-quiz | Make a quiz about the water cycle for my class
+make-quiz | Make flashcards from this text
+prepare-interview | Prepare me for the interview with the school director
+prepare-interview | Practise an interview with me, I want to be a cook
+prepare-appointment | Prepare my dentist appointment
+prepare-appointment | Prepare questions for my visit to the eye doctor
+spot-scam | Check if this call was a scam
+spot-scam | Check this email for signs of phishing
+spreadsheet-formula | Write a spreadsheet formula for the average without zeros
+spreadsheet-formula | Fix this formula, Excel says #REF
+explain-error | Explain this error from my washing machine app
+explain-error | Fix this error message on my phone
+- | Write a eulogy for my uncle
+- | Write a birthday card for a colleague
+- | Write a play about a baker
+- | Write a chapter about the war
+- | Write a list of things to pack
+- | Write a prompt for a picture of a castle
+- | Write a love letter to my wife
+- | Write a letter to my future self
+- | Write a report about bees
+- | Write a comment on this article
+- | Write a slogan for my cafe
+- | Write a menu for a wedding
+- | Write a bio for my profile
+- | Write a business letter
+- ~payment-reminder | Write a customer survey
+- | Write a contract for a sale
+- | Write a table of contents
+- ~write-code | Write a function room booking
+- | Write the minutes of the meeting
+- | Write a sentence with ten words
+- | Read a poem to me
+- | Read my palm
+- | Read between the lines
+- | Check my homework
+- | Check the oil in my car
+- | Check my password strength
+- | Check this photo
+- | Check the news
+- | Fix my English
+- | Fix my phone screen
+- | Fix the date in my calendar
+- | Explain the rules of chess
+- | Explain your answer
+- | Explain my dream
+- | Explain this picture
+- ~explain-simply | Explain the word serendipity
+- | Compare my height with the average
+- | Compare apples and oranges
+- | Choose a film for tonight
+- | Choose for me
+- | Plan the perfect murder for my novel
+- | Plan a lesson about volcanoes
+- | Plan my week
+- | Prepare a speech
+- | Prepare a room for guests
+- | Prepare my son for school
+- | Prepare a slide deck
+- | Make me smile
+- | Make an appointment with the dentist
+- | Make a phone call
+- | Make a timeline of the Roman empire
+- | Make a summer playlist
+- | Make a paper plane
+- | Make a drawing of my house
+- | Make a budget for my family
+- ~plan-project | Make a project logo
+- | Improve my handwriting
+- | Improve the light in this picture
+- | Create a story about a lighthouse
+- | Create a username
+- | Create a schedule for my team
+- | Describe my personality
+- | Describe a day in Rome
+- | Describe the job of a plumber
+- | Answer honestly
+- | Answer in one sentence
+- | Reply with a joke
+- | Remind me to pay the rent
+- | Remind him of his promise
+- | Turn left or right?
+- ~make-table | Turn my notes into a song
+- | Put this on my calendar
+- | Put it in simple terms
+- | Cook a steak, how many minutes?
+- | Find a recipe with leeks
+- ~find-mistakes | Find mistakes in my reasoning
+- | Find a contract lawyer
+- | Correct the date on the invoice
+- | Correct the colours in my photo
+- | Simplify the equation
+- | Shorten this link
+- | Review my business idea
+- | Review this restaurant for me
+- | Review the evidence for climate change
+- ~summarize | Summarize
+- ~translate | Translate faster
+- | Design a poster
+- | Design a table from oak
+- | Build a table from wood
+- | Build a shed
+- | Change my name in the file
+- | Change the subject
+- | Sort these names
+- | Sort my socks
+- | Show me a table
+- | Teach me to juggle
+- | Test my microphone
+- | Solve this riddle
+- | Edit my photo
+- | Sell my car for me
+- | Respond as a pirate

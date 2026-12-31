@@ -1,0 +1,74 @@
+# Roadmap
+
+What works, what needs more testing, and what does not exist. State on 30 December 2026.
+
+## Works in our own tests
+
+- Chat, with stop, retry, copy, history and search
+- [Versions of an answer, branches, messages that wait, pins, temporary chats](chat.md), and what Kabto should know about you
+- Summaries of long chats, tested with a stand-in for the model
+- The [library](library.md): documents that stay in the browser, and answers with numbers that open the passage
+- The smallest model in the browser: downloaded, started and answering on a computer without a graphics chip
+- Chat, files, 3D and Teach in Chromium, Firefox and WebKit, the engine of Safari, on Linux
+- Token reports, tested against a simulated chain
+- Connecting to a server that uses the OpenAI format
+- The index, with search and licenses in plain words
+- The bridge: programs that speak MCP, and model servers that do not answer web pages, on Linux
+- Seal: sign and check files on the device, tested with the real contract in a real EVM and a stand-in wallet
+- Pictures in a chat, tested against a simulated model
+
+## New, and still being tested
+
+- Files and the library: PDF, Word, Excel, PowerPoint, EPUB and text from many different programs
+- The text of chats from ChatGPT and Claude: tested with files made in the shape of their exports, not with real ones
+- The new instructions for small models, measured on real ones
+- The Agent, with real models. It was tested with scripted stand-ins only
+- How well a small model writes a summary, or puts the right number behind a sentence
+- All of the app on real phones
+- The translations of the app: made by a machine, not checked by native speakers
+- 3D scenes, on many kinds of graphics cards and phones
+- Teach, on many kinds of computers and phones
+- Corrections: a wrong answer you corrected goes to the model with the next similar question
+- The tiny browser, in the desktop app
+- Recording a seal on X Layer itself: the contract is written and tested, and not on the chain yet. Short links, the fee and the list of records are untried there too
+- Two newer models in the browser, Qwen3.5 0.8B and 2B, that see pictures and use extensions
+- The larger models in the browser, on many kinds of computers and phones
+- OpenRouter and Hugging Face, with many real accounts
+- More online services by name. First we have to see that each one answers a web page. Until then, type the address in **Other service**
+- Skills: what small models make of the 31 built-in ones. Only their text and the automatic choice are tested
+- Extensions: MCP servers from many different makers
+- Token reports on many real tokens
+- [Launch](launch.md): tested with a stand-in for the wallet and the chain. Not tried with a real token yet
+- [Web](web.md): tested with stand-ins. Wikipedia, the weather service and real sites were not reached yet
+- The app in Chinese, Spanish, Portuguese, French, Japanese, Russian and German: translated by a machine, with some sentences still in English
+- The files for Windows, macOS and Linux
+- The `kabto` command on Windows and macOS: written, not tried
+
+If one of these fails for you, that is useful to know.
+
+## Does not exist
+
+- Training one of the larger chat models on your text
+- Files and pictures from an export of ChatGPT or Claude. Only the text comes over
+- A skill that is chosen by itself in another language than English. With `/` it works in any language
+- An audit of the Seal contract by an outside firm
+- Signing in to an extension with an account (OAuth). A token works
+- This site and the docs in other languages than English
+- Search by meaning in the library. It compares words
+- Library questions in another language than the documents
+- Scripts and extra files that come with a skill
+- Accounts, or chats that follow you to another device
+- A list of a token's holders, or a report on a token of another chain than X Layer
+- Signed files, and automatic updates for them
+- Reading a scanned PDF. A picture of a page works with a model that sees
+- An outside security review
+
+## Next
+
+1. Fix what the first users find.
+2. Try the newest small models on many graphics chips, and drop the older ones.
+3. Files and pictures from ChatGPT and Claude exports.
+4. Search by meaning in the library, and questions in another language than the documents.
+5. Sign the desktop files.
+
+No dates. When something works, it moves up this page.

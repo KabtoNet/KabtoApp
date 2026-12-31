@@ -1,0 +1,48 @@
+# Changelog
+
+## 0.2.0
+
+Kabto is a free app for open AI models, in your browser or on your computer, without an account. This version adds the library, the Agent, games, 3D, Teach, Seal, Launch and seven more languages. What is not tested yet is in the [roadmap](site/roadmap.md).
+
+### Chat and models
+
+- Kabto proposes one model for your device, with its size and the time, and answers when it is ready. A download can pause and go on.
+- It finds Ollama, Jan and LM Studio on your computer, after you ask.
+- Sixteen makers of open models: what fits your computer, with memory and license. Two newer models in the browser.
+- Several services can be set up at once. A key stays with the address it was made for.
+- A new answer or an edited question keeps the version before. Branch a chat, write the next message while an answer comes, search and pin chats.
+- Long chats offer a summary that you can read and correct. Temporary chats are not saved.
+- Pictures, with a model that sees. Projects that give their chats the same instructions, documents and files.
+- The text of chats from ChatGPT and Claude can be loaded. Tested with files made in the shape of their exports, not with real ones.
+
+### Your files, and help with a task
+
+- **Library.** Documents that stay in the browser. An answer carries numbers that open the passage. When nothing fits, Kabto says so and does not ask the model.
+- **Files.** PDF, Word, Excel, PowerPoint, EPUB and text.
+- **Agent.** A plan that you check, then step by step with your tools. Not yet tried with real models.
+- **Web.** Chat and Agent can look things up, after you turn it on, and ask before each new site. Reading any page needs `kabto web`. The live services were not tried.
+- **Skills.** 31 built in. An imported skill shows what it asks for, warns about known tricks and starts turned off.
+- **Extensions.** A calculator, dates, units and a text counter in the page, 13 programs to add from a list, or any MCP server.
+
+### Make things
+
+- **Games.** A sentence becomes a game, the next one changes it. Share a link or one HTML file.
+- **3D.** A sentence becomes a scene, saved as a picture, a film, GLB or STL.
+- **Teach.** Train a very small model on your own text, correct it, save it as GGUF.
+- **Seal.** Sign a file or a folder with post-quantum signatures and check it anywhere. The contract for X Layer is tested but not on the chain yet.
+- **Launch.** Prepare a token in a conversation, for Xeno (X Layer) or Pump.fun (Solana), where your own wallet signs. Tested with stand-ins: no real token was made with it.
+
+### Everywhere
+
+- **Languages.** Chinese, Spanish, Portuguese, French, Japanese, Russian and German beside English. They are machine translations, and some sentences are still English.
+- Light colors, text size, the language of answers. The app can be installed and opens offline after the first visit.
+- Larger touch targets, keyboard use, high contrast. Not tested on real phones or with real screen readers.
+- A new engine in Rust, compiled to WebAssembly, without any dependency, and the `kabto` command: open, doctor, serve, bridge, train. Not tried on Windows and macOS.
+- Files, links, imports and skills made to freeze the app are refused or read safely.
+- A shorter site with a download button, a short course on how a small AI learns, and examples for contributors.
+
+## 0.1.0
+
+- Chat with models in the browser, on your computer or online.
+- Skills, extensions (MCP), the X Layer token reader and the index of open AI projects.
+- Windows, macOS and Linux builds.

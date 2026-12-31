@@ -1,0 +1,18 @@
+[package]
+name = "kabto-cli"
+description = "kabto in a terminal: train a small model on a text, write with it, correct it, export it."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "kabto"
+path = "src/main.rs"
+
+[dependencies]
+kabto-engine = { path = "../engine" }
+
+[lints]
+workspace = true

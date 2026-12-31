@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roadmap. Kabto docs</title>
+<meta name="description" content="What works, what needs more testing, and what does not exist. State on 30 December 2026.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#110f0e">
+<link rel="canonical" href="{{domain}}/docs/roadmap.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kabto">
+<meta property="og:url" content="{{domain}}/docs/roadmap.html">
+<meta property="og:title" content="Roadmap">
+<meta property="og:description" content="What works, what needs more testing, and what does not exist. State on 30 December 2026.">
+<meta property="og:image" content="{{domain}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open models. Your skills. One app. A samurai helmet, half metal, half letters.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Roadmap">
+<meta name="twitter:description" content="What works, what needs more testing, and what does not exist. State on 30 December 2026.">
+<meta name="twitter:image" content="{{domain}}/assets/og.png">
+<link rel="icon" href="../assets/favicon.png" sizes="48x48" type="image/png">
+<link rel="preload" href="../app/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app/tokens.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../site.js"></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="frame top-row">
+    <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+    <nav class="menu" id="menu" popover aria-label="Main">
+      <a href="../index.html#chat">Chat</a>
+      <a href="../index.html#library">Library</a>
+      <a href="../index.html#models">Models</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#extensions">Extensions</a>
+      <a href="../index.html#index">Index</a>
+      <details class="drop">
+        <summary>Docs <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m6.5 8.5 3.5 3.5 3.5-3.5"/></svg></summary>
+        <div class="drop-box">
+          <a href="../docs/"><strong>Start</strong><span>Your first answer, and all pages</span></a>
+          <a href="../docs/chat.html"><strong>Chat</strong><span>Versions, long chats, your old chats</span></a>
+          <a href="../docs/agent.html"><strong>Agent</strong><span>A task in several steps</span></a>
+          <a href="../docs/library.html"><strong>Library</strong><span>Ask your own documents</span></a>
+          <a href="../docs/models.html"><strong>Models</strong><span>Where the AI runs, and where messages go</span></a>
+          <a href="../docs/check.html"><strong>Check an answer</strong><span>Because an AI can be wrong</span></a>
+          <a href="../docs/faq.html"><strong>FAQ</strong><span>Short answers</span></a>
+          <a href="../docs/roadmap.html"><strong>Roadmap</strong><span>What works and what does not exist</span></a>
+        </div>
+      </details>
+      <a href="../index.html#install">Install</a>
+      <a href="../token.html">$KABTO</a>
+    </nav>
+    <div class="social" data-social></div>
+    <a class="btn btn-s" href="../app/">Open the app</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="frame doc">
+  <nav class="doc-nav" aria-label="All pages of the docs">
+    <a href="index.html">Start</a>
+    <a href="chat.html">Chat</a>
+    <a href="agent.html">Agent</a>
+    <a href="models.html">Models</a>
+    <a href="skills.html">Skills</a>
+    <a href="extensions.html">Extensions</a>
+    <a href="web.html">Web</a>
+    <a href="seal.html">Seal: who made it, and since when</a>
+    <a href="launch.html">Launch a token</a>
+    <a href="works-with.html">Works with</a>
+    <a href="command.html">The kabto command</a>
+    <a href="files.html">Files</a>
+    <a href="library.html">Library</a>
+    <a href="games.html">Games</a>
+    <a href="3d.html">3D</a>
+    <a href="teach.html">Teach</a>
+    <a href="the-index.html">The index</a>
+    <a href="check.html">Check this answer</a>
+    <a href="download.html">Install</a>
+    <a href="faq.html">FAQ</a>
+    <a href="roadmap.html" aria-current="page">Roadmap</a>
+    <a href="token.html">$KABTO</a>
+  </nav>
+  <article class="prose">
+    <h1>Roadmap</h1>
+<p>What works, what needs more testing, and what does not exist. State on 30 December 2026.</p>
+<h2 id="works-in-our-own-tests">Works in our own tests</h2>
+<ul>
+<li>Chat, with stop, retry, copy, history and search</li>
+<li><a href="chat.html">Versions of an answer, branches, messages that wait, pins, temporary chats</a>, and what Kabto should know about you</li>
+<li>Summaries of long chats, tested with a stand-in for the model</li>
+<li>The <a href="library.html">library</a>: documents that stay in the browser, and answers with numbers that open the passage</li>
+<li>The smallest model in the browser: downloaded, started and answering on a computer without a graphics chip</li>
+<li>Chat, files, 3D and Teach in Chromium, Firefox and WebKit, the engine of Safari, on Linux</li>
+<li>Token reports, tested against a simulated chain</li>
+<li>Connecting to a server that uses the OpenAI format</li>
+<li>The index, with search and licenses in plain words</li>
+<li>The bridge: programs that speak MCP, and model servers that do not answer web pages, on Linux</li>
+<li>Seal: sign and check files on the device, tested with the real contract in a real EVM and a stand-in wallet</li>
+<li>Pictures in a chat, tested against a simulated model</li>
+</ul>
+<h2 id="new-and-still-being-tested">New, and still being tested</h2>
+<ul>
+<li>Files and the library: PDF, Word, Excel, PowerPoint, EPUB and text from many different programs</li>
+<li>The text of chats from ChatGPT and Claude: tested with files made in the shape of their exports, not with real ones</li>
+<li>The new instructions for small models, measured on real ones</li>
+<li>The Agent, with real models. It was tested with scripted stand-ins only</li>
+<li>How well a small model writes a summary, or puts the right number behind a sentence</li>
+<li>All of the app on real phones</li>
+<li>The translations of the app: made by a machine, not checked by native speakers</li>
+<li>3D scenes, on many kinds of graphics cards and phones</li>
+<li>Teach, on many kinds of computers and phones</li>
+<li>Corrections: a wrong answer you corrected goes to the model with the next similar question</li>
+<li>The tiny browser, in the desktop app</li>
+<li>Recording a seal on X Layer itself: the contract is written and tested, and not on the chain yet. Short links, the fee and the list of records are untried there too</li>
+<li>Two newer models in the browser, Qwen3.5 0.8B and 2B, that see pictures and use extensions</li>
+<li>The larger models in the browser, on many kinds of computers and phones</li>
+<li>OpenRouter and Hugging Face, with many real accounts</li>
+<li>More online services by name. First we have to see that each one answers a web page. Until then, type the address in <strong>Other service</strong></li>
+<li>Skills: what small models make of the 31 built-in ones. Only their text and the automatic choice are tested</li>
+<li>Extensions: MCP servers from many different makers</li>
+<li>Token reports on many real tokens</li>
+<li><a href="launch.html">Launch</a>: tested with a stand-in for the wallet and the chain. Not tried with a real token yet</li>
+<li><a href="web.html">Web</a>: tested with stand-ins. Wikipedia, the weather service and real sites were not reached yet</li>
+<li>The app in Chinese, Spanish, Portuguese, French, Japanese, Russian and German: translated by a machine, with some sentences still in English</li>
+<li>The files for Windows, macOS and Linux</li>
+<li>The <code>kabto</code> command on Windows and macOS: written, not tried</li>
+</ul>
+<p>If one of these fails for you, that is useful to know.</p>
+<h2 id="does-not-exist">Does not exist</h2>
+<ul>
+<li>Training one of the larger chat models on your text</li>
+<li>Files and pictures from an export of ChatGPT or Claude. Only the text comes over</li>
+<li>A skill that is chosen by itself in another language than English. With <code>/</code> it works in any language</li>
+<li>An audit of the Seal contract by an outside firm</li>
+<li>Signing in to an extension with an account (OAuth). A token works</li>
+<li>This site and the docs in other languages than English</li>
+<li>Search by meaning in the library. It compares words</li>
+<li>Library questions in another language than the documents</li>
+<li>Scripts and extra files that come with a skill</li>
+<li>Accounts, or chats that follow you to another device</li>
+<li>A list of a token's holders, or a report on a token of another chain than X Layer</li>
+<li>Signed files, and automatic updates for them</li>
+<li>Reading a scanned PDF. A picture of a page works with a model that sees</li>
+<li>An outside security review</li>
+</ul>
+<h2 id="next">Next</h2>
+<ol>
+<li>Fix what the first users find.</li>
+<li>Try the newest small models on many graphics chips, and drop the older ones.</li>
+<li>Files and pictures from ChatGPT and Claude exports.</li>
+<li>Search by meaning in the library, and questions in another language than the documents.</li>
+<li>Sign the desktop files.</li>
+</ol>
+<p>No dates. When something works, it moves up this page.</p>
+    <nav class="doc-next" aria-label="Next page"><a href="token.html">Next: $KABTO</a></nav>
+  </article>
+</main>
+<footer class="foot">
+  <div class="frame">
+    <div class="foot-grid">
+      <div class="foot-lead">
+        <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+        <p>A free chat app for open AI models, in your browser.</p>
+        <div class="social" data-social></div>
+      </div>
+      <nav aria-labelledby="foot-1">
+        <h2 class="label" id="foot-1">Product</h2>
+        <a href="../app/">App</a>
+        <a href="../index.html#chat">Chat</a>
+        <a href="../index.html#library">Library</a>
+        <a href="../index.html#models">Models</a>
+        <a href="../index.html#skills">Skills</a>
+        <a href="../index.html#extensions">Extensions</a>
+        <a href="../index.html#make">Games and 3D</a>
+        <a href="../index.html#index">Index</a>
+        <a href="../index.html#install">Install</a>
+      </nav>
+      <nav aria-labelledby="foot-2">
+        <h2 class="label" id="foot-2">Docs</h2>
+        <a href="../docs/">Start</a>
+        <a href="../docs/skills.html">Write a skill</a>
+        <a href="../docs/extensions.html">Add an extension</a>
+        <a href="../docs/faq.html">FAQ</a>
+        <a href="../docs/roadmap.html">Roadmap</a>
+      </nav>
+      <nav aria-labelledby="foot-3">
+        <h2 class="label" id="foot-3">Legal</h2>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../privacy.html#licenses">Licenses</a>
+        <a href="https://github.com/tonyzedginidze/awesome-opensource-ai" target="_blank" rel="noopener noreferrer">Index source</a>
+      </nav>
+    </div>
+    <div class="foot-text">
+      <p>Project names belong to their owners. Not affiliated with OKX or X Layer. Being listed is not an endorsement, in either direction. Index data: Awesome Open Source AI, public domain (CC0). Typeface: Geist, under the SIL Open Font License.</p>
+      <p>Answers come from an AI and can be wrong. Nothing here is financial advice.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,70 @@
+# Runs on every push: is the site complete, does the app pass its tests, do the examples still work with it, is the
+# desktop configuration consistent.
+# It cannot test a real model, the real chain, Windows or macOS.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Assemble the site
+        run: sh build.sh
+      - name: Links of the site and the docs
+        run: python3 tests/links.py
+      - name: JavaScript syntax
+        run: |
+          find app site -name '*.js' -not -path 'app/vendor/*' -print0 |
+            while IFS= read -r -d '' f; do node --input-type=module --check < "$f" || { echo "::error::$f"; exit 1; }; done
+      - name: Desktop configuration
+        run: |
+          python3 desktop/check.py
+          cargo metadata --manifest-path desktop/Cargo.toml --locked --format-version 1 > /dev/null
+      - name: Engine
+        run: |
+          cargo build --release --locked
+          cargo test --release --locked
+          sh -n install.sh
+          for t in tests/*_test.mjs; do echo "== $t"; node "$t"; done
+          node docs/examples/check.mjs
+      - name: Chromium
+        run: |
+          pip install playwright==1.63.0
+          playwright install --with-deps chromium
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: |
+          failed=0
+          for t in tests/*_test.py; do echo "== $t"; python3 "$t" || failed=1; done
+          echo "== examples"; python3 docs/examples/check_app.py || failed=1
+          exit "$failed"
+      - name: Firefox
+        if: ${{ !cancelled() }}
+        run: |
+          pip install selenium==4.55.0
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1400x1000x24' python3 tests/other_browsers.py firefox
+      - name: Keep the screenshots
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: tests/shots/
+          if-no-files-found: ignore

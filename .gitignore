@@ -1,0 +1,15 @@
+dist/
+dist.new/
+dist.errors
+desktop/target/
+desktop/gen/
+desktop/ui/
+tests/shots/
+__pycache__/
+.vercel/
+.env*
+*.pem
+*.key
+.DS_Store
+target/
+desktop/dist/

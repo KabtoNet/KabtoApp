@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Models. Kabto docs</title>
+<meta name="description" content="The model is the AI that answers. You choose where it runs, and that decides where your messages go.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#110f0e">
+<link rel="canonical" href="{{domain}}/docs/models.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kabto">
+<meta property="og:url" content="{{domain}}/docs/models.html">
+<meta property="og:title" content="Models">
+<meta property="og:description" content="The model is the AI that answers. You choose where it runs, and that decides where your messages go.">
+<meta property="og:image" content="{{domain}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open models. Your skills. One app. A samurai helmet, half metal, half letters.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Models">
+<meta name="twitter:description" content="The model is the AI that answers. You choose where it runs, and that decides where your messages go.">
+<meta name="twitter:image" content="{{domain}}/assets/og.png">
+<link rel="icon" href="../assets/favicon.png" sizes="48x48" type="image/png">
+<link rel="preload" href="../app/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app/tokens.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../site.js"></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="frame top-row">
+    <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+    <nav class="menu" id="menu" popover aria-label="Main">
+      <a href="../index.html#chat">Chat</a>
+      <a href="../index.html#library">Library</a>
+      <a href="../index.html#models">Models</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#extensions">Extensions</a>
+      <a href="../index.html#index">Index</a>
+      <details class="drop">
+        <summary>Docs <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m6.5 8.5 3.5 3.5 3.5-3.5"/></svg></summary>
+        <div class="drop-box">
+          <a href="../docs/"><strong>Start</strong><span>Your first answer, and all pages</span></a>
+          <a href="../docs/chat.html"><strong>Chat</strong><span>Versions, long chats, your old chats</span></a>
+          <a href="../docs/agent.html"><strong>Agent</strong><span>A task in several steps</span></a>
+          <a href="../docs/library.html"><strong>Library</strong><span>Ask your own documents</span></a>
+          <a href="../docs/models.html"><strong>Models</strong><span>Where the AI runs, and where messages go</span></a>
+          <a href="../docs/check.html"><strong>Check an answer</strong><span>Because an AI can be wrong</span></a>
+          <a href="../docs/faq.html"><strong>FAQ</strong><span>Short answers</span></a>
+          <a href="../docs/roadmap.html"><strong>Roadmap</strong><span>What works and what does not exist</span></a>
+        </div>
+      </details>
+      <a href="../index.html#install">Install</a>
+      <a href="../token.html">$KABTO</a>
+    </nav>
+    <div class="social" data-social></div>
+    <a class="btn btn-s" href="../app/">Open the app</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="frame doc">
+  <nav class="doc-nav" aria-label="All pages of the docs">
+    <a href="index.html">Start</a>
+    <a href="chat.html">Chat</a>
+    <a href="agent.html">Agent</a>
+    <a href="models.html" aria-current="page">Models</a>
+    <a href="skills.html">Skills</a>
+    <a href="extensions.html">Extensions</a>
+    <a href="web.html">Web</a>
+    <a href="seal.html">Seal: who made it, and since when</a>
+    <a href="launch.html">Launch a token</a>
+    <a href="works-with.html">Works with</a>
+    <a href="command.html">The kabto command</a>
+    <a href="files.html">Files</a>
+    <a href="library.html">Library</a>
+    <a href="games.html">Games</a>
+    <a href="3d.html">3D</a>
+    <a href="teach.html">Teach</a>
+    <a href="the-index.html">The index</a>
+    <a href="check.html">Check this answer</a>
+    <a href="download.html">Install</a>
+    <a href="faq.html">FAQ</a>
+    <a href="roadmap.html">Roadmap</a>
+    <a href="token.html">$KABTO</a>
+  </nav>
+  <article class="prose">
+    <h1>Models</h1>
+<p>The model is the AI that answers. You choose where it runs, and that decides where your messages go.</p>
+<h2 id="where-it-can-run">Where it can run</h2>
+<div class="table" tabindex="0"><table>
+<thead><tr><th scope="col">Runs on</th><th scope="col">You need</th><th scope="col">Your messages go</th></tr></thead>
+<tbody>
+<tr><td>In this browser</td><td>One download, from about 520 MB to 1.6 GB</td><td>Nowhere. They stay on your device.</td></tr>
+<tr><td>Jan, Ollama or LM Studio</td><td>One of these free apps, with a model</td><td>To that app, on your computer. If you choose a cloud model there, it sends them out.</td></tr>
+<tr><td>OpenRouter</td><td>An account. Some models are free.</td><td>To OpenRouter, then to the company that runs the model</td></tr>
+<tr><td>Hugging Face</td><td>An account and a token. Use can cost money.</td><td>To Hugging Face, then to the company that runs the model</td></tr>
+<tr><td>Other service</td><td>Its address, usually a key</td><td>To the address you type</td></tr>
+</tbody></table></div>
+<p>Some companies behind online models keep messages or train on them. Your settings with the service, and the company's own rules, decide.</p>
+<p><a href="extensions.html">Extensions</a> are separate. When the model uses one, the data for that call goes to its server, whichever model you use.</p>
+<h2 id="in-this-browser">In this browser</h2>
+<div class="table" tabindex="0"><table>
+<thead><tr><th scope="col">Model</th><th scope="col">Download</th><th scope="col">Needs</th><th scope="col">Good for</th></tr></thead>
+<tbody>
+<tr><td>Qwen 2.5 0.5B</td><td>519 MB</td><td>A computer with a recent browser. No graphics chip needed.</td><td>Short answers and rewording. Slow, many mistakes.</td></tr>
+<tr><td>Qwen3 0.6B</td><td>579 MB</td><td>WebGPU, about 3 GB of free memory</td><td>Quick everyday answers. Still makes mistakes.</td></tr>
+<tr><td>Qwen3 1.7B</td><td>1.4 GB</td><td>WebGPU, 8 GB of memory, a good graphics chip</td><td>Longer, more careful answers</td></tr>
+<tr><td>Qwen3.5 0.8B, new</td><td>665 MB</td><td>WebGPU, about 3 GB of free memory</td><td>Quick answers, pictures, extensions</td></tr>
+<tr><td>Qwen3.5 2B, new</td><td>1.6 GB</td><td>WebGPU, 8 GB of memory, a good graphics chip</td><td>More careful answers, pictures, extensions</td></tr>
+</tbody></table></div>
+<p>The two new ones have not been tried on many computers yet. If one fails, take another and tell us.</p>
+<p>All five have the Apache-2.0 license. WebGPU lets a page use your graphics chip. The app checks what your device can run.</p>
+<p>The files come from huggingface.co. It sees your IP address and which model you take, not your messages. A paused download goes on from where it was, also after you closed the tab.</p>
+<p>The two new ones can use <a href="extensions.html">extensions</a> and look at a picture. The others only read text.</p>
+<h2 id="on-your-computer">On your computer</h2>
+<p>Open Models in the app and choose Jan, Ollama or LM Studio. The app shows the steps, with the exact address to allow. In short: download a model there, start its local server, and let it accept this page.</p>
+<p>On a phone this does not work: the phone cannot see your computer this way.</p>
+<p>9router is under More programs. Another program with a server in the OpenAI format? Type its address in Other service. If it does not answer web pages, the bridge helps: see <a href="works-with.html">Works with</a>.</p>
+<h2 id="open-models-by-maker">Open models, by maker</h2>
+<p>The app lists 16 makers at the end of Models: Qwen, DeepSeek, GLM, Kimi, MiniMax, MiMo, Hy, ERNIE and Step from China, and Gemma, gpt-oss, Mistral, Llama, Nemotron, Granite and OLMo. For each one it shows the models that fit a home computer, the memory they need, the license, and the line to paste in a terminal.</p>
+<p>The memory is worked out, not measured: a model with 4 bits for each weight, plus room for a chat. Names and sizes come from the library of Ollama, and licenses from the makers or from two published comparisons, read on 29 December 2026. The largest models, such as Kimi K3.1 Pro, need a data center. Open does not always mean free to use for everything: some have a license of their own.</p>
+<p>With a service that has many models, choose a maker first, then the model.</p>
+<h2 id="pictures">Pictures</h2>
+<p>Add a picture with the + button, or paste it. It is made smaller on your device and its hidden data, such as the place it was taken, is removed. Then it goes to the model with your question. If the model cannot see, the app says so.</p>
+<h2 id="online">Online</h2>
+<ul>
+<li><strong>OpenRouter:</strong> click Connect and sign in there. Each connection creates a new key in your account. Closing the tab forgets it here, but does not delete it there, so remove old keys in your OpenRouter account.</li>
+<li><strong>Hugging Face:</strong> create a fine-grained token with one permission, "Make calls to Inference Providers", and paste it.</li>
+<li><strong>Other service:</strong> type its address and paste its key. It must speak the OpenAI format. Some services refuse calls from a web page.</li>
+</ul>
+<h3 id="services-the-app-knows">Services the app knows</h3>
+<p>Type one of these addresses in Other service, and the app shows its name, where its keys are made and, for most, what it does with messages.</p>
+<div class="table" tabindex="0"><table>
+<thead><tr><th scope="col">Service</th><th scope="col">Address</th></tr></thead>
+<tbody>
+<tr><td>DeepSeek</td><td><code>https://api.deepseek.com</code></td></tr>
+<tr><td>Mistral</td><td><code>https://api.mistral.ai/v1</code></td></tr>
+<tr><td>Moonshot (Kimi)</td><td><code>https://api.moonshot.ai/v1</code></td></tr>
+<tr><td>Z.ai</td><td><code>https://api.z.ai/api/paas/v4</code></td></tr>
+<tr><td>Groq</td><td><code>https://api.groq.com/openai/v1</code></td></tr>
+<tr><td>Cerebras</td><td><code>https://api.cerebras.ai/v1</code></td></tr>
+<tr><td>Together AI</td><td><code>https://api.together.ai/v1</code></td></tr>
+<tr><td>Fireworks AI</td><td><code>https://api.fireworks.ai/inference/v1</code></td></tr>
+<tr><td>SiliconFlow</td><td><code>https://api.siliconflow.com/v1</code></td></tr>
+<tr><td>Novita AI</td><td><code>https://api.novita.ai/openai/v1</code></td></tr>
+<tr><td>Nebius Token Factory</td><td><code>https://api.tokenfactory.nebius.com/v1</code></td></tr>
+<tr><td>DeepInfra</td><td><code>https://api.deepinfra.com/v1/openai</code></td></tr>
+</tbody></table></div>
+<p>The addresses come from the documentation of each service, read on 30 December 2026. We did not try these services, and could not confirm that they answer web pages. If one does not, use the same model through OpenRouter or Hugging Face.</p>
+<h2 id="more-than-one">More than one</h2>
+<p>Every model you connect stays under Set up in Models, and in the menu of the message box. Click one to switch. Nothing has to be typed again in the same tab.</p>
+<p>Each key belongs to one service and one address, and goes nowhere else. If you change the address, the key field is empty. Forget removes a connection and its key from the app. The key itself still works at the service until you delete it there.</p>
+<h2 id="when-it-does-not-work">When it does not work</h2>
+<div class="table" tabindex="0"><table>
+<thead><tr><th scope="col">The app says</th><th scope="col">What to do</th></tr></thead>
+<tbody>
+<tr><td>The key was refused</td><td>Paste it again, or make a new one</td></tr>
+<tr><td>No credit left</td><td>Add credit, or a way to pay, on the site of the service</td></tr>
+<tr><td>The model is not available there</td><td>Choose another. Services remove old models.</td></tr>
+<tr><td>Too many requests</td><td>Wait. The app says how long when the service tells it.</td></tr>
+<tr><td>No answer, from a program on your computer</td><td>Start it, and let it accept this page. If it cannot, use the <a href="works-with.html">bridge</a>.</td></tr>
+<tr><td>No answer, from a service</td><td>It is down, or it refuses web pages. A page cannot see which.</td></tr>
+</tbody></table></div>
+<h2 id="what-is-kept-and-where">What is kept, and where</h2>
+<ul>
+<li><strong>Chats, skills and extension addresses</strong> are saved in this browser, on this device. The app does not encrypt them.</li>
+<li><strong>Connections</strong> (service, address, model) are saved in this browser too, without their keys.</li>
+<li><strong>Keys and tokens</strong> stay in one tab, one for each connection. They are never put in an export.</li>
+</ul>
+<p>You can export or delete your data in Settings.</p>
+    <nav class="doc-next" aria-label="Next page"><a href="skills.html">Next: Skills</a></nav>
+  </article>
+</main>
+<footer class="foot">
+  <div class="frame">
+    <div class="foot-grid">
+      <div class="foot-lead">
+        <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+        <p>A free chat app for open AI models, in your browser.</p>
+        <div class="social" data-social></div>
+      </div>
+      <nav aria-labelledby="foot-1">
+        <h2 class="label" id="foot-1">Product</h2>
+        <a href="../app/">App</a>
+        <a href="../index.html#chat">Chat</a>
+        <a href="../index.html#library">Library</a>
+        <a href="../index.html#models">Models</a>
+        <a href="../index.html#skills">Skills</a>
+        <a href="../index.html#extensions">Extensions</a>
+        <a href="../index.html#make">Games and 3D</a>
+        <a href="../index.html#index">Index</a>
+        <a href="../index.html#install">Install</a>
+      </nav>
+      <nav aria-labelledby="foot-2">
+        <h2 class="label" id="foot-2">Docs</h2>
+        <a href="../docs/">Start</a>
+        <a href="../docs/skills.html">Write a skill</a>
+        <a href="../docs/extensions.html">Add an extension</a>
+        <a href="../docs/faq.html">FAQ</a>
+        <a href="../docs/roadmap.html">Roadmap</a>
+      </nav>
+      <nav aria-labelledby="foot-3">
+        <h2 class="label" id="foot-3">Legal</h2>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../privacy.html#licenses">Licenses</a>
+        <a href="https://github.com/tonyzedginidze/awesome-opensource-ai" target="_blank" rel="noopener noreferrer">Index source</a>
+      </nav>
+    </div>
+    <div class="foot-text">
+      <p>Project names belong to their owners. Not affiliated with OKX or X Layer. Being listed is not an endorsement, in either direction. Index data: Awesome Open Source AI, public domain (CC0). Typeface: Geist, under the SIL Open Font License.</p>
+      <p>Answers come from an AI and can be wrong. Nothing here is financial advice.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

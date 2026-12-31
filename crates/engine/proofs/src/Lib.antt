@@ -1,0 +1,72 @@
+-- The tokenizer never loses or changes a byte, whatever the text and whatever pairs it learned.
+-- `merge` is the function of that name in crates/engine/src/tokenizer.rs: wherever the pair (a, b) stands, c takes its place.
+-- Checked with AnTT, the proof checker of Rattle. What this covers, and what it does not: ../README.md
+from Prim use Unit
+from std.List use List, [], append_assoc, ◌++◌, ◌∷◌
+from std.Logic use ite
+from std.Nat use ℕ
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- A token is a number, and `piece` says which bytes it stands for.
+mod _ (piece : ℕ → List ℕ) where
+  -- The text of a list of tokens.
+  pub decode : List ℕ → List ℕ
+  decode [] = []
+  decode (x ∷ w) = piece x ++ decode w
+
+  -- One pass over the tokens. A pair that was just joined is not looked at again.
+  pub merge : (a b c : ℕ) (hit : (x y : ℕ) → Dec ((x ≡ a) × (y ≡ b))) → List ℕ → List ℕ
+  merge a b c hit [] = []
+  merge a b c hit (x ∷ []) = x ∷ []
+  merge a b c hit (x ∷ y ∷ w) = ite (hit x y) (c ∷ merge a b c hit w) (x ∷ merge a b c hit (y ∷ w))
+
+  -- What a learned pair is: two tokens, the new one, and that the new one stands for the bytes of both.
+  pub record Rule : Type 0 where
+    pub a : ℕ
+    pub b : ℕ
+    pub c : ℕ
+    pub hit : (x y : ℕ) → Dec ((x ≡ a) × (y ≡ b))
+    pub joined : piece c ≡ piece a ++ piece b
+
+  step : (r : Rule) (x y : ℕ) (w m n : List ℕ) (d : Dec ((x ≡ r.a) × (y ≡ r.b)))
+    → decode m ≡ decode w → decode n ≡ decode (y ∷ w)
+    → decode (ite d (r.c ∷ m) (x ∷ n)) ≡ decode (x ∷ y ∷ w)
+  unfolding decode
+  step r x y w m n (yes p) here _ =
+      ap (λ t. piece r.c ++ t) here
+    ∙ ap (λ t. t ++ decode w) r.joined
+    ∙ append_assoc (piece r.a) (piece r.b) (decode w)
+    ∙ ap (λ i. piece i ++ (piece r.b ++ decode w)) (sym p.0)
+    ∙ ap (λ i. piece x ++ (piece i ++ decode w)) (sym p.1)
+  step r x y w m n (no _) _ there = ap (λ t. piece x ++ t) there
+
+  -- One merge: the text after it is the text before it.
+  pub merge_keeps_the_text : (r : Rule) (w : List ℕ) → decode (merge r.a r.b r.c r.hit w) ≡ decode w
+  unfolding merge
+  merge_keeps_the_text r [] = refl
+  merge_keeps_the_text r (x ∷ []) = refl
+  merge_keeps_the_text r (x ∷ y ∷ w) = step r x y w (merge r.a r.b r.c r.hit w) (merge r.a r.b r.c r.hit (y ∷ w)) (r.hit x y) (merge_keeps_the_text r w) (merge_keeps_the_text r (y ∷ w))
+
+  -- Any number of merges, in any order: this is how a word is encoded.
+  pub encode : List Rule → List ℕ → List ℕ
+  encode [] w = w
+  encode (r ∷ rs) w = encode rs (merge r.a r.b r.c r.hit w)
+
+  -- The first tokens are the bytes themselves.
+  pub Bytes : List ℕ → Type 0
+  Bytes [] = Unit
+  Bytes (x ∷ w) = (piece x ≡ x ∷ []) × Bytes w
+
+  bytes_are_text : (w : List ℕ) → Bytes w → decode w ≡ w
+  unfolding Bytes decode
+  bytes_are_text [] _ = refl
+  bytes_are_text (x ∷ w) p = ap (λ t. t ++ decode w) p.0 ∙ ap (λ t. x ∷ t) (bytes_are_text w p.1)
+
+  encode_keeps_the_text : (rs : List Rule) (w : List ℕ) → decode (encode rs w) ≡ decode w
+  unfolding encode
+  encode_keeps_the_text [] w = refl
+  encode_keeps_the_text (r ∷ rs) w = encode_keeps_the_text rs (merge r.a r.b r.c r.hit w) ∙ merge_keeps_the_text r w
+
+  -- Encode any bytes with any learned pairs, decode the result, and the same bytes are there.
+  pub gives_the_text_back : (rs : List Rule) (text : List ℕ) → Bytes text → decode (encode rs text) ≡ text
+  gives_the_text_back rs text p = encode_keeps_the_text rs text ∙ bytes_are_text text p

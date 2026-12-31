@@ -1,0 +1,21 @@
+// The one place for addresses. An empty string means: not ready, so its button or icon is not shown.
+// Only paste a full https:// address that you opened yourself.
+export const DOMAIN = 'https://www.kabto.cloud'; // the site's own address
+export const GITHUB = 'https://github.com/KabtoNet/KabtoApp'; // where the code is
+export const X = 'https://x.com/KabtoAI';
+export const TELEGRAM = 'https://t.me/KabtoAI';  // the public group
+export const CONTACT = '';   // an e-mail address, for privacy questions
+
+// The files of a GitHub release. The site asks GitHub which of them exist, so a button never leads to nothing.
+export const DOWNLOADS = {
+  windows: [{ name: 'Download for Windows (.exe)', file: 'Kabto-windows-x64-setup.exe' }],
+  mac: [{ name: 'Download for macOS (.dmg)', file: 'Kabto-macos-universal.dmg' }],
+  linux: [{ name: 'AppImage', file: 'Kabto-linux-x64.AppImage' }, { name: 'Debian, Ubuntu (.deb)', file: 'Kabto-linux-x64.deb' }],
+};
+
+// What each system needs. Shown on its card once there is a file for it.
+export const NEEDS = {
+  windows: 'Windows 10 or 11, 64-bit.',
+  mac: 'Apple silicon and Intel. We have not opened it on a Mac ourselves yet.',
+  linux: 'Ubuntu 22.04 or later, and other systems of that age.',
+};

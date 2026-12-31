@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kabto. Open models. Your skills. One app.</title>
+<meta name="description" content="A free chat app for open AI models. It runs in your browser, answers from your own documents, and works without an account.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#110f0e">
+<!-- {{domain}} is DOMAIN from settings.js. build.sh puts it in. -->
+<link rel="canonical" href="{{domain}}/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kabto">
+<meta property="og:url" content="{{domain}}/">
+<meta property="og:title" content="Open models. Your skills. One app.">
+<meta property="og:description" content="A free chat app for open AI models. It starts in your browser, with nothing to install.">
+<meta property="og:image" content="{{domain}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open models. Your skills. One app. A samurai helmet, half metal, half letters.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Open models. Your skills. One app.">
+<meta name="twitter:description" content="A free chat app for open AI models. It starts in your browser, with nothing to install.">
+<meta name="twitter:image" content="{{domain}}/assets/og.png">
+<link rel="icon" href="assets/favicon.png" sizes="48x48" type="image/png">
+<link rel="preload" href="app/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app/tokens.css">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="site.js"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Kabto",
+  "url": "{{domain}}/",
+  "image": "{{domain}}/assets/og.png",
+  "description": "A free chat app for open AI models.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any system with a recent web browser",
+  "browserRequirements": "Needs JavaScript",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+</head>
+<body class="home">
+<a class="skip" href="#main">Skip to the content</a>
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+  <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5"/></symbol>
+  <symbol id="i-out" viewBox="0 0 20 20"><path d="m6 14 8-8M7 6h7v7"/></symbol>
+  <symbol id="i-browser" viewBox="0 0 20 20"><path d="M3 4.5h14v11H3zM3 8h14M5.5 6.25h.01M7.5 6.25h.01"/></symbol>
+  <symbol id="i-computer" viewBox="0 0 20 20"><path d="M3 4h14v9.5H3zM7 17h6M10 13.5V17"/></symbol>
+  <symbol id="i-online" viewBox="0 0 20 20"><path d="M6 15.5h8.2a3.3 3.3 0 0 0 .4-6.6A4.9 4.9 0 0 0 5.2 9.6 3 3 0 0 0 6 15.5z"/></symbol>
+  <symbol id="i-skill" viewBox="0 0 20 20"><path d="M5 3h7l3 3v11H5zM8 9h4M8 12h4"/></symbol>
+</svg>
+<header class="top">
+  <div class="frame top-row">
+    <a class="brand" href="./" aria-label="Kabto, home"><img src="assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+    <nav class="menu" id="menu" popover aria-label="Main">
+      <a href="#chat">Chat</a>
+      <a href="#library">Library</a>
+      <a href="#models">Models</a>
+      <a href="#skills">Skills</a>
+      <a href="#extensions">Extensions</a>
+      <a href="#index">Index</a>
+      <details class="drop">
+        <summary>Docs <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m6.5 8.5 3.5 3.5 3.5-3.5"/></svg></summary>
+        <div class="drop-box">
+          <a href="docs/"><strong>Start</strong><span>Your first answer, and all pages</span></a>
+          <a href="docs/chat.html"><strong>Chat</strong><span>Versions, long chats, your old chats</span></a>
+          <a href="docs/agent.html"><strong>Agent</strong><span>A task in several steps</span></a>
+          <a href="docs/library.html"><strong>Library</strong><span>Ask your own documents</span></a>
+          <a href="docs/models.html"><strong>Models</strong><span>Where the AI runs, and where messages go</span></a>
+          <a href="docs/check.html"><strong>Check an answer</strong><span>Because an AI can be wrong</span></a>
+          <a href="docs/faq.html"><strong>FAQ</strong><span>Short answers</span></a>
+          <a href="docs/roadmap.html"><strong>Roadmap</strong><span>What works and what does not exist</span></a>
+        </div>
+      </details>
+      <a href="#install">Install</a>
+      <a href="token.html">$KABTO</a>
+    </nav>
+    <div class="social" data-social></div>
+    <a class="btn btn-s" href="app/">Open the app</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
+  </div>
+</header>
+
+
+<main id="main" class="frame">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="hero-text">
+      <div class="helmet"><img src="assets/logo/kabto-mid.webp" alt="The Kabto helmet: half metal, half letters" width="480" height="407" fetchpriority="high"><img src="assets/logo/kabto-mid.webp" alt="" aria-hidden="true" width="480" height="407"></div>
+      <h1 id="hero-title">Open models. Your skills. <br>One app.</h1>
+      <p class="lead">Kabto is a free chat app for open AI models. Nothing to install to start, and no account.</p>
+      <form class="ask" id="ask" action="app/" method="get">
+        <label class="sr-only" for="ask-1">Your question</label>
+        <textarea id="ask-1" rows="1" placeholder="Ask your first question" autocomplete="off" enterkeyhint="go" aria-describedby="ask-note"></textarea>
+        <button class="btn" type="submit">Ask</button>
+      </form>
+      <ul class="chips" aria-label="Examples to open in the app">
+        <li><a class="chip" href="app/#q=Write%20an%20email%20to%20my%20landlord%20about%20a%20broken%20heater">Write an email to my landlord</a></li>
+        <li><a class="chip" href="app/#v=game&amp;say=A%20kart%20race%20on%20the%20beach">Make a kart race on the beach</a></li>
+        <li><a class="chip" href="app/#v=scene&amp;say=An%20astronaut%20riding%20a%20horse%20on%20the%20moon">Draw an astronaut on a horse</a></li>
+      </ul>
+      <p class="ask-note" id="ask-note">Send it in the app, and Kabto suggests one model for your device: a single download, from 519 MB. Then it answers. The game and the drawing need no model and start at once.</p>
+      <noscript><p class="ask-note">The app needs JavaScript. This page works without it.</p></noscript>
+      <p class="ask-note" id="get-line" hidden></p>
+    </div>
+    <figure class="window">
+      <div><picture>
+        <source media="(max-width: 559.98px)" srcset="assets/shots/app-phone-780.webp" width="780" height="1240">
+        <img src="assets/shots/app-1200.webp" srcset="assets/shots/app-1200.webp 1200w, assets/shots/app-1800.webp 1800w" sizes="(max-width: 1392px) 88vw, 1216px" width="1200" height="750" loading="lazy" alt="A chat in Kabto. The question: How much is the deposit, and when do I get it back? The answer gives the amount and the time, with a small number that leads to page 2 of the lease.">
+      </picture></div>
+      <figcaption class="small">The real app, with documents and an answer that we wrote as an example.</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec" id="chat" aria-labelledby="chat-title">
+    <div class="split">
+      <div class="split-text reveal">
+        <p class="tag label">Chat</p>
+        <h2 id="chat-title">Try again without losing the first answer</h2>
+        <p class="lead">Every new answer keeps the one before. Branch a chat to try another direction. When it gets too long for the model, go on with a summary that you can read and correct.</p>
+        <ul class="nots">
+          <li>Write your next message while an answer is still coming.</li>
+          <li>Start a chat that is not saved in this browser.</li>
+          <li>Bring your chats from ChatGPT or Claude. Only the text comes over, not pictures or files.</li>
+        </ul>
+        <a class="btn btn-line" href="docs/chat.html">More about chat <svg class="i" aria-hidden="true"><use href="#i-go"/></svg></a>
+      </div>
+      <figure class="shot reveal"><picture><source media="(max-width: 559.98px)" srcset="assets/shots/chat-phone-700.webp" width="700" height="1044"><img src="assets/shots/chat-1100.webp" width="1100" height="679" loading="lazy" alt="An answer in Kabto. Below it: arrows around 2 of 2, then Copy, Check this answer, Correct, Try again and Branch."></picture></figure>
+    </div>
+  </section>
+
+  <section class="sec" id="library" aria-labelledby="library-title">
+    <div class="split">
+      <div class="split-text reveal">
+        <p class="tag label">Library</p>
+        <h2 id="library-title">Answers from your own documents</h2>
+        <p class="lead">Add PDF, Word, Excel, PowerPoint, EPUB or text files and ask about them in any chat. The answer carries small numbers. Each one opens the passage it stands for.</p>
+        <ul class="nots">
+          <li>The documents stay in this browser. Only the passages that fit your question go to the model you chose.</li>
+          <li>It compares words, not meaning, and cannot read scans.</li>
+          <li>The answer can still be wrong. That is what the numbers are for.</li>
+        </ul>
+        <div class="get-it"><a class="btn" href="app/#v=library">Open the library</a><a class="btn btn-line" href="docs/library.html">How it works</a></div>
+      </div>
+      <figure class="shot reveal"><picture><source media="(max-width: 559.98px)" srcset="assets/shots/passage-phone-700.webp" width="700" height="830"><img src="assets/shots/passage-1100.webp" width="1100" height="680" loading="lazy" alt="The passage behind a number: page 2 of lease-flat-12.txt, about the deposit, with the words of the answer marked."></picture></figure>
+    </div>
+  </section>
+
+  <section class="sec" id="models" aria-labelledby="models-title">
+    <div class="split">
+      <div class="split-text reveal">
+        <p class="tag label">Models</p>
+        <h2 id="models-title">Choose the model that answers, and where it runs</h2>
+        <p class="lead">The app says where your messages go before you start. Connect several and switch between them in the message box. Each key belongs to one service and stays in its tab.</p>
+        <ul class="pick" data-tabs="models-panels" aria-label="Where the model runs">
+          <li><a id="tab-browser" href="#in-this-browser"><svg class="i" aria-hidden="true"><use href="#i-browser"/></svg>In this browser</a></li>
+          <li><a id="tab-computer" href="#on-your-computer"><svg class="i" aria-hidden="true"><use href="#i-computer"/></svg>On your computer</a></li>
+          <li><a id="tab-online" href="#online"><svg class="i" aria-hidden="true"><use href="#i-online"/></svg>Online</a></li>
+        </ul>
+      </div>
+      <div class="panels reveal" id="models-panels">
+        <div class="panel" id="in-this-browser" aria-labelledby="tab-browser">
+          <header><h3>In this browser</h3><p>Pick an open model and download it once. Small models, so expect mistakes. Two newer ones, Qwen3.5 0.8B (665 MB) and 2B (1.6 GB), also see pictures and use tools.</p></header>
+          <ul class="meters">
+            <li><strong>Qwen 2.5 0.5B</strong><span>519 MB</span><i class="meter m-1"></i><small>Works without a graphics chip. Slow.</small></li>
+            <li><strong>Qwen3 0.6B</strong><span>579 MB</span><i class="meter m-2"></i><small>Quick everyday answers. Needs WebGPU.</small></li>
+            <li><strong>Qwen3 1.7B</strong><span>1.4 GB</span><i class="meter m-3"></i><small>Longer answers. Needs WebGPU and 8 GB of memory.</small></li>
+          </ul>
+          <dl>
+            <div><dt>You need</dt><dd>One download, from about 520 MB.</dd></div>
+            <div><dt>Your messages go</dt><dd>Nowhere. The model runs on your device.</dd></div>
+          </dl>
+          <footer><a class="btn" href="app/">Start here <svg class="i" aria-hidden="true"><use href="#i-go"/></svg></a></footer>
+        </div>
+        <div class="panel" id="on-your-computer" aria-labelledby="tab-computer">
+          <header><h3>On your computer</h3><p>Already use Jan, Ollama or LM Studio? Connect it and use the models you have there.</p></header>
+          <ul class="rows">
+            <li><strong>Jan</strong><span>A desktop app. The easiest one to set up.</span></li>
+            <li><strong>Ollama</strong><span>Small and quick. Some typing in a terminal.</span></li>
+            <li><strong>LM Studio</strong><span>A desktop app with a large choice of models.</span></li>
+          </ul>
+          <dl>
+            <div><dt>You need</dt><dd>One of these free apps, with a model.</dd></div>
+            <div><dt>Your messages go</dt><dd>To that app, on your computer. If you choose a cloud model there, it sends them out.</dd></div>
+          </dl>
+          <footer><a class="btn btn-line" href="docs/models.html">How to connect <svg class="i" aria-hidden="true"><use href="#i-go"/></svg></a></footer>
+        </div>
+        <div class="panel" id="online" aria-labelledby="tab-online">
+          <header><h3>Online</h3><p>Larger models, run by a service you choose. Some are free, others cost money.</p></header>
+          <ul class="rows">
+            <li><strong>OpenRouter</strong><span>One account, many models, some free.</span></li>
+            <li><strong>Hugging Face</strong><span>Many open models. Needs an account and a token there.</span></li>
+            <li><strong>Another service</strong><span>Any address that speaks the OpenAI format, usually with a key. The app knows some by name.</span></li>
+          </ul>
+          <dl>
+            <div><dt>You need</dt><dd>An account or a key with the service.</dd></div>
+            <div><dt>Your messages go</dt><dd>To that service. OpenRouter and Hugging Face pass them to the company that runs the model.</dd></div>
+          </dl>
+          <footer><a class="btn btn-line" href="docs/models.html">Compare <svg class="i" aria-hidden="true"><use href="#i-go"/></svg></a></footer>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="skills" aria-labelledby="skills-title">
+    <div class="split">
+      <div class="split-text reveal">
+        <p class="tag label">Skills</p>
+        <h2 id="skills-title">Instructions for one kind of task, written once</h2>
+        <p class="lead"><span data-skills>31</span> are built in. Type / in the message box to choose one, write your own, or import a SKILL.md. Kabto uses one by itself only when it clearly fits, and shows you which.</p>
+        <ul class="pick pick-two" id="skill-list" aria-label="Some of the built-in skills"></ul>
+        <div class="get-it"><a class="btn btn-line" href="app/#v=skills"><span>See all <span data-skills>31</span> in the app</span></a><a class="btn btn-line" href="docs/skills.html">Write one</a></div>
+      </div>
+      <div class="panels reveal">
+        <div class="panel sheet" id="skill-panel">
+          <header class="sheet-bar"><span class="label">SKILL.md</span><span class="label">Built in</span></header>
+          <div class="sheet-text" id="skill-text">
+            <h3>Every skill is plain text</h3>
+            <p>Open it and see exactly what the model is told. A skill tells a model how to work. It does not teach it new facts.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="extensions" aria-labelledby="ext-title">
+    <div class="split">
+      <div class="split-text reveal">
+        <p class="tag label">Extensions</p>
+        <h2 id="ext-title">Tools the model can use, after your yes</h2>
+        <p class="lead">Seven are built in. A calculator, dates, units and a text counter send nothing. Two more search our index of open AI projects and read tokens on X Layer. The last one, Web, reads pages you allow, and is off until you turn it on. Add any server that speaks MCP, an open standard for tools. Before a call to it, Kabto shows the exact data and waits for your yes, for once or for this chat.</p>
+        <ul class="nots">
+          <li>With the models in this browser, only the Qwen3.5 ones can use tools. Larger models elsewhere do it better.</li>
+          <li>A program on your computer needs the <a href="docs/works-with.html">bridge</a>. <span data-until="command">Its command is not published yet.</span></li>
+        </ul>
+        <a class="btn btn-line" href="docs/extensions.html">How to add one <svg class="i" aria-hidden="true"><use href="#i-go"/></svg></a>
+      </div>
+      <div class="panels reveal">
+        <div class="panel chat">
+          <header class="sheet-bar"><span class="label">Example</span><span class="label">Nothing is sent from this page</span></header>
+          <p class="bubble">What did we decide about the meeting on Friday?</p>
+          <div class="approve" id="approve" role="group" aria-labelledby="approve-title">
+            <h3 id="approve-title">Allow this call?</h3>
+            <p>The model wants to use search_notes on tools.example.com.</p>
+            <dl>
+              <div><dt>Server</dt><dd>tools.example.com</dd></div>
+              <div><dt>Tool</dt><dd>search_notes</dd></div>
+              <div><dt>What leaves this device</dt><dd><code>{"query": "meeting on Friday"}</code></dd></div>
+            </dl>
+            <div class="approve-row">
+              <button class="btn" type="button" data-say="Allowed once. In the app, this one call is now sent. The next one asks again.">Allow once</button>
+              <button class="btn btn-line" type="button" data-say="Allowed for this chat. In the app, search_notes on this server now runs without asking until you open another chat.">Allow for this chat</button>
+              <button class="btn btn-line" type="button" data-say="You denied search_notes. Nothing was sent.">Deny</button>
+            </div>
+          </div>
+          <div class="said" id="said" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="make" aria-labelledby="make-title">
+    <span id="games"></span>
+    <div class="sec-head reveal">
+      <div>
+        <p class="tag label">Games and 3D</p>
+        <h2 id="make-title">Say it, and play it</h2>
+      </div>
+      <p>One sentence becomes a game or a 3D scene, and the next one changes it. Kabto builds it on your device, with its own code and without a model.</p>
+    </div>
+    <div class="made-grid reveal">
+      <a class="made" href="app/#v=game&amp;say=A%20kart%20race%20on%20the%20beach"><img src="assets/games/karts.webp" width="720" height="456" loading="lazy" alt=""><span>A kart race on the beach</span></a>
+      <a class="made" href="app/#v=game&amp;say=A%20spaceship%20fights%20ufos%20with%20a%20dragon%20boss"><img src="assets/games/space.webp" width="720" height="456" loading="lazy" alt=""><span>A spaceship fights ufos with a dragon boss</span></a>
+      <a class="made" href="app/#v=game&amp;say=A%20mouse%20steals%20cheese%20in%20a%20maze%20guarded%20by%20cats"><img src="assets/games/maze.webp" width="720" height="456" loading="lazy" alt=""><span>A mouse steals cheese in a maze guarded by cats</span></a>
+      <a class="made" href="app/#v=scene&amp;say=An%20astronaut%20riding%20a%20horse%20on%20the%20moon"><img src="assets/3d/moon.webp" width="720" height="456" loading="lazy" alt=""><span>An astronaut riding a horse on the moon</span></a>
+      <a class="made" href="app/#v=scene&amp;say=A%20cat%20with%20sunglasses%20on%20a%20red%20sofa"><img src="assets/3d/cat.webp" width="720" height="456" loading="lazy" alt=""><span>A cat with sunglasses on a red sofa</span></a>
+      <a class="made" href="app/#v=scene&amp;say=A%20samurai%20holding%20a%20sword%20next%20to%20a%20gate%20at%20sunset"><img src="assets/3d/samurai.webp" width="720" height="456" loading="lazy" alt=""><span>A samurai holding a sword next to a gate at sunset</span></a>
+    </div>
+    <p class="small made-note">Three games and three scenes. Click one to open it. What Kabto can make: <a href="docs/games.html">games</a>, <a href="docs/3d.html">3D</a>.</p>
+    <div class="pair">
+      <section class="panel" id="teach" aria-labelledby="teach-title">
+        <h3 id="teach-title">Teach: a small AI from your own text</h3>
+        <p>Paste your notes or stories and watch a model learn from them in this browser. It is very small: it learns to write like your text and knows nothing else.</p>
+        <p class="more-links"><a href="app/#v=teach">Teach one</a> <a href="docs/teach.html">How it works</a></p>
+      </section>
+      <section class="panel" id="seal" aria-labelledby="seal-title">
+        <h3 id="seal-title">Seal: prove that you made it</h3>
+        <p>Sign a game, a skill or any file. Whoever gets it can check that nobody changed it since, with signatures that a quantum computer is not expected to break. To put the time on record, X Layer needs our contract, which is not there yet.</p>
+        <p class="more-links"><a href="app/#v=seal">Seal a file</a> <a href="docs/seal.html">How it works</a></p>
+      </section>
+    </div>
+    <div class="pair">
+      <section class="panel" id="launch" aria-labelledby="launch-title">
+        <h3 id="launch-title">Launch: prepare a token by talking</h3>
+        <p>Say what you want to make. Kabto asks for the rest, warns you about what can never be changed, and gives you each line to copy to a launchpad on X Layer or Solana, where your own wallet signs. Not tried with a real token yet.</p>
+        <p class="more-links"><a href="app/#v=launch">Prepare one</a> <a href="docs/launch.html">How it works</a></p>
+      </section>
+      <section class="panel" id="better" aria-labelledby="better-title">
+        <h3 id="better-title">Better as you use it</h3>
+        <p>Correct an answer, and the correction comes back with your next similar question. Write a skill once, and share it as a file that every Kabto can open.</p>
+        <p class="more-links"><a href="docs/skills.html">Write a skill</a> <a href="docs/check.html">Correct an answer</a></p>
+      </section>
+    </div>
+  </section>
+
+  <section class="sec" id="index" aria-labelledby="index-title">
+    <div class="sec-head reveal">
+      <div>
+        <p class="tag label">Index</p>
+        <h2 id="index-title"><span data-count>1,277</span> open AI projects, each with its license in plain words</h2>
+      </div>
+      <p>Look for a tool by name or by what you need. Then ask Kabto about it, or go to its own page.</p>
+    </div>
+    <div class="bar" role="search">
+      <div class="bar-row">
+        <label class="sr-only" for="search">Search the index</label>
+        <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 14.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zM13 13l4 4"/></svg>
+        <input id="search" type="search" placeholder="Search or paste a link" autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="search">
+        <kbd aria-hidden="true">/</kbd>
+        <label class="sr-only" for="license">License</label>
+        <select id="license"><option value="">Any license</option></select>
+      </div>
+      <div class="tabs" id="tabs" role="group" aria-label="Categories"></div>
+    </div>
+    <p class="results-line label" id="results-line" role="status"></p>
+    <div id="results"><p class="empty">The index loads when you get here.</p></div>
+    <noscript><p class="empty">The index needs JavaScript. The <a href="https://github.com/tonyzedginidze/awesome-opensource-ai">original list</a> does not.</p></noscript>
+    <p class="small" id="index-note">Licenses were read in each project's own files where we could, otherwise taken from the list. They can change. Being listed is not advice to use a project: some are made to test security or pass bot checks.</p>
+  </section>
+
+  <section class="sec" id="install" aria-labelledby="install-title">
+    <span id="download"></span>
+    <div class="sec-head reveal">
+      <div>
+        <p class="tag label">Install</p>
+        <h2 id="install-title">In its own window</h2>
+      </div>
+      <p>You do not have to install anything. If you want Kabto beside your other apps, this is how.</p>
+    </div>
+    <ul class="systems reveal" id="systems" data-few>
+      <li>
+        <h3>From the browser</h3>
+        <p>Chrome or Edge: open the app and choose Install in the address bar. Safari on a Mac: File, then Add to Dock. iPhone: Share, then Add to Home Screen.</p>
+        <div class="files"><a class="btn" href="app/">Open the app <svg class="i" aria-hidden="true"><use href="#i-go"/></svg></a></div>
+      </li>
+      <li data-until="files"><h3>As a file</h3><p>There are no files for Windows, macOS and Linux yet. Installing from the browser gives you the same app, and it updates by itself.</p></li>
+      <li data-system="windows" hidden><h3>Windows</h3><p></p></li>
+      <li data-system="mac" hidden><h3>macOS</h3><p></p></li>
+      <li data-system="linux" hidden><h3>Linux</h3><p></p></li>
+    </ul>
+    <div class="terminal reveal" id="terminal" hidden>
+      <div><h3>Rather stay in the terminal?</h3><p>One command, <code>kabto</code>, trains a small AI from your text. It checks the file before it installs it and needs no administrator.</p></div>
+      <dl>
+        <dt>Linux and macOS</dt><dd><code id="line-sh"></code></dd>
+        <dt>Windows, PowerShell</dt><dd><code id="line-ps"></code></dd>
+      </dl>
+    </div>
+    <p class="small" id="unsigned" hidden>These files are not signed yet, so Windows and macOS will warn you, and they are right to. Download only from this page and compare the SHA-256 sum with the one on the release page. If that worries you, use the browser: it is the same app. Updates are by hand.</p>
+  </section>
+
+  <section class="sec" id="faq" aria-labelledby="faq-title">
+    <div class="split">
+      <div class="split-text reveal">
+        <p class="tag label">FAQ</p>
+        <h2 id="faq-title">Short answers</h2>
+        <p class="lead">More in the <a href="docs/faq.html">docs</a>.</p>
+      </div>
+      <div class="faq reveal">
+        <details name="faq"><summary>Is it free?</summary><p>Yes. There is no Kabto account and no paid plan. If you connect a paid service, you pay that service, not us.</p></details>
+        <details name="faq"><summary>Did you make the models?</summary><p>Not the ones you chat with. Other people make and train them, each with its own license. The very small ones you make under Teach are yours: you train them, with our engine.</p></details>
+        <details name="faq"><summary>Can it be wrong?</summary><p>Yes, often with confidence. Small models are wrong more often than large ones. <a href="docs/check.html">Check</a> what matters.</p></details>
+        <details name="faq"><summary>Do you read my messages?</summary><p>No. We have no server that receives them. Where they do go depends on the model you choose and the extensions you use: see <a href="docs/models.html">Models</a>.</p></details>
+        <details name="faq"><summary>Does it search the web?</summary><p>Not the whole web. Turn on the extension Web, and Kabto can look things up on Wikipedia and read pages that you allow. <a href="docs/web.html">How Web works</a>.</p></details>
+        <details name="faq"><summary>Why is it slow?</summary><p>In the browser, your own device does the work. Try a computer with a graphics chip, close other tabs, or connect another model.</p></details>
+        <details name="faq"><summary>Where did my chats go?</summary><p>They live in one browser on one device. Another browser, a private window or cleared site data means no chats. Use Export in Settings to keep a copy, and Load to bring it back.</p></details>
+        <details name="faq"><summary>Is there a token, and do I need it?</summary><p>There is no token today, and Kabto needs none: it is free without one. If someone sells you one with our name, it is not ours. The <a href="token.html">$KABTO page</a> says where an address would be.</p></details>
+        <details name="faq"><summary>Which languages does it speak?</summary><p>The app is in English, Chinese, Spanish, Portuguese, French, Japanese, Russian and German. The translations were made by a machine: some sentences stay in English, and some may be wrong. This site is in English. A model can answer in other languages.</p></details>
+        <details name="faq"><summary>Are you part of OKX or X Layer?</summary><p>No. Kabto uses X Layer as anyone can: Seal asks it to check signatures, and will keep the time there once our contract is on it. Launch and the token reader read public data from it.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="last" aria-labelledby="last-title">
+    <h2 id="last-title">What do you want to do?</h2>
+    <a class="btn" href="app/">Open the app</a>
+  </section>
+</main>
+<footer class="foot">
+  <div class="frame">
+    <div class="foot-grid">
+      <div class="foot-lead">
+        <a class="brand" href="./" aria-label="Kabto, home"><img src="assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+        <p>A free chat app for open AI models, in your browser.</p>
+        <div class="social" data-social></div>
+      </div>
+      <nav aria-labelledby="foot-1">
+        <h2 class="label" id="foot-1">Product</h2>
+        <a href="app/">App</a>
+        <a href="#chat">Chat</a>
+        <a href="#library">Library</a>
+        <a href="#models">Models</a>
+        <a href="#skills">Skills</a>
+        <a href="#extensions">Extensions</a>
+        <a href="#make">Games and 3D</a>
+        <a href="#index">Index</a>
+        <a href="#install">Install</a>
+      </nav>
+      <nav aria-labelledby="foot-2">
+        <h2 class="label" id="foot-2">Docs</h2>
+        <a href="docs/">Start</a>
+        <a href="docs/skills.html">Write a skill</a>
+        <a href="docs/extensions.html">Add an extension</a>
+        <a href="docs/faq.html">FAQ</a>
+        <a href="docs/roadmap.html">Roadmap</a>
+      </nav>
+      <nav aria-labelledby="foot-3">
+        <h2 class="label" id="foot-3">Legal</h2>
+        <a href="privacy.html">Privacy</a>
+        <a href="privacy.html#licenses">Licenses</a>
+        <a href="https://github.com/tonyzedginidze/awesome-opensource-ai" target="_blank" rel="noopener noreferrer">Index source</a>
+      </nav>
+    </div>
+    <div class="foot-text">
+      <p>Project names belong to their owners. Not affiliated with OKX or X Layer. Being listed is not an endorsement, in either direction. Index data: Awesome Open Source AI, public domain (CC0). Typeface: Geist, under the SIL Open Font License.</p>
+      <p>Answers come from an AI and can be wrong. Nothing here is financial advice.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

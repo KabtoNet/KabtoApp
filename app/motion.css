@@ -1,0 +1,35 @@
+/* Motion moves only what changed. Opacity and transform only, no glow.
+   Everything that moves is inside the no-preference query. */
+
+/* Something works: the helmet dims and lights up. Still and dimmed with reduced motion. */
+.mark.is-working { opacity: .5; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark.is-working { animation: mark-light 1.6s ease-in-out infinite; }
+
+  /* A message arrives. Two, because a question and its answer are added together. */
+  .msg:nth-last-child(-n + 2) { animation: msg-in 180ms cubic-bezier(.2, 0, 0, 1) backwards; }
+
+  /* Dialogs open quickly and close at once. */
+  dialog[open] { animation: dialog-in 160ms cubic-bezier(.2, 0, 0, 1) backwards; }
+  dialog[open]::backdrop { animation: fade-in 160ms linear backwards; }
+
+  /* Drawer. */
+  #sidebar { transition: transform 200ms cubic-bezier(.2, 0, 0, 1), visibility 200ms; }
+}
+
+@keyframes mark-light {
+  0%, 100% { opacity: .3; }
+  45% { opacity: 1; }
+}
+@keyframes msg-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, *::backdrop {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

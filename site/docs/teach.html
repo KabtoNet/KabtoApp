@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teach. Kabto docs</title>
+<meta name="description" content="Two different things help an AI do better. Kabto has both.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#110f0e">
+<link rel="canonical" href="{{domain}}/docs/teach.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kabto">
+<meta property="og:url" content="{{domain}}/docs/teach.html">
+<meta property="og:title" content="Teach">
+<meta property="og:description" content="Two different things help an AI do better. Kabto has both.">
+<meta property="og:image" content="{{domain}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open models. Your skills. One app. A samurai helmet, half metal, half letters.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Teach">
+<meta name="twitter:description" content="Two different things help an AI do better. Kabto has both.">
+<meta name="twitter:image" content="{{domain}}/assets/og.png">
+<link rel="icon" href="../assets/favicon.png" sizes="48x48" type="image/png">
+<link rel="preload" href="../app/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app/tokens.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../site.js"></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="frame top-row">
+    <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+    <nav class="menu" id="menu" popover aria-label="Main">
+      <a href="../index.html#chat">Chat</a>
+      <a href="../index.html#library">Library</a>
+      <a href="../index.html#models">Models</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#extensions">Extensions</a>
+      <a href="../index.html#index">Index</a>
+      <details class="drop">
+        <summary>Docs <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m6.5 8.5 3.5 3.5 3.5-3.5"/></svg></summary>
+        <div class="drop-box">
+          <a href="../docs/"><strong>Start</strong><span>Your first answer, and all pages</span></a>
+          <a href="../docs/chat.html"><strong>Chat</strong><span>Versions, long chats, your old chats</span></a>
+          <a href="../docs/agent.html"><strong>Agent</strong><span>A task in several steps</span></a>
+          <a href="../docs/library.html"><strong>Library</strong><span>Ask your own documents</span></a>
+          <a href="../docs/models.html"><strong>Models</strong><span>Where the AI runs, and where messages go</span></a>
+          <a href="../docs/check.html"><strong>Check an answer</strong><span>Because an AI can be wrong</span></a>
+          <a href="../docs/faq.html"><strong>FAQ</strong><span>Short answers</span></a>
+          <a href="../docs/roadmap.html"><strong>Roadmap</strong><span>What works and what does not exist</span></a>
+        </div>
+      </details>
+      <a href="../index.html#install">Install</a>
+      <a href="../token.html">$KABTO</a>
+    </nav>
+    <div class="social" data-social></div>
+    <a class="btn btn-s" href="../app/">Open the app</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="frame doc">
+  <nav class="doc-nav" aria-label="All pages of the docs">
+    <a href="index.html">Start</a>
+    <a href="chat.html">Chat</a>
+    <a href="agent.html">Agent</a>
+    <a href="models.html">Models</a>
+    <a href="skills.html">Skills</a>
+    <a href="extensions.html">Extensions</a>
+    <a href="web.html">Web</a>
+    <a href="seal.html">Seal: who made it, and since when</a>
+    <a href="launch.html">Launch a token</a>
+    <a href="works-with.html">Works with</a>
+    <a href="command.html">The kabto command</a>
+    <a href="files.html">Files</a>
+    <a href="library.html">Library</a>
+    <a href="games.html">Games</a>
+    <a href="3d.html">3D</a>
+    <a href="teach.html" aria-current="page">Teach</a>
+    <a href="the-index.html">The index</a>
+    <a href="check.html">Check this answer</a>
+    <a href="download.html">Install</a>
+    <a href="faq.html">FAQ</a>
+    <a href="roadmap.html">Roadmap</a>
+    <a href="token.html">$KABTO</a>
+  </nav>
+  <article class="prose">
+    <h1>Teach</h1>
+<p>Two different things help an AI do better. Kabto has both.</p>
+<h2 id="correct-an-answer-in-the-chat">Correct an answer in the chat</h2>
+<p>Press <strong>Correct</strong> under a wrong answer and write the right one. Kabto keeps it in this browser. The next time you ask the same thing, or something close, your correction goes to the model with the question.</p>
+<p>The model itself does not change, so this works with every model, large or small. The list is under <a href="../app/#v=teach">Teach</a>, where you can delete corrections or save them as JSONL, the usual format to fine-tune a model elsewhere.</p>
+<h2 id="make-a-small-ai-from-your-text">Make a small AI from your text</h2>
+<p>This makes a very small model that writes in the style of your text. <strong>It is not a chat assistant.</strong> It does not answer questions, it knows nothing but your text, and it makes things up.</p>
+<ol>
+<li>Open <a href="../app/#v=teach">Teach</a> and paste a text, or open a file. At least 2,000 characters. A few pages are better, a book is best. "Try it with small stories" fills in an example.</li>
+<li>Choose how long it learns, and press Start learning. One minute is enough to see how it works.</li>
+<li>Watch what it writes. The left box shows what it wrote earlier, the right box what it writes now, from the same beginning. The line above says in words whether it still gets better, and how much time is left.</li>
+<li>Write a beginning, and it goes on from there.</li>
+<li>If it goes on wrong, write what it should say and press Teach it. It practices until it says it.</li>
+</ol>
+<p>Everything happens on your device. Your text is not sent anywhere.</p>
+<h2 id="which-text">Which text</h2>
+<div class="table" tabindex="0"><table>
+<thead><tr><th scope="col">Your text</th><th scope="col">What to expect</th></tr></thead>
+<tbody>
+<tr><td>A page or two</td><td>Some spelling and a few phrases. It stops by itself after a short time, because more time only makes it repeat your text</td></tr>
+<tr><td>20 to 100 pages</td><td>Words and short phrases in the right style, with sentences that make no sense</td></tr>
+<tr><td>A book</td><td>The best you can get here. Give it 20 minutes or more</td></tr>
+</tbody></table></div>
+<p>Any language works. Kabto warns you when a text looks like the code of a web page, like data, or like numbers, and can keep only the sentences of a page or a JSON file. From a PDF, a Word file or an EPUB it takes the text.</p>
+<h2 id="stop-close-go-on">Stop, close, go on</h2>
+<p>You can close the tab while it learns. What it learned is saved every half minute. The next time, press Go on learning. It does not learn while the tab is closed.</p>
+<p>A model that has finished can learn for longer in the same way. When Kabto says that it finished before the time was over, more time does not help, only more text does.</p>
+<p>Your models are kept in this browser, each with its name and its text. "Delete everything" in Settings deletes them too.</p>
+<h2 id="take-it-with-you">Take it with you</h2>
+<ul>
+<li><strong>Save for Kabto</strong> gives a .kbt file, to open here again, on another computer, or with the <code>kabto</code> command.</li>
+<li><strong>Save for Ollama, Jan or LM Studio</strong> gives a .gguf file. For Ollama, put it in a folder with a file named <code>Modelfile</code> that contains <code>FROM ./small-stories.gguf</code> (the name of your file), then run:</li>
+</ul>
+<pre tabindex="0"><code>ollama create my-model -f Modelfile
+ollama run my-model &quot;One morning&quot;</code></pre>
+<p>There too it goes on writing a text. It does not chat.</p>
+<p>Your text is not in these files, but the model can repeat parts of it. Do not share a model made from a private text.</p>
+<h2 id="what-it-is-good-for">What it is good for</h2>
+<p>Lines, names and moods in the style of your text, and to see how an AI learns. The models have about 0.3 to 2 million weights. The smallest one in the chat has about 500 million. For questions, facts and summaries use <a href="chat.html">Chat</a>, and for questions about your own documents the <a href="library.html">Library</a>.</p>
+<h2 id="how-kabto-knows-that-it-gets-better">How Kabto knows that it gets better</h2>
+<p>It keeps one tenth of the text aside and never learns from it. From time to time it tests the model on that part. "It hesitates between about 20 choices" is the result of that test in words: fewer is better. When the result gets worse again, the model has begun to learn your text by heart. Then Kabto stops and keeps the model from its best moment. Under "The numbers" is the chart.</p>
+<h2 id="in-a-terminal">In a terminal</h2>
+<p>The same engine is a command, for longer texts and more threads:</p>
+<pre tabindex="0"><code>kabto train notes.txt
+kabto write notes.kbt &quot;One morning&quot;
+kabto teach notes.kbt &quot;The capital of Kabto is&quot; &quot;a red helmet&quot; --text notes.txt
+kabto export notes.kbt</code></pre>
+<p><code>kabto serve notes.kbt</code> lets other programs on your computer use the model. <a href="command.html">The kabto command</a> says how to install it, and the rest.</p>
+<h2 id="the-engine">The engine</h2>
+<p>It is written in Rust, without any library, and runs as WebAssembly: the tokenizer, the matrices, the way forward and back, the optimizer and the files. It uses several processor cores when the browser allows it. The code is in <code>crates/engine</code>, and its tests compare every kind of gradient with one measured by hand.</p>
+    <nav class="doc-next" aria-label="Next page"><a href="the-index.html">Next: The index</a></nav>
+  </article>
+</main>
+<footer class="foot">
+  <div class="frame">
+    <div class="foot-grid">
+      <div class="foot-lead">
+        <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+        <p>A free chat app for open AI models, in your browser.</p>
+        <div class="social" data-social></div>
+      </div>
+      <nav aria-labelledby="foot-1">
+        <h2 class="label" id="foot-1">Product</h2>
+        <a href="../app/">App</a>
+        <a href="../index.html#chat">Chat</a>
+        <a href="../index.html#library">Library</a>
+        <a href="../index.html#models">Models</a>
+        <a href="../index.html#skills">Skills</a>
+        <a href="../index.html#extensions">Extensions</a>
+        <a href="../index.html#make">Games and 3D</a>
+        <a href="../index.html#index">Index</a>
+        <a href="../index.html#install">Install</a>
+      </nav>
+      <nav aria-labelledby="foot-2">
+        <h2 class="label" id="foot-2">Docs</h2>
+        <a href="../docs/">Start</a>
+        <a href="../docs/skills.html">Write a skill</a>
+        <a href="../docs/extensions.html">Add an extension</a>
+        <a href="../docs/faq.html">FAQ</a>
+        <a href="../docs/roadmap.html">Roadmap</a>
+      </nav>
+      <nav aria-labelledby="foot-3">
+        <h2 class="label" id="foot-3">Legal</h2>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../privacy.html#licenses">Licenses</a>
+        <a href="https://github.com/tonyzedginidze/awesome-opensource-ai" target="_blank" rel="noopener noreferrer">Index source</a>
+      </nav>
+    </div>
+    <div class="foot-text">
+      <p>Project names belong to their owners. Not affiliated with OKX or X Layer. Being listed is not an endorsement, in either direction. Index data: Awesome Open Source AI, public domain (CC0). Typeface: Geist, under the SIL Open Font License.</p>
+      <p>Answers come from an AI and can be wrong. Nothing here is financial advice.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,6340 @@
+{
+"checked": "2026-12-29",
+"repos": {
+"0x4m4/hexstrike-ai": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "53c8aba3da4c01be"
+},
+"0xNyk/council-of-high-intelligence": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "678df73993b4b670"
+},
+"0xPlaygrounds/rig": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "42cf0f78132fe1de"
+},
+"1146345502/aural-oss": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b183361f9e46c8d0"
+},
+"159753a52/llm-vram-calculator": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "9b3119d1f2a94544"
+},
+"1Panel-dev/MaxKB": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "8b1ba204bb69a0ad"
+},
+"1jehuang/jcode": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "720443eee2efeda8"
+},
+"2FastLabs/agent-squad": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"416rehman/DeepZero": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5ae8742ee2d70436"
+},
+"4paradigm/OpenMLDB": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"567-labs/instructor": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "1fdd867197ab4d56"
+},
+"5dive-ai/5dive": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4ce1731fac8e1777"
+},
+"666ghj/MiroFish": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"777genius/agent-teams-ai": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "cc37029b4400cf3a"
+},
+"ACE-Music/ACE-Step-1.5": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "05a6bce42a62636d"
+},
+"AI-WorkDeck/aiworkdeck": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8d56b405468aad11"
+},
+"AI4Finance-Foundation/FinGPT": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "2a3183a351382755"
+},
+"AI4Finance-Foundation/FinRL": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "486a06be9075686b"
+},
+"AI4Finance-Foundation/FinRobot": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "bbcb4226500b5037"
+},
+"ASCIT31/Dark-Moon": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"Acly/krita-ai-diffusion": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "3972dc9744f6499f"
+},
+"AdsTurbo/adsturbo-creative-mcp": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e1cbbdcf903f6188"
+},
+"AdvancingTitans/stock-analysis": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4e9f382363ca9198"
+},
+"AetherAi4/Unlimited-Context-LLM": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "6d571d9bc1f1a288"
+},
+"Agenta-AI/agenta": {
+"file": "LICENSE",
+"l": "MIT (parts excluded)",
+"sha": "6e633ec4498dd703"
+},
+"AgriciDaniel/claude-obsidian": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "1c5915b8cde3e169"
+},
+"AixleHQ/flow": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "7c5cd0f992e29cae"
+},
+"Alex663028/Alex-Novel-Platform": {
+"file": "LICENSE",
+"l": "Apache-2.0 with Commons Clause",
+"sha": "fc2aa7e5e3f55eb7"
+},
+"AlexsJones/llmfit": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b52696dc0457bf58"
+},
+"Alishahryar1/free-claude-code": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "5614e7a7ef172ad1"
+},
+"Anil-matcha/open-skydive": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "d897a947c89503d7"
+},
+"Arize-ai/phoenix": {
+"file": "LICENSE",
+"l": "Elastic-2.0",
+"sha": "1c5916f5112e30e9"
+},
+"Ark0N/Codeman": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "d720aed9b0ff0605"
+},
+"Arun-kc/schemabrain": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "43b2b704b72392be"
+},
+"AstrBotDevs/AstrBot": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "ccf7d08f932af3e8"
+},
+"Asymptote-Labs/agent-beacon": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "083b5d7f980521a7"
+},
+"Ataraxy-Labs/sem": {
+"file": "LICENSE-MIT + LICENSE-APACHE",
+"l": "MIT or Apache-2.0",
+"sha": "8b0ec6dde84a7ee9"
+},
+"Ataraxy-Labs/weave": {
+"file": "LICENSE-MIT + LICENSE-APACHE",
+"l": "MIT or Apache-2.0",
+"sha": "8b0ec6dde84a7ee9"
+},
+"Avazbek22/DevProjex": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"Azure/agent-landing-zone": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"BaaRai/ARTEX": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"Beever-AI/beever-atlas": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "5101a19448f3beb4"
+},
+"BerriAI/litellm": {
+"file": "LICENSE",
+"l": "MIT (parts excluded)",
+"sha": "4a5f5d029fb0fa64"
+},
+"Bevel-Software/Hexis": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"BitterSecurity/Decepticon": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "74a1b4f3a7a3eaf7"
+},
+"BlinkDL/RWKV-LM": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"BuilderIO/agent-native": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "dc40b458769a718a"
+},
+"ByteDance-Seed/VeOmni": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"Canner/WrenAI": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "25ce726569e5c568"
+},
+"Cerebras/modelzoo": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"ChatGPTNextWeb/NextChat": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "abe83c6910b9437f"
+},
+"CherryHQ/cherry-studio": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"ChromeDevTools/chrome-devtools-mcp": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "3db25b4895d2b28a"
+},
+"ChrystianSchutz/ThreadShelf": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4eb8cbfd054ecb09"
+},
+"Cinnamon/kotaemon": {
+"file": "LICENSE.txt",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"ClickHouse/loom": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "753dc638d90ef5da"
+},
+"CodebuffAI/freebuff": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "9c4dbb2a50bff1fa"
+},
+"Cognipeer/agent-sdk": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e04b560987ffefbf"
+},
+"Cognipeer/console": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "4e2da188436eeff7"
+},
+"ColinGPT9/clips-studio": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"Comfy-Org/ComfyUI": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "3972dc9744f6499f"
+},
+"Companion-Inc/feynman": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "a108cc5a8e90d79d"
+},
+"ComposioHQ/awesome-claude-skills": {
+"file": null,
+"l": "Apache-2.0",
+"sha": null
+},
+"ComposioHQ/composio": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "558da505ef85e067"
+},
+"Continuum-AI-Corp/Orca-AI-Incident-Archive": {
+"file": "LICENSE",
+"l": "CC-BY-4.0",
+"sha": "c66bb6fcbaf87ac5"
+},
+"Continuum-AI-Corp/OrcaPromptVault": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"Continuum-AI-Corp/OrcaReplay": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"CopilotKit/CopilotKit": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "15a0e5343aea872c"
+},
+"CopilotKit/OpenBot": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6d35a6bb107ae508"
+},
+"CoplayDev/unity-mcp": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6efe650c965012ac"
+},
+"Cygnux-Labs/Tracekit": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "afff81214af49397"
+},
+"D4Vinci/Scrapling": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "5c782ef0346e4fbf"
+},
+"DLR-RM/rl-baselines3-zoo": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "1bbe2a963174a5e2"
+},
+"DLR-RM/stable-baselines3": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "2d8fbeee75e0acd1"
+},
+"DanceNitra/inspeximus": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "1dc3383234dff3fb"
+},
+"Dao-AILab/flash-attention": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "8c9ccb96c065e706"
+},
+"DarkWorldCoder/market-mirror": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"DashAISoftware/dashAI": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "dd24ebcb5f986fb2"
+},
+"Data-Centric-AI-Community/fg-data-profiling": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "94ef35ca6a81b18c"
+},
+"DayuanJiang/next-ai-draw-io": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "edcc537d7b303d03"
+},
+"DeusData/codebase-memory-mcp": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "1f58f9911dc5e3bc"
+},
+"DevinoSolutions/anotifier-for-claude-codex-cursor": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "35a384edda0385ef"
+},
+"Dodaios/Dodaios": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"DuetDisplay/AutoDoc": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"EKKOLearnAI/ekko-studio": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4c3873a31b9de699"
+},
+"EL4CTEO/fast-anything": {
+"file": "LICENSE-MIT + LICENSE-APACHE",
+"l": "MIT or Apache-2.0",
+"sha": "067ab39fff36d8e3"
+},
+"EleutherAI/gpt-neox": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "a18644dcba87fee6"
+},
+"EleutherAI/lm-evaluation-harness": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "a806e42547620dff"
+},
+"EricLBuehler/mistral.rs": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b40bb09c7b3b6f69"
+},
+"EthanYoQ/Pagekin": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "3972dc9744f6499f"
+},
+"EvanZhang008/open-walnut": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "f5a7b672588876de"
+},
+"EverMind-AI/Raven": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "548514ced381fbde"
+},
+"EveryInc/compound-engineering-plugin": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "61d89de7646effda"
+},
+"EvolvingLMMs-Lab/lmms-eval": {
+"file": "LICENSE",
+"l": "MIT and Apache-2.0",
+"sha": "17358b5caadacb81"
+},
+"Farama-Foundation/Gymnasium": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "7dacaa9772e856ae"
+},
+"FareedKhan-dev/kimi-k3-in-c": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"FireRedTeam/FireRedTTS3": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"Fission-AI/OpenSpec": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "2351e1e9ba9604df"
+},
+"FlagOpen/FlagEmbedding": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "587a673933425dbc"
+},
+"FlashML-org/FreeToken": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "1d28009bf66a66c9"
+},
+"FluxML/Flux.jl": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "93a7e3c6c2cfefdd"
+},
+"GH05TCREW/pentestagent": {
+"file": "LICENSE.txt",
+"l": "MIT",
+"sha": "42017a37af3a9164"
+},
+"Gaurav-Gosain/tuios": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ff521c71cdd95d36"
+},
+"GeiserX/LynxPrompt": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"GeiserX/akou": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "3972dc9744f6499f"
+},
+"Generated-Computers/Locals": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"Genesis-Embodied-AI/genesis-world": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "43070e2d4e532684"
+},
+"Giskard-AI/giskard-oss": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "75ace36ed9509d57"
+},
+"Graphify-Labs/graphify": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"HKUDS/CLI-Anything": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "0cff1a8ac2a38187"
+},
+"HKUDS/DeepCode": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "68c9fc511bb10d14"
+},
+"HKUDS/DeepTutor": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cd2f54e1e5066644"
+},
+"HKUDS/LightRAG": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "0c16924564059e49"
+},
+"HKUDS/RAG-Anything": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "68c9fc511bb10d14"
+},
+"HKUDS/ViMax": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "06dcddbb6908a0c6"
+},
+"HKUDS/Vibe-Trading": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b155549b8bc4e43a"
+},
+"HKUDS/nanobot": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "f69260cd9a0a4e07"
+},
+"Haoming02/sd-webui-forge-classic": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "f297a369c878e060"
+},
+"HarnessMD/munder-difflin": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "3fe5c1c9c922a77c"
+},
+"HazyResearch/ThunderKittens": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e705a1075640344d"
+},
+"Helicone/helicone": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "6d8db3e822f47752"
+},
+"HelixDB/helix-db": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"HenryNdubuaku/intelligent-systems-compendium": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"HeyWillow/willow": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"HiveForensics-AI/knolo-core": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"HobStack/hobstack": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b88a02c1d64e9311"
+},
+"HumanSignal/label-studio": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "ca656b15c1e22468"
+},
+"IBM/mcp-context-forge": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"Intelligent-Internet/ii-agent": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"InternLM/lmdeploy": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "811e05b43b0d9858"
+},
+"InternLM/xtuner": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"JanYork/llm-wiki-cli": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "a60eea8175145316"
+},
+"Javis603/token-monitor": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "250136de456c31d6"
+},
+"JaySpiffy/GameAssetStudio": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "9b29909665ea1a31"
+},
+"JetBrains/thinkrail": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "8634c6a81dfa3986"
+},
+"JoaquinRuiz/SpecJudge": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b0d98c38a114dd57"
+},
+"JuliaAI/MLJ.jl": {
+"file": "LICENCE.md",
+"l": "MIT",
+"sha": "e4e3ed2c8331a0ba"
+},
+"JuliusBrussee/caveman": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"JuneYaooo/rea-video": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "2beb280b85538958"
+},
+"JustVugg/colibri": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "fb9b97e1cc193452"
+},
+"Kadajett/cockney": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6bf9f371d2a7e7ea"
+},
+"KarmaloopAI/Jiva": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "538af5b500fad9b4"
+},
+"Kernel-Hunter/mudroom": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "68c4253ad7323910"
+},
+"KeygraphHQ/shannon": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"KhazP/vibe-coding-prompt-template": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ebc7eb97792babcb"
+},
+"Kilo-Org/kilocode": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "8a088af74e19c37e"
+},
+"KnockOutEZ/wigolo": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "98c10790dfa16d0c"
+},
+"KnowifyLab/Understand-Anything": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "24c4b35344840f1a"
+},
+"Kruhlikau/subagent-tuner": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b85966d3ca244cf3"
+},
+"LMCache/LMCache": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"Leonxlnx/taste-skill": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4575a543ab88dad1"
+},
+"LeulAria/volt": {
+"file": "LICENSE.txt",
+"l": "MIT",
+"sha": "74ab4dca13fe3cac"
+},
+"LibreChat-AI/LibreChat": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "1ce5c9d51e5ab764"
+},
+"LibreTranslate/LibreTranslate": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"Light5566/claude-lightkeeper": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "66895485eba7101b"
+},
+"Lightning-AI/LitServe": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "6154d8267c201883"
+},
+"Lightning-AI/litgpt": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "ab89ceca19ca5310"
+},
+"Lightning-AI/pytorch-lightning": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "a41e2fae9915ae56"
+},
+"Lightning-AI/torchmetrics": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "fa31f433f5b4bc1f"
+},
+"Lightricks/LTX-2": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"LiveBench/LiveBench": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "8173d5c29b4f956d"
+},
+"LodyAI/Lody": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"LostRuins/koboldcpp": {
+"file": "LICENSE.md",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"MAIF/shapash": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "0d542e0c8804e39a"
+},
+"MIC-DKFZ/nnUNet": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "ff93b6fdf1d59f7c"
+},
+"MODSetter/SurfSense": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "2908752422aad98a"
+},
+"MagoStudio/MagoStudio": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"MakazhanAlpamys/Soup": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"Makson179/Bello": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "d837578fa7ae2a8f"
+},
+"Manavarya09/design-extract": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ba6f1ac9806736ee"
+},
+"Manho/Panelize": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4bc0ceaacddeeb5a"
+},
+"Marker-Inc-Korea/AutoRAG": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "3ef94978617dff27"
+},
+"MarlBurroW/hivekeep": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6ee4794485d76f28"
+},
+"MarquezProject/marquez": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"MemPalace/mempalace": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "81dc6cc278d80f0f"
+},
+"MervinPraison/PraisonAI": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "92abc5cac5659c5c"
+},
+"Michael-A-Kuykendall/shimmy": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "13407a4bf45d95fb"
+},
+"Mintplex-Labs/anything-llm": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "782d2dc18a1ed902"
+},
+"Mirascope/mirascope": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "3310fe1d0e181d28"
+},
+"Mobile-Artificial-Intelligence/maid": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5fed66f71f986ece"
+},
+"ModelTC/LightLLM": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"MoonshotAI/FlashKDA": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "05f1750624d6ab5f"
+},
+"MoonshotAI/kimi-code": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "23cc68e17992e0b5"
+},
+"Moresyl/dsh-studio": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "550f4b329f634d28"
+},
+"MotleyAI/slayer": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "94fef1df50ce643e"
+},
+"MrNeRF/LichtFeld-Studio": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "8ceb4b9ee5adedde"
+},
+"Muvon/octomind": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "9e039bbef6e70251"
+},
+"NVIDIA-NeMo/Guardrails": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "7c137905972e6199"
+},
+"NVIDIA-NeMo/RL": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"NVIDIA-NeMo/Speech": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "81a3f5e40acc803e"
+},
+"NVIDIA-NeMo/Switchyard": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "90206d3ae08d40a9"
+},
+"NVIDIA/DALI": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "bea1b4266f1499fa"
+},
+"NVIDIA/Megatron-LM": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "9d70d3ebc699d4c7"
+},
+"NVIDIA/Model-Optimizer": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "7573d6eaae4742bd"
+},
+"NVIDIA/NOCA": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "92800f2aa4047044"
+},
+"NVIDIA/SkillSpector": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "9f8785b47596b299"
+},
+"NVIDIA/TensorRT-LLM": {
+"file": "LICENSE",
+"l": "Apache-2.0 (parts excluded)",
+"sha": "bad3caf73ae611a7"
+},
+"NVIDIA/apex": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "8827cfdf3a6027c1"
+},
+"NVIDIA/auto-ontology": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "f30c028cc160cd27"
+},
+"NVIDIA/cosmos": {
+"file": "LICENSE",
+"l": "OpenMDW-1.1",
+"sha": "2ab44b68365473c1"
+},
+"NVIDIA/cudf": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "e180a98d609b60c9"
+},
+"NVIDIA/cuml": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "063672caf44c3db4"
+},
+"NVIDIA/deepops": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "eb33c9b8cea7fcf2"
+},
+"NVIDIA/garak": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "f12c175308d657ab"
+},
+"NVIDIA/physicsnemo": {
+"file": "LICENSE.txt",
+"l": "Apache-2.0",
+"sha": "f61860412788ba29"
+},
+"NVIDIA/raft": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "756005f963846334"
+},
+"NVIDIA/warp": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "47107323a174bfff"
+},
+"NVlabs/Eagle": {
+"file": "LICENSE",
+"l": "Apache-2.0 (weights differ)",
+"sha": "c71d239df91726fc"
+},
+"Nano-Collective/nanocoder": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "7d578c66312c1710"
+},
+"Nerogar/OneTrainer": {
+"file": "LICENSE.txt",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"NetMindAI-Open/NarraNexus": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "042f370a802c0507"
+},
+"Netflix/maestro": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "58d1e17ffe5109a7"
+},
+"Netflix/metaflow": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "9e5fcbb79bfd56f2"
+},
+"Netw0rkNoob/VulnClaw": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "798df5f8d0f84b2e"
+},
+"NeuralNomadsAI/CodeNomad": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "8058eaf3e917768e"
+},
+"NielsRogge/Transformers-Tutorials": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c18aab9e6dec58aa"
+},
+"Nixtla/mlforecast": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "030fe23d30721acf"
+},
+"Nixtla/statsforecast": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "801dc3c84e5d4bee"
+},
+"NorviaLabs/forge": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ab0348bcdf6b4a5c"
+},
+"NousResearch/hermes-agent": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "15557f5853f39062"
+},
+"Nutlope/aicommits": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b12436729c9d3ba9"
+},
+"Nutlope/hallmark": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "06088a8b94598626"
+},
+"O-word/lane-lint": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "040ce25ff4691d7d"
+},
+"O-word/solo-r-benchmark-harness": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "040ce25ff4691d7d"
+},
+"Open-Source-Legal/OpenContracts": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "81f0c3a20d9e858f"
+},
+"OpenAgentPlatform/Dive": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "25968575d3df6402"
+},
+"OpenBMB/ChatDev": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "709b5ae8d3b98243"
+},
+"OpenBMB/MiniCPM": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "202d02b147965635"
+},
+"OpenBMB/MiniCPM-o": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "186c8635e1f88660"
+},
+"OpenBMB/UltraRAG": {
+"file": "LICENSE.txt",
+"l": "Apache-2.0",
+"sha": "cdaa03c0b8afd3f4"
+},
+"OpenBMB/VoxCPM": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "4f10acc209addacf"
+},
+"OpenDCAI/DataFlow": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"OpenHands/OpenHands": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e1d1fa9f3a8d7bef"
+},
+"OpenLineage/OpenLineage": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"OpenMOSS/MOSS-TTS": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "e83b87b4c86fc39a"
+},
+"OpenMontageInc/OpenMontage": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"OpenNMT/CTranslate2": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "54aa79d9fe3c09e6"
+},
+"OpenRLHF/OpenRLHF": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "43070e2d4e532684"
+},
+"OpenRefine/OpenRefine": {
+"file": "LICENSE.txt",
+"l": "BSD-3-Clause",
+"sha": "24ab0f348a7f5a8f"
+},
+"OpenWhispr/openwhispr": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ecf1a12d3dc51085"
+},
+"OptimalScale/LMFlow": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "43070e2d4e532684"
+},
+"OrchestratorInc/agent-orchestrator": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "1a2219722b7ef583"
+},
+"Orkas-AI/Orkas": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "52a9cb277496ac70"
+},
+"Osmantic/ODS": {
+"file": "LICENSE",
+"l": "Apache-2.0 (parts excluded)",
+"sha": "c71d239df91726fc"
+},
+"OthmanAdi/planning-with-files": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4f2e5ecfaa4e0833"
+},
+"OvidijusParsiunas/deep-chat": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "12d11204300c461f"
+},
+"Oxen-AI/Oxen": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "117fd1fb0a70a3dc"
+},
+"PINTO0309/PINTO_model_zoo": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ee7cc5c44d3b34aa"
+},
+"PKU-YuanGroup/Helios": {
+"file": "LICENSE.txt",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"PaddlePaddle/Paddle": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "ff6311c56c1b22c9"
+},
+"PaddlePaddle/PaddleClas": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"PaddlePaddle/PaddleOCR": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "3840c5c0c61c2942"
+},
+"Panniantong/Agent-Reach": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e94c131ac1c2f78c"
+},
+"PointCloudLibrary/pcl": {
+"file": "LICENSE.txt",
+"l": "BSD-3-Clause",
+"sha": "303429f6701ee55a"
+},
+"Portkey-AI/gateway": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ff3fd22e94c9aa1d"
+},
+"PrefectHQ/fastmcp": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "43070e2d4e532684"
+},
+"PrefectHQ/marvin": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "0a21b1a5dfbfaf4d"
+},
+"PrefectHQ/prefect": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "302c6c9fca2c024c"
+},
+"PrimeIntellect-ai/prime-agent": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e0d1bf8d137e6d56"
+},
+"PrimeIntellect-ai/prime-rl": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "f5118b9c9e98b0f4"
+},
+"PrismML-Eng/Bonsai-demo": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "6d1d968fb225eca3"
+},
+"Project-HAMi/HAMi": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"Project-MONAI/MONAI": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"PromtEngineer/localGPT": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "a2d14db656646c81"
+},
+"QData/TextAttack": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4505349b614d0090"
+},
+"QwenLM/qwen-code": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "55367b61ccd2a016"
+},
+"RLinf/RLinf": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "a48a5e0eb7baa163"
+},
+"RUC-NLPIR/FlashRAG": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "7158f0a641e901c9"
+},
+"RediSearch/RediSearch": {
+"file": "LICENSE.txt",
+"l": "AGPL-3.0 or SSPL-1.0 or RSALv2",
+"sha": "687cf11cd8538290"
+},
+"RishabhPande/tiny-ml-lab": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "cd05b56e6c6a8ae1"
+},
+"Robbyant/lingbot-map": {
+"file": "LICENSE.txt",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"RyanCodrai/turbovec": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e94eb7a09e285805"
+},
+"SIDDARTHAREDDY8/fitcheck": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "08496d4a49930488"
+},
+"SIDDARTHAREDDY8/guidelint": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "08496d4a49930488"
+},
+"SLEEPYBQ/MemoSync": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ab8f665927a7e62b"
+},
+"SQLMesh/sqlmesh": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "9f2ad42f5c3a469e"
+},
+"SWE-agent/mini-swe-agent": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "0f796e58f91d1c07"
+},
+"SWE-bench/SWE-bench": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "2bd2e08df7147f67"
+},
+"SciML/ModelingToolkit.jl": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "438f7526ca014281"
+},
+"ScottRBK/forgetful": {
+"file": "LICENCE.md",
+"l": "MIT",
+"sha": "b0335e6d57ec89c1"
+},
+"SeeleAI/Thoth": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "935d28a4e4d01b4c"
+},
+"ServiceNow/BrowserGym": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "b192c58991e8ff58"
+},
+"Shanmukh-l33t/skillporter": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "abdf163913ca32ba"
+},
+"Shipped-Studio/unsora": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8d56b405468aad11"
+},
+"Shubhamsaboo/awesome-llm-apps": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"Significant-Gravitas/AutoGPT": {
+"file": "LICENSE",
+"l": "MIT (parts excluded)",
+"sha": "aafc62ebf0109290"
+},
+"SillyTavern/SillyTavern": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"Simon-He95/markstream-vue": {
+"file": "license",
+"l": "MIT",
+"sha": "7b8c5f10cea970d5"
+},
+"SnlperStripes/claude-account-switcher": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "82e5307ef3d93644"
+},
+"SourceWeft/SourceWeft": {
+"file": "LICENSE",
+"l": "Apache-2.0 (parts excluded)",
+"sha": "ee129ca5bede2989"
+},
+"Stability-AI/stable-audio-tools": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "a1fac33b7bcd791b"
+},
+"StarlightSearch/EmbedAnything": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"Starmel/OpenSuperWhisper": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ea168b4e84c58baf"
+},
+"SylphAI-Inc/AdalFlow": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "54691d41825c9886"
+},
+"THU-MAIC/OpenMAIC": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ba25256374322713"
+},
+"THUDM/slime": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "bf917707c1e0ffdf"
+},
+"TIGER-AI-Lab/ClawBench": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cb861e529412e9ee"
+},
+"TabbyML/tabby": {
+"file": "LICENSE",
+"l": "Apache-2.0 (parts excluded)",
+"sha": "c1ec1f6ab624f12b"
+},
+"TauricResearch/TradingAgents": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"Tencent/AI-Infra-Guard": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "e77b34bf79aede74"
+},
+"Tencent/BrowserSkill": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "45426ad9507fe1b9"
+},
+"Tencent/WeKnora": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5935f49975d7daf9"
+},
+"Tencent/ncnn": {
+"file": "LICENSE.txt",
+"l": "BSD-3-Clause",
+"sha": "7c974bac98848df4"
+},
+"TencentCloud/CubeSandbox": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "ec4e72bcae6fbd76"
+},
+"TencentCloud/Octop": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5f2089cdcc57d00c"
+},
+"TencentCloud/TencentDB-Agent-Memory": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "bcaf06dea1a63d27"
+},
+"TensorRails/warmctl": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"TerminallyLazy/Tree-Ring-Memory": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "052300afce032f07"
+},
+"TerraLabAI/QGIS_AI-Agent": {
+"file": "LICENSE",
+"l": "GPL-2.0",
+"sha": "edaef632cbb643e4"
+},
+"TerraLabAI/QGIS_AI-Segmentation": {
+"file": "LICENSE",
+"l": "GPL-2.0",
+"sha": "8177f97513213526"
+},
+"Thanatos9404/llmslim": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c3b72b5f1edc3d04"
+},
+"The-PR-Agent/pr-agent": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ea19f3b6bfd70ce0"
+},
+"The-Pocket/PocketFlow": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "fb5c485e8148d1ba"
+},
+"ThinkInAIXYZ/deepchat": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "41a834a2284d75aa"
+},
+"Threadlines/threadlines": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ba23e555ae2f0fc3"
+},
+"Thysrael/Horizon": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "65cf34e685cb1dd4"
+},
+"Toni-SM/skrl": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "9054238bbbb917a9"
+},
+"ToolJet/ToolJet": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "7f8f48e4266aa8fd"
+},
+"TracecatHQ/tracecat": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"TransformerLensOrg/TransformerLens": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "46924225aa2a7325"
+},
+"Trusted-AI/AIX360": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"Tura-AI/tura": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "d2b77f0797f46ce5"
+},
+"UKGovernmentBEIS/inspect_ai": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c593c2afc8138852"
+},
+"UbiquitousLearning/mllm": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "639c026403e4eb67"
+},
+"UditAkhourii/adhd": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "3f08d24b5561fc51"
+},
+"Unity-Technologies/ml-agents": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "21169a6cd5de3af0"
+},
+"Unstructured-IO/unstructured": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "4b190a3ffeb6b880"
+},
+"VRSEN/agency-swarm": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "435ae734a61d6812"
+},
+"VectifyAI/PageIndex": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "bca9c3d401fdfd09"
+},
+"VibePod/vibepod-cli": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "3fdbd237fc2566e8"
+},
+"VoltAgent/awesome-design-md": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6d4bdc9a9cf30e7b"
+},
+"VoltAgent/voltagent": {
+"file": "LICENCE",
+"l": "MIT",
+"sha": "7a0f414eaa8a53c7"
+},
+"WebODM/OpenSplat": {
+"file": "LICENSE.txt",
+"l": "AGPL-3.0",
+"sha": "5193f8f46f89d236"
+},
+"WhiteTowerAI/ohmygame": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"Whq02/MercuryCLI": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "e511c52dc56c1ea2"
+},
+"Woolverine94/biniou": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "3972dc9744f6499f"
+},
+"X-PLUG/MobileAgent": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "961819a89dacd1f4"
+},
+"Zackriya-Solutions/meetily": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "4a7c284ffd75a00f"
+},
+"ZhangShenao/harness9": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5a1201bcde46cca6"
+},
+"ZhuLinsen/alphasift": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "4aa75c59fb0d5065"
+},
+"ZhuLinsen/daily_stock_analysis": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "87915011a44adbd0"
+},
+"a-ghorbani/pocketpal-ai": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "be86ce7ef6d7ed70"
+},
+"a16z-infra/ai-town": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "9930be850173b81f"
+},
+"a2aproject/A2A": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"a2aproject/a2a-samples": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"aai-labs/agent-barn": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "2515d4e3a60eaba0"
+},
+"aaif-goose/goose": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "44459b86c2e96fdb"
+},
+"abetlen/llama-cpp-python": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "c479fb11a66a85fe"
+},
+"abi/screenshot-to-code": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "a264aef6acfaf75d"
+},
+"abus-aikorea/voice-pro": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "3972dc9744f6499f"
+},
+"activepieces/activepieces": {
+"file": "LICENSE",
+"l": "MIT (parts excluded)",
+"sha": "d490fc48488c4f5a"
+},
+"addyosmani/agent-skills": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6f202f8bd568cd73"
+},
+"aden-hive/hive": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "2cda9484e54c0e82"
+},
+"affaan-m/ECC": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "326146379f01bb13"
+},
+"agegr/pi-web": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "19cee3b1b8fd9b42"
+},
+"agent-substrate/substrate": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"agentgateway/agentgateway": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "3b1ee5b1e14fda40"
+},
+"agentjido/jido": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "5ef76176b7be1574"
+},
+"agentlas-ai/Agentlas-OS": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "ae4d75aa0a44e364"
+},
+"agentrhq/webcmd": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "df3f5ee42f2ed15b"
+},
+"agentscope-ai/QwenPaw": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "5906ce05514e8040"
+},
+"agentscope-ai/agentscope": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "4186bcadf358c600"
+},
+"agentsearchhq-coder/agentsearch-mcp": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "a1f23fade0ca1167"
+},
+"agentskills/agentskills": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "993da3f8d330d691"
+},
+"agno-agi/agno": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "7504bf0fe32a4864"
+},
+"ahmedkhaleel2004/gitdiagram": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "1f4d0e04838dd51e"
+},
+"ahujasid/mcp-for-blender": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "3972dc9744f6499f"
+},
+"ai-driven-dev/framework": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "7e7a8d55eeef7ffd"
+},
+"ai-dynamo/dynamo": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "bcc4c73f2c172628"
+},
+"ai-openshell/openshell": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "d07c0367e2861e7f"
+},
+"aimhubio/aim": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "1d856843997abc4b"
+},
+"airouter-dev/openai-compatible-api-smoke-test": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "3767780d5b44bb41"
+},
+"akitaonrails/ai-memory": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "18332c61780ce8e6"
+},
+"alexsergivan/kwant": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"alexzhang13/rlm": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "593a97b622a1ca63"
+},
+"algorithmicsuperintelligence/optillm": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"alibaba/MNN": {
+"file": "LICENSE.txt",
+"l": "Apache-2.0",
+"sha": "a830d59c4f98d110"
+},
+"alibaba/open-code-review": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "1945665fdb6968a6"
+},
+"alibaba/page-agent": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "393ad563ce5dd0bb"
+},
+"alibaba/zvec": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "43070e2d4e532684"
+},
+"alirezarezvani/claude-skills": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "a20126646f93d32a"
+},
+"allxsmith/bestax": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6a1e834b3adfe860"
+},
+"alookai/alook": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "a7dd6dbc9804c7af"
+},
+"alphaXiv/OpenResearch": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c84f7f49136436f3"
+},
+"alteryx/featuretools": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "3811384292a7fe58"
+},
+"amazon-science/chronos-forecasting": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "09e8a9bcec806710"
+},
+"amosblomqvist/learnharness": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"andrewyng/aisuite": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b874c49d0408b72b"
+},
+"androoAGI/starnet": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "576bf9e6651870a1"
+},
+"anomalyco/models.dev": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "dc2dc41c9fea2fd3"
+},
+"anomalyco/opencode": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "625f0f619133f89b"
+},
+"antat-ai/openroutiq": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "a25071150946c598"
+},
+"anthropics/claude-code-action": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "cebdde8a8fb9ee59"
+},
+"anthropics/claude-cookbooks": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "d7a04bf11ce24a7b"
+},
+"anthropics/claude-plugins-official": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"anthropics/knowledge-work-plugins": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "a6946284993aeec7"
+},
+"anthropics/sandbox-runtime": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "1210bc93eb85dd78"
+},
+"anthropics/skills": {
+"file": null,
+"l": "Apache-2.0",
+"sha": null
+},
+"antirez/ds4": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4a8a1358f5b04862"
+},
+"apache/airflow": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cb0d37346e7916e7"
+},
+"apache/beam": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "2608cc724f5a99a7"
+},
+"apache/burr": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "555ef6fb1752a70e"
+},
+"apache/flink": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"apache/hamilton": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "8cb04a85598885fe"
+},
+"apache/hudi": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "f3ca2ee1bf1fb33b"
+},
+"apache/iceberg": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "d1294cc8a1bb7d2b"
+},
+"apache/maka": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "4ccd3bc8b5af874c"
+},
+"apache/ossie": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"apache/solr": {
+"file": "LICENSE.txt",
+"l": "Apache-2.0",
+"sha": "7feb4036d88cfa5f"
+},
+"apache/spark": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cc84449419d4feec"
+},
+"apache/tvm": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "d09045045216257b"
+},
+"apache/yunikorn-core": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "0d542e0c8804e39a"
+},
+"apecloud/ApeRAG": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"api7/aisix": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"apoorvdarshan/scowld": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "81db413b319d00b3"
+},
+"apowerb/apowerb": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"arbazsiddiqui/Ozan": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "53d8a0e45f54d154"
+},
+"arc53/DocsGPT": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "7abadaa20d1ddc34"
+},
+"arcee-ai/mergekit": {
+"file": "LICENSE",
+"l": "LGPL-3.0",
+"sha": "e3a994d82e644b03"
+},
+"archcore-ai/archcore": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "4458503dd48e88c4"
+},
+"archestack/best-of-ai": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4d5d1f2595e9868f"
+},
+"argilla-io/argilla": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"argilla-io/distilabel": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c7fe111b594f1e5d"
+},
+"argoproj/argo-workflows": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c996fc213c94f4a4"
+},
+"ariannamethod/notorch": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "3972dc9744f6499f"
+},
+"ariso-ai/oats": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "bf5a7cd7665a0081"
+},
+"arogozhnikov/einops": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "30d984364296f51f"
+},
+"arpitpatel25/ReadAnyDoc": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"arviz-devs/arviz": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "b40930bbcf80744c"
+},
+"assafelovic/gpt-researcher": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"assistant-ui/assistant-ui": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "eafb05991a572efa"
+},
+"astral-sh/uv": {
+"file": "LICENSE-MIT + LICENSE-APACHE",
+"l": "MIT or Apache-2.0",
+"sha": "82412c0973e1814b"
+},
+"astropy/astropy": {
+"file": "LICENSE.rst",
+"l": "BSD-3-Clause",
+"sha": "97d28d33c40cadc6"
+},
+"ateymoori/oh-my-android": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "657ba68954872045"
+},
+"aurelio-labs/semantic-router": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5f0daee127f292b4"
+},
+"autogluon/autogluon": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "09e8a9bcec806710"
+},
+"autowarefoundation/autoware": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"avante-corp/avante.nvim": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"aws/agent-toolkit-for-aws": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "09e8a9bcec806710"
+},
+"awslabs/deequ": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"awslabs/gluonts": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "09e8a9bcec806710"
+},
+"ax-llm/ax": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"axolotl-ai-cloud/axolotl": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"b4rtaz/distributed-llama": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ba7029f365ba674e"
+},
+"beautifulrem/forge-neo-remi": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "f297a369c878e060"
+},
+"beenuar/AiSOC": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"benord-labs/frink": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "0f7e739bd3914ea6"
+},
+"bentoml/BentoML": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "ec03feec4b53dc33"
+},
+"bentoml/OpenLLM": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"bespokelabsai/curator": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"bestmcpservers/best-mcp-servers": {
+"file": "LICENSE",
+"l": "CC0-1.0",
+"sha": "a2010f343487d3f7"
+},
+"bilibili/GPT-SoVITS": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "8a064eada186601f"
+},
+"bionic-gpt/bionic-gpt": {
+"file": "LICENCE",
+"l": "Apache-2.0",
+"sha": "37f6b7d766eb6791"
+},
+"bitsandbytes-foundation/bitsandbytes": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "52412d7bc7ce4157"
+},
+"block/buzz": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "108cb15997e51b75"
+},
+"bmaltais/kohya_ss": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "e8d3af270e7b15cc"
+},
+"bojieli/ai-agent-book": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "2a9d82c7f37caadf"
+},
+"bold-lab-ai/JaxMARL": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "194e94abef030f09"
+},
+"bottomless/agent-duel": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "1ce6aadf62d83b6b"
+},
+"bradautomates/claude-video": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "add78957ea8124a8"
+},
+"braedonsaunders/bunkhouse": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"brekkylab/ailoy": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "d72496872426165c"
+},
+"browser-use/browser-use": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "135c57671b0ee957"
+},
+"browserbase/stagehand": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "fac7e7cd1cfc5040"
+},
+"busabase/busabase": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "0decd4a5e63d385d"
+},
+"bytedance/Protenix": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "add3b0d4449b2955"
+},
+"bytedance/deer-flow": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b23dff4d4bac8d17"
+},
+"cactus-compute/cactus": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"camel-ai/camel": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "950deb34b1341a0a"
+},
+"camel-ai/owl": {
+"file": null,
+"l": "Apache-2.0",
+"sha": null
+},
+"can1357/oh-my-pi": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "16c45f9d66744278"
+},
+"career-ops-hq/career-ops": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "51989d2589b2aa87"
+},
+"carla-simulator/carla": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "41dfdc66f64b59ff"
+},
+"catboost/catboost": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "a2574dd20dd0af8e"
+},
+"caura-ai/caura": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "fbdb66635fe0ca3f"
+},
+"cfal/garcon": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "bfe70f5949ecf2c1"
+},
+"cgoinglove/thursday-agent": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "54a5f0ee58c88993"
+},
+"charliewwdev/OpenMontage": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"chatboxai/chatbox": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "8b1ba204bb69a0ad"
+},
+"cheaper-inference/OmniRoute": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "2ab9085b357418a8"
+},
+"chenxiachan/thoughtdag": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c4d3bc3508e6858a"
+},
+"chistiq/workspai": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "db58c223fd24691e"
+},
+"chrisryugj/kordoc": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "af5f2aced9ce13fa"
+},
+"chrisryugj/korean-law-mcp": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "762ebd1a320d004e"
+},
+"chroma-core/chroma": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"chunkhound/chunkhound": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "8718beaecc3bede6"
+},
+"citrolabs/ego-lite": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "325b6f26ca9452fc"
+},
+"civitai/civitai": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "73a4bdee5ef07664"
+},
+"cjpais/Handy": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "3564e8ec14055ed5"
+},
+"clearml/clearml": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "438496d1ac6c8b98"
+},
+"cline/cline": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "f704446a5f127160"
+},
+"cloudflare/cloudflare-os": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "0d542e0c8804e39a"
+},
+"cloudflare/computer": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "df3e141c129d1804"
+},
+"cloudwego/eino": {
+"file": "LICENSE-APACHE",
+"l": "Apache-2.0",
+"sha": "69849221bfb90053"
+},
+"clusterzx/paperless-ai": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "9299d8eec638f8ca"
+},
+"cocktailpeanut/fluxgym": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b88b6f1cef00cb70"
+},
+"cocoindex-io/cocoindex": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"cocoindex-io/cocoindex-code": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "5e8c0ba20456f849"
+},
+"codealong/codealong": {
+"file": "LICENSE",
+"l": "MITNC-1.0",
+"sha": "37b0b53d708afa18"
+},
+"coder/code-server": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "872184c17fe5a337"
+},
+"coderamp-labs/gitingest": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "651354bf1adc1b53"
+},
+"colbymchenry/codegraph": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e6d98f98c666bebe"
+},
+"coleam00/Archon": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "be39e59fb1d5f09c"
+},
+"collabora/WhisperLive": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ffa063068fb1a796"
+},
+"comet-ml/opik": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "0236cf0195e033d1"
+},
+"commaai/openpilot": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "716ce815a0467219"
+},
+"conductor-oss/conductor": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "5a09b5eb80646159"
+},
+"confident-ai/deepeval": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "d004e4b8bbfa420b"
+},
+"confident-ai/deepteam": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"conrader/plainsay": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5526ac49d0166c0f"
+},
+"conrader/swarmhub": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5526ac49d0166c0f"
+},
+"containers/ramalama": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "2ed5bb5fb48a5300"
+},
+"continuedev/continue": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "b14a17598cb08c4c"
+},
+"corsairdev/corsair": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "70a55391c6f130ff"
+},
+"cortex-docs/cortex": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "3f20c6ad5d577ca4"
+},
+"craft-ai-agents/craft-agents-oss": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "9a75ace1224f0f88"
+},
+"crewAIInc/crewAI": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "28868731966f4aa3"
+},
+"crewplaneai/crewplane": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"crmne/ruby_llm": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "58c1238e09acf1d7"
+},
+"crp4222/PrivAiTe": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "7d137e6505ac4650"
+},
+"crynta/terax-ai": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cb2d1edc19d52893"
+},
+"csakash/drevon": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "f058725e0eabf18a"
+},
+"cuga-project/cuga-agent": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "09f347a8e18bf1ad"
+},
+"cuiheng511/filepilot-ai": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "57dbe0692f370f20"
+},
+"cupy/cupy": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "231c4efc36295f73"
+},
+"cursor/plugins": {
+"file": null,
+"l": "MIT",
+"sha": null
+},
+"cvat-ai/cvat": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "f0c98c1710670f97"
+},
+"cyberbotics/webots": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "51b88fd3e9e24edc"
+},
+"cyrus-cai/notchi": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "06fae9ce5d515824"
+},
+"dagster-io/dagster": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "e25b0c5be442bdf5"
+},
+"danielmiessler/LifeOS": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "802360a4008afd2f"
+},
+"dask/dask": {
+"file": "LICENSE.txt",
+"l": "BSD-3-Clause",
+"sha": "121b79f2afb8b6a6"
+},
+"data-privacy-stack/presidio": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "f3e86ee59a49bcfb"
+},
+"datahub-project/datahub": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "f71347a6c0f4b981"
+},
+"datajuicer/data-juicer": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "210c424889b0dcbf"
+},
+"datalab-to/marker": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"datastax/jvector": {
+"file": "LICENSE.txt",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"davidondrej/cloudroom": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"dbt-labs/dbt": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "aaec0fc491a8093b"
+},
+"debpalash/VoiceStudio": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"decoderesearch/SAELens": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "0d6e9efa10e8b22b"
+},
+"deepchem/deepchem": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e93ec2f869cea115"
+},
+"deepjavalibrary/djl": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "09e8a9bcec806710"
+},
+"deepnote/deepnote": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "df932fc64f318c2a"
+},
+"deepseek-ai/3FS": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "f82a1ba6f991178e"
+},
+"deepseek-ai/DeepEP": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6c73a30c14a2938a"
+},
+"deepseek-ai/DeepGEMM": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6c73a30c14a2938a"
+},
+"deepset-ai/haystack": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "3f0a3af7e9b0f3b6"
+},
+"deepspeedai/DeepSpeed": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"delta-io/delta": {
+"file": "LICENSE.txt",
+"l": "Apache-2.0",
+"sha": "667f98da1fce9bee"
+},
+"deta/surf": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "6213f80dfd9ebc55"
+},
+"dharmeshgurnani/codeotter": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"different-ai/openwork": {
+"file": "LICENSE",
+"l": "MIT (parts excluded)",
+"sha": "5e5b2649fd7f0dd8"
+},
+"dmlc/xgboost": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "b96f9cead5f4ea4c"
+},
+"docling-project/docling": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "edb765d1e3e60d0c"
+},
+"dooly6276/claude-bulkhead": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e0326dbc267ecafe"
+},
+"doronp/agentshield-benchmark": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cb35a1d614e1881f"
+},
+"dotcomjack/the-deploy-log": {
+"file": "LICENSE",
+"l": "CC-BY-4.0",
+"sha": "9ba9550ad48438d0"
+},
+"dotnet/skills": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "cfc21f5e8bd655ae"
+},
+"dottxt-ai/outlines": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "f71078ee8aaa3d56"
+},
+"dphnAI/sonar": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "06b332e1fa559c00"
+},
+"drumih/turbo-fieldfare": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"dspv/caprock": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "eb3f7ecd81fda506"
+},
+"dstackai/dstack": {
+"file": "LICENSE.md",
+"l": "MPL-2.0",
+"sha": "a830016911a348a5"
+},
+"dualverse-ai/station": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "ac7c911451589359"
+},
+"duckdb/duckdb": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "075c33400ffcb0c5"
+},
+"duct-tape2/ai-language-partner": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "de4801334d77d5f4"
+},
+"e2b-dev/code-interpreter": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"e2e-inc/e2e": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"earendil-works/pi": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4780a6e9d4b22137"
+},
+"earthtojake/text-to-cad": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "3a09a3161b0fc72c"
+},
+"ed-donner/agents": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ab6328fe6d4d5318"
+},
+"edgestorage/task-handoff": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"elapen/imageloom": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "55b6dffa0111c5e5"
+},
+"elastic/elasticsearch": {
+"file": "LICENSE.txt",
+"l": "AGPL-3.0 or SSPL-1.0 or Elastic-2.0",
+"sha": "09979a6b0701e166"
+},
+"elfovo/agent-chain-doctor": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "3f3fdb27182cae3e"
+},
+"elie222/rakazo": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "b9738182c46747cb"
+},
+"elizaOS/eliza": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "d0590837a439c742"
+},
+"emanuilo/memclaw": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6967cd1aebbf416d"
+},
+"embabel/embabel-agent": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"embeddings-benchmark/mteb": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"emcie-co/parlant": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "91aff70b03f09e8c"
+},
+"emreocell/Praxi-Bot": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "2a9990ac193e04b6"
+},
+"enricoros/big-AGI": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5ef4b873f8780d25"
+},
+"eosphoros-ai/DB-GPT": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "394cb16f20b7a13c"
+},
+"ethanplusai/codex-on-crack": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "8ca493501d87377b"
+},
+"eulogik/fugusashi": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "3e9c5bee84ddafa9"
+},
+"evalshift/evalshift-cli": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "fbe69edbd5a7c84c"
+},
+"evidentlyai/evidently": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "379054a067cbe8e1"
+},
+"evoelsewhere/evo-harness": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "8447d5f34c269854"
+},
+"exo-explore/exo": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "12a6ed8c837f40b1"
+},
+"explosion/spaCy": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "3f4378e67708feca"
+},
+"facebookresearch/detectron2": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "ceb78ee847e76f67"
+},
+"facebookresearch/fairseq2": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "da6d3703ed11cbe4"
+},
+"facebookresearch/faiss": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "52412d7bc7ce4157"
+},
+"facebookresearch/pytorch3d": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "6da05663049417a9"
+},
+"facebookresearch/xformers": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "8b069586d1dddf03"
+},
+"fainir/recall": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5b5799624ca96bda"
+},
+"fairlearn/fairlearn": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "d5256e70bf84093c"
+},
+"fastai/fastai": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"fastrepl/anarlog": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ba9cc3a7e074c5cf"
+},
+"fathah/hermes-desktop": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "85d12b0f8894e709"
+},
+"fathomise/MailFathom": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"feast-dev/feast": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"feature-engine/feature_engine": {
+"file": "LICENSE.md",
+"l": "BSD-3-Clause",
+"sha": "012d95d36f5d1ae5"
+},
+"fern-api/fern": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"fetchai/uAgents": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "58d1e17ffe5109a7"
+},
+"feyninc/chonkie": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "1079ad051bf43312"
+},
+"firecrawl/firecrawl": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "9b4649365c4f29d8"
+},
+"firecrawl/firecrawl-mcp-server": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "9c12811442b47e27"
+},
+"firecrawl/pdf-inspector": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c0689c6b1f931550"
+},
+"fivetran/great_expectations": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "b40930bbcf80744c"
+},
+"fkiene/llmtrim": {
+"file": "LICENSE",
+"l": "MPL-2.0",
+"sha": "3f3d9e0024b1921b"
+},
+"flashinfer-ai/flashinfer": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "dc0db549d8bce243"
+},
+"flyteorg/flyte": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "e3cf595de5bd1bdd"
+},
+"frankShan001/CutVoke": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "1368e46834e99195"
+},
+"frankbria/ralph-claude-code": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "13893fd6d87a33d7"
+},
+"future-agi/future-agi": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "31d1553aa55ecb5c"
+},
+"gal064/muxflow": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c8489c781e42f053"
+},
+"ganguydhrubo/Sahkarmi": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"garrytan/gbrain": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e56fbb5b3d95756f"
+},
+"garrytan/gstack": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e56fbb5b3d95756f"
+},
+"gastownhall/gastown": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6141d15e761ef772"
+},
+"geeks-accelerator/ollama-herd": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5c90215af2c93663"
+},
+"genkit-ai/genkit": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"gepa-ai/gepa": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "10c47467a961feb4"
+},
+"getainode/jebadiah": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "49bbe9114e49214d"
+},
+"getan/golder": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ba3ad9869f6ef62a"
+},
+"getzep/graphiti": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "2825300b20d7b951"
+},
+"ggml-org/ggml": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "94f29bbed6a22c35"
+},
+"ggml-org/llama.cpp": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "94f29bbed6a22c35"
+},
+"ggml-org/llama.vim": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "933418295ff5330d"
+},
+"ghorbelhamdi/buddy-android": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c95bae1d1ce0235e"
+},
+"github/spec-kit": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "2510b446bc1f0cf9"
+},
+"gitpod-io/gitpod": {
+"file": "LICENSE.md",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"goofrey/zoom-search": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "d4fa012b0f7601cd"
+},
+"google-ai-edge/LiteRT": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"google-ai-edge/LiteRT-LM": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"google-ai-edge/mediapipe": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "8707eef0533987ef"
+},
+"google-deepmind/dm-haiku": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"google-deepmind/mujoco": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"google-deepmind/open_spiel": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"google-deepmind/weathernext": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"google-gemini/gemini-cli": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "58d1e17ffe5109a7"
+},
+"google-labs-code/design.md": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "1bdd03995456d191"
+},
+"google-labs-code/stitch-skills": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "b4133a55232c0996"
+},
+"google-research/paper-orchestra": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "58d1e17ffe5109a7"
+},
+"google-research/timesfm": {
+"file": "LICENSE",
+"l": "Apache-2.0 (weights differ)",
+"sha": "cfc7749b96f63bd3"
+},
+"google/adk-java": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "58d1e17ffe5109a7"
+},
+"google/adk-python": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"google/agents-cli": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"google/ax": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"google/flax": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "25e8791da26f7e74"
+},
+"google/gemma.cpp": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "58d1e17ffe5109a7"
+},
+"google/skills": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"googleapis/mcp-toolbox": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "58d1e17ffe5109a7"
+},
+"gptme/gptme": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "57efff501c55fb64"
+},
+"gpustack/gpustack": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c2297a8247b11495"
+},
+"gradio-app/gradio": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"grayhatdevelopers/vidxp": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "f931e584305aeb08"
+},
+"griptape-ai/griptape": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "ccba9863e89c7534"
+},
+"guardrails-ai/guardrails": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"h2oai/h2o-llmstudio": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "e71d3c8cc253cd1e"
+},
+"hAcKlyc/MyAgents": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"handy-computer/transcribe.cpp": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "86a53633b56f6b02"
+},
+"hanshuaikang/nezha": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "3972dc9744f6499f"
+},
+"happy520ai/gateway-price-check": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "32104f39e9404c27"
+},
+"happy520ai/unified-ai-system": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "7a1cfa1916ad1571"
+},
+"harbor-framework/harbor": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"harry0703/MoneyPrinterTurbo": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "87dd19b6a0779e14"
+},
+"harveyai/harvey-labs": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "f92627d2ebe80fc0"
+},
+"hashgraph-online/hol-guard": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "51b88fd3e9e24edc"
+},
+"headroomlabs-ai/headroom": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "f14dd440c8e3152b"
+},
+"hehehai/AudioSmith": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"hehehai/VoxtMini": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"herdrdev/herdr": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"hexo-ai/sia": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "a108dc752fb9db60"
+},
+"heygen-com/hyperframes": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "4259155fb06f1276"
+},
+"heyitsjakub/KyttoMCP": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "dad024ef3a6271a8"
+},
+"higress-group/higress": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "2476aa65314caf91"
+},
+"hindsightai/hindsight": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "01fde0bedf83bdc1"
+},
+"hitsz-ids/synthetic-data-generator": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "34d6f70241e15b22"
+},
+"hiyouga/EasyR1": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"hiyouga/LlamaFactory": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "50e6751797c50ded"
+},
+"hogeheer499-commits/strix-halo-guide": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "67e0876142c366c8"
+},
+"holoviz/datashader": {
+"file": "LICENSE.txt",
+"l": "BSD-3-Clause",
+"sha": "d59da7d9bd4e148e"
+},
+"hpcaitech/ColossalAI": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "7fb73d1070ab4b12"
+},
+"huggingface/accelerate": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"huggingface/alignment-handbook": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"huggingface/candle": {
+"file": "LICENSE-MIT + LICENSE-APACHE",
+"l": "MIT or Apache-2.0",
+"sha": "a05130ed2cb3064d"
+},
+"huggingface/chat-ui": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "79a690466d619ec1"
+},
+"huggingface/datasets": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"huggingface/datatrove": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"huggingface/deep-rl-class": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"huggingface/diffusers": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "f9e2070c247517b1"
+},
+"huggingface/evaluate": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"huggingface/finetrainers": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"huggingface/funes": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "d71eb18c003b74da"
+},
+"huggingface/huggingface_hub": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"huggingface/lerobot": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "9e108af26a7ae92a"
+},
+"huggingface/lighteval": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b4f939c0e5ce513b"
+},
+"huggingface/nanotron": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"huggingface/notebooks": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"huggingface/optimum": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"huggingface/peft": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"huggingface/pytorch-image-models": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "71b111620fa32c17"
+},
+"huggingface/sentence-transformers": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "624b030fd62b8b98"
+},
+"huggingface/smolagents": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"huggingface/speech-to-speech": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "1db290a6ce5d11e7"
+},
+"huggingface/text-embeddings-inference": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "28216184827860ae"
+},
+"huggingface/tokenizers": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"huggingface/transformers": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "77fd4710def9ec3c"
+},
+"huggingface/transformers.js": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"huggingface/trl": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "1bf614b1fdc40fbd"
+},
+"hugohe3/ppt-master": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "80cefc234c1ec12a"
+},
+"hwdsl2/self-hosted-ai-stack": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "c882392c7cc53034"
+},
+"hypequery/hypequery": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "5a6b2144d931f21c"
+},
+"i-am-bee/beeai-framework": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"iOfficeAI/OfficeCLI": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "7e282402a5a6db33"
+},
+"ianarawjo/ChainForge": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "ecfadf85c25c187e"
+},
+"ianwieds/awesome-ai-agents": {
+"file": "LICENSE",
+"l": "CC0-1.0",
+"sha": "a2010f343487d3f7"
+},
+"iart-ai/motion-skills": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "33d6cd35a20903b5"
+},
+"ibis-project/ibis": {
+"file": "LICENSE.txt",
+"l": "Apache-2.0",
+"sha": "f449b57f937979a3"
+},
+"ifixai-ai/iFixAi": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "87342a3507e95a43"
+},
+"ikawrakow/ik_llama.cpp": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "153f7caf00796585"
+},
+"illuin-tech/colpali": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "00971d5f2329e778"
+},
+"infiniflow/infinity": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"infiniflow/ragflow": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"intellectronica/ruler": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "2e75163f9ae893ac"
+},
+"intentic/intentic": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "48b991864d1b86b6"
+},
+"interpretml/interpret": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "eef953090d9648af"
+},
+"introlab/rtabmap": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "4a0c68e73a1f7913"
+},
+"invoke-ai/InvokeAI": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "39301589f2cba7f4"
+},
+"iree-org/iree": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "579fa63489ca4714"
+},
+"isaac-sim/IsaacLab": {
+"file": "LICENSE",
+"l": "BSD-3-Clause (parts excluded)",
+"sha": "932e8d7120d38062"
+},
+"isl-org/Open3D": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e2105d24aa1dae0f"
+},
+"itsdestin/youcoded": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "14df559e1f66bf5a"
+},
+"jamiepine/voicebox": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5d515f5a28ec4b80"
+},
+"janhq/jan": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "240e79d4976dbf1d"
+},
+"jax-ml/jax": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"jazzenchen/agent-hud-open": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"jev-chat/jev-chat-jarvis": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "a708e87c86bd01c2"
+},
+"jingyaogong/minimind": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"jlblancoc/nanoflann": {
+"file": "COPYING",
+"l": "BSD-2-Clause",
+"sha": "322cf5e158118c4b"
+},
+"joexk1/JoeBro": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "3972dc9744f6499f"
+},
+"josephmisiti/awesome-machine-learning": {
+"file": "LICENSE",
+"l": "CC0-1.0",
+"sha": "f197da9d3edc4616"
+},
+"julep-ai/julep": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "b9f27d4eadfd85f6"
+},
+"jundot/omlx": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "de69b4352c9952cd"
+},
+"jupyterlab/jupyter-ai": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "c0c543d8a97f2328"
+},
+"juyterman1000/entroly": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "15b90b27c19b1bb8"
+},
+"k2-fsa/OmniVoice": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c843a20ede4d1e75"
+},
+"k2-fsa/sherpa-onnx": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"kai-scheduler/KAI-Scheduler": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"kalil0321/reverse-api-engineer": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "05b4c6033716d2f2"
+},
+"kangarooking/cangjie-skill": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "1126322e2cc8d165"
+},
+"karmendra8386/agentic-ai-token-economics": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "9e50446d27731509"
+},
+"karmendra8386/argus": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "9e50446d27731509"
+},
+"kedro-org/kedro": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "4c21250a68808488"
+},
+"keenableai/keenable-mcp": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "119b60c4eb6e05f4"
+},
+"kenn-io/agentsview": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ffb1006bf3c32ec8"
+},
+"keras-team/keras": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "43070e2d4e532684"
+},
+"kestra-io/kestra": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "e3bf9bde61f66360"
+},
+"khoj-ai/khoj": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"kiselas/every-frame-is-code": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "32f1e9a8cf27b051"
+},
+"kitops-ml/kitops": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "26245173d826c723"
+},
+"koaning/drawdata": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5bea3551d3763a97"
+},
+"koharu-rs/koharu": {
+"file": "LICENSE-MIT + LICENSE-APACHE",
+"l": "MIT or Apache-2.0",
+"sha": "47eb58b5b6250da2"
+},
+"kornia/kornia": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "a6cba85bc92e0cff"
+},
+"kserve/kserve": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"kubeflow/katib": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"kubeflow/kubeflow": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"kubeflow/pipelines": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"kubernetes-sigs/kueue": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "e4fc8a66ee0d461a"
+},
+"kubestellar/console": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "894bab5b8a06a7a3"
+},
+"kunchenguid/firstmate": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "945016bd37e1ba72"
+},
+"kunchenguid/no-mistakes": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "945016bd37e1ba72"
+},
+"kvcache-ai/Mooncake": {
+"file": "LICENSE-APACHE",
+"l": "Apache-2.0",
+"sha": "58d1e17ffe5109a7"
+},
+"kvcache-ai/ktransformers": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"kyegomez/swarms": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "8f046d1264d68cba"
+},
+"kyutai-labs/pocket-tts": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "23f18e03dc49df91"
+},
+"labmimors/dsh-mcp-lens": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "3cf908a288944bbc"
+},
+"labring/FastGPT": {
+"file": "LICENSE",
+"l": "Apache-2.0 with extra conditions",
+"sha": "84569a7a2a79f9f9"
+},
+"lancedb/lancedb": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "58d1e17ffe5109a7"
+},
+"landedjobs/ai-engineer-portfolio-projects": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "345f9d1fd5594a8d"
+},
+"landedjobs/projects-to-land-an-ai-job": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "345f9d1fd5594a8d"
+},
+"langchain-ai/deepagents": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4ec67e4ca6e6721d"
+},
+"langchain-ai/langchain": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4ec67e4ca6e6721d"
+},
+"langchain-ai/langgraph": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "d9bb52f2e3540d60"
+},
+"langchain-ai/open-swe": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "61e5e8faf0b76db7"
+},
+"langchain-ai/openevals": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ff1c7be3c5e3be6a"
+},
+"langchain4j/langchain4j": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"langflow-ai/langflow": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "48d4a7496209a9e1"
+},
+"langfuse/langfuse": {
+"file": "LICENSE",
+"l": "MIT (parts excluded)",
+"sha": "9ee6ca42e813fb58"
+},
+"langgenius/dify": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"langgptai/LangGPT": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"langroid/langroid": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "12055bbc0e954988"
+},
+"latitude-dev/latitude-llm": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "975e429b22cb3d00"
+},
+"leejet/stable-diffusion.cpp": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b53fa08f515cb5a6"
+},
+"leogaudin/opencaptions": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"leon-ai/leon": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "63649168004b8da3"
+},
+"letta-ai/letta": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "984c6db99fc66098"
+},
+"letta-ai/letta-code": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "036e78b9d7dd33ae"
+},
+"lexmount/moli": {
+"file": "LICENSE-MIT + LICENSE-APACHE",
+"l": "MIT or Apache-2.0",
+"sha": "6fd4091af76489f3"
+},
+"lfnovo/open-notebook": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5262176eef0dc9e4"
+},
+"lightgbm-org/LightGBM": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ca70f15d841f7e76"
+},
+"lightningpixel/modly": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "7df14a850111b772"
+},
+"lightpanda-io/browser": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"lightseekorg/tokenspeed": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ef0cb6e89d6bdfb8"
+},
+"lindixu6-hash/awesome-agentic-engineering": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "1cdb2d25e4248954"
+},
+"linkedin/Liger-Kernel": {
+"file": "LICENSE",
+"l": "BSD-2-Clause",
+"sha": "3a1ccb0c7274b68e"
+},
+"linshenkx/prompt-optimizer": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "df4a73ed8aed69f8"
+},
+"livekit/agents": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"llm-d/llm-d": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"llmware-ai/llmware": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "0ce03314833a8235"
+},
+"lobbystack/lobbystack": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "2c5a92a8ad5bad1e"
+},
+"lobu-ai/lobu": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"logicplanes/kaeso": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c386e1f517d8f96c"
+},
+"looptroop-ai/LoopTroop": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "86d35fc6d0d2a09b"
+},
+"loopx-project/loopx": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"lucidrains/vit-pytorch": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "02cf6ed7df17f94f"
+},
+"lucinate-ai/lucinate": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "ebc425f4f9e654c7"
+},
+"ludwig-ai/ludwig": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "a8267dde4e8a9890"
+},
+"luongnv89/claude-howto": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "70af63a728d585a6"
+},
+"luoyuctl/agenttrace": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "8df27a8843a00ee6"
+},
+"lusor-ai/lusor": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "3064ecb8cf00b3cf"
+},
+"lynote-ai/ai-study-guide-maker": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "7a1aecaf14ebe8f1"
+},
+"lyogavin/airllm": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"macro-inc/macro": {
+"file": "LICENSE.txt",
+"l": "AGPL-3.0",
+"sha": "b1e2de6a24d70432"
+},
+"madebyzan/knovum": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4972b1d6010c79c1"
+},
+"mage-ai/mage-ai": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "5d24bc582df82881"
+},
+"magenta/magenta-realtime": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"magiksoft/aider-desk": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"magnitudedev/magnitude": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "ff06b65b2540c670"
+},
+"mainplane-ai/mainplane": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "99f31b9a7fa569b3"
+},
+"makeplane/plane": {
+"file": "LICENSE.txt",
+"l": "AGPL-3.0",
+"sha": "0a4acb10f33c9384"
+},
+"man-group/dtale": {
+"file": "LICENSE",
+"l": "LGPL-2.1",
+"sha": "21d403b3e2862eff"
+},
+"manticoresoftware/manticoresearch": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "3972dc9744f6499f"
+},
+"marimo-team/marimo": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"marin-community/marin": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"masakaai/jet-browser": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "7c09f57b53ae342b"
+},
+"mastra-ai/mastra": {
+"file": "LICENSE.md",
+"l": "Apache-2.0 (parts excluded)",
+"sha": "f0351b469d1548e5"
+},
+"mattpocock/skills": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "0e7ac423bf2c6e22"
+},
+"max-sixty/worktrunk": {
+"file": "LICENSE-MIT + LICENSE-APACHE",
+"l": "MIT or Apache-2.0",
+"sha": "2068efa3b892ea80"
+},
+"maximhq/bifrost": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "9108c6efb701f196"
+},
+"maxkxd/extremely-autonomous-agents": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"maziyarpanahi/openmed": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"meilisearch/meilisearch": {
+"file": "LICENSE",
+"l": "MIT (parts excluded)",
+"sha": "67e4aa592cb51c4e"
+},
+"melgarafael/DeskcommCRM": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "2ce2c3990a297705"
+},
+"mem0ai/mem0": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "0bbcbe931c353293"
+},
+"meridianlabs-ai/petri_bloom": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "2ae0e89f534aac0d"
+},
+"mertkayacs/jevalt": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"mertkayacs/jevoss": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"mertkayacs/xdfdet": {
+"file": "LICENSE",
+"l": "MIT (weights differ)",
+"sha": "993663b5e3af11cc"
+},
+"meta-llama/PurpleLlama": {
+"file": "LICENSE",
+"l": "MIT and Llama Community License",
+"sha": "8cc15535a8a34b41"
+},
+"meta-pytorch/captum": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "f19a657160766ccb"
+},
+"meta-pytorch/torchtune": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "8ef78c2d6e787b10"
+},
+"microsoft/AI-For-Beginners": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"microsoft/BitNet": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"microsoft/CUAWright": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"microsoft/Data-Science-For-Beginners": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"microsoft/DiskANN": {
+"file": "LICENSE.txt",
+"l": "MIT",
+"sha": "7c77a44a8acd9b41"
+},
+"microsoft/FLAML": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"microsoft/FreeHand": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "7df20dcdf9197e99"
+},
+"microsoft/ML-For-Beginners": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"microsoft/PyRIT": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "7c77a44a8acd9b41"
+},
+"microsoft/SPTAG": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "27ebda9d51f0a56b"
+},
+"microsoft/SynapseML": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "1bab222358d74914"
+},
+"microsoft/TRELLIS.2": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "d9a1b1e30d633d57"
+},
+"microsoft/VibeVoice": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "98a96c38494df496"
+},
+"microsoft/agent-framework": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"microsoft/agent-governance-toolkit": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "7df20dcdf9197e99"
+},
+"microsoft/agent-lightning": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "8f71659370c5268d"
+},
+"microsoft/ai-agents-for-beginners": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"microsoft/copilot-sdk": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "2510b446bc1f0cf9"
+},
+"microsoft/generative-ai-for-beginners": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"microsoft/graphrag": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"microsoft/markitdown": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"microsoft/promptflow": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"microsoft/qlib": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"microsoft/responsible-ai-toolbox": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"microsoft/semantic-kernel": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c2cfccb812fe4821"
+},
+"milanglacier/minuet-ai.nvim": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "3972dc9744f6499f"
+},
+"milind-soni/OpenMausBot": {
+"file": "LICENSE",
+"l": "Apache-2.0 (parts excluded)",
+"sha": "cfc7749b96f63bd3"
+},
+"milvus-io/milvus": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"mirage-project/mirage": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"mistralai/mistral-vibe": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "3375b98d59c50073"
+},
+"miurla/morphic": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c37ff657f7b001c4"
+},
+"ml-explore/mlx": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ccfab7ccb2ea306f"
+},
+"mlc-ai/mlc-llm": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"mlc-ai/web-llm": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "87935f332472db09"
+},
+"mlc-ai/xgrammar": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"mlcommons/inference": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "0d542e0c8804e39a"
+},
+"mlcommons/training": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "0d542e0c8804e39a"
+},
+"mlflow/mlflow": {
+"file": "LICENSE.txt",
+"l": "Apache-2.0",
+"sha": "6395355de6f391af"
+},
+"mlfoundations/open_clip": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4a5b4f13ea4792a8"
+},
+"mlrun/mlrun": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cd38afd42c563643"
+},
+"mnemoverse/mcp-memory-server": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "d9cd672bf84d9ebd"
+},
+"mobile-next/mobile-mcp": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"modelcontextprotocol/ruby-sdk": {
+"file": "LICENSE",
+"l": "MIT and Apache-2.0",
+"sha": "0382b0057770ca05"
+},
+"modelcontextprotocol/swift-sdk": {
+"file": "LICENSE",
+"l": "MIT and Apache-2.0",
+"sha": "0382b0057770ca05"
+},
+"modelflare-ai/AnyModelBot": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e5e8343885b36f83"
+},
+"modelsalt/model-salt": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "89b8dad8c5699545"
+},
+"modelscope/FunASR": {
+"file": "LICENSE",
+"l": "MIT (weights differ)",
+"sha": "f382b62dcc61fc56"
+},
+"modelscope/evalscope": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "2bfd8cd37a4dd0fc"
+},
+"modelscope/modelscope": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"modelscope/ms-swift": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"modular/modular": {
+"file": "LICENSE",
+"l": "Apache-2.0 (parts excluded)",
+"sha": "b528eadd10722cb6"
+},
+"moeru-ai/airi": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "f334260edf050804"
+},
+"molly554/whiteboard-ai-tutor": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ed7406a62bcb630f"
+},
+"moonshine-ai/moonshine": {
+"file": "LICENSE",
+"l": "MIT (weights differ)",
+"sha": "fa7d1174dd8af6a7"
+},
+"morluto/flameox": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "798f9e4d18e49b30"
+},
+"morluto/rea": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "798f9e4d18e49b30"
+},
+"morphik-org/morphik-core": {
+"file": "LICENSE",
+"l": "BUSL-1.1",
+"sha": "d810aba4d28d2eb8"
+},
+"mosaicml/streaming": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"mostlygeek/llama-swap": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "59dd69286f9e933c"
+},
+"moveit/moveit2": {
+"file": "LICENSE.txt",
+"l": "BSD-3-Clause",
+"sha": "a3f6cba11d82a296"
+},
+"mozilla-ai/llamafile": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "df7b68d51e439946"
+},
+"mrbizarro/Phosphene": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "9ae7b328893431c1"
+},
+"msitarzewski/agency-agents": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "faa994b3cef95e46"
+},
+"msoedov/agentic_security": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "5a24dce51b0f3ebe"
+},
+"mudler/LocalAI": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "56bef7ba54ae4e44"
+},
+"mukul975/Anthropic-Cybersecurity-Skills": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "a941b58ef0ba43a3"
+},
+"multimodal-art-projection/YuE": {
+"file": "LICENSE",
+"l": "Apache-2.0 (weights differ)",
+"sha": "cfc7749b96f63bd3"
+},
+"mutonby/openshorts": {
+"file": "LICENSE",
+"l": "MIT (parts excluded)",
+"sha": "cf4c909d427406e9"
+},
+"mvanhorn/cli-printing-press": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6313a8d109446595"
+},
+"mvanhorn/last30days-skill": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "31803213a789825d"
+},
+"mvschwarz/openrig": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c92a33920bf0cd3a"
+},
+"n8n-io/n8n": {
+"file": "LICENSE.md",
+"l": "Sustainable Use License",
+"sha": "d2f621f59aa4c10e"
+},
+"n8n-io/nod": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "f72a8fa015eaa32a"
+},
+"narwhals-dev/narwhals": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "811445f30147b8f0"
+},
+"ndif-team/nnsight": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6ed5c61579da08eb"
+},
+"nerfstudio-project/gsplat": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "96a4f89293c0df19"
+},
+"networkx/networkx": {
+"file": "LICENSE.txt",
+"l": "BSD-3-Clause",
+"sha": "6025f323ea29dc2f"
+},
+"neuml/txtai": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "63d73e865c8cdf3e"
+},
+"neuron-core/neuron-ai": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "f9c473fb3dd7f44b"
+},
+"neurophant/punchtape": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "7a4fee40909093dc"
+},
+"nicedreamzapp/claude-code-local": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4fb611627cb6c44c"
+},
+"nicedreamzapp/nemotron-omni-mlx": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4fb611627cb6c44c"
+},
+"nika-open/nika": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"nikhilagrima/claude-pet": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "3e11db10dae8c53e"
+},
+"nimbalyst/nimbalyst": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "999b2e2de90cea0f"
+},
+"nmslib/hnswlib": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "b40930bbcf80744c"
+},
+"numpy/numpy": {
+"file": "LICENSE.txt",
+"l": "BSD-3-Clause",
+"sha": "a71740d1db015fd7"
+},
+"obra/superpowers": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "a37e0e9697144819"
+},
+"obsidianmd/obsidian-skills": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "64c64d48361edfe8"
+},
+"oceanbase/powercontext": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"off-grid-ai/OGAD": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"off-grid-ai/OGAM": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ac8b6608010b352d"
+},
+"olimorris/codecompanion.nvim": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "41ced8fb96eb44e8"
+},
+"olivaresai/olivares": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"ollama/ollama": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5934ed2ce0d15154"
+},
+"olo-dot-io/Uni-CLI": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "399f1e89cf1bfaa1"
+},
+"omdsh-dev/dsh-browser": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "32322484ba682f6c"
+},
+"ome-projects/ome": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "1dec219f42354816"
+},
+"omgitsbase/llmash": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "e592032ec6bf6f5e"
+},
+"onlook-dev/onlook": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "ebac09c6f0854bc4"
+},
+"onnx/models": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"onnx/onnx": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"onyx-dot-app/onyx": {
+"file": "LICENSE",
+"l": "MIT (parts excluded)",
+"sha": "d4847240794058c7"
+},
+"oobabooga/textgen": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"open-compass/VLMEvalKit": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "5f0538b314b13e06"
+},
+"open-compass/opencompass": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "ba92da766daca067"
+},
+"open-inspect/background-agents": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "2e230a59d412f03f"
+},
+"open-metadata/OpenMetadata": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "43070e2d4e532684"
+},
+"open-multi-agent/open-multi-agent": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "cd3977e512c45114"
+},
+"open-subs/opensubs": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"open-webui/mcpo": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "945edd0cb8d8938b"
+},
+"open-webui/open-webui": {
+"file": "LICENSE",
+"l": "Open WebUI License",
+"sha": "5f1bd74c48bf13ab"
+},
+"openBitFun/OpenBitFun": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "26cde83e266e38c7"
+},
+"openagents-org/openagents": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"openai/codex": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "d17f227e4df5da16"
+},
+"openai/codex-plugin-cc": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "e591c02a0b2ea771"
+},
+"openai/gpt-oss": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"openai/openai-agents-python": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "13df7812ca53ecaa"
+},
+"openai/symphony": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"openai/whisper": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b5d65a59060e68c4"
+},
+"openamer/openamer": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "6e38c982c7fe8e51"
+},
+"openapi/gknowledge": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "26b6132bd3ee520a"
+},
+"openbq-org/OpenBB": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "2c40e795cd5d3179"
+},
+"openclaw-easy/ViralMint": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"openclaw/Peekaboo": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "62316704df7426e5"
+},
+"openclaw/openclaw": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "9efd316ecf1c4c60"
+},
+"opencv/opencv": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"opendatalab/MinerU": {
+"file": "LICENSE.md",
+"l": "Apache-2.0 with extra conditions",
+"sha": "2d9aeb5d15159329"
+},
+"opendataloader-project/opendataloader-pdf": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c95bae1d1ce0235e"
+},
+"openenv/OpenEnv": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "c6f0790f35e2dc8f"
+},
+"openinterpreter/openinterpreter": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "d17f227e4df5da16"
+},
+"openlit/openlit": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "ff5c9af5dcef9934"
+},
+"opensearch-project/OpenSearch": {
+"file": "LICENSE.txt",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"openvinotoolkit/open_model_zoo": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"openvinotoolkit/openvino": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"optimiware/kodema": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"optuna/optuna": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c3df8e8523cf46be"
+},
+"oraios/serena": {
+"file": "LICENSE",
+"l": "GPL-3.0 and MIT",
+"sha": "6239f4be78ccff40"
+},
+"oramasearch/orama": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "2fb8478a8966725c"
+},
+"orbi-build/orbi": {
+"file": "LICENSE",
+"l": "AGPL-3.0 or Sustainable Use License",
+"sha": "0d96a4ff68ad6d4b"
+},
+"ordewell/ordewell": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"orneryd/NornicDB": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "4731d41e7c396341"
+},
+"oss-invisible/playwright": {
+"file": "LICENSE",
+"l": "PolyForm Noncommercial 1.0.0",
+"sha": "b513c0377f9fff7a"
+},
+"oss-invisible/playwright_mcp": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "7bd49adceb919471"
+},
+"ostris/ai-toolkit": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e73058fe55271c3b"
+},
+"oumi-ai/oumi": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "1ca33b6480604efe"
+},
+"owainlewis/awesome-artificial-intelligence": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "1efedb7aec71b817"
+},
+"pablocaeg/sloptotal": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "824442c3f59705d9"
+},
+"pacocartones/free-llm-api-hub": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "df68eed7b5a3efd6"
+},
+"pandas-dev/pandas": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "9850f6b5bdef7346"
+},
+"paperclipai/paperclip": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "7f8a27f0979bded5"
+},
+"paradedb/paradedb": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"parallel-web/search-mcp": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "04010f30ea78afc2"
+},
+"patchy631/ai-engineering-hub": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "93123909818cf41b"
+},
+"pathwaycom/pathway": {
+"file": "LICENSE.txt",
+"l": "BUSL-1.1",
+"sha": "240b35905eaee0a1"
+},
+"patrick-kidger/diffrax": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"patrick-kidger/equinox": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"patrickclery/ruly": {
+"file": "LICENSE.txt",
+"l": "MIT",
+"sha": "432ae02a68cfa2b8"
+},
+"patterns-ai-core/langchainrb": {
+"file": "LICENSE.txt",
+"l": "MIT",
+"sha": "791f2f098964d351"
+},
+"pbakaus/impeccable": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "02bb8c3b4e70190e"
+},
+"peremartra/Large-Language-Model-Notebooks-Course": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "361e9e3a2d387db6"
+},
+"pezzolabs/pezzo": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "43070e2d4e532684"
+},
+"pgvector/pgvector": {
+"file": "LICENSE",
+"l": "PostgreSQL",
+"sha": "6bba9ebeb73e2747"
+},
+"photon-hq/spectrum-ts": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "bc3166fc4a8aad91"
+},
+"phuryn/pm-skills": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "a2c922f9b81b4f40"
+},
+"pieteams/piekbs": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "596189536dd8de24"
+},
+"pinchbench/skill": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "f942b9b066da3d76"
+},
+"pingcap/autoflow": {
+"file": "LICENSE.txt",
+"l": "Apache-2.0",
+"sha": "223ac2c166cbc5e8"
+},
+"pingdotgg/t3code": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "935d8f2af0c703f9"
+},
+"pipecat-ai/pipecat": {
+"file": "LICENSE",
+"l": "BSD-2-Clause",
+"sha": "e31a733ecb79cbff"
+},
+"pipeshub-ai/pipeshub-ai": {
+"file": "LICENSE",
+"l": "Apache-2.0 (parts excluded)",
+"sha": "174496d4f898c5c8"
+},
+"plasma-ai/fractal": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"pola-rs/polars": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "8296022372dc83cc"
+},
+"pollen-robotics/microduck_rl": {
+"file": "LICENSE",
+"l": "Apache-2.0 (parts excluded)",
+"sha": "2d3fd9ffffa70a43"
+},
+"polyaxon/polyaxon": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "fcf20c5d52bca6e9"
+},
+"promptfoo/promptfoo": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "bf813686553f451e"
+},
+"pungme/superagent-desktop": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "a43de6a598214596"
+},
+"pydantic/monty": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5841db47ee6e1f0b"
+},
+"pydantic/pydantic-ai": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "bc0e89738f36944c"
+},
+"pyg-team/pytorch_geometric": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "89cfb6edc3097359"
+},
+"pymc-devs/pymc": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "7ff724eb577182bb"
+},
+"pyro-ppl/numpyro": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"pytorch/ao": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "67901e351baeaa5a"
+},
+"pytorch/audio": {
+"file": "LICENSE",
+"l": "BSD-2-Clause",
+"sha": "93a58861a858cc10"
+},
+"pytorch/executorch": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "b12be95808683e05"
+},
+"pytorch/ignite": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "4b026f6919b2d6a9"
+},
+"pytorch/pytorch": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "fadc4a1ddc1a6ade"
+},
+"pytorch/torchtitan": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "6eea30995941126b"
+},
+"pytorch/vision": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "6502f676851cfe25"
+},
+"qdrant/fastembed": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "210b508429e913d9"
+},
+"qdrant/qdrant": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "210b508429e913d9"
+},
+"quarto-dev/quarto-cli": {
+"file": "COPYING.md",
+"l": "MIT",
+"sha": "6b985ce085f33a39"
+},
+"quickwit-oss/quickwit": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "0ce820f3fbed6c5e"
+},
+"quickwit-oss/tantivy": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "acacd14bebbffdb3"
+},
+"quietbin/voz-mac": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "3972dc9744f6499f"
+},
+"qwersyk/Newelle": {
+"file": "COPYING",
+"l": "GPL-3.0",
+"sha": "0ae0485a5bd37a63"
+},
+"rajudandigam/agent-inspect": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "462b15cb946fd536"
+},
+"rapidsai/cugraph": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "063672caf44c3db4"
+},
+"rasonyang/ai-native-callcenter": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"raullenchai/Rapid-MLX": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"ray-project/ray": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cc68f9a408c8edf3"
+},
+"razzant/claudexor": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "471f75bc6ef38333"
+},
+"razzant/ouroboros": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "471f75bc6ef38333"
+},
+"receptron/mulmoterminal": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c07ddef02172ce41"
+},
+"redamancy231-create/etf-pattern-match-pybind11": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "dbfe746aa1a301c4"
+},
+"regnull/openbot": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "047a08842e2dfbc3"
+},
+"replicate/cog": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "0c525cce5051ba76"
+},
+"repowise-dev/repowise": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"respanai/respan-gateway": {
+"file": "LICENSE-MIT + LICENSE-APACHE",
+"l": "MIT or Apache-2.0",
+"sha": "9590780de8f9522d"
+},
+"revfactory/harness": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "bae1caa988a742c5"
+},
+"ritchieng/the-incredible-pytorch": {
+"file": "LICENSE.txt",
+"l": "MIT",
+"sha": "1f9dd4e01ec6f88b"
+},
+"rllm-org/rllm": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "58d1e17ffe5109a7"
+},
+"robertzengcn/aiFetchly": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "4110d8f08e143069"
+},
+"roboflow/supervision": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "72bb009f9633af97"
+},
+"rocketride-org/rocketride-server": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "8087969fe5d851dc"
+},
+"rohitg00/agentmemory": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "76c8d49ab42216a2"
+},
+"rohitg00/ai-engineering-from-scratch": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "d116e214adbcab1c"
+},
+"roy-tong/Verovo": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5ae96fb2434ac36b"
+},
+"run-llama/liteparse": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"run-llama/llama_index": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "24f40b5190fdacab"
+},
+"runledger/Runledger": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "f03c39e3d56f81e9"
+},
+"rust-ml/linfa": {
+"file": "LICENSE-MIT",
+"l": "MIT or Apache-2.0",
+"sha": "65187b4941f66988"
+},
+"ruvnet/RuView": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "f6f0fbda447f9374"
+},
+"ruvnet/ruflo": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "a45ba66fa502c49a"
+},
+"s2b-dev/smart-second-brain": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "2a0967c33eee237a"
+},
+"sAnct1x/Arelis": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"safetensors/safetensors": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"safetycard/safetycard": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "223099b87832a981"
+},
+"samugit83/redamon": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6282db0e4a6b629d"
+},
+"samvallad33/vestige": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"sarthakguptadev/AppuBot": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"sb2702/free-ai-video-upscaler": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6b48a79845c26bb8"
+},
+"sb2702/longpipe": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6b48a79845c26bb8"
+},
+"scikit-learn/scikit-learn": {
+"file": "COPYING",
+"l": "BSD-3-Clause",
+"sha": "50d6a9d340f19ab3"
+},
+"scipy/scipy": {
+"file": "LICENSE.txt",
+"l": "BSD-3-Clause",
+"sha": "221e59f5e910fd7f"
+},
+"scrapy/scrapy": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "fd331af3ccb8776b"
+},
+"sdv-dev/SDV": {
+"file": "LICENSE",
+"l": "BUSL-1.1",
+"sha": "fcaa94d4732eb6af"
+},
+"semantica-agi/semantica": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "7650ef0576603b33"
+},
+"serply-inc/skills": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "d52891ab1842171d"
+},
+"sgl-project/sglang": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "1495e1e757ef4d09"
+},
+"shanraisshan/claude-code-best-practice": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ff213c37152ebef3"
+},
+"shanselman/gputaskman": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "71dc070e0d47abf2"
+},
+"shap/shap": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "cf5c26305c632e54"
+},
+"shcherbak-ai/contextgem": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "2c8a354455871380"
+},
+"shihabshahrier/freelm": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "adc1525f924d31fb"
+},
+"shitianfang/jev-use": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c87312035dd5b556"
+},
+"shyringo/qwen3.8-flash-next-in-c": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"simonw/llm": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"simstudioai/sim": {
+"file": "LICENSE",
+"l": "Apache-2.0 (parts excluded)",
+"sha": "b13f17c74ba17a5c"
+},
+"simular-ai/Agent-S": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "43070e2d4e532684"
+},
+"skeptrunedev/call4me": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b97608dafcd03eda"
+},
+"skorch-dev/skorch": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "8fe73db3a10f76f5"
+},
+"skrub-data/skrub": {
+"file": "LICENSE.txt",
+"l": "BSD-3-Clause",
+"sha": "808b646ee1ef1b82"
+},
+"sktime/pytorch-forecasting": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "92cacb2bf4a9b3fd"
+},
+"sktime/sktime": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "4f5bdd0f809b9e09"
+},
+"skypilot-org/skypilot": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "7a644902f13b9e02"
+},
+"smaramwbc/statewave": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"smtg-ai/claude-squad": {
+"file": "LICENSE.md",
+"l": "AGPL-3.0",
+"sha": "00352ab19865e23b"
+},
+"sno-ai/sno-station": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "32dbd1ea42310513"
+},
+"snorkel-team/snorkel": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"socai-io/jev-social": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "be1c3513d1a05178"
+},
+"sodadata/soda-core": {
+"file": "LICENSE",
+"l": "Elastic-2.0",
+"sha": "572dca2c34e2d044"
+},
+"sofumel/reinwatch": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "515db2189e6f1f75"
+},
+"solvi-ai/solvi": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"speakeasy-api/gram": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"speechbrain/speechbrain": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"spider-rs/spider": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "1a3b65ed8c3b242a"
+},
+"splashxmoon/friday-code": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "a18343685dd04ccf"
+},
+"spotify/luigi": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "e50f1d85e3aefe03"
+},
+"spring-projects/spring-ai": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "aac73b3148f6d1d7"
+},
+"srpadmanabhuni/agentest": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"stablyai/orca": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ff1b611f80580d49"
+},
+"stanford-crfm/helm": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "6c989acbb367e521"
+},
+"stanfordnlp/dspy": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "fc84421fcf968a69"
+},
+"stanfordnlp/stanza": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "9e65adb49698e6f8"
+},
+"state-spaces/mamba": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "760939b000194d04"
+},
+"steel-dev/steel-browser": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"storytold/artcraft": {
+"file": "LICENSE-MIT + LICENSE-APACHE",
+"l": "MIT or Apache-2.0",
+"sha": "d8d8a2266f193e94"
+},
+"strands-agents/harness-sdk": {
+"file": "LICENSE.APACHE",
+"l": "Apache-2.0",
+"sha": "09e8a9bcec806710"
+},
+"streamlit/streamlit": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c95bae1d1ce0235e"
+},
+"submilli/submilli-runtime": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"superagent-ai/superagent": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5615244f5e54d6c1"
+},
+"superlinear-ai/raglite": {
+"file": "LICENSE",
+"l": "MPL-2.0",
+"sha": "1f256ecad1928805"
+},
+"supermemoryai/supermemory": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "9ce388a89cce6a2d"
+},
+"superradcompany/microsandbox": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "a276ca3381fefb9c"
+},
+"supervc-stack/VectorChord": {
+"file": "LICENSE",
+"l": "AGPL-3.0 or Elastic-2.0",
+"sha": "19e530f3f1af2164"
+},
+"suzhe-ai/suzhe-ui": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"swarmrelay/openagentforum": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "f0f75c117fcfd4d3"
+},
+"tale-project/tale": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c60c60b6e5c5bee3"
+},
+"tancheng33/tingo": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6f1c90378fa3c8e5"
+},
+"tashfeenahmed/freellmapi": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "d32d45dfea4847f1"
+},
+"temporalio/temporal": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6aab9afd99ceb1dc"
+},
+"tensorflow/docs": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "0cc546c0590cfaaa"
+},
+"tensorflow/models": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "5b17814bf0de8cf6"
+},
+"tensorflow/tensorflow": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "71c6915d04265772"
+},
+"tensorflow/tfx": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "ec1b925944153fcc"
+},
+"tenstorrent/tt-metal": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "a6cba85bc92e0cff"
+},
+"teydra/OpenAutark": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"the-open-agent/openagent": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"theagentrouter/agent-router": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"thedotmack/claude-mem": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"theguysudo/ENZO": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"theroyallab/tabbyAPI": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"thesysdev/openui": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b6bdd2d3d161722f"
+},
+"timescale/pgvectorscale": {
+"file": "LICENSE",
+"l": "PostgreSQL",
+"sha": "1fb31b095ba8b018"
+},
+"tinygrad/tinygrad": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "00146150f1082f32"
+},
+"tinyhumansai/openhuman": {
+"file": "LICENSE",
+"l": "GPL-3.0",
+"sha": "f80cba4854c07fdc"
+},
+"tirth8205/code-review-graph": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4608284d776c4ca9"
+},
+"tokenwatt/tokenwatt-check": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "139baef920689faa"
+},
+"tokenwatt/tokenwatt-verify": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "139baef920689faa"
+},
+"tonyzedginidze/svgdiagram": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "cc20556400db7133"
+},
+"topoteretes/cognee": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "a471e34908f50c3f"
+},
+"torchgeo/torchgeo": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "4d5a8ea5a4f49662"
+},
+"tracel-ai/burn": {
+"file": "LICENSE-MIT + LICENSE-APACHE",
+"l": "MIT or Apache-2.0",
+"sha": "44545c363f0c63b5"
+},
+"traceloop/openllmetry": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"traceroot-ai/traceroot": {
+"file": "LICENSE",
+"l": "Apache-2.0 (parts excluded)",
+"sha": "bfcf83ec0d8e4b45"
+},
+"treeverse/dvc": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "e817a2cc039b0cf9"
+},
+"treeverse/lakeFS": {
+"file": "LICENSE",
+"l": "BUSL-1.1",
+"sha": "f2a08ee5c7cbe51f"
+},
+"trina-app/trina-ax": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"triton-inference-server/server": {
+"file": "LICENSE",
+"l": "BSD-3-Clause",
+"sha": "179f37347fde9030"
+},
+"triton-lang/triton": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "92640fb97222fd0a"
+},
+"truera/trulens": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "cbc129d2a89ca168"
+},
+"trustabl/agent-network-access-probe": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"trustabl/agent-reliability-analyzer": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"tryatlas/atlas": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "636f79c8c2afeb98"
+},
+"trycua/cua": {
+"file": "LICENSE.md",
+"l": "MIT (parts excluded)",
+"sha": "c0779290c1d47831"
+},
+"tt-a1i/archify": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"typesense/typesense": {
+"file": "LICENSE.txt",
+"l": "GPL-3.0",
+"sha": "8b1ba204bb69a0ad"
+},
+"uber/ADR": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "4584e0de2ae24959"
+},
+"ucbepic/docetl": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "3c670c9378886640"
+},
+"ultrafastmov/ultrafast": {
+"file": "LICENSE",
+"l": "MIT or Apache-2.0",
+"sha": "0a5004b7e8026142"
+},
+"ultralytics/ultralytics": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "0d96a4ff68ad6d4b"
+},
+"unclecode/crawl4ai": {
+"file": "LICENSE",
+"l": "Apache-2.0 with extra conditions",
+"sha": "193fe32704bee15c"
+},
+"unionai-oss/pandera": {
+"file": "LICENSE.txt",
+"l": "MIT",
+"sha": "142d0a4e2b2ade63"
+},
+"unit8co/darts": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "a9f5092af3beb16a"
+},
+"unitaryai/detoxify": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"unslothai/unsloth": {
+"file": "LICENSE",
+"l": "Apache-2.0 and AGPL-3.0",
+"sha": "40e0b458a68b5575"
+},
+"unum-cloud/USearch": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"upscayl/upscayl": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "8486a10c4393cee1"
+},
+"upstash/context7": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "85cfb556dc2b22b5"
+},
+"usemoss/moss": {
+"file": "LICENSE",
+"l": "BSD-2-Clause (parts excluded)",
+"sha": "c15833b4cf2e0dff"
+},
+"usestrix/strix": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "7db9697134251e31"
+},
+"uxlfoundation/oneDNN": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "e9fc874fc09801b9"
+},
+"vadimchernets/poly-duo": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "b8e54cec102edf80"
+},
+"vdaas/vald": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "aaf89befb6546387"
+},
+"vearch/vearch": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"vectara/hallucination-leaderboard": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"vectordotdev/vector": {
+"file": "LICENSE",
+"l": "MPL-2.0",
+"sha": "60222c28c1a7f6a9"
+},
+"vercel-labs/agent-browser": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "014bb31e83d5c2e7"
+},
+"vercel-labs/agent-desktop": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"vercel-labs/json-render": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "014bb31e83d5c2e7"
+},
+"vercel-labs/skills": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "661142e53c313d2b"
+},
+"vercel-labs/ui": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "85dc930b9f77edd4"
+},
+"vercel/ai": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "b4f9adb7c5689048"
+},
+"verl-project/verl": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"vespa-engine/vespa": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "71ca03775fa33cc2"
+},
+"vibld/vibld": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "8c6e5feb3e120a4e"
+},
+"virattt/ai-hedge-fund": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "6cb192c4a37c69c8"
+},
+"virgiliojr94/book-to-skill": {
+"file": "LICENSE.md",
+"l": "MIT",
+"sha": "be9b04bccfb4bdab"
+},
+"vitali87/code-graph-rag": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "b0c4bc8ac9df66d9"
+},
+"vladmandic/sdnext": {
+"file": "LICENSE.txt",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"vllm-project/aibrix": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"vllm-project/llm-compressor": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"vllm-project/production-stack": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"vllm-project/vllm": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"vllm-project/vllm-ascend": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"vllm-project/vllm-omni": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"volcano-sh/volcano": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"volcengine/OpenViking": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "1bd87fa6d9a5c79d"
+},
+"voxel51/fiftyone": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "4103450ae46b27f0"
+},
+"vshulcz/deja-vu": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "afc0c9f8b8ffb4b9"
+},
+"vudovn/ag-kit": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "fc18dc816be16d21"
+},
+"vxcontrol/pentagi": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "8faba2b47ad7f593"
+},
+"wainmann/agent-manager": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"walkinglabs/learn-harness-engineering": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "86036cb714ed31ba"
+},
+"wandb/weave": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "43070e2d4e532684"
+},
+"weave-os/router": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "cfc7749b96f63bd3"
+},
+"weaviate/weaviate": {
+"file": "LICENSE",
+"l": "BSD-3-Clause (parts excluded)",
+"sha": "bdfa69974cf4f303"
+},
+"wenlan-app/wenlan": {
+"file": "LICENSE",
+"l": "Apache-2.0 and AGPL-3.0",
+"sha": "c71d239df91726fc"
+},
+"winedarksea/AutoTS": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "c4e4e3083907af5f"
+},
+"withastro/flue": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "6acd933eaec32c0d"
+},
+"wonderwhy-er/DesktopCommanderMCP": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e77cff545e050690"
+},
+"xLLM-AI/xllm": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"xerj-org/xerj": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"xerrors/Yuxi": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "93ae1dca19d82831"
+},
+"xianyu-sheng/Xenon": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "9fce67475dbefa43"
+},
+"xlang-ai/OSWorld": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "a8d1d88a0f9cce3c"
+},
+"xorbitsai/inference": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "43070e2d4e532684"
+},
+"yamadashy/repomix": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "7a2200260d2e6a8d"
+},
+"yandexdataschool/nlp_course": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e6e917dd016eed18"
+},
+"yanstd888/9routerx": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "49906711da8a194b"
+},
+"yc-software/qm": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "586fe8965302b57c"
+},
+"yylo-dev/yylo": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "95f3d09ccad64805"
+},
+"yylo-dev/yylo-benchmark": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "95f3d09ccad64805"
+},
+"yynxxxxx/Codex-X": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "7003c0131cc654fc"
+},
+"zai-org/GLM-5": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "086c6e7f5082b464"
+},
+"zajca/pohunek": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "79d942717f5e4733"
+},
+"zarr-developers/zarr-python": {
+"file": "LICENSE.txt",
+"l": "MIT",
+"sha": "1d7756f33d3da20d"
+},
+"zasper-io/zasper": {
+"file": "LICENSE",
+"l": "AGPL-3.0",
+"sha": "6f1e622c82a38007"
+},
+"zed-industries/zed": {
+"file": "LICENSE-APACHE",
+"l": "GPL-3.0 and Apache-2.0",
+"sha": "752daf2fb234ca4a"
+},
+"zellerhaus/vidfiddle": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "ff4e330399d748fa"
+},
+"zenml-io/zenml": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c1b9df1275e769f3"
+},
+"zhaoyang97/awesome-papers": {
+"file": "LICENSE",
+"l": "CC-BY-NC-4.0",
+"sha": "bc5fd5535bf4a0a1"
+},
+"zilliztech/VectorDBBench": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "1d76f186b6f9bb94"
+},
+"ziyu/system-one-sdk": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "dca2eb15249b7830"
+},
+"zjunlp/EasyEdit": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "e36f811f31f3ad9d"
+},
+"zolotukhin/zinc": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "f5782e3a176f48e4"
+},
+"ztxtech/dstz": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "78fab2edaa36c148"
+},
+"zylon-ai/private-gpt": {
+"file": "LICENSE",
+"l": "Apache-2.0",
+"sha": "c71d239df91726fc"
+},
+"zzet/gortex": {
+"file": "LICENSE.md",
+"l": "Apache-2.0",
+"sha": "aaede525f28a7ac5"
+},
+"zzunkie/yardlet": {
+"file": "LICENSE",
+"l": "MIT",
+"sha": "5b80335191520787"
+}
+}
+}

@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.wasm binary
+*.webp binary
+*.png binary
+*.woff2 binary
+app/vendor/** -text linguist-vendored
+site/docs/** linguist-generated
+site/projects.json linguist-generated

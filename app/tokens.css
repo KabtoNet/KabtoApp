@@ -1,0 +1,87 @@
+/* KABTO tokens. Contrast figures are WCAG 2 ratios. js/look.js sets data-theme and data-size on the root. */
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/geist-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Grounds: height is a lighter grey, never a shadow */
+  --bg: #110f0e;
+  --surface: #1a1918;
+  --surface-2: #292524;
+
+  /* Lines */
+  --line: #322e2a;        /* decorative dividers only */
+  --line-strong: #7c7467; /* edges of inputs and controls: at least 3:1 on every ground */
+
+  /* Text: every step is at least 4.5:1 on --bg, --surface and --surface-2 */
+  --text: #f3f0ec;
+  --text-2: #b7b1a4;
+  --text-3: #9a9282;
+
+  /* The one loud thing: a light block with dark text */
+  --inverse: #f3f0ec;
+  --inverse-text: #110f0e;
+
+  /* No hue. Always paired with a word and a solid bar, never color alone */
+  --danger: #ffffff;
+
+  /* Type */
+  --font: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; /* code, and only code */
+  --fs-xs: 0.75rem;    /* 12 */
+  --fs-sm: 0.875rem;   /* 14 */
+  --fs-md: 1rem;       /* 16: messages and every input */
+  --fs-lg: 1.25rem;    /* 20 */
+  --fs-xl: 1.75rem;    /* 28 */
+  --fs-hero: clamp(2.25rem, 1.65rem + 2.6vw, 4rem); /* 36 to 64 */
+  --lh-tight: 1.1;
+  --lh-body: 1.6;
+
+  /* Space */
+  --sp-1: 0.25rem;  /* 4 */
+  --sp-2: 0.5rem;   /* 8 */
+  --sp-3: 0.75rem;  /* 12 */
+  --sp-4: 1rem;     /* 16 */
+  --sp-5: 1.5rem;   /* 24 */
+  --sp-6: 2rem;     /* 32 */
+  --sp-7: 3rem;     /* 48 */
+  --sp-8: 4rem;     /* 64 */
+  --sp-9: 6rem;     /* 96 */
+  --sp-10: 8rem;    /* 128 */
+
+  /* Corners */
+  --r-sm: 8px;
+  --r-md: 9px;
+  --r-lg: 12px;
+
+  /* Layout */
+  --sidebar-w: 15.5rem; /* 248 */
+  --thread-w: 45rem;    /* 720 */
+}
+
+/* Light: the same ink on the same paper, the other way round. Text is at least 5.4:1 on every ground, edges at least 3.5:1. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f0ec;
+  --surface: #faf8f5;
+  --surface-2: #e7e2da;
+  --line: #d6d0c4;
+  --line-strong: #7c7467;
+  --text: #110f0e;
+  --text-2: #4a443b;
+  --text-3: #5f584c;
+  --inverse: #110f0e;
+  --inverse-text: #f3f0ec;
+  --danger: #000000;
+}
+
+/* Text size: every step and every space follows the root */
+:root[data-size="small"] { font-size: 93.75%; }
+:root[data-size="large"] { font-size: 112.5%; }
+:root[data-size="larger"] { font-size: 131.25%; }

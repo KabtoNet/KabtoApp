@@ -1,0 +1,107 @@
+# Chat
+
+One box for your question, your earlier chats beside it. This page is about what you can do with an answer, and with a chat that grows.
+
+## Another answer, and back
+
+- **Try again**, under the last answer, writes a new one. The one before is kept: "2 of 2" shows which one you see, and the arrows beside it go back and forth.
+- **Edit**, under your last question, puts it back in the message box. Send it, and the old question stays as a version too. In an empty message box, the arrow up key does the same.
+
+- **The arrow beside Try again** asks for the same answer in another way: shorter, longer, simpler, or from another model. The answer you had is kept as a version. If the other model is a service online, the chat goes there.
+
+What you wrote after a version belongs to that version. Go back to the first one, and the messages that followed it are there again. The model only reads the version that is on the screen.
+
+## Branch
+
+**Branch**, under an answer, copies the chat up to that answer into a new chat. The first one stays as it is. Use it to try another direction. Only the versions on the screen are copied.
+
+## Send the next message early
+
+You can write while an answer is still coming. Press Enter, and your message waits above the box, marked **Next**. It is sent when the answer is finished. You can edit it or take it out before that.
+
+Press Stop, or let the answer fail, and the waiting message goes back in the box instead of being sent.
+
+You can also open another chat. The answer goes on, and the list shows which chat is being answered and which one has a new answer. Kabto writes one answer at a time, so a question in the other chat waits for its turn. All of this stops when you close the tab.
+
+## What the model did
+
+While an answer is made, a line above it says what happens now: thinking, searching your library, using a tool, waiting for your yes, writing. Afterwards the line says how long the work took. Click it to see each step with its time, and for a tool what was sent and what came back. The time you took to answer a question does not count. A quick answer without such steps has no line.
+
+## When a chat gets long
+
+A model can read only so much at once. When a chat is longer than that, a line under the answer says how many of the first messages it no longer sees in full.
+
+Press **Go on with a summary**. The model writes a short summary of what came before your last question, and from then on it reads that in place of those messages. They stay in the chat, for you. You can open the summary, correct it or remove it. Read it once: a small model can leave out what matters.
+
+## When a small model goes wrong
+
+A small model can say the same thing again and again, answer in another language, or show text that was meant for itself. Kabto does what it can from outside:
+
+- It gives small models short instructions and large models fuller ones. It names the language of your question, and today's date only when you ask about time.
+- It stops an answer that goes round in a circle, keeps the first time, and says so under the answer. Ask for something "50 times", and it does not interfere.
+- It takes out marks of the chat format, reasoning and its own instructions when a model repeats them.
+- It asks a small model to choose its words with less freedom. A service that refuses this is asked without it.
+
+None of this makes a model know more. We tried it with bad answers that we wrote ourselves, not with real models, so we cannot say how much better the answers get. You can measure it: `node tests/answers_bench.mjs` asks a model on your computer 40 questions, with the old instructions and with the new ones, and prints both.
+
+In Settings, under Answers, you can turn on **Suggest what to ask next**: up to three short questions under the last answer. It is off at first, because every answer then takes a little longer.
+
+## The list at the side
+
+New chat, Agent, Search chats, Library and Projects are always there. The other parts are under **More**, below your chats, which stays open or closed as you leave it. The part you used last stays in sight.
+
+## Find a chat again
+
+- **Pin to the top** is in the menu of a chat, the three dots beside its name. So are **Rename**, **Move to a project**, **Save as a text file** and **Delete chat**.
+- **Search chats** looks through the titles and the words of all your chats, and shows where the words are. Capitals and accents do not matter. The arrow keys and Enter work.
+
+## Projects
+
+A project keeps chats about one thing together. Open **Projects**, make one, and give it what it needs:
+
+- **Instructions** go to the model with every question asked in the project.
+- **Files**, up to 20, are read on your device. The passages that fit a question go to the model. A question about something else gets none.
+- **Library**: a collection that new chats in the project begin with. When nothing in it fits a question, the model answers without it, and Kabto says so.
+
+**New chat here** starts a chat in the project. **Task for the Agent** starts a task that gets the same instructions, files and collection. Its name stands at the top of the chat. Move an older chat in, or out, from its menu. When you delete a project, Kabto asks whether its chats go too. Projects are in the file that **Export everything** saves.
+
+## Temporary chat
+
+Turn on **Temporary** beside New chat, before your first message. This chat is not saved in this browser. It is gone when you leave it or close the tab. Changed your mind? Press **Keep this chat**.
+
+It is temporary here, not elsewhere. The model you use still gets your messages, and an online service has its own rules for them.
+
+## What Kabto should know about you
+
+In Settings you can write something once, for every chat: what you do, how long answers should be, which language you want. Up to 2,000 characters. It is kept in this browser and goes to the model with every question, so do not write a password or anything the model should not read. A switch turns it off without deleting it.
+
+A small model may not always follow it.
+
+## Shortcuts
+
+| Keys | What they do |
+| --- | --- |
+| Enter | Send. While an answer is written: send after it |
+| Shift + Enter | New line |
+| / | Choose a skill, in an empty message box |
+| Arrow up | Edit your last question, in an empty message box |
+| Esc | Stop the answer |
+| Ctrl + K | Search your chats |
+| Ctrl + Shift + O | New chat |
+| Ctrl + / | Show this list |
+
+On a Mac, use the Command key in place of Ctrl.
+
+## Bring your chats from ChatGPT or Claude
+
+1. Ask for an export of your data in the settings of ChatGPT or Claude. They send you a `.zip` file.
+2. In Kabto, open Settings and press **Load a saved file**. Choose that `.zip`. You do not have to unpack it.
+3. The chats are in your list, with their dates.
+
+The file is read on your device. **Only the text comes over**, not the pictures and not the files. From a ChatGPT chat you get the version that was shown last. Load the same file twice, and nothing is there twice.
+
+Neither format has an official description, and both can change. We tested with files we made in their shape, not with real exports. If yours does not load, tell us, without sending the file.
+
+## What we tested
+
+All of this runs in our tests on every change, in Chromium, at the size of a computer, with a stand-in for the model. It has not been tested on real phones, or with most models. How good a summary is, and how well a model follows what you wrote about yourself, depends on the model.

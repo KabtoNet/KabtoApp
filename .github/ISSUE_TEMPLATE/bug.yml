@@ -1,0 +1,15 @@
+name: Something does not work
+description: Say what happened, so that we can see it too
+body:
+  - type: textarea
+    attributes: { label: What happened, description: "What you did, what you expected, what you saw" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Where, description: "Browser or desktop app, system, graphics card if it is about 3D", placeholder: "Chrome 143, Windows 11, RTX 3060" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Which model, description: "If it is about a chat" }
+  - type: input
+    attributes: { label: Language of the app, description: "If it is not English, or a translation is wrong" }
+  - type: markdown
+    attributes: { value: "Do not paste keys, tokens or private chats. For a security problem, use the Security tab instead." }

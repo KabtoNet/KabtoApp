@@ -1,0 +1,236 @@
+# Builds the desktop app for Windows, macOS and Linux and puts the files in a DRAFT release. A person publishes it.
+# Start: push a tag such as v0.1.0, or Actions > Release > Run workflow.
+# "only" rebuilds one system in a draft made from the same commit. A published release is never changed: raise the version.
+# No developer certificate is used, so Windows and macOS warn or refuse at first opening. See desktop/README.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, the same as in desktop/tauri.conf.json, with a v in front
+        required: true
+        default: v0.2.0
+      only:
+        description: Build one system or all
+        type: choice
+        options: [all, windows, macos, linux]
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.version || github.ref_name }}
+  ONLY: ${{ inputs.only || 'all' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tag, versions and policy agree
+        run: python3 desktop/check.py "$TAG"
+      - name: The site and the app are complete
+        run: sh build.sh
+      # The Mac file is made for both kinds of Mac. The Intel machines make it: the others were not free for hours.
+      - id: matrix
+        name: Systems to build
+        run: |
+          all='[{"system":"windows","os":"windows-latest"},{"system":"macos","os":"macos-15-intel"},{"system":"linux","os":"ubuntu-22.04"}]'
+          echo "matrix=$(jq -c --arg o "$ONLY" '[.[] | select($o == "all" or .system == $o)]' <<< "$all")" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    env:
+      TAURI: npx --yes @tauri-apps/cli@2.13.1
+    steps:
+      - name: Same bytes on every system
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: What goes inside
+        run: sh prepare.sh
+
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf xdg-utils xvfb xdotool openbox xclip webkit2gtk-driver
+      - name: Build for Linux
+        if: runner.os == 'Linux'
+        run: $TAURI build --ci --bundles deb,appimage -- --locked
+
+      - name: Build for macOS (Apple silicon and Intel)
+        if: runner.os == 'macOS'
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          $TAURI build --ci --bundles app,dmg --target universal-apple-darwin -- --locked
+
+      - name: Build for Windows (.exe)
+        if: runner.os == 'Windows'
+        run: $TAURI build --ci --bundles nsis -- --locked
+      - name: Windows .msi
+        if: runner.os == 'Windows'
+        # The .exe is the main installer: without the .msi the release is still useful, and its notes list what is there.
+        continue-on-error: true
+        run: $TAURI bundle --ci --bundles msi
+
+      # The program and the app beside it, for: kabto open. The install scripts know this layout.
+      - name: The kabto command
+        working-directory: .
+        run: |
+          sh build.sh
+          mkdir -p desktop/out pack
+          mv dist pack/dist
+          case "$RUNNER_OS" in
+            macOS)
+              for t in aarch64-apple-darwin x86_64-apple-darwin; do cargo build --release --locked -p kabto-cli --target "$t"; done
+              lipo -create -output pack/kabto target/aarch64-apple-darwin/release/kabto target/x86_64-apple-darwin/release/kabto
+              pack/kabto version
+              tar -czf desktop/out/Kabto-command-macos-universal.tar.gz -C pack kabto dist ;;
+            Linux)
+              cargo build --release --locked -p kabto-cli
+              cp target/release/kabto pack/kabto
+              pack/kabto version
+              tar -czf desktop/out/Kabto-command-linux-x64.tar.gz -C pack kabto dist ;;
+            Windows)
+              cargo build --release --locked -p kabto-cli
+              cp target/release/kabto.exe pack/kabto.exe
+              pack/kabto.exe version
+              (cd pack && 7z a -tzip ../desktop/out/Kabto-command-windows-x64.zip kabto.exe dist) ;;
+          esac
+
+      - name: Collect
+        run: |
+          mkdir -p out
+          take() { for f in $1; do if [ -f "$f" ]; then cp "$f" "out/$2"; fi; done; }
+          # Fixed names, so that releases/latest/download/<name> always works.
+          take 'target/release/bundle/nsis/*-setup.exe' Kabto-windows-x64-setup.exe
+          take 'target/release/bundle/msi/*.msi' Kabto-windows-x64.msi
+          take 'target/universal-apple-darwin/release/bundle/dmg/*.dmg' Kabto-macos-universal.dmg
+          take 'target/release/bundle/deb/*.deb' Kabto-linux-x64.deb
+          take 'target/release/bundle/appimage/*.AppImage' Kabto-linux-x64.AppImage
+          ls -l out
+          test -n "$(ls out)"
+      - name: Does it start here?
+        env:
+          SYSTEM: ${{ matrix.system }}
+        run: |
+          case $SYSTEM in
+            linux)   run=(xvfb-run -a target/release/kabto-desktop) ;;
+            macos)   run=(target/universal-apple-darwin/release/bundle/macos/Kabto.app/Contents/MacOS/kabto-desktop) ;;
+            windows) run=(target/release/kabto-desktop.exe) ;;
+          esac
+          "${run[@]}" > start.log 2>&1 &
+          pid=$!
+          sleep 20
+          if kill -0 "$pid" 2> /dev/null; then answer='started and was still running after 20 seconds'; kill "$pid" || true
+          else answer='DID NOT STAY OPEN'; echo "::warning::The $SYSTEM app did not stay open"; cat start.log; fi
+          echo "- $SYSTEM: $answer" > "out/started-$SYSTEM.txt"
+      # A question, a document, a game, a seal, a saved file, a link, then closed and opened again: see desktop/try.py.
+      - name: Does it work here?
+        if: runner.os == 'Linux'
+        run: |
+          pip install selenium==4.55.0
+          if xvfb-run -a -s '-screen 0 1366x768x24' python3 try.py target/release/kabto-desktop; then answer='every step of desktop/try.py worked'
+          else answer='A STEP OF desktop/try.py FAILED, see the log'; echo "::warning::$answer"; fi
+          echo "- linux: $answer" > out/started-linux-used.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kabto-${{ matrix.system }}
+          path: desktop/out/
+          if-no-files-found: error
+
+  draft:
+    needs: [plan, build]
+    # One failed system does not hold back the others: the run is red and the notes list what is there.
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: kabto-*
+          path: new
+          merge-multiple: true
+      - name: Fill the draft
+        run: |
+          stop() { echo "::error::$1"; exit 1; }
+          ls new/Kabto-* > /dev/null 2>&1 || stop "nothing was built"
+          mkdir files notes
+          state=$(gh release view "$TAG" --json isDraft,targetCommitish,assets 2> /dev/null || echo none)
+          if [ "$state" != none ]; then
+            [ "$(jq -r .isDraft <<< "$state")" = true ] || stop "$TAG is already published. Raise the version instead."
+            same=$(jq -r --arg c "$GITHUB_SHA" '.targetCommitish == $c' <<< "$state")
+            if [ "$ONLY" != all ]; then
+              [ "$same" = true ] || stop "The draft comes from another commit. Run again with: all."
+              gh release download "$TAG" --dir files
+            else
+              jq -r '.assets[].name' <<< "$state" | while read -r name; do gh release delete-asset "$TAG" "$name" --yes; done
+            fi
+          fi
+          rm -f files/SHA256SUMS.txt
+          mv new/started-*.txt notes/ 2> /dev/null || true
+          mv -f new/Kabto-* files/
+          (cd files && sha256sum -- * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .)
+
+          {
+            if [ -f "docs/releases/$TAG.md" ]; then cat "docs/releases/$TAG.md"; else echo "Kabto $TAG for the desktop."; fi
+            printf '\n## Files\n\n'
+            (cd files && for f in Kabto-*; do echo "- $f"; done)
+            printf '\n## Not signed\n\n'
+            echo 'These files carry no developer certificate. Windows SmartScreen warns; macOS refuses the first opening until you allow it in System Settings > Privacy & Security.'
+            echo 'SHA256SUMS.txt shows whether a file changed after the build. It does not prove who made it. There is no automatic update.'
+            printf '\n## Tested\n\nOn the build machine, this run:\n\n'
+            cat notes/started-*.txt 2> /dev/null || echo '- nothing'
+            printf '\nNot tested by this workflow: a clean install, an update over an older version, a real model.\n'
+          } > notes.md
+          cat notes.md
+
+          if [ "$state" = none ]; then
+            gh release create "$TAG" --draft --title "Kabto $TAG" --target "$GITHUB_SHA" --notes-file notes.md
+          else
+            gh release edit "$TAG" --draft --target "$GITHUB_SHA" --notes-file notes.md
+          fi
+          gh release upload "$TAG" files/* --clobber
+          echo "Draft ready. Read it, try the files, then publish it by hand on the Releases page." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,11 @@
+# Asks for updates once a month, together, as pull requests. Nothing is merged by itself.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ['*'] } }
+  - package-ecosystem: cargo
+    directory: /desktop
+    schedule: { interval: monthly }
+    groups: { desktop: { patterns: ['*'] } }

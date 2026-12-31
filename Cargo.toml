@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = ["crates/engine", "crates/cli"]
+# The window has its own lock file and needs a web view toolkit: see desktop/README.md
+exclude = ["desktop"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/KabtoNet/KabtoApp"
+
+[workspace.lints.clippy]
+# These loops walk several lists at the same place, or need a compiler from this year. The shorter forms say less.
+needless_range_loop = "allow"
+chunks_exact_to_as_chunks = "allow"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -1,0 +1,41 @@
+{
+  "id": "./",
+  "name": "Kabto",
+  "short_name": "Kabto",
+  "description": "A free app for open AI models. Choose a model, give it skills, connect extensions.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#110f0e",
+  "theme_color": "#110f0e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "launch_handler": {
+    "client_mode": ["focus-existing", "auto"]
+  },
+  "shortcuts": [
+    { "name": "Games", "url": "./#v=game" },
+    { "name": "3D", "url": "./#v=scene" },
+    { "name": "Teach", "url": "./#v=teach" }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/pdf": [".pdf"],
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation": [".pptx"],
+        "application/epub+zip": [".epub"],
+        "text/plain": [".txt"],
+        "text/markdown": [".md"],
+        "text/csv": [".csv"]
+      }
+    }
+  ]
+}

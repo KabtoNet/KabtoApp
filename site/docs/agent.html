@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent. Kabto docs</title>
+<meta name="description" content="Write down a task that takes several steps. The model makes a plan, you check it, and then it works through the steps with the tools you turned on.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#110f0e">
+<link rel="canonical" href="{{domain}}/docs/agent.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kabto">
+<meta property="og:url" content="{{domain}}/docs/agent.html">
+<meta property="og:title" content="Agent">
+<meta property="og:description" content="Write down a task that takes several steps. The model makes a plan, you check it, and then it works through the steps with the tools you turned on.">
+<meta property="og:image" content="{{domain}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open models. Your skills. One app. A samurai helmet, half metal, half letters.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agent">
+<meta name="twitter:description" content="Write down a task that takes several steps. The model makes a plan, you check it, and then it works through the steps with the tools you turned on.">
+<meta name="twitter:image" content="{{domain}}/assets/og.png">
+<link rel="icon" href="../assets/favicon.png" sizes="48x48" type="image/png">
+<link rel="preload" href="../app/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app/tokens.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../site.js"></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="frame top-row">
+    <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+    <nav class="menu" id="menu" popover aria-label="Main">
+      <a href="../index.html#chat">Chat</a>
+      <a href="../index.html#library">Library</a>
+      <a href="../index.html#models">Models</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#extensions">Extensions</a>
+      <a href="../index.html#index">Index</a>
+      <details class="drop">
+        <summary>Docs <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m6.5 8.5 3.5 3.5 3.5-3.5"/></svg></summary>
+        <div class="drop-box">
+          <a href="../docs/"><strong>Start</strong><span>Your first answer, and all pages</span></a>
+          <a href="../docs/chat.html"><strong>Chat</strong><span>Versions, long chats, your old chats</span></a>
+          <a href="../docs/agent.html"><strong>Agent</strong><span>A task in several steps</span></a>
+          <a href="../docs/library.html"><strong>Library</strong><span>Ask your own documents</span></a>
+          <a href="../docs/models.html"><strong>Models</strong><span>Where the AI runs, and where messages go</span></a>
+          <a href="../docs/check.html"><strong>Check an answer</strong><span>Because an AI can be wrong</span></a>
+          <a href="../docs/faq.html"><strong>FAQ</strong><span>Short answers</span></a>
+          <a href="../docs/roadmap.html"><strong>Roadmap</strong><span>What works and what does not exist</span></a>
+        </div>
+      </details>
+      <a href="../index.html#install">Install</a>
+      <a href="../token.html">$KABTO</a>
+    </nav>
+    <div class="social" data-social></div>
+    <a class="btn btn-s" href="../app/">Open the app</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="frame doc">
+  <nav class="doc-nav" aria-label="All pages of the docs">
+    <a href="index.html">Start</a>
+    <a href="chat.html">Chat</a>
+    <a href="agent.html" aria-current="page">Agent</a>
+    <a href="models.html">Models</a>
+    <a href="skills.html">Skills</a>
+    <a href="extensions.html">Extensions</a>
+    <a href="web.html">Web</a>
+    <a href="seal.html">Seal: who made it, and since when</a>
+    <a href="launch.html">Launch a token</a>
+    <a href="works-with.html">Works with</a>
+    <a href="command.html">The kabto command</a>
+    <a href="files.html">Files</a>
+    <a href="library.html">Library</a>
+    <a href="games.html">Games</a>
+    <a href="3d.html">3D</a>
+    <a href="teach.html">Teach</a>
+    <a href="the-index.html">The index</a>
+    <a href="check.html">Check this answer</a>
+    <a href="download.html">Install</a>
+    <a href="faq.html">FAQ</a>
+    <a href="roadmap.html">Roadmap</a>
+    <a href="token.html">$KABTO</a>
+  </nav>
+  <article class="prose">
+    <h1>Agent</h1>
+<p>Write down a task that takes several steps. The model makes a plan, you check it, and then it works through the steps with the tools you turned on.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li>Open <strong>Agent</strong>, write the task and press <strong>Make a plan</strong>. You can add files, or choose a collection of your <a href="library.html">library</a>.</li>
+<li>Read the plan. It has 3 to 7 steps. Change a step, add one, remove one, or ask for another plan. Nothing is done before you press <strong>Start</strong>.</li>
+<li>The steps are ticked off one after another. Open a step to see what was sent to a tool, what came back, and how long it took. The model may change the steps that are left. The page then shows what the plan was before.</li>
+<li>At the end there is a result, and under it what is missing: what the model says, and what Kabto itself saw go wrong.</li>
+</ol>
+<p>Six tasks to try are on the page. They need no added extension.</p>
+<h2 id="you-stay-in-charge">You stay in charge</h2>
+<ul>
+<li><strong>Pause</strong> and <strong>Stop</strong> are always in sight. A pause during a tool call waits for its answer. Press again to end it at once.</li>
+<li><strong>Add a remark</strong> at any time. The model reads it before its next step. After the end, the same box asks for a change.</li>
+<li><strong>Limits</strong>: 10 steps, 20 tool calls and 15 minutes, unless you change them. The time you take to answer a question does not count. When a limit is reached, the work stands still and you can raise it.</li>
+<li>Before anything goes to a server you added, Kabto shows the exact data and asks you, as in a chat. "Allow for this task" asks again once another tool has answered or your files were read.</li>
+<li>Kabto stops the work and says why when the model asks for the same thing three times, repeats a result, or keeps changing the plan.</li>
+</ul>
+<p>If you close the page, the finished steps are kept. Open the task and press <strong>Go on</strong>. A call that was on its way when the page closed is not simply made again.</p>
+<h2 id="which-model">Which model</h2>
+<p>A model that is marked "Can use extensions" in Models is the best choice, and larger ones make better plans. Other models get the tools explained in words, which goes wrong more often. Each step sends only the task, the plan and short results, so that a model with little room can follow.</p>
+<p>The task, the plan and what the tools find go to the model you chose at every step. With a model on this device, they stay on it.</p>
+<h2 id="what-it-cannot-do-yet">What it cannot do yet</h2>
+<ul>
+<li>It works only while the page is open.</li>
+<li>One task at a time, and not while a chat is being answered: they use the same model and wait for each other.</li>
+<li>It cannot look at pictures.</li>
+<li>It was tested with a stand-in for a model, not with real ones. How well a real model plans and works is not measured.</li>
+</ul>
+<p>Tasks are kept in this browser. <strong>Export everything</strong> includes them, and <strong>Delete everything</strong> deletes them.</p>
+    <nav class="doc-next" aria-label="Next page"><a href="models.html">Next: Models</a></nav>
+  </article>
+</main>
+<footer class="foot">
+  <div class="frame">
+    <div class="foot-grid">
+      <div class="foot-lead">
+        <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+        <p>A free chat app for open AI models, in your browser.</p>
+        <div class="social" data-social></div>
+      </div>
+      <nav aria-labelledby="foot-1">
+        <h2 class="label" id="foot-1">Product</h2>
+        <a href="../app/">App</a>
+        <a href="../index.html#chat">Chat</a>
+        <a href="../index.html#library">Library</a>
+        <a href="../index.html#models">Models</a>
+        <a href="../index.html#skills">Skills</a>
+        <a href="../index.html#extensions">Extensions</a>
+        <a href="../index.html#make">Games and 3D</a>
+        <a href="../index.html#index">Index</a>
+        <a href="../index.html#install">Install</a>
+      </nav>
+      <nav aria-labelledby="foot-2">
+        <h2 class="label" id="foot-2">Docs</h2>
+        <a href="../docs/">Start</a>
+        <a href="../docs/skills.html">Write a skill</a>
+        <a href="../docs/extensions.html">Add an extension</a>
+        <a href="../docs/faq.html">FAQ</a>
+        <a href="../docs/roadmap.html">Roadmap</a>
+      </nav>
+      <nav aria-labelledby="foot-3">
+        <h2 class="label" id="foot-3">Legal</h2>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../privacy.html#licenses">Licenses</a>
+        <a href="https://github.com/tonyzedginidze/awesome-opensource-ai" target="_blank" rel="noopener noreferrer">Index source</a>
+      </nav>
+    </div>
+    <div class="foot-text">
+      <p>Project names belong to their owners. Not affiliated with OKX or X Layer. Being listed is not an endorsement, in either direction. Index data: Awesome Open Source AI, public domain (CC0). Typeface: Geist, under the SIL Open Font License.</p>
+      <p>Answers come from an AI and can be wrong. Nothing here is financial advice.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy and licenses. Kabto</title>
+<meta name="description" content="What the Kabto site and app store, where your messages go, and the licenses we use.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#110f0e">
+<link rel="canonical" href="{{domain}}/privacy.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kabto">
+<meta property="og:url" content="{{domain}}/privacy.html">
+<meta property="og:title" content="Privacy and licenses">
+<meta property="og:description" content="What the Kabto site and app store, where your messages go, and the licenses we use.">
+<meta property="og:image" content="{{domain}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open models. Your skills. One app. A samurai helmet, half metal, half letters.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Privacy and licenses">
+<meta name="twitter:description" content="What the Kabto site and app store, where your messages go, and the licenses we use.">
+<meta name="twitter:image" content="{{domain}}/assets/og.png">
+<link rel="icon" href="assets/favicon.png" sizes="48x48" type="image/png">
+<link rel="preload" href="app/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app/tokens.css">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="site.js"></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="frame top-row">
+    <a class="brand" href="./" aria-label="Kabto, home"><img src="assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+    <nav class="menu" id="menu" popover aria-label="Main">
+      <a href="./#chat">Chat</a>
+      <a href="./#library">Library</a>
+      <a href="./#models">Models</a>
+      <a href="./#skills">Skills</a>
+      <a href="./#extensions">Extensions</a>
+      <a href="./#index">Index</a>
+      <details class="drop">
+        <summary>Docs <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m6.5 8.5 3.5 3.5 3.5-3.5"/></svg></summary>
+        <div class="drop-box">
+          <a href="docs/"><strong>Start</strong><span>Your first answer, and all pages</span></a>
+          <a href="docs/chat.html"><strong>Chat</strong><span>Versions, long chats, your old chats</span></a>
+          <a href="docs/agent.html"><strong>Agent</strong><span>A task in several steps</span></a>
+          <a href="docs/library.html"><strong>Library</strong><span>Ask your own documents</span></a>
+          <a href="docs/models.html"><strong>Models</strong><span>Where the AI runs, and where messages go</span></a>
+          <a href="docs/check.html"><strong>Check an answer</strong><span>Because an AI can be wrong</span></a>
+          <a href="docs/faq.html"><strong>FAQ</strong><span>Short answers</span></a>
+          <a href="docs/roadmap.html"><strong>Roadmap</strong><span>What works and what does not exist</span></a>
+        </div>
+      </details>
+      <a href="./#install">Install</a>
+      <a href="token.html">$KABTO</a>
+    </nav>
+    <div class="social" data-social></div>
+    <a class="btn btn-s" href="app/">Open the app</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
+  </div>
+</header>
+<main id="main" class="frame doc">
+  <nav class="doc-nav" aria-label="On this page">
+    <a href="#site">This site</a>
+    <a href="#app">The app</a>
+    <a href="#messages">Where your messages go</a>
+    <a href="#launch">Launch and wallets</a>
+    <a href="#web">The Web part</a>
+    <a href="#extensions">Extensions</a>
+    <a href="#skills">Skills</a>
+    <a href="#licenses">Licenses</a>
+  </nav>
+  <article class="prose">
+    <h1>Privacy</h1>
+    <p>Kabto has no account and no server of its own that receives your messages. The site and the app set no cookie and contain no analytics.</p>
+    <h2 id="site">This site</h2>
+    <p>It is a set of files on a hosting company's servers. Like any host, it can see your IP address and the page addresses you ask for.</p>
+    <p><strong>The Ask box on the home page</strong> puts your question after a # in the address of the app page. Browsers do not send that part to the host. It can stay in your browsing history until the app removes it from the address, right after it opens.</p>
+    <p><strong>Files to install:</strong> when the site has an address for its code on GitHub, the home page asks GitHub which files exist as it opens, and GitHub sees your IP address. Without one it asks nothing.</p>
+    <p><strong>Links to X and Telegram</strong> open those services. Nothing is sent to them before you click. In our public Telegram group, Telegram's own rules apply, and others can see what you write.</p>
+    <h2 id="app">The app</h2>
+    <ul>
+      <li>Chats, skills, the text of the documents in your library, and the addresses of your services and extensions are saved in this browser, on this device. The app does not encrypt them. You can export or delete them in Settings.</li>
+      <li>A temporary chat is not saved. The model you use still gets its messages.</li>
+      <li>Files, and exports from ChatGPT or Claude, are read on your device. When you ask about a document, only the passages that fit go to the model you chose.</li>
+      <li>Keys and tokens stay in this tab only. They are never in an export.</li>
+      <li>The language you choose for the app is saved in this browser.</li>
+      <li>The app never asks for the private key or the seed phrase of a wallet. Do not paste one.</li>
+      <li><strong>Seal:</strong> your maker key is made on this device. The daily key is kept in this browser, locked, and the backup file goes only where you save it. To check a seal, the app sends its public key, signature and fingerprints to a public X Layer server, which sees your IP address. If you record a seal, its fingerprints, your public maker keys, the time and your wallet address become public for good. See <a href="docs/seal.html">Seal</a>.</li>
+    </ul>
+    <h2 id="messages">Where your messages go</h2>
+    <p>It depends on the model you choose. The app says it again before you start.</p>
+    <div class="table" tabindex="0"><table>
+      <thead><tr><th scope="col">Model</th><th scope="col">You need</th><th scope="col">Your messages go</th></tr></thead>
+      <tbody>
+        <tr><td>In this browser</td><td>One download, from about 520 MB.</td><td>Nowhere. The model runs on your device.</td></tr>
+        <tr><td>Jan, Ollama or LM Studio</td><td>One of these free apps on your computer, with a model.</td><td>To that app, on your computer. If you choose a cloud model there, it sends them out.</td></tr>
+        <tr><td>OpenRouter</td><td>An account there. Some models are free.</td><td>To OpenRouter, which passes them to the company that runs the model.</td></tr>
+        <tr><td>Hugging Face</td><td>An account and a token there. It can cost money.</td><td>To Hugging Face, which passes them to the company that runs the model.</td></tr>
+        <tr><td>Another service</td><td>Its address and, usually, a key.</td><td>To the address you type.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Some companies behind online models keep messages or train on them. Your settings with the service, and the company's own rules, decide.</p>
+    <p>To get a model for "In this browser", your browser downloads it from huggingface.co, which sees your IP address and which model you took.</p>
+    <h2 id="launch">Launch and wallets</h2>
+    <ul>
+      <li>Launch keeps the plan, the talk and a small copy of the picture in this browser, on this device. They are not in an export. Delete everything removes them.</li>
+      <li>With a model chosen, what you write in Launch and the form go to that model, and after the launch the address of the token and what the chain says about it.</li>
+      <li><strong>Connect wallet</strong> reads the address of your wallet. For X Layer, the app asks a public X Layer server for its balance. For a token on X Layer, it asks that server about the token. The server sees the addresses and your IP address. For Solana, no server is asked.</li>
+      <li>The token is made on the site of the launchpad, which has its own rules. See <a href="docs/launch.html">Launch</a>.</li>
+    </ul>
+    <h2 id="web">The Web part</h2>
+    <ul>
+      <li>An address you type is asked for at that site, and words at Wikipedia. The site sees your IP address. A page that cannot be shown in Kabto opens in a window, where the site works as in your browser.</li>
+      <li>Search the whole web opens DuckDuckGo in a window, with your words.</li>
+      <li>Your last 8 entries are saved in this browser. You can forget them there.</li>
+      <li>If you connect <code>kabto web</code>, the command on your computer fetches the pages. Its address is saved in this browser, its token only in this tab.</li>
+      <li>Nothing from a page goes to a model before you ask about it, or turn on the extension Web.</li>
+    </ul>
+    <h2 id="extensions">Extensions</h2>
+    <p>When the model uses an extension, the data for that call goes to its server, whichever model you use. For a server you added, Kabto shows you the data first, unless you allowed that tool for the chat.</p>
+    <p>The extension Web is off until you turn it on. It then shows you the whole address before the first page of each site in a chat. The site gets that address and sees your IP address: this can be any site, Wikipedia, GitHub, or Open-Meteo for the weather. The text of the pages is saved with the chat. With Web on and a model that cannot use tools, Kabto asks you, then reads the links in your question itself.</p>
+    <p>The index search stays on your device. The token reader asks a public X Layer server, which sees the address and your IP address.</p>
+    <h2 id="skills">Skills</h2>
+    <p>The text of a skill goes to your model with your message. When you import one from GitHub, GitHub sees your IP address and which file you asked for.</p>
+    <h2 id="links">Links</h2>
+    <p>The index links to other sites. They have their own rules.</p>
+    <div data-contact hidden><h2 id="contact">Contact</h2><p></p></div>
+    <h2 id="licenses">Licenses</h2>
+    <ul>
+      <li><strong>Index data:</strong> <a href="https://github.com/tonyzedginidze/awesome-opensource-ai" target="_blank" rel="noopener noreferrer">Awesome Open Source AI</a>, given to the public domain (CC0).</li>
+      <li><strong>Typeface:</strong> Geist, under the <a href="app/fonts/LICENSE-Geist.txt">SIL Open Font License</a>.</li>
+      <li><strong>Models in the browser</strong> run with <a href="app/vendor/licenses/transformers.js-LICENSE.txt">transformers.js</a> (Apache-2.0), <a href="app/vendor/licenses/huggingface-jinja-LICENSE.txt">jinja</a> (MIT), <a href="app/vendor/licenses/huggingface-tokenizers-LICENSE.txt">tokenizers</a> (Apache-2.0) and <a href="app/vendor/licenses/onnxruntime-LICENSE.txt">ONNX Runtime</a> (MIT), with its <a href="app/vendor/licenses/onnxruntime-ThirdPartyNotices.txt">third-party notices</a>.</li>
+      <li><strong>Models:</strong> those offered in the browser are under Apache-2.0. Any other model has its own license.</li>
+    </ul>
+    <p>Project names belong to their owners. Being listed is not an endorsement, in either direction.</p>
+  </article>
+</main>
+<footer class="foot">
+  <div class="frame">
+    <div class="foot-grid">
+      <div class="foot-lead">
+        <a class="brand" href="./" aria-label="Kabto, home"><img src="assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+        <p>A free chat app for open AI models, in your browser.</p>
+        <div class="social" data-social></div>
+      </div>
+      <nav aria-labelledby="foot-1">
+        <h2 class="label" id="foot-1">Product</h2>
+        <a href="app/">App</a>
+        <a href="./#chat">Chat</a>
+        <a href="./#library">Library</a>
+        <a href="./#models">Models</a>
+        <a href="./#skills">Skills</a>
+        <a href="./#extensions">Extensions</a>
+        <a href="./#make">Games and 3D</a>
+        <a href="./#index">Index</a>
+        <a href="./#install">Install</a>
+      </nav>
+      <nav aria-labelledby="foot-2">
+        <h2 class="label" id="foot-2">Docs</h2>
+        <a href="docs/">Start</a>
+        <a href="docs/skills.html">Write a skill</a>
+        <a href="docs/extensions.html">Add an extension</a>
+        <a href="docs/faq.html">FAQ</a>
+        <a href="docs/roadmap.html">Roadmap</a>
+      </nav>
+      <nav aria-labelledby="foot-3">
+        <h2 class="label" id="foot-3">Legal</h2>
+        <a href="privacy.html">Privacy</a>
+        <a href="privacy.html#licenses">Licenses</a>
+        <a href="https://github.com/tonyzedginidze/awesome-opensource-ai" target="_blank" rel="noopener noreferrer">Index source</a>
+      </nav>
+    </div>
+    <div class="foot-text">
+      <p>Project names belong to their owners. Not affiliated with OKX or X Layer. Being listed is not an endorsement, in either direction. Index data: Awesome Open Source AI, public domain (CC0). Typeface: Geist, under the SIL Open Font License.</p>
+      <p>Answers come from an AI and can be wrong. Nothing here is financial advice.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

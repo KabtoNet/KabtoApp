@@ -1,0 +1,109 @@
+# set | language | document (- = the documents do not answer it) | words that stand in the right passage | question
+# "tune" was looked at while the search was built. "held" was only measured. "cross" asks in another language than the document.
+tune | en | lease-flat-12.txt | security deposit of 1,880 euros | How much is the deposit for flat 12?
+tune | en | lease-flat-14.txt | security deposit of 2,240 euros | What deposit do I pay for flat 14?
+tune | en | lease-flat-12.txt | A lost key costs 85 euros | What do I pay if I lose a key of flat 12?
+tune | en | lease-flat-12.txt | notice of three months | How long is the notice period when the tenant leaves flat 12?
+tune | en | lease-flat-14.txt | with the exception of a guide dog | Can I keep a cat in flat 14?
+tune | en | handbook.md | 27 days of paid holiday | How many holidays do I get?
+tune | en | handbook.md | hotels up to 110 euros a night | What is covered for a hotel on a business trip?
+tune | en | handbook.md | extra 25 percent | How is overtime paid?
+tune | en | handbook.md | goes into the sand box outside | What do I do with a swollen battery?
+tune | en | handbook.md | A note from a doctor is needed from the third day | When do I need a doctor's note?
+tune | en | fridge-manual.txt | The door was open for more than two minutes | What does E4 mean?
+tune | en | fridge-manual.txt | Press the snowflake button | How do I turn on fast freezing?
+tune | en | fridge-manual.txt | five years on the compressor | How long is the compressor guaranteed?
+tune | en | fridge-manual.txt | Do not use vinegar on the door seal | Can I clean the seal of the door with vinegar?
+tune | en | parts-list.csv | A-1010,Cassette 11-32 | What is the price of cassette 11-32?
+tune | en | parts-list.csv | F-6004,Child seat | How many child seats are in stock?
+tune | en | lichens.md | grows about half a millimetre | How fast does the map lichen grow?
+tune | en | lichens.md | In 2005 a Russian rocket | Have lichens been in space?
+tune | en | garden-minutes.md | a new electric pump for 780 euros | What did the garden club decide about the pump?
+tune | en | garden-minutes.md | Yusuf Kaya | Who gets plot 9?
+tune | en | api-notes.md | 60 calls a minute and 5,000 a day | What is the rate limit of the free plan?
+tune | en | api-notes.md | HMAC-SHA256 | How are webhooks signed?
+tune | en | api-notes.md | the station sent nothing for six hours | STATION_ASLEEP
+tune | en | lighthouse.txt | 3 October 1822 | When was the lamp first lit?
+tune | en | lighthouse.txt | Hester Quill | Which keeper rowed out to save the sailors?
+tune | fr | piscine.txt | Le bonnet de bain est obligatoire | Est-ce que je dois porter un bonnet à la piscine ?
+tune | fr | piscine.txt | vendu 35 euros | Combien coûte un carnet de dix entrées ?
+tune | fr | mutuelle.md | 200 euros tous les deux ans | Quel remboursement pour des lunettes ?
+tune | fr | mutuelle.md | résilier à tout moment après la première année | Comment résilier le contrat de mutuelle ?
+tune | de | mietvertrag.txt | Mahngebühr von 5 Euro | Wie hoch ist die Mahngebühr?
+tune | de | mietvertrag.txt | drei Monate zum Ende eines Quartals | Welche Frist gilt für die Kündigung der Garage?
+tune | es | cafetera.md | 25 gramos de ácido cítrico | ¿Cómo descalcifico la cafetera?
+tune | es | cafetera.md | espere veinte minutos | ¿Qué significa la luz roja?
+tune | it | ricette.md | 250 grammi di farina | Quanta farina serve per gli gnocchi?
+tune | pt | biblioteca.md | dez cêntimos | Quanto pago por um atraso?
+tune | zh | rice-cooker-zh.txt | 保温时间不要超过十二小时 | 米饭可以保温多长时间？
+tune | ja | library-ja.txt | 再発行手数料は二百円 | カードをなくしたらいくらかかりますか？
+tune | ru | prokat.txt | Залог составляет 5000 рублей | Какой залог за велосипед?
+tune | en | - | | What is the capital of Mongolia?
+tune | en | - | | How do I renew my passport?
+tune | en | - | | Who won the football world cup in 1998?
+tune | en | - | | Write a function that sorts a list in Python
+tune | en | - | | What is the best treatment for a migraine?
+tune | fr | - | | Quelle est la recette du bœuf bourguignon ?
+tune | de | - | | Wie wird das Wetter morgen in Hamburg?
+tune | es | - | | ¿Cuántos planetas tiene el sistema solar?
+tune | en | lease-flat-12.txt | security deposit of 1,880 euros | Can I keep a dog in flat 12, and how much is the deposit?
+tune | en | lease-flat-12.txt | within two months after the keys are returned | I moved out of flat 12 in October and gave back the keys, and I still have not seen my deposit. By when does the owner have to pay it back?
+tune | en | handbook.md | Hand it in within 30 days | I came back from a trip last week and still have a restaurant receipt in my pocket. Until when can I hand in the receipt?
+tune | en | - | | My landlord wants to sell the house to his cousin next summer and I am worried about the school of my children. Which school should I choose?
+tune | en | - | | I bought a new phone yesterday, the screen stays black and the shop says they cannot help me. What can I do?
+held | en | lease-flat-12.txt | the yearly service of the boiler | Who pays for the service of the boiler in flat 12?
+held | en | lease-flat-12.txt | holiday platforms | May I rent out flat 12 on a holiday platform?
+held | en | lease-flat-14.txt | 1,120 euros a month | How much rent is paid for flat 14 each month?
+held | en | lease-flat-14.txt | annex B | What happens when furniture breaks in flat 14?
+held | en | handbook.md | Bookkeeping and customer mail | Can I work from home?
+held | en | handbook.md | Wages are paid on the 28th | On which day are the wages paid?
+held | en | handbook.md | four weeks in the first two years | I want to quit my job at Orchard Bikes. How much notice do I give?
+held | en | handbook.md | meet at the chestnut tree | Where do we meet if there is a fire?
+held | en | handbook.md | cost price plus 10 percent | Do employees get a discount on bikes?
+held | en | fridge-manual.txt | at least four hours after moving | How long must the fridge stand before I switch it on?
+held | en | fridge-manual.txt | The fan is blocked by ice | The display shows E5, what now?
+held | en | fridge-manual.txt | Noise 36 dB | How loud is the fridge in dB?
+held | en | fridge-manual.txt | upper hinge | How can I make the door open to the other side?
+held | en | parts-list.csv | E-5002,Front light 80 lux | Where is the 80 lux front light kept?
+held | en | parts-list.csv | B-2011,Brake disc 180 mm | Do we have 180 mm brake discs?
+held | en | lichens.md | crottle | What gives Harris tweed its brown colour?
+held | en | lichens.md | Sulphur dioxide from coal | Why did lichens disappear near cities?
+held | en | garden-minutes.md | between October and February | When may the hedge be cut?
+held | en | garden-minutes.md | 60 euros a year | What is the membership fee of the garden club?
+held | en | api-notes.md | 31 days at most | How many days can I request in one call to the API?
+held | en | api-notes.md | A key is made in the console | How do I get an API key?
+held | en | lighthouse.txt | brig Anne Louisa | Which ship sank in 1811?
+held | en | lighthouse.txt | three white flashes every twenty seconds | How often does the lighthouse flash?
+held | en | lighthouse.txt | 142 of them | How many steps does the lighthouse have?
+held | fr | piscine.txt | fermée le lundi | Quel jour la piscine est-elle fermée ?
+held | fr | piscine.txt | gardés un mois à l'accueil | J'ai perdu mes lunettes à la piscine, combien de temps sont gardés les objets trouvés ?
+held | fr | mutuelle.md | 40 euros par séance | Combien de séances d'ostéopathie sont remboursées ?
+held | fr | mutuelle.md | jusqu'à 90 jours de séjour | Suis-je couvert à l'étranger ?
+held | de | mietvertrag.txt | Mietsicherheit von 150 Euro | Wann bekomme ich die Kaution für die Garage zurück?
+held | de | mietvertrag.txt | räumt den Schnee | Wer räumt im Winter den Schnee?
+held | es | cafetera.md | tres años con el recibo | ¿Cuánto dura la garantía de la máquina?
+held | it | ricette.md | 180 gradi per quarantacinque minuti | Quanto tempo deve stare in forno la torta?
+held | pt | biblioteca.md | cinco livros durante três semanas | Quantos livros posso levar?
+held | zh | rice-cooker-zh.txt | 显示E3 | 显示E3是什么意思？
+held | zh | rice-cooker-zh.txt | 整机保修两年 | 保修多久？
+held | ja | library-ja.txt | 一人十冊まで | 本は何冊借りられますか？
+held | ru | prokat.txt | Прокол колеса | Что делать, если прокололось колесо?
+held | en | - | | How do I change the oil of my car?
+held | en | - | | What time does the train to Bristol leave?
+held | en | - | | Tell me a joke about penguins
+held | en | - | | Is aspirin safe during pregnancy?
+held | en | - | | How do I bake sourdough at high altitude?
+held | fr | - | | Qui a peint la Joconde ?
+held | de | - | | Welche Steuerklasse habe ich nach der Hochzeit?
+held | zh | - | | 北京有多少人口？
+held | en | fridge-manual.txt | The door can open to the left or to the right | We are moving to a smaller kitchen where the wall is on the other side. Can the door of the fridge be changed to open to the left, and what tools do I need?
+held | en | garden-minutes.md | Cooked food, meat and bread | My neighbour in the garden club says I may throw old bread and leftovers on the compost. Is that right?
+held | fr | piscine.txt | accompagné d'un adulte | Mon fils a huit ans et voudrait aller nager avec ses copains. Peut-il entrer à la piscine sans adulte ?
+held | de | mietvertrag.txt | Reparaturen und das Lagern von Benzin | Ich möchte im Frühling mein altes Motorrad in der Garage reparieren und dort einen Kanister Benzin lagern. Ist das erlaubt?
+held | en | - | | I have been running three times a week and now my left knee hurts when I climb stairs. Should I see someone about it?
+held | en | - | | My sister is getting married in June and I have to give a speech, but I hate speaking in front of people. How do I start?
+cross | en | mietvertrag.txt | Mietsicherheit von 150 Euro | What does the contract for the garage say about the deposit?
+cross | en | piscine.txt | Le bonnet de bain est obligatoire | Do I need a swimming cap?
+cross | fr | fridge-manual.txt | five years on the compressor | Combien de temps dure la garantie du compresseur ?
+cross | de | handbook.md | 27 days of paid holiday | Wie viele Urlaubstage habe ich?
+cross | es | lease-flat-12.txt | notice of three months | ¿Con cuánta antelación debo avisar para dejar el piso 12?

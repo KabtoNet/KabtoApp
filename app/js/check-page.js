@@ -1,0 +1,32 @@
+// check-page.js: the page check.html. A file and a seal go in, an answer comes out, without the app and without an account.
+// The seal can come in the part of the address after #, which a browser never sends to a server.
+import * as S from './seal.js';
+import { checker, dropZone, example, picker } from './seal-check.js';
+import { openLink } from './seal-link.js';
+import { W } from './words.js';
+import { $, el } from './ui.js';
+
+const T = W.sealPage, page = $('check'), about = el('p', { className: 'where', id: 'check-link' }), out = el('div', { id: 'seal-result' });
+about.setAttribute('role', 'status');
+// Is there a key in this browser? Only then is the part of the app that knows it loaded.
+const me = async () => { try { if (indexedDB.databases && !(await indexedDB.databases()).some((d) => d.name === 'kabto-maker')) return null; return await (await import('./maker.js')).me(); } catch { return null; } };
+const c = checker({ out, me }), slot = el('div'), ours = example(c.take, c.fail), take = (...a) => { ours.clear(); c.take(...a); };
+page.append(el('section', { className: 'part', id: 'seal-look' }, el('h2', { className: 'sr-only', textContent: W.seal.choose }), about, slot, ours.node, out),
+  el('section', { className: 'part' }, el('h2', { textContent: T.meansTitle }), el('p', { className: 'part-line', textContent: T.means }), el('p', { className: 'part-line', textContent: T.goes }),
+    el('p', { className: 'part-line' }, el('a', { href: '../docs/seal.html', textContent: T.more }), ' ', el('a', { href: './#v=seal', textContent: T.own }))));
+dropZone(document.body, take, c.fail);
+
+async function start() {
+  let link = null, bad = false;
+  try { link = await openLink(location.hash); } catch { bad = true; }
+  c.pin(link ?? {});
+  const s = link?.seal;
+  about.classList.toggle('is-error', bad || !!(s?.lost || s?.badList));
+  about.textContent = bad ? T.badLink : s?.badList || s?.lost ? T.badLink : link?.maker ? T.maker(S.codeOf(link.maker)) : s ? (s.count ? T.seals(s.count) : (s.says.name ? T.seal(s.says.name.slice(0, 80)) : T.sealOne)) : link?.tx ? T.recorded : '';
+  if (bad || s?.badList || s?.lost) c.pin({});
+  const ready = s || link?.tx;
+  ours.clear(); ours.node.hidden = !!link || bad; // with a link, the person came for another file
+  slot.replaceChildren(picker(ready ? T.chooseFile : W.seal.choose, 'seal-check', take, ready ? '' : W.seal.chooseHint));
+}
+addEventListener('hashchange', start);
+start();

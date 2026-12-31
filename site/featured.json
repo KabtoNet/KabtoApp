@@ -1,0 +1,72 @@
+[
+ {
+  "title": "A model at home",
+  "note": "Run open models on your own computer. Check first what your machine can hold.",
+  "urls": [
+   "https://github.com/ollama/ollama",
+   "https://github.com/ggml-org/llama.cpp",
+   "https://github.com/janhq/jan",
+   "https://github.com/mudler/LocalAI",
+   "https://github.com/AlexsJones/llmfit",
+   "https://github.com/mlc-ai/web-llm"
+  ]
+ },
+ {
+  "title": "Agents",
+  "note": "Frameworks for agents that plan, use tools and hand work over.",
+  "urls": [
+   "https://github.com/langchain-ai/langgraph",
+   "https://github.com/crewAIInc/crewAI",
+   "https://github.com/huggingface/smolagents",
+   "https://github.com/pydantic/pydantic-ai",
+   "https://github.com/google/adk-python",
+   "https://github.com/browser-use/browser-use"
+  ]
+ },
+ {
+  "title": "Chat apps",
+  "note": "Ready-made chat for local and hosted models, and parts to build your own.",
+  "urls": [
+   "https://github.com/LibreChat-AI/LibreChat",
+   "https://github.com/open-webui/open-webui",
+   "https://github.com/Mintplex-Labs/anything-llm",
+   "https://github.com/CherryHQ/cherry-studio",
+   "https://github.com/assistant-ui/assistant-ui"
+  ]
+ },
+ {
+  "title": "Code helpers",
+  "note": "Agents that read a project, change files and run commands, in the terminal or the editor.",
+  "urls": [
+   "https://github.com/anomalyco/opencode",
+   "https://github.com/cline/cline",
+   "https://github.com/OpenHands/OpenHands",
+   "https://github.com/aaif-goose/goose",
+   "https://github.com/SWE-agent/mini-swe-agent"
+  ]
+ },
+ {
+  "title": "Voice",
+  "note": "Speech to text, text to speech, and agents you can talk to.",
+  "urls": [
+   "https://github.com/openai/whisper",
+   "https://github.com/cjpais/Handy",
+   "https://github.com/k2-fsa/sherpa-onnx",
+   "https://github.com/kyutai-labs/pocket-tts",
+   "https://github.com/pipecat-ai/pipecat",
+   "https://github.com/livekit/agents"
+  ]
+ },
+ {
+  "title": "Images",
+  "note": "Make, edit and enlarge pictures. The model you load has its own license.",
+  "urls": [
+   "https://github.com/Comfy-Org/ComfyUI",
+   "https://github.com/invoke-ai/InvokeAI",
+   "https://github.com/huggingface/diffusers",
+   "https://github.com/leejet/stable-diffusion.cpp",
+   "https://github.com/Acly/krita-ai-diffusion",
+   "https://github.com/upscayl/upscayl"
+  ]
+ }
+]

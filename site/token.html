@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>$KABTO. The token of Kabto</title>
+<meta name="description" content="What $KABTO pays for, where every fee goes, and how to check the real address. The app stays free.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#110f0e">
+<link rel="canonical" href="{{domain}}/token.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kabto">
+<meta property="og:url" content="{{domain}}/token.html">
+<meta property="og:title" content="$KABTO">
+<meta property="og:description" content="What $KABTO pays for, where every fee goes, and how to check the real address. The app stays free.">
+<meta property="og:image" content="{{domain}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open models. Your skills. One app. A samurai helmet, half metal, half letters.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="$KABTO">
+<meta name="twitter:description" content="What $KABTO pays for, where every fee goes, and how to check the real address. The app stays free.">
+<meta name="twitter:image" content="{{domain}}/assets/og.png">
+<link rel="icon" href="assets/favicon.png" sizes="48x48" type="image/png">
+<link rel="preload" href="app/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app/tokens.css">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="site.js"></script>
+<script type="module" src="token.js"></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="frame top-row">
+    <a class="brand" href="./" aria-label="Kabto, home"><img src="assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+    <nav class="menu" id="menu" popover aria-label="Main">
+      <a href="./#chat">Chat</a>
+      <a href="./#library">Library</a>
+      <a href="./#models">Models</a>
+      <a href="./#skills">Skills</a>
+      <a href="./#extensions">Extensions</a>
+      <a href="./#index">Index</a>
+      <details class="drop">
+        <summary>Docs <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m6.5 8.5 3.5 3.5 3.5-3.5"/></svg></summary>
+        <div class="drop-box">
+          <a href="docs/"><strong>Start</strong><span>Your first answer, and all pages</span></a>
+          <a href="docs/chat.html"><strong>Chat</strong><span>Versions, long chats, your old chats</span></a>
+          <a href="docs/agent.html"><strong>Agent</strong><span>A task in several steps</span></a>
+          <a href="docs/library.html"><strong>Library</strong><span>Ask your own documents</span></a>
+          <a href="docs/models.html"><strong>Models</strong><span>Where the AI runs, and where messages go</span></a>
+          <a href="docs/check.html"><strong>Check an answer</strong><span>Because an AI can be wrong</span></a>
+          <a href="docs/faq.html"><strong>FAQ</strong><span>Short answers</span></a>
+          <a href="docs/roadmap.html"><strong>Roadmap</strong><span>What works and what does not exist</span></a>
+        </div>
+      </details>
+      <a href="./#install">Install</a>
+      <a href="token.html">$KABTO</a>
+    </nav>
+    <div class="social" data-social></div>
+    <a class="btn btn-s" href="app/">Open the app</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
+  </div>
+</header>
+<main id="main" class="frame token">
+  <section class="token-top" aria-labelledby="token-title">
+    <img src="assets/token.webp" alt="" width="1800" height="600">
+    <div class="token-lead">
+      <h1 id="token-title">$KABTO</h1>
+      <p class="lead">Kabto is free, and it stays free. $KABTO pays for building it: a part of every trade goes to servers, tools and tests, and a part buys the token back and burns it.</p>
+      <div class="token-box" data-when="soon">
+        <p class="label">Contract address</p>
+        <p><strong>Not launched yet.</strong> There is no address and no sale. If someone sends you one, it is not ours. The real one will be here and on our X account, on the same day.</p>
+      </div>
+      <div class="token-box" data-when="live" hidden>
+        <p class="label">Contract address, on X Layer</p>
+        <p class="token-ca"><code data-fill="address"></code><button class="btn btn-s btn-line" type="button" data-copy>Copy</button></p>
+        <p class="small">Compare it with the pinned post on our X account, letter by letter. We never send an address in a private message.</p>
+        <p class="token-go"><a class="btn" data-fill="page" target="_blank" rel="noopener noreferrer">See it on Xeno</a><a class="btn btn-line" data-fill="check">Check it in Kabto</a><a class="btn btn-line" data-fill="explorer" target="_blank" rel="noopener noreferrer">Explorer</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="why">
+    <div class="sec-head"><h2 id="why">Why there is a token</h2><p>Building an AI app costs money. We do not sell your data, show ads or lock features.</p></div>
+    <p class="token-why">Good open models exist, and most people never use them, because it is too hard. Making that easy needs servers, tests on real devices and people who do it every day. The people who trade $KABTO pay for that work with a small fee. Everybody else uses Kabto for free.</p>
+  </section>
+
+  <section class="sec token-flow" aria-labelledby="fees" data-trade>
+    <div class="sec-head"><h2 id="fees">Follow one trade</h2>
+      <div class="token-size"><label for="trade">Somebody trades <strong data-part="trade">$1,000</strong></label><input id="trade" type="range" min="0" max="8" step="1" value="3"><p class="small">The fee is <span data-part="fee">$30</span>. Xeno, the launchpad, keeps <span data-part="xeno">$10</span>. Our part is <span data-part="ours">$20</span>.</p></div>
+    </div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="token-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+    <dl class="token-parts">
+      <div><dt>50%</dt><dd><strong>Builds Kabto, <span data-part="infra">$10</span></strong>Servers, models, security reviews and tests on real devices.</dd></div>
+      <div><dt>25%</dt><dd><strong>Buys back and burns, <span data-part="burn">$5</span></strong>A contract of Xeno buys $KABTO and sends it to an address that nobody controls.</dd></div>
+      <div><dt>25%</dt><dd><strong>Pays the team, <span data-part="team">$5</span></strong>The people who build Kabto.</dd></div>
+    </dl>
+    <p class="small">No trades means no fees, no burn and no funding.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="loop">
+    <div class="sec-head"><h2 id="loop">How the token helps the app, and the app the token</h2><p>Nothing here needs you to hold the token.</p></div>
+    <ol class="token-loop">
+      <li><strong>People use Kabto for free.</strong> Chat, library, games, 3D, Teach, Seal and Launch.</li>
+      <li><strong>Some of them trade $KABTO.</strong> Each trade pays the fee above.</li>
+      <li><strong>Half of our part builds the next version.</strong> We show what was paid and what it gave.</li>
+      <li><strong>A better app brings more people.</strong> Anyone can add a skill, an extension or code.</li>
+    </ol>
+  </section>
+
+  <section class="sec" aria-labelledby="facts">
+    <div class="sec-head"><h2 id="facts">The facts</h2><p data-when="soon">This is the plan. On the day of the launch, this table says what is written on the chain.</p><p data-when="live" hidden>Written on X Layer at the launch. Nobody can change it, us included.</p></div>
+    <div class="prose token-facts"><div class="table" tabindex="0"><table>
+      <thead><tr><th scope="col">What</th><th scope="col">Answer</th></tr></thead>
+      <tbody>
+        <tr><td>Chain and launchpad</td><td>X Layer, on <a href="https://xeno.cash/docs" target="_blank" rel="noopener noreferrer">Xeno</a>. We are not partners.</td></tr>
+        <tr><td>Supply</td><td>1,000,000,000. The contract has no function to make more.</td></tr>
+        <tr><td>Set aside for the team</td><td>None. <span data-when="soon">If we buy some at the launch, the amount will be here.</span><span data-when="live" hidden data-fill="bought"></span></td></tr>
+        <tr><td>Liquidity</td><td>Sold on a price curve first. When enough is raised, the rest is locked in a pool for good.</td></tr>
+        <tr><td>Fee</td><td>3% on every buy and sale, fixed. 2% for Kabto, 1% for Xeno.</td></tr>
+        <tr><td>Our wallets</td><td><span data-when="soon">Listed here on the day of the launch.</span><span data-when="live" hidden data-fill="wallets"></span></td></tr>
+        <tr><td>Review</td><td>No outside firm has audited the contracts of Xeno, by its own words.</td></tr>
+      </tbody></table></div></div>
+  </section>
+
+  <section class="sec" aria-labelledby="not">
+    <div class="sec-head"><h2 id="not">What $KABTO does not give you</h2><p>Read this before you buy any token, ours included.</p></div>
+    <ul class="token-not">
+      <li><strong>No share of the project.</strong> It gives no part of the fees, no vote and no claim on us.</li>
+      <li><strong>No promise about the price.</strong> New tokens usually lose most of their value. Buying back does not protect it.</li>
+      <li><strong>No locked feature.</strong> Everything in Kabto works without it.</li>
+      <li><strong>No advice.</strong> Never use money that you need. The rules and taxes of your country apply.</li>
+    </ul>
+  </section>
+
+  <section class="last" aria-labelledby="last-title">
+    <h2 id="last-title">The app comes first. Try it.</h2>
+    <a class="btn" href="app/">Open the app</a>
+  </section>
+</main>
+<footer class="foot">
+  <div class="frame">
+    <div class="foot-grid">
+      <div class="foot-lead">
+        <a class="brand" href="./" aria-label="Kabto, home"><img src="assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+        <p>A free chat app for open AI models, in your browser.</p>
+        <div class="social" data-social></div>
+      </div>
+      <nav aria-labelledby="foot-1">
+        <h2 class="label" id="foot-1">Product</h2>
+        <a href="app/">App</a>
+        <a href="./#chat">Chat</a>
+        <a href="./#library">Library</a>
+        <a href="./#models">Models</a>
+        <a href="./#skills">Skills</a>
+        <a href="./#extensions">Extensions</a>
+        <a href="./#make">Games and 3D</a>
+        <a href="./#index">Index</a>
+        <a href="./#install">Install</a>
+      </nav>
+      <nav aria-labelledby="foot-2">
+        <h2 class="label" id="foot-2">Docs</h2>
+        <a href="docs/">Start</a>
+        <a href="docs/skills.html">Write a skill</a>
+        <a href="docs/extensions.html">Add an extension</a>
+        <a href="docs/faq.html">FAQ</a>
+        <a href="docs/roadmap.html">Roadmap</a>
+      </nav>
+      <nav aria-labelledby="foot-3">
+        <h2 class="label" id="foot-3">Legal</h2>
+        <a href="privacy.html">Privacy</a>
+        <a href="privacy.html#licenses">Licenses</a>
+        <a href="https://github.com/tonyzedginidze/awesome-opensource-ai" target="_blank" rel="noopener noreferrer">Index source</a>
+      </nav>
+    </div>
+    <div class="foot-text">
+      <p>Project names belong to their owners. Not affiliated with OKX or X Layer. Being listed is not an endorsement, in either direction. Index data: Awesome Open Source AI, public domain (CC0). Typeface: Geist, under the SIL Open Font License.</p>
+      <p>Answers come from an AI and can be wrong. Nothing here is financial advice.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

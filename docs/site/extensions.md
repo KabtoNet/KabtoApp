@@ -1,0 +1,110 @@
+# Extensions
+
+An extension gives the model tools, such as a calculator or a search. Seven are built in, and you can add others.
+
+## What you need
+
+A model that supports tools. Of those that run in this browser, only the Qwen3.5 ones do. Many larger ones do: choose one in [Models](models.md). If your model cannot use tools, the app says so.
+
+Some models write their request for a tool as plain text, or slightly wrong. Kabto reads the shapes that common open models use. A request that arrives cut or unclear is not guessed: the model is told, and can ask again.
+
+## Built in
+
+These four run in this page and send nothing:
+
+- **Calculator.** Exact arithmetic: 0.1 + 0.2 is 0.3. Percentages, roots, averages, and whole numbers of up to 3,000 digits. It says when a result is rounded.
+- **Dates and time.** The time now, a date plus some days or months, days between two dates, another time zone. Holidays are not known.
+- **Unit converter.** Length, weight, time, area, volume, speed, data, energy, power, pressure, temperature. No currencies.
+- **Text counter.** Counts letters, words, lines, or how often a word occurs. It can also reverse or sort a text.
+
+And two that read a source:
+
+- **Open-source AI index.** Searches the list of projects on this site. The search happens on your device.
+- **X Layer token reader.** Reads what a token on the X Layer blockchain says and can do. It never connects a wallet, signs or sends anything. The address goes to a public X Layer server, which also sees your IP address.
+
+And one that is off until you turn it on:
+
+- **[Web](web.md).** Reads pages of the web, looks things up on Wikipedia and tells the weather. It asks before each new site.
+
+Each has a switch. Every tool that is on is described to the model with every question, so a small model does better with few.
+
+## Add a program from the list
+
+Under Extensions, More to add, there are 13 programs that others made: files, memory, notes, a browser, a search and more. For each the app says who made it, its license, and where data goes.
+
+They run on your computer. You need Node.js and the `kabto` command.
+
+1. Open one and click Add. Copy the line into a terminal.
+2. Paste the token that the terminal prints, and click Connect.
+
+The program runs with your own rights, and npx fetches its newest version from npm. We did not review its code. Give a program one folder, not your whole disk.
+
+What we checked, on 30 December 2026 on Linux: seven of them did what we asked (files, memory, MCPVault, Playwright, Chrome developer tools, ESLint, the test server). The other six start and list their tools, but we did not try the service behind them: Context7, AntV charts, Brave Search, Tavily, Notion, MongoDB. Four of these need a key of your own, which you give to the terminal and never to Kabto.
+
+The `kabto` command is not published yet: it comes with version 0.2. See [Install](../index.html#install).
+
+## Add any other server
+
+You can add any server that uses MCP, an open standard for tools, over Streamable HTTP. Kabto speaks the versions of 2026-07-28, 2025-11-25, 2025-06-18 and 2025-03-26.
+
+1. Open Extensions in the app and click Add.
+2. Paste the server's address. It starts with `https://` and often ends in `/mcp`.
+3. If the server needs a token, paste it in its own field. It stays in this tab only.
+4. Click Connect and read the list of tools. Turn off the ones you do not need.
+
+If it does not connect, the server may not accept calls from a web page. Ask whoever runs it about CORS. Some servers want you to sign in on their own page (OAuth). Kabto cannot do that yet: it says so, and takes an access token if the server can give you one.
+
+## Any program on your computer
+
+Many MCP servers are not an address but a program (stdio). The `kabto` command gives such a program an address:
+
+```
+kabto bridge npx -y @modelcontextprotocol/server-filesystem ./notes
+```
+
+It prints an address and a token. Paste both in the app, under Extensions, Add. The token is new each time, only this computer can call the address, and only from Kabto. Stop it with Ctrl+C. For two programs at a time, give the second one another port: `kabto bridge --port 8421 ...`. Or start all of them at once from the file that other apps use: `kabto bridge --config mcp.json`. More in [The kabto command](command.md).
+
+## You decide what leaves
+
+Before a call to a server you added, Kabto stops and shows the server, the tool and the exact data. You choose:
+
+- **Allow once.** This call only.
+- **Allow for this chat.** This tool runs without asking until you open another chat. Kabto asks again if the tool changes, if another extension answered in between, or if the chat reads files, pictures or the library: text from outside could be steering the model.
+- **Deny.** Nothing is sent.
+
+What the tool finds then goes to the model you chose. A result of more than 20,000 characters is cut, with a note. Pictures are shown to you and not sent to the model.
+
+When a server changes the name, the description or the data of a tool, that tool is off until you read the change and turn it on again.
+
+Add only servers you trust. A server sees what is sent to it and can send back anything, including text that tries to give the model orders. Kabto treats it as data, shows it as plain text, and takes out the marks that could pass for a message from you. A model can still be fooled by ordinary words.
+
+## Read a token
+
+Paste the address of a token on X Layer, alone, and send it. This works without any model. Each check has one of four answers:
+
+- **No problem found.** This one check found nothing wrong. It is not an approval.
+- **Look closer.** This can hurt holders. Read why.
+- **Note.** A fact worth knowing.
+- **Unknown.** We could not tell, so we do not guess.
+
+| Check | What it tells you | What it does not prove |
+| --- | --- | --- |
+| Network | Which chain and block were read | That the server told the truth |
+| Contract | There is code at this address | What the code does, or that anyone reviewed it |
+| Name and symbol | What the token calls itself, and hidden characters | Who made it. Anyone can copy a name. |
+| Supply | The total the contract reports | Who holds it, or that it cannot change |
+| Owner | Which address has the owner's powers | Who is behind it. "No owner" does not mean nobody has control. |
+| Upgradeable code | Whether the rules can be swapped for new ones | That the code is fixed. Only common patterns are recognised. |
+| Minting | Signs that new tokens can be created | That it is impossible, when no sign is found |
+| Pause or trading switch | Signs that transfers can be stopped | Same limit |
+| Blacklist | Signs that chosen addresses can be blocked | Same limit |
+| Tax or fee changes | Signs that the fee can be changed | Same limit |
+| Burn addresses | Tokens sent to two addresses nobody is known to control | Every way of burning tokens |
+| Recent transfers | Transfers seen in the last blocks read | Holders or real people. A contract can write fake transfers. |
+| Holders | Always "Unknown" for now | Whether a few wallets hold most of it |
+| Liquidity | What some pools hold | The price, or that you could sell |
+| Liquidity lock | Pool shares sent to burn addresses | That liquidity is locked. Locker contracts are not recognised. |
+
+Pools are read on Uniswap v2 and v3 only, against WOKB, USDT0, USDT, USDC, USDC.e and USDG. The token may trade elsewhere.
+
+A copy of a token has the same name and a different address, so compare it with the project's own official page. A report without a single "Look closer" does not make a token safe. This is not financial advice.

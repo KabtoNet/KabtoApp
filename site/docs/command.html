@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The kabto command. Kabto docs</title>
+<meta name="description" content="One small program for a terminal. It opens the app from your own computer, finds out why a model does not answer, connects programs, reads web pages for the...">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#110f0e">
+<link rel="canonical" href="{{domain}}/docs/command.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kabto">
+<meta property="og:url" content="{{domain}}/docs/command.html">
+<meta property="og:title" content="The kabto command">
+<meta property="og:description" content="One small program for a terminal. It opens the app from your own computer, finds out why a model does not answer, connects programs, reads web pages for the...">
+<meta property="og:image" content="{{domain}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open models. Your skills. One app. A samurai helmet, half metal, half letters.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The kabto command">
+<meta name="twitter:description" content="One small program for a terminal. It opens the app from your own computer, finds out why a model does not answer, connects programs, reads web pages for the...">
+<meta name="twitter:image" content="{{domain}}/assets/og.png">
+<link rel="icon" href="../assets/favicon.png" sizes="48x48" type="image/png">
+<link rel="preload" href="../app/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app/tokens.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../site.js"></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="frame top-row">
+    <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+    <nav class="menu" id="menu" popover aria-label="Main">
+      <a href="../index.html#chat">Chat</a>
+      <a href="../index.html#library">Library</a>
+      <a href="../index.html#models">Models</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#extensions">Extensions</a>
+      <a href="../index.html#index">Index</a>
+      <details class="drop">
+        <summary>Docs <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m6.5 8.5 3.5 3.5 3.5-3.5"/></svg></summary>
+        <div class="drop-box">
+          <a href="../docs/"><strong>Start</strong><span>Your first answer, and all pages</span></a>
+          <a href="../docs/chat.html"><strong>Chat</strong><span>Versions, long chats, your old chats</span></a>
+          <a href="../docs/agent.html"><strong>Agent</strong><span>A task in several steps</span></a>
+          <a href="../docs/library.html"><strong>Library</strong><span>Ask your own documents</span></a>
+          <a href="../docs/models.html"><strong>Models</strong><span>Where the AI runs, and where messages go</span></a>
+          <a href="../docs/check.html"><strong>Check an answer</strong><span>Because an AI can be wrong</span></a>
+          <a href="../docs/faq.html"><strong>FAQ</strong><span>Short answers</span></a>
+          <a href="../docs/roadmap.html"><strong>Roadmap</strong><span>What works and what does not exist</span></a>
+        </div>
+      </details>
+      <a href="../index.html#install">Install</a>
+      <a href="../token.html">$KABTO</a>
+    </nav>
+    <div class="social" data-social></div>
+    <a class="btn btn-s" href="../app/">Open the app</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="frame doc">
+  <nav class="doc-nav" aria-label="All pages of the docs">
+    <a href="index.html">Start</a>
+    <a href="chat.html">Chat</a>
+    <a href="agent.html">Agent</a>
+    <a href="models.html">Models</a>
+    <a href="skills.html">Skills</a>
+    <a href="extensions.html">Extensions</a>
+    <a href="web.html">Web</a>
+    <a href="seal.html">Seal: who made it, and since when</a>
+    <a href="launch.html">Launch a token</a>
+    <a href="works-with.html">Works with</a>
+    <a href="command.html" aria-current="page">The kabto command</a>
+    <a href="files.html">Files</a>
+    <a href="library.html">Library</a>
+    <a href="games.html">Games</a>
+    <a href="3d.html">3D</a>
+    <a href="teach.html">Teach</a>
+    <a href="the-index.html">The index</a>
+    <a href="check.html">Check this answer</a>
+    <a href="download.html">Install</a>
+    <a href="faq.html">FAQ</a>
+    <a href="roadmap.html">Roadmap</a>
+    <a href="token.html">$KABTO</a>
+  </nav>
+  <article class="prose">
+    <h1>The kabto command</h1>
+<p>One small program for a terminal. It opens the app from your own computer, finds out why a model does not answer, connects programs, reads web pages for the app, and trains a small model on your text. It has no account and sends nothing anywhere, with one exception: <code>kabto web</code> asks a site for the page you want.</p>
+<h2 id="get-it">Get it</h2>
+<p>The command is not published yet: it comes with version 0.2. When it is there, one line installs it for you alone, without an administrator:</p>
+<ul>
+<li><strong>Windows, in PowerShell:</strong> <code>irm https://raw.githubusercontent.com/KabtoNet/KabtoApp/main/install.ps1 | iex</code></li>
+<li><strong>Linux and macOS:</strong> <code>curl -fsSL https://raw.githubusercontent.com/KabtoNet/KabtoApp/main/install.sh | sh</code></li>
+</ul>
+<p>The script compares the file with its published SHA-256 sum and stops when they differ. When there is nothing to download, it says so and changes nothing.</p>
+<p>With the source code you can make it yourself. You need Rust:</p>
+<pre tabindex="0"><code>sh build.sh
+cargo build --release
+target/release/kabto open</code></pre>
+<p>To remove it, run the same script with one word more:</p>
+<ul>
+<li><strong>Windows, in PowerShell:</strong> <code>$env:KABTO_UNINSTALL = 1; irm https://raw.githubusercontent.com/KabtoNet/KabtoApp/main/install.ps1 | iex</code></li>
+<li><strong>Linux and macOS:</strong> <code>curl -fsSL https://raw.githubusercontent.com/KabtoNet/KabtoApp/main/install.sh | sh -s -- --uninstall</code></li>
+</ul>
+<h2 id="the-app-without-a-website">The app, without a website</h2>
+<pre tabindex="0"><code>kabto open</code></pre>
+<p>It serves the app from a folder on your computer and opens your browser at <code>http://localhost:4680/app/</code>. Only this computer can open it. Keep the window open while you use Kabto, and stop it with Ctrl+C.</p>
+<p>Two things are different from the public site:</p>
+<ul>
+<li>Ollama and Jan accept pages at localhost without any setting.</li>
+<li>Your chats belong to this address. The ones you made on the public site are not here. Settings in the app can export them there and import them here.</li>
+</ul>
+<p>An online model, or a model that you download for the browser, still needs the internet.</p>
+<h2 id="when-a-model-does-not-answer">When a model does not answer</h2>
+<pre tabindex="0"><code>kabto doctor</code></pre>
+<p>It looks for Ollama, LM Studio, Jan and llama.cpp at their usual ports, and says for each one whether it runs, which version, how many models it has, and whether it answers web pages. Below each problem is the line to type. It also shows your graphics card when it is from NVIDIA, and whether the programs that extensions need are there. It changes nothing.</p>
+<p>Does one of them have another port? Say it: <code>kabto doctor --ollama 11500</code>.</p>
+<h2 id="programs-for-extensions-and-model-servers">Programs for extensions, and model servers</h2>
+<pre tabindex="0"><code>kabto bridge npx -y @modelcontextprotocol/server-filesystem ./notes
+kabto bridge http://localhost:20128/v1
+kabto bridge --config mcp.json</code></pre>
+<p>The first gives an address to one MCP program, the second to a model server that refuses web pages. The third reads the file with <code>mcpServers</code> that many other apps use, and starts every program in it:</p>
+<pre tabindex="0"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;notes&quot;: { &quot;command&quot;: &quot;npx&quot;, &quot;args&quot;: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-filesystem&quot;, &quot;C:/Users/you/notes&quot;] },
+    &quot;memory&quot;: { &quot;command&quot;: &quot;npx&quot;, &quot;args&quot;: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-memory&quot;] }
+  }
+}</code></pre>
+<p>Each program gets its own address. The token is the same for all of them, and new each time. In the app, add them one by one under Extensions.</p>
+<p>Used from the file: <code>command</code>, <code>args</code>, <code>env</code>, <code>cwd</code>, and <code>disabled</code> or <code>enabled</code>. Everything else is named when it starts, and not used. An entry with an address instead of a command goes into the app directly. With <code>--only notes</code> only that one starts.</p>
+<p>These programs run with your own rights. Start only those you trust.</p>
+<h2 id="pages-of-the-web">Pages of the web</h2>
+<pre tabindex="0"><code>kabto web</code></pre>
+<p>A page in a browser may only read sites that allow it, and most do not. This command reads a public page for the app and gives back its title, its text and its links. Paste what it prints under Extensions, Web, Read more sites. <a href="web.html">Web</a> says what the app does with it, and when it asks you.</p>
+<p>It needs the program <code>curl</code>, and says so when it is missing. It runs no scripts, sends no cookies, and stops after 3 MB or 25 seconds. Addresses on this computer and in your own network are refused, also behind another name or a redirect.</p>
+<h2 id="a-small-model-of-your-own">A small model of your own</h2>
+<pre tabindex="0"><code>kabto train notes.txt
+kabto write notes.kbt &quot;One morning&quot;
+kabto teach notes.kbt &quot;The capital of Kabto is&quot; &quot;a red helmet&quot; --text notes.txt
+kabto export notes.kbt</code></pre>
+<p>It learns to write like your text. <a href="teach.html">Teach</a> says what to expect, and the app does the same in the browser. It keeps the weights that did best on a part of the text it never learned from. On the same system, the same text and options give the same model, however many processor cores there are.</p>
+<p><code>kabto info</code> says what is in a model file. It reads any GGUF file too: name, license, number of weights and bits for each.</p>
+<h2 id="your-model-for-other-programs">Your model for other programs</h2>
+<pre tabindex="0"><code>kabto serve notes.kbt</code></pre>
+<p>It answers at <code>http://localhost:8410/v1</code> in the OpenAI format: the list of models, chat, and text to go on with, whole or piece by piece. In a program that asks for an address and a key, give this address and any key.</p>
+<p>These are very small models: 0.6 or 2 million weights, about a thousand times fewer than a small chat model. They go on writing in the way of your text. They do not answer questions and do not follow instructions. In a chat, the model goes on from your last message and does not see the others.</p>
+<p>Whoever can run programs on your computer can ask it, and it may repeat lines of the text it learned from. With <code>--key</code> and a word of your choice, only programs that send this word get an answer.</p>
+<h2 id="who-can-call">Who can call</h2>
+<p><code>open</code>, <code>bridge</code>, <code>web</code> and <code>serve</code> listen on 127.0.0.1, so other devices cannot reach them. A web page gets an answer from <code>bridge</code>, <code>web</code> and <code>serve</code> only when it is Kabto or a page on this computer. For your own copy of the app, add <code>--page https://my.site</code>.</p>
+<h2 id="what-was-tried">What was tried</h2>
+<p>On Linux: all of it, with tests that are part of the source code. For Windows and macOS it is written, and not tried there yet. Ollama, LM Studio, Jan and llama.cpp were stand-ins that answer the way they do. <code>kabto web</code> read pages, good and hostile, from a server on the same computer, and no real site yet.</p>
+    <nav class="doc-next" aria-label="Next page"><a href="files.html">Next: Files</a></nav>
+  </article>
+</main>
+<footer class="foot">
+  <div class="frame">
+    <div class="foot-grid">
+      <div class="foot-lead">
+        <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+        <p>A free chat app for open AI models, in your browser.</p>
+        <div class="social" data-social></div>
+      </div>
+      <nav aria-labelledby="foot-1">
+        <h2 class="label" id="foot-1">Product</h2>
+        <a href="../app/">App</a>
+        <a href="../index.html#chat">Chat</a>
+        <a href="../index.html#library">Library</a>
+        <a href="../index.html#models">Models</a>
+        <a href="../index.html#skills">Skills</a>
+        <a href="../index.html#extensions">Extensions</a>
+        <a href="../index.html#make">Games and 3D</a>
+        <a href="../index.html#index">Index</a>
+        <a href="../index.html#install">Install</a>
+      </nav>
+      <nav aria-labelledby="foot-2">
+        <h2 class="label" id="foot-2">Docs</h2>
+        <a href="../docs/">Start</a>
+        <a href="../docs/skills.html">Write a skill</a>
+        <a href="../docs/extensions.html">Add an extension</a>
+        <a href="../docs/faq.html">FAQ</a>
+        <a href="../docs/roadmap.html">Roadmap</a>
+      </nav>
+      <nav aria-labelledby="foot-3">
+        <h2 class="label" id="foot-3">Legal</h2>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../privacy.html#licenses">Licenses</a>
+        <a href="https://github.com/tonyzedginidze/awesome-opensource-ai" target="_blank" rel="noopener noreferrer">Index source</a>
+      </nav>
+    </div>
+    <div class="foot-text">
+      <p>Project names belong to their owners. Not affiliated with OKX or X Layer. Being listed is not an endorsement, in either direction. Index data: Awesome Open Source AI, public domain (CC0). Typeface: Geist, under the SIL Open Font License.</p>
+      <p>Answers come from an AI and can be wrong. Nothing here is financial advice.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

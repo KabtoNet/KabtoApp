@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skills. Kabto docs</title>
+<meta name="description" content="A skill is a page of instructions for one kind of task. It tells the model how to work, so you do not have to explain it each time.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#110f0e">
+<link rel="canonical" href="{{domain}}/docs/skills.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kabto">
+<meta property="og:url" content="{{domain}}/docs/skills.html">
+<meta property="og:title" content="Skills">
+<meta property="og:description" content="A skill is a page of instructions for one kind of task. It tells the model how to work, so you do not have to explain it each time.">
+<meta property="og:image" content="{{domain}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Open models. Your skills. One app. A samurai helmet, half metal, half letters.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Skills">
+<meta name="twitter:description" content="A skill is a page of instructions for one kind of task. It tells the model how to work, so you do not have to explain it each time.">
+<meta name="twitter:image" content="{{domain}}/assets/og.png">
+<link rel="icon" href="../assets/favicon.png" sizes="48x48" type="image/png">
+<link rel="preload" href="../app/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../app/tokens.css">
+<link rel="stylesheet" href="../site.css">
+<script type="module" src="../site.js"></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="frame top-row">
+    <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+    <nav class="menu" id="menu" popover aria-label="Main">
+      <a href="../index.html#chat">Chat</a>
+      <a href="../index.html#library">Library</a>
+      <a href="../index.html#models">Models</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#extensions">Extensions</a>
+      <a href="../index.html#index">Index</a>
+      <details class="drop">
+        <summary>Docs <svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="m6.5 8.5 3.5 3.5 3.5-3.5"/></svg></summary>
+        <div class="drop-box">
+          <a href="../docs/"><strong>Start</strong><span>Your first answer, and all pages</span></a>
+          <a href="../docs/chat.html"><strong>Chat</strong><span>Versions, long chats, your old chats</span></a>
+          <a href="../docs/agent.html"><strong>Agent</strong><span>A task in several steps</span></a>
+          <a href="../docs/library.html"><strong>Library</strong><span>Ask your own documents</span></a>
+          <a href="../docs/models.html"><strong>Models</strong><span>Where the AI runs, and where messages go</span></a>
+          <a href="../docs/check.html"><strong>Check an answer</strong><span>Because an AI can be wrong</span></a>
+          <a href="../docs/faq.html"><strong>FAQ</strong><span>Short answers</span></a>
+          <a href="../docs/roadmap.html"><strong>Roadmap</strong><span>What works and what does not exist</span></a>
+        </div>
+      </details>
+      <a href="../index.html#install">Install</a>
+      <a href="../token.html">$KABTO</a>
+    </nav>
+    <div class="social" data-social></div>
+    <a class="btn btn-s" href="../app/">Open the app</a>
+    <button class="menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14"/></svg></button>
+  </div>
+</header>
+
+<main id="main" class="frame doc">
+  <nav class="doc-nav" aria-label="All pages of the docs">
+    <a href="index.html">Start</a>
+    <a href="chat.html">Chat</a>
+    <a href="agent.html">Agent</a>
+    <a href="models.html">Models</a>
+    <a href="skills.html" aria-current="page">Skills</a>
+    <a href="extensions.html">Extensions</a>
+    <a href="web.html">Web</a>
+    <a href="seal.html">Seal: who made it, and since when</a>
+    <a href="launch.html">Launch a token</a>
+    <a href="works-with.html">Works with</a>
+    <a href="command.html">The kabto command</a>
+    <a href="files.html">Files</a>
+    <a href="library.html">Library</a>
+    <a href="games.html">Games</a>
+    <a href="3d.html">3D</a>
+    <a href="teach.html">Teach</a>
+    <a href="the-index.html">The index</a>
+    <a href="check.html">Check this answer</a>
+    <a href="download.html">Install</a>
+    <a href="faq.html">FAQ</a>
+    <a href="roadmap.html">Roadmap</a>
+    <a href="token.html">$KABTO</a>
+  </nav>
+  <article class="prose">
+    <h1>Skills</h1>
+<p>A skill is a page of instructions for one kind of task. It tells the model how to work, so you do not have to explain it each time.</p>
+<p>A skill does not teach the model new facts, and it gives it no new rights. A weak model with a good skill is still a weak model.</p>
+<h2 id="use-one">Use one</h2>
+<ul>
+<li>Type <code>/</code> in the message box and choose from the list.</li>
+<li>Or just ask. Kabto uses a skill by itself only when it clearly fits. It always shows which one, and you can remove it.</li>
+<li>Or open Skills, find one, and press Try it.</li>
+</ul>
+<p>The text of the skill goes to your model with your message.</p>
+<h2 id="find-one">Find one</h2>
+<p>31 skills are built in, in six groups: Write, Read and learn, Plan and decide, Small business, Find a job, Code and computer. Search by the word you have in mind, such as "invoice" or "landlord", or choose a group.</p>
+<p>Open a skill to read all that it tells the model. Turn it off if you do not want it. To change it, press Copy and edit: your copy then goes before the original.</p>
+<h2 id="when-kabto-chooses-by-itself">When Kabto chooses by itself</h2>
+<p>Your message has to begin with the task, such as "Write a payment reminder" or "Explain this letter". This works in English only. In another language, choose the skill with <code>/</code>.</p>
+<p>We test this with 658 questions. Of 249 that fit a skill, 200 got the right one, 48 got none and 1 got a wrong one. Of 409 that fit none, 9 got a skill they did not need. We wrote these questions ourselves and used most of them to improve the choice, so expect a little less in real life.</p>
+<p>This says nothing about the answers. We checked the text of the built-in skills, but we did not judge their answers by running them with models.</p>
+<h2 id="write-your-own">Write your own</h2>
+<p>A skill has three parts:</p>
+<ul>
+<li><strong>Name:</strong> short, such as <code>meeting-notes</code>.</li>
+<li><strong>When to use it:</strong> one or two sentences. Kabto reads this to decide if the skill fits.</li>
+<li><strong>Instructions:</strong> what to do, in which order, and what to avoid.</li>
+</ul>
+<p>Kabto uses the open SKILL.md format, a plain text file:</p>
+<pre tabindex="0"><code>---
+name: meeting-notes
+description: Turns rough meeting notes into decisions and tasks. Use when someone pastes notes from a meeting.
+---
+
+1. List the decisions first, one per line.
+2. Then list the tasks: who, what, by when.
+3. If a name or a date is missing, write &quot;not said&quot;. Never guess.
+4. End with the questions that stayed open.</code></pre>
+<p>You can export a skill as this file and use it in other apps that read the format.</p>
+<p>Is your skill useful for many people? Send it to the project: one folder, one pull request. The file <code>skills/README.md</code> in the repository shows how.</p>
+<h2 id="import-one">Import one</h2>
+<p>Choose a SKILL.md file, or paste its address on GitHub. Before anything is saved, Kabto shows you:</p>
+<ul>
+<li><strong>What it asks for,</strong> in plain words: commands, the web, tools, personal details, addresses.</li>
+<li><strong>Places to look at.</strong> Kabto knows some common tricks, such as a text that tries to change the rules, hide something from you, get a password or send your text away. It shows the words it found.</li>
+<li><strong>The whole text.</strong></li>
+</ul>
+<p>An imported skill starts turned off, and Kabto never uses it before you turn it on. If it has a warning, Kabto asks once more.</p>
+<p>No warning does not mean that a skill is safe. Kabto compares the text with patterns, mostly in English, and does not understand it. So read it. Save it only if you understand it.</p>
+<p>Only the text is imported. Some skills come with scripts and other files. Kabto does not take those, so such a skill will not work fully here.</p>
+<h2 id="a-skill-with-a-seal">A skill with a seal</h2>
+<p>A <a href="seal.html">seal</a> shows which key signed a file and that nobody changed it since. If a skill comes with one, choose both files together. On GitHub, Kabto looks for it beside the skill, as <code>SKILL.md.seal.json</code>.</p>
+<p>Your device checks the seal and shows the code of the maker. Compare it with the code the maker shows on a page you trust. A button asks X Layer too: that sends the public key, the signature and two fingerprints there.</p>
+<p>A seal does not show that a skill is good or safe. When you change the text of the skill, Kabto forgets the seal.</p>
+    <nav class="doc-next" aria-label="Next page"><a href="extensions.html">Next: Extensions</a></nav>
+  </article>
+</main>
+<footer class="foot">
+  <div class="frame">
+    <div class="foot-grid">
+      <div class="foot-lead">
+        <a class="brand" href="../" aria-label="Kabto, home"><img src="../assets/logo/kabto-small.webp" alt="" width="52" height="44"><span>Kabto</span></a>
+        <p>A free chat app for open AI models, in your browser.</p>
+        <div class="social" data-social></div>
+      </div>
+      <nav aria-labelledby="foot-1">
+        <h2 class="label" id="foot-1">Product</h2>
+        <a href="../app/">App</a>
+        <a href="../index.html#chat">Chat</a>
+        <a href="../index.html#library">Library</a>
+        <a href="../index.html#models">Models</a>
+        <a href="../index.html#skills">Skills</a>
+        <a href="../index.html#extensions">Extensions</a>
+        <a href="../index.html#make">Games and 3D</a>
+        <a href="../index.html#index">Index</a>
+        <a href="../index.html#install">Install</a>
+      </nav>
+      <nav aria-labelledby="foot-2">
+        <h2 class="label" id="foot-2">Docs</h2>
+        <a href="../docs/">Start</a>
+        <a href="../docs/skills.html">Write a skill</a>
+        <a href="../docs/extensions.html">Add an extension</a>
+        <a href="../docs/faq.html">FAQ</a>
+        <a href="../docs/roadmap.html">Roadmap</a>
+      </nav>
+      <nav aria-labelledby="foot-3">
+        <h2 class="label" id="foot-3">Legal</h2>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../privacy.html#licenses">Licenses</a>
+        <a href="https://github.com/tonyzedginidze/awesome-opensource-ai" target="_blank" rel="noopener noreferrer">Index source</a>
+      </nav>
+    </div>
+    <div class="foot-text">
+      <p>Project names belong to their owners. Not affiliated with OKX or X Layer. Being listed is not an endorsement, in either direction. Index data: Awesome Open Source AI, public domain (CC0). Typeface: Geist, under the SIL Open Font License.</p>
+      <p>Answers come from an AI and can be wrong. Nothing here is financial advice.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

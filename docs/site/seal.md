@@ -1,0 +1,111 @@
+# Seal: who made it, and since when
+
+People pass around games, skills, models and texts made with AI. Whoever gets one cannot tell who made it, or whether someone changed it on the way. A seal answers both.
+
+A seal should still count in twenty years. So it is signed in a way that a quantum computer is not expected to break, and [X Layer](https://web3.okx.com/xlayer), a public blockchain, can check that signature itself and keep the time.
+
+**See it in a minute:** open [the check](../app/check.html) and press As it was sealed, then With one letter changed. It is a small skill that says "Do not send them to anyone". One letter turns "not" into "now". No key, no wallet and no file of yours are needed.
+
+## Seal a file
+
+1. Open Seal in the app and make a key. Save the backup file and write down its password.
+2. Choose a file, or press Seal it in Games, Skills or Teach.
+3. Save the seal, a small file that ends in `.seal.json`. Give it to people together with your file.
+
+Your file stays on your device. Only its fingerprint, a SHA-256, is signed.
+
+## Seal a folder
+
+Choose a folder, or several files, and they get one seal. The seal holds a list with the name and the fingerprint of every file, and one record on X Layer covers all of them. Up to 5,000 files fit.
+
+Put the seal in the folder and give people both. Hidden files that a system makes by itself, such as `.DS_Store`, and the folder `.git` are left out, and the app says how many.
+
+Everyone who gets the seal can read the names in the list.
+
+## Check a file
+
+Choose the file and its seal together. The app looks at both on your device and then asks X Layer to check the signature too. That is free and needs no wallet.
+
+A seal shows **which key** signed and that nothing changed since. It does not show the name of a person. So compare the code of the maker, such as `K7QF-29XM-4C8T-H1RB`, with the one they show on a page you trust. It also does not show that a file is safe or true.
+
+If X Layer does not answer, the check on your device still counts. But then nobody can tell you whether the key was ended or stolen.
+
+## Check a folder
+
+Choose the folder, with the seal in it. The app names the files that were changed, that are missing and that were added. Two files that changed places are found too. You can also check one file out of the list alone, with the same seal.
+
+A file that is right but has another name than in the seal gets a line that says so.
+
+## Check without the app
+
+[This page](../app/check.html) does only the check. It needs no account and no wallet.
+
+A maker can give you a link to it. There are three kinds:
+
+- **A link with a seal in it.** Then you only choose the file. The seal is in the part of the link after `#`, which a browser does not send to our server. Such a link has about 7,300 letters, because post-quantum signatures are large. That is fine behind a button on a website, but too long for a message.
+- **A short link**, a few hundred letters when there is no list in it. It works once the seal is on record: the page reads the signature from X Layer and checks it on your device.
+- **A link that names a maker.** The page then says whether a seal is from this maker.
+
+A link says only what the page around it is worth. When a stranger sends one, compare the code of the maker.
+
+## For your own website
+
+Under Your maker key there is a small block of HTML, or text, with your code and a link that names you. Put it where people get your files. After sealing, Link to check it gives you a link or a button for that one file.
+
+## For people who publish software
+
+`docs/examples/seal/check-seal.mjs` in our source code checks a seal on the command line, for one file or a whole folder. It is one file, needs only Node and the signature kit of X Layer, and gives an exit code that a script can use.
+
+## Put the time on record
+
+The date in a seal is only what the maker says. To prove the time, record the seal on X Layer. Your own wallet asks you, and you pay a small network fee in OKB. Kabto never sees the key of your wallet, and the transaction carries no money.
+
+Recording works as soon as our contract is on X Layer. [This page](../app/xlayer.html) says whether it is there, and the app says so too. Everything else on this page works without it, except ending a key and the short links.
+
+Before your wallet is asked, the app says about how much the fee is, and stops when your wallet has too little OKB. It says "on record" only when the contract itself has the seal, not when a wallet says so.
+
+This becomes public for good: the fingerprint of the file, the fingerprint of the note, your public maker keys, the time and the address of your wallet. The file and the words of the note do not.
+
+## Why these signatures
+
+Most signatures of today, those of wallets included, could be forged by a large quantum computer. None exists yet. A payment is over in seconds, but who made a file, and when, is a question people ask years later. So a seal uses two methods that such a computer is not expected to break, both standards of NIST:
+
+- **ML-DSA-65** (FIPS 204) signs every seal. It is quick.
+- **SLH-DSA-SHA2-128s** (FIPS 205) can do one thing: end your key and name the next one. It rests on hashes alone, so it still works if a weakness is found in the first.
+
+X Layer has both checks built in since 23 December 2026. Kabto Seal is made for that.
+
+Your wallet still signs its transaction in the old way. That is not what a seal rests on: a forged wallet could pay for a record, but it could not make your seal.
+
+## What you sealed
+
+The app keeps a list of what you sealed, only in this browser. There you can save a seal again, record it later or get its link. Save the list as a file to keep it: a browser that is cleaned forgets it. When you add a file, every seal in it is checked first.
+
+## Lost or stolen
+
+Open your backup once after you made the key. The app reminds you until you did. Then you know that the file and the password are right.
+
+- **New device:** Use a backup, in Seal.
+- **Stolen key:** End this key. It needs the backup file, because the second key is only there. On X Layer new seals of that key are then refused. Those already on record stay. You can also say since when it was stolen: everyone who checks a record from after that moment gets a warning.
+- **A new key instead of an old one:** make the new one, then choose End this key with the backup of the old one. The old one then names the new one.
+- **No backup:** nobody can bring the key back, we neither.
+
+## What we tried against it
+
+Each of these is a test that runs again when the code changes. On 30 December 2026 all of them passed, on a test chain with the real contract.
+
+- **The file:** one letter changed, another file, two files of a folder that changed places, a file added or taken away. The check says so and names the files.
+- **The seal:** one bit of the signature changed, other words in the note, the seal of one file put on another, the list of a folder changed or taken out. Refused.
+- **The maker:** either of the two keys exchanged, or somebody who writes your name into their own seal. The code of the maker is then another one.
+- **The link:** cut off, changed, or pointing to a transaction of somebody else. It never says good.
+- **The wallet:** on another network, without OKB, or one that says "done" when it is not. The app believes the contract, not the wallet.
+- **A stolen key:** once you end it, new records are refused. Only the second key can end it, and an end that was signed for one chain does not count on another.
+- **X Layer:** silent, or with its checks switched off. The app says so, and the check on your device stands.
+
+What a seal cannot stop: a thief who has your key can sign until you end it. And a person can seal a file that somebody else made.
+
+## Look for yourself
+
+[This page](../app/xlayer.html) makes two keys in your browser and asks X Layer about them, and compares the contract with its source. Below that it lists every seal on record, newest first, read from the contract while you look. A record is one seal and a maker is one key, so the list does not count people. The contract has no owner, takes no money and cannot be changed.
+
+The signatures come from the kit of X Layer and the library `@noble/post-quantum`. Our contract was tested in a real virtual machine and reviewed by an AI model that did not write it, but not by an outside firm.  X Layer can switch its built-in checks off. Then nothing new can be recorded for that time, but a seal can still be checked on your device.

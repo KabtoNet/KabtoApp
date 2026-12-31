@@ -1,0 +1,6 @@
+name: An idea
+description: Something Kabto should do
+body:
+  - type: textarea
+    attributes: { label: What you want to do, description: "The task, not only the button" }
+    validations: { required: true }
