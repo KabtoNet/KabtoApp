@@ -1332,6 +1332,16 @@ def t_launch_languages(p): # every part opens in every language that has sentenc
             p.goto(URL + f'#v={v}'); p.reload(); expect(p.locator(f'#view-{v} h1').first).to_be_visible(); w = p.evaluate('document.documentElement.scrollWidth'); assert w <= 390, (lang, v, w)
         assert p.evaluate('document.documentElement.lang') == html, lang; names = names or p.evaluate(ids); assert p.evaluate(ids) == names, lang
     p.evaluate("localStorage['kabto.interface']='fr'"); p.goto(URL + '#v=game'); p.reload(); p.get_by_role('button', name='grenouille au pays des bonbons').click(); p.wait_for_timeout(1500); expect(p.locator('#view-game')).not_to_contain_text('« pays »'); assert 'A frog platformer' in p.evaluate('JSON.stringify(localStorage)')
+def t_pages_languages(p): # the pages beside the app speak the language of the person too, heading and title included, and fit a small screen
+    p.set_viewport_size({'width': 390, 'height': 800}); base = URL.split('#')[0].rsplit('/', 1)[0]
+    p.route(re.compile(r'^https://'), lambda r: r.abort())
+    for lang, prize, check in (('', 'Try to break it', 'Check a file'), ('fr', 'Essayez de le casser', 'Vérifier un fichier'), ('zh', '来试着破解', '检查文件'), ('es', 'Intenta romperlo', 'Comprobar un archivo'), ('pt', 'Tente quebrar', 'Conferir um arquivo'), ('ja', '破ってみてください', 'ファイルを確認'), ('ru', 'Попробуйте взломать', 'Проверить файл'), ('de', 'Versuch es zu brechen', 'Datei prüfen')):
+        p.evaluate("l=>localStorage['kabto.interface']=l", lang)
+        for page, h1 in (('prize.html', prize), ('check.html', check)):
+            p.goto(f'{base}/{page}'); expect(p.locator('h1')).to_have_text(h1); expect(p).to_have_title(f'{h1}, Kabto Seal'); expect(p.locator('main .part').last).to_be_visible()
+            w = p.evaluate('document.documentElement.scrollWidth'); assert w <= 390, (lang, page, w)
+            if lang: said = p.locator('main .page-line').first.inner_text(); assert 'Forge one' not in said and 'Did it' not in said, (lang, page, said)
+            if page == 'prize.html': expect(p.locator('main')).to_contain_text('KABTO: TRY TO BREAK IT') # the text of the challenge is the same for everybody
 
 errs_ok = []
 os.makedirs(ROOT / 'tests/shots', exist_ok=True); bad = 0; only = [a for a in sys.argv[1:] if not a.startswith('-')]
