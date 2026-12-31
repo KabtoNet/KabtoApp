@@ -253,3 +253,32 @@ jobs:
           text --target "$commit" || { echo "::warning::GitHub refused the commit $commit. Choose it by hand as the target before publishing."; text; }
           [ "$ONLY" = notes ] || gh release upload "$TAG" files/* --clobber
           echo "Draft ready. Read it, try the files, then publish it by hand on the Releases page." >> "$GITHUB_STEP_SUMMARY"
+      # For the job below. The files of a system reach it straight from the computer that built them.
+      - if: ${{ env.ONLY != 'notes' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sums
+          path: files/SHA256SUMS.txt
+          if-no-files-found: error
+
+  # GitHub signs a line for every file: this workflow of this repository made it, from this commit. docs/site/download.md says how
+  # a person checks it. A job of its own, that builds nothing and runs no code of ours: only this one may ask for such a signature.
+  attest:
+    needs: draft
+    if: ${{ !cancelled() && needs.draft.result == 'success' && inputs.only != 'notes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '{kabto-*,sums}'
+          path: new
+          merge-multiple: true
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            new/Kabto-*
+            new/SHA256SUMS.txt

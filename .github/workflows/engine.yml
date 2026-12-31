@@ -1,0 +1,57 @@
+# Is app/engine/kabto.wasm made from the source in crates/engine? Builds it again and compares, byte for byte.
+# The file holds the paths of the compiler that made it: /usr/src/rustc-1.97.1, which is Rust 1.97.1 as Ubuntu 24.04 packs it.
+# The one from rustup writes other paths, so it would never give the same bytes. wasm-opt is Binaryen 108, also from Ubuntu.
+# Another compiler? Change the versions here, and build and add the file with the same ones.
+name: Engine file
+
+on:
+  push:
+    branches: [main]
+    paths: ['crates/engine/**', 'app/engine/**']
+  pull_request:
+    paths: ['crates/engine/**', 'app/engine/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RUST: 1.97.1+dfsg~24.04-0ubuntu1~24.04.1
+      BINARYEN: 108-1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends "rustc-1.97=$RUST" "cargo-1.97=$RUST" "libstd-rust-1.97-dev-wasm32=$RUST" "binaryen=$BINARYEN" ||
+            { echo "::error::Ubuntu no longer has these versions. This says nothing about the file: choose new ones in engine.yml, and build the file with them."; exit 1; }
+          echo /usr/lib/rust-1.97/bin >> "$GITHUB_PATH"
+      - name: Build and compare
+        run: |
+          rustc --version | grep -F 'rustc 1.97.1 '
+          was=$(sha256sum < app/engine/kabto.wasm)
+          sh crates/engine/build.sh
+          now=$(sha256sum < app/engine/kabto.wasm)
+          if [ "$was" = "$now" ]; then echo "The same: app/engine/kabto.wasm is made from crates/engine." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          {
+            echo "app/engine/kabto.wasm is NOT what crates/engine gives with Rust 1.97.1 and Binaryen 108."
+            echo
+            echo "- in the repository: ${was%% *}"
+            echo "- built here: ${now%% *}"
+            echo
+            echo "Most often the source changed and the file did not. Take the artifact engine of this run, or run crates/engine/build.sh with the same versions, try Teach, and add the file."
+            echo "If nobody changed the source, find out who changed the file before you do anything else."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::error file=app/engine/kabto.wasm::This file is not made from the source beside it. The summary of this run says what to do."
+          exit 1
+      - if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: engine
+          path: app/engine/kabto.wasm

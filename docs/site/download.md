@@ -55,13 +55,26 @@ The [kabto command](command.md) opens the app from a folder on your computer, wi
 
 ## Check a file
 
-Compare its SHA-256 sum with the one in `SHA256SUMS.txt` on the release page. The same sum means the file was not changed after we built it. It does not prove who built it.
+Compare its SHA-256 sum with the one in `SHA256SUMS.txt` on the release page. The same sum means the file was not changed after we built it. It does not prove who built it: for that, see [below](#where-a-file-was-built).
 
 - **Windows, in PowerShell:** `Get-FileHash .\Kabto-windows-x64-setup.exe`
 - **macOS:** `shasum -a 256 Kabto-macos-universal.dmg`
 - **Linux:** `sha256sum Kabto-linux-x64.AppImage`
 
 Small and capital letters do not matter.
+
+### Where a file was built
+
+The sum lies beside the file, so somebody who can change one can change the other. GitHub also signs a statement for each file: which repository, which workflow and which commit it was built from. You can check it with [GitHub's own program, gh](https://cli.github.com). It may ask you to sign in to GitHub first.
+
+`gh attestation verify Kabto-linux-x64.AppImage --repo KabtoNet/KabtoApp --signer-workflow KabtoNet/KabtoApp/.github/workflows/release.yml`
+
+Put the name of your file in place of the AppImage.
+
+- **It succeeds:** the file is, to the last byte, one that our release workflow on GitHub built. The answer also names the commit.
+- **No statement is found:** the file is not from there, it was changed, or it is from a release made before we had these statements. Compare the sum, and if you are not sure, use the browser.
+
+This does not say that the program is good, or that somebody checked it. It is no certificate for Windows or macOS either: their warnings stay.
 
 ## What is different in the window
 
