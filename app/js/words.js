@@ -2097,7 +2097,7 @@ export const W = {
     // The two that come with Kabto. `goes` says what leaves the device.
     token: {
       name: "X Layer reader",
-      line: "Reads a token, a transaction or a wallet on X Layer. It only reads: it never signs or sends anything.",
+      line: "Reads a token, a transaction or a wallet on X Layer. In the Agent it also reads who bought, sold and holds a token, and checks a Kabto Seal. It only reads: it never signs or sends anything.",
       goes: "The address goes to a public X Layer server, which also sees your IP address.",
     },
     coin: { name: "Pump.fun and Solana coins", line: "Reads the market of a coin on Solana: price, pools, age, buys and sales. Paste an address or a link to pump.fun. It never says buy or sell.", goes: "The address goes to DEX Screener, which also sees your IP address. Kabto is not a partner of Pump.fun." },
@@ -2299,6 +2299,8 @@ export const W = {
       { name: "Split the costs", text: "Four friends share the costs of a trip. Ana paid 412.50, Ben 96, Chloe 208.40 and Dev nothing. Work out who pays how much to whom, so that everyone has paid the same." },
       { name: "Write to a length", text: "Write a description of a wooden desk lamp for a shop, once in about 50 words and once in about 100 words. Count the words of both and correct them if they are far off." },
     ],
+    // Shown when the X Layer reader is on. The address is $KABTO, the token of this project: anyone can put another one in.
+    chainExample: { name: "A token's day", text: "What happened today with the token 0xa965a7468286dd7914bb5068f7092a973ca17777 on X Layer? Read its report, who bought and sold in the last 24 hours, and who holds it. Use only what the chain says, and give the block of each fact." },
     tasks: "Your tasks",
     none: "No tasks yet. They are kept here, in this browser.",
     back: "All tasks",

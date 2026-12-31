@@ -577,6 +577,7 @@ export default {
       { name: "Partager les frais", text: "Quatre amis partagent les frais d'un voyage. Ana a payé 412,50, Ben 96, Chloé 208,40 et Dev rien. Calcule qui paie combien à qui, pour que chacun ait payé la même somme." },
       { name: "Écrire à la bonne longueur", text: "Écris la description d'une lampe de bureau en bois pour une boutique, une fois en 50 mots environ et une fois en 100 mots environ. Compte les mots des deux et corrige-les si c'est loin du compte." },
     ],
+    chainExample: { name: "La journée d'un token", text: "Que s'est-il passé aujourd'hui avec le token 0xa965a7468286dd7914bb5068f7092a973ca17777 sur X Layer ? Lis son rapport, qui a acheté et vendu ces dernières 24 heures, et qui le détient. N'utilise que ce que dit la chaîne, et donne le bloc de chaque fait." },
     tasks: "Vos tâches",
     none: "Pas encore de tâche. Elles sont gardées ici, dans ce navigateur.",
     back: "Toutes les tâches",
@@ -830,7 +831,7 @@ export default {
     state: { off: "Désactivée", connecting: "Connexion", ready: "Prête", error: "Injoignable", token: "Jeton requis" },
     token: {
       name: "Lecteur de tokens X Layer",
-      line: "Lit ce qu'un token sur X Layer dit et peut faire. Il ne fait que lire : ni portefeuille, ni signature, ni transaction.",
+      line: "Lit un token, une transaction ou un portefeuille sur X Layer. Dans l'Agent, il lit aussi qui a acheté, vendu et détient un token, et vérifie un sceau Kabto Seal. Il ne fait que lire : ni signature, ni envoi.",
       goes: "L'adresse du token est envoyée à un serveur public X Layer, qui voit aussi votre adresse IP.",
     },
     coin: { name: "Pump.fun et tokens Solana", line: "Lit le marché d'un token sur Solana : prix, pools, âge, achats et ventes. Collez une adresse ou un lien pump.fun. Ne dit jamais d'acheter ou de vendre.", goes: "L'adresse est envoyée à DEX Screener, qui voit aussi votre adresse IP. Kabto n'est pas partenaire de Pump.fun." },

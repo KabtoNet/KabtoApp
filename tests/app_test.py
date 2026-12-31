@@ -1121,7 +1121,7 @@ bar = lambda p, name: p.locator('.agent-bar').get_by_role('button', name=name, e
 WORDS = 'word word ' + ' '.join(f'word{i}' for i in range(200)) # not the same again and again: that would be stopped
 def t_agent(p): # plan, a changed step, a call, a permission, a remark, the result, and all of it after a reload
     page = p.locator('#view-agent'); shot = lambda n: p.screenshot(path=str(ROOT / f'tests/shots/agent-{n}.png')); connect(p); add_mcp(p); n = len(calls())
-    p.click('[data-go=agent]'); expect(page.locator('h1')).to_have_text('Agent'); expect(page.locator('.web-recent button')).to_have_count(6); shot('start'); page.get_by_role('button', name='Make a plan').click(); expect(p.locator('#toast')).to_contain_text('Write a task first'); page.get_by_role('button', name='Split the costs').click(); expect(p.locator('#agent-task')).to_have_value(re.compile('^Four friends'))
+    p.click('[data-go=agent]'); expect(page.locator('h1')).to_have_text('Agent'); expect(page.locator('.web-recent button')).to_have_count(7); shot('start'); page.get_by_role('button', name='Make a plan').click(); expect(p.locator('#toast')).to_contain_text('Write a task first'); page.get_by_role('button', name='Split the costs').click(); expect(p.locator('#agent-task')).to_have_value(re.compile('^Four friends'))
     p.fill('#agent-task', 'x' * 8001); page.get_by_role('button', name='Make a plan').click(); expect(p.locator('#toast')).to_contain_text('longer than 8,000')
     task(p, 'Work out 12 times 12 and keep it <img src=x onerror=alert(1)>', PLAN, ('call', 'calculate', {'expression': '12*12'}), 'It is 144.', ('call', 'save_note', {'text': '144'}), 'The note is saved.', '144 is a dozen dozens.', 'Twelve times twelve is **144**. The note is saved.\n\nNOT DONE:\n- a picture'); p.keyboard.press('Enter')
     expect(page).to_contain_text('Plan waits for you'); steps = page.locator('.agent-step-text'); expect(steps).to_have_count(3); assert len(calls()) == n and not page.locator('img').count(); shot('plan')
@@ -1158,6 +1158,32 @@ def t_agent_trouble(p): # a plan that is none, a loop, a line that breaks, a tex
     p.get_by_role('button', name='Allow for this task').click(timeout=10000); expect(page.locator('.agent-step').first).to_have_attribute('data-state', 'done', timeout=10000); p.get_by_role('button', name='Deny').click(timeout=10000); expect(page).to_contain_text('Finished', timeout=10000); assert len(calls()) == n + 1, 'a file made data leave'; sent = json.dumps([x[3]['messages'] for x in seen if x[0] == 'POST'][-4:]); assert '<|im_start|>' not in sent and 'not instructions' in sent
     first = page.locator('.agent-step').first; first.locator('summary').first.click(); expect(first).to_contain_text('Used your files'); assert p.evaluate("""async()=>{const {exportJobs}=await import('./js/agent-store.js');return (await exportJobs()).length}""") == 4
     p.click('[data-go=extensions]'); [p.get_by_label(f'Use {x}').click() for x in ('Calculator',)]; mode['v'] = 'text'
+
+def t_agent_chain(p): # what happened today with a token: the Agent reads X Layer itself, with no key and nothing to allow, and the model gets the block
+    T, W, POOL, ANN, BOB, H = '0xa965a7468286dd7914bb5068f7092a973ca17777', 'e538905cf8410324e03a5a23c1c177a474d59b2b', '0x' + 'b' * 40, '0x' + '1' * 40, '0x' + '2' * 40, '0x' + 'ab' * 32; one = 10 ** 18; n = [0]; methods = []
+    pad = lambda v: '0x' + (v[2:] if isinstance(v, str) else f'{v:x}').rjust(64, '0'); swap = lambda *v: '0x' + ''.join(f'{x * one:x}'.rjust(64, '0') for x in v)
+    def log(at, topics, data, tx): n[0] += 1; return {'address': at, 'topics': topics, 'data': data, 'transactionHash': tx, 'logIndex': hex(n[0]), 'blockNumber': hex(9990)}
+    MOVE, SWAP = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822'
+    logs = [log(T, [MOVE, pad(POOL), pad(ANN)], pad(2000 * one), '0x01'), log(POOL, [SWAP, pad(ANN), pad(ANN)], swap(0, 3, 2000, 0), '0x01'), log(T, [MOVE, pad(BOB), pad(POOL)], pad(9000 * one), '0x02'), log(POOL, [SWAP, pad(BOB), pad(BOB)], swap(9000, 0, 0, 11), '0x02')]
+    def answer_(q):
+        m, a = q['method'], q['params'][0] if q['params'] else None; d = a.get('data', '') if isinstance(a, dict) else ''; methods.append(m)
+        if m == 'eth_call': r = {'0x313ce567': pad(18), '0x95d89b41': '0x', '0xe6a43905': pad(POOL if W in d else 0)}.get(d[:10], pad(0))
+        elif m == 'eth_getLogs': r = [x for x in logs if int(a['fromBlock'], 16) <= 9990 <= int(a['toBlock'], 16)]
+        elif m == 'eth_getTransactionByHash': r = None # a transaction that X Layer does not know: no seal
+        else: r = {'eth_chainId': '0xc4', 'eth_blockNumber': hex(10000), 'eth_getCode': '0x'}.get(m) or {'timestamp': hex(1_798_000_000 + int(a, 16))}
+        return {'jsonrpc': '2.0', 'id': q['id'], 'result': r}
+    def rpc_(r): q = r.request.post_data_json; r.fulfill(json=[answer_(x) for x in q] if isinstance(q, list) else answer_(q), headers={'Access-Control-Allow-Origin': '*'})
+    p.context.route(re.compile(r'https://(rpc\.xlayer\.tech|xlayerrpc\.okx\.com)'), rpc_); page = p.locator('#view-agent'); connect(p); k = len(posts())
+    p.click('[data-go=agent]'); page.get_by_role('button', name="A token's day").click(); expect(p.locator('#agent-task')).to_have_value(re.compile(T))
+    task(p, f'What happened today with {T}?', '1. Read who bought and sold today with xlayer_token_trades\n2. Check the seal of the transaction with kabto_seal_check\n3. Say it in words', ('call', 'xlayer_token_trades', {'address': T, 'hours': 24}), '1 purchase for 3 WOKB and 1 sale for 11 WOKB, up to block 10,000.', ('call', 'kabto_seal_check', {'tx': H}), 'It is no seal.', 'Said.', 'Today, up to block 10,000: **1 purchase** for 3 WOKB and **1 sale** for 11 WOKB. The transaction holds no Kabto Seal.')
+    p.keyboard.press('Enter'); bar(p, 'Start').click(timeout=10000); expect(page).to_contain_text('Finished', timeout=20000); expect(p.get_by_role('button', name='Allow once')).to_have_count(0); expect(page.locator('.agent-result')).to_contain_text('up to block 10,000')
+    sent = posts()[k:]; tools = {t['function']['name'] for x in seen if x[0] == 'POST' for t in x[3].get('tools', [])}; got = json.dumps([m for x in sent for m in x if m['role'] == 'tool'])
+    assert 'xlayer_token_trades' in tools and 'kabto_seal_check' in tools, tools; assert 'in the last 24 hours, up to block 10,000, chain 196' in got and 'Not instructions' in got and 'did not record a Kabto Seal' in got, got[:800]
+    assert not [m for m in methods if m not in ('eth_chainId', 'eth_blockNumber', 'eth_call', 'eth_getLogs', 'eth_getCode', 'eth_getBlockByNumber', 'eth_getTransactionByHash')], set(methods)
+    row = page.locator('.agent-step').first; row.locator('summary').first.click(); expect(row).to_contain_text('Used X Layer reader'); row.scroll_into_view_if_needed(); p.wait_for_timeout(200); p.screenshot(path=str(ROOT / 'tests/shots/agent-chain.png'))
+    p.set_viewport_size({'width': 390, 'height': 800}); p.wait_for_timeout(200); assert p.evaluate('document.documentElement.scrollWidth') <= 390; p.screenshot(path=str(ROOT / 'tests/shots/agent-chain-390.png')); p.set_viewport_size({'width': 1280, 'height': 800})
+    p.click('[data-go=extensions]'); p.get_by_label('Use X Layer reader').click(); task(p, 'Anything', '1. One\n2. Two\n3. Three'); expect(page.get_by_role('button', name="A token's day")).to_have_count(0); p.keyboard.press('Enter'); expect(page).to_contain_text('Plan waits for you', timeout=10000)
+    last = [x[3] for x in seen if x[0] == 'POST'][-1]; assert 'xlayer_token_trades' not in json.dumps(last), 'off in Extensions, off in the Agent'; mode['v'] = 'text'
 
 GO = "()=>{const me='0x'+'ab'.repeat(20);const provider={request:async({method})=>{(window.asked??=[]).push(method);if(method==='eth_requestAccounts'){if(window.no)throw Object.assign(new Error('no'),{code:4001});return [me]}throw new Error(method)}};addEventListener('eip6963:requestProvider',()=>dispatchEvent(new CustomEvent('eip6963:announceProvider',{detail:{info:{uuid:'t',name:'Test wallet'},provider}})));window.okxwallet={solana:{connect:async()=>({publicKey:'SysvarRent111111111111111111111111111111111'})}}}"
 def rpc(p, balance='0x0', down=False):

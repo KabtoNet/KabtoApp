@@ -4,6 +4,7 @@ import { LIMITS, MAX_TASK, MOST, PLAN, halted, isOpen, makeSteps, planJob, runJo
 import { deleteJob, getJob, listJobs, saveJob } from './agent-store.js';
 import { LlmError, converse, wayOf } from './llm.js';
 import * as ext from './extensions.js';
+import * as chain from './agent-chain.js';
 import { askCall, callCard, callFacts, problem } from './extensions-view.js';
 import { hasLibrary, listLibrary, searchLibrary } from './library.js';
 import { find } from './passages.js';
@@ -91,7 +92,7 @@ async function drawStart() {
     el('div', { className: 'agent-box' }, box, chips.length ? el('div', { className: 'agent-files' }, ...chips) : null,
       el('div', { className: 'agent-row' }, engine, place, shelf, file, picker, button(A.limits, () => limits(draft.limits, () => {}), 'btn'), button(A.start, go, 'btn btn-main'))),
     ...where(),
-    el('section', { className: 'part' }, el('h2', { textContent: A.try }), el('div', { className: 'web-recent' }, ...A.examples.map((x) => {
+    el('section', { className: 'part' }, el('h2', { textContent: A.try }), el('div', { className: 'web-recent' }, ...[...A.examples, ...(chainOn() ? [A.chainExample] : [])].map((x) => {
       const b = button(x.name, () => { draft.text = box.value = x.text; keepDraft(); box.focus(); box.scrollIntoView({ block: 'nearest' }); }, 'btn');
       b.title = x.text;
       return b;
@@ -268,6 +269,8 @@ async function work(job, how) {
   draw();
 }
 
+const chainOn = () => ext.listExtensions().some((x) => x.id === chain.EXTENSION && x.enabled);
+
 /** What the loop needs from the page. */
 function makeIo(job, me) {
   const about = getAbout(), project = projectOf(job.project), using = (text) => { me.clock.text(text); };
@@ -277,8 +280,12 @@ function makeIo(job, me) {
     // The notes kept in memory, those that share words with the task first, read again at each turn. A task is always saved:
     // it is never temporary. Off in Settings: none.
     notes: (room) => memory.asText(job.task, room),
-    room: app.room, canCall: canUseTools, tools: ext.toolsForModel, describe: ext.describeCall, facts: callFacts, approve: ext.approve,
+    room: app.room, canCall: canUseTools, facts: callFacts, approve: ext.approve,
+    // The tools of X Layer that only the Agent has come with the extension "X Layer reader": off there, off here too.
+    tools: () => [...ext.toolsForModel(), ...(chainOn() ? chain.toolsForModel() : [])],
+    describe: (call) => (chain.isChainTool(call?.name) && chainOn() ? chain.describe(call, W.extensions.token.name) : ext.describeCall(call)),
     run(call, more) {
+      if (chain.isChainTool(call?.name) && chainOn()) { ext.heardFile(); return chain.run(call, { rpcUrl: getSettings().rpcUrl, signal: more?.signal, clean: ext.outside }); } // names of tokens come from their makers
       const d = ext.describeCall(call), going = ext.runCall(call, more);
       if (d.id === 'web') app.webPanel().then((w) => w.watch(bookOf(job), d.web, going)).catch(console.error);
       return going;
@@ -374,6 +381,7 @@ function drawJob() {
   root.dataset.job = job.id;
   const review = job.state === 'review', change = !busy && (review || editing);
   const title = el('h1', { tabIndex: -1, textContent: short(job.task) });
+  title.style.overflowWrap = 'anywhere'; // an address or a link in the task is one long word: on a phone it would run off the page
   const back = act_(button(A.back, leave, 'btn-text'), 'back');
   const kids = [back, title,
     job.task.length > 70 ? el('details', { className: 'agent-whole' }, el('summary', { textContent: A.whole }), el('p', { textContent: job.task })) : null,
