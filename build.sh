@@ -101,6 +101,12 @@ app/js/math.js
 app/js/import-chats.js
 app/js/chain.js
 app/js/holders.js
+app/js/xlayer-read.js
+app/js/qr.js
+app/js/words-card.js
+app/js/aloud.js
+app/js/tuning.js
+app/js/tuning-view.js
 app/js/updates.js
 app/js/voice.js
 app/js/voice-view.js

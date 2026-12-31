@@ -96,7 +96,7 @@ def live(p): # as on the day of the launch
     code = re.sub(r"address: '[^']*'", f"address: '{LIVE}'", code); code = re.sub(r"page: '[^']*'", "page: 'https://flap.sh/xlayer/" + LIVE + "'", code)
     p.route('**/settings.js', lambda r: r.fulfill(body=code, content_type='text/javascript')); p.route('https://api.github.com/**', lambda r: r.abort()); chain(p)
 def t_token_live(p): # the address, and one note until it is closed
-    live(p); p.goto(URL + '/token.html'); expect(p.locator('[data-fill=address]')).to_have_text(LIVE); expect(p.get_by_text('Not launched yet.')).to_be_hidden(); expect(p.locator('[data-fill=page]')).to_have_attribute('href', re.compile('^https://flap.sh/')); expect(p.locator('#token-note')).to_have_count(0); p.screenshot(path=str(SHOTS / 'site-token-live.png'))
+    live(p); p.goto(URL + '/token.html'); expect(p.locator('[data-fill=address]')).to_have_text(LIVE); expect(p.get_by_text('Not launched yet.')).to_be_hidden(); expect(p.locator('[data-fill=page]')).to_have_attribute('href', re.compile('^https://flap.sh/')); expect(p.locator('[data-fill=pump]')).to_have_attribute('href', f'https://pump.fun/coin/{LIVE}'); expect(p.locator('#token-note')).to_have_count(0); p.screenshot(path=str(SHOTS / 'site-token-live.png'))
     p.goto(URL); note = p.locator('#token-note'); expect(note).to_be_visible(); expect(note).to_contain_text('$KABTO is live'); p.wait_for_timeout(500); p.screenshot(path=str(SHOTS / 'site-note.png'))
     p.goto(URL + '/app/'); expect(note).to_be_visible(); p.wait_for_timeout(500); p.screenshot(path=str(SHOTS / 'site-note-app.png')); note.get_by_role('button', name='Close').click(); expect(note).to_have_count(0); p.goto(URL); p.wait_for_timeout(600); expect(note).to_have_count(0)
 def t_lost(p):

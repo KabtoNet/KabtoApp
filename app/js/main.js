@@ -4,13 +4,14 @@ import { LlmError, converse, fitMessages, wayOf } from './llm.js';
 import { another, cutAt, languageFor, longest, loopAt, summaryRules, tidy } from './answers.js';
 import { BROWSER_MODELS, STARTERS, remove as removeModel, support } from './browser.js';
 import { OpenRouterError, finishLogin } from './openrouter.js';
-import { CHAIN, findAddress, findToken } from './address.js';
+import { letters, wish } from './tuning.js';
+import { CHAIN, findAddress, findToken, findTx } from './address.js';
 import { clean, patch, render, write } from './markdown.js';
 import { clearSkills, getSkill, listSkills, pick, saveSkill, setEnabled as setSkillOn } from './skills.js';
 import * as ext from './extensions.js';
 import { LANG, LANGS, LANG_KEY, W, sayPage } from './words.js';
 import { $, answerLanguage, app, button, byFinger, confirmIt, copy, download, el, field, inTauri, isAbort, local, mark, openMenu, openSheet, say, toast, wide } from './ui.js';
-import { budget, canSee, canUseTools, drawModels, goOn, isStarted, modelName, chooseModel, explain, isFreeOnline, lookHere, modelPanel, needsDownload, openModels, placeOf, probe, ready, setConnection, setStarted, showConnected, unfinished, useDevice, useOnline, waitingChat, wantModel, whenReady, wordsFor } from './models.js';
+import { budget, canSee, canUseTools, drawModels, goOn, isStarted, modelName, chooseModel, explain, isFreeOnline, lookHere, modelPanel, mostPrompt, needsDownload, openModels, placeOf, probe, ready, setConnection, setStarted, showConnected, unfinished, useDevice, useOnline, waitingChat, wantModel, whenReady, wordsFor } from './models.js';
 import { isFixed } from './providers.js';
 import { asText, corrections, forgetAll, learn, recall } from './learned.js';
 import { ACCEPT, FileError, isPicture, readFile, readPicture } from './files.js';
@@ -306,6 +307,7 @@ async function leave() {
 }
 
 function newChat({ keepUrl = false, project = '', secret = false } = {}) {
+  quiet();
   opening++;
   chat = null;
   temporary = secret;
@@ -323,6 +325,7 @@ function newChat({ keepUrl = false, project = '', secret = false } = {}) {
 }
 
 async function openChat(id, { keepUrl = false } = {}) {
+  quiet();
   if (chat?.id === id && !keepUrl) { go('chat'); return; }
   if (!await leave()) { address(); return; }
   const mine = ++opening;
@@ -591,10 +594,11 @@ function paint(m) {
       if (m.error && !['limit', 'rounds', 'library'].includes(m.error.kind)) actions.push(m.role === 'token' ? button(W.errors.openSettings, () => go('settings')) : button(W.sidebar.models, openModels));
       if (m.role === 'token' && m.report) {
         if (!m.holders && m.report.supply) actions.push(button(W.token.who, (e) => whoHolds(m, e.target)));
-        actions.push(button(W.token.copyAddress, (e) => copy(m.report.address, e.target)), button(W.token.ask(), () => input.focus()));
+        actions.push(button(m.report.kind === 'tx' ? W.thread.copy : W.token.copyAddress, (e) => copy(m.report.address, e.target)), m.report.kind && el('a', { href: `${CHAIN.explorer}/${m.report.kind === 'tx' ? 'tx' : 'address'}/${m.report.address}`, target: '_blank', rel: 'noopener noreferrer', textContent: W.token.explorer }), button(W.token.ask(), () => input.focus()));
       }
       if (m.role === 'assistant' && m.content && !m.calls) {
         actions.push(button(W.thread.copy, (e) => copy(withSources(m), e.target)));
+        if (canRead) actions.push(listenButton(m, () => body));
         if (!failed) {
           const check = button(W.check.action, () => askForCheck(m));
           check.title = W.check.hint();
@@ -625,6 +629,21 @@ function paintLaunch(m, node) {
 }
 
 // Shorter, longer, simpler, or by another model: a new version of the same answer.
+const canRead = 'speechSynthesis' in globalThis && 'SpeechSynthesisUtterance' in globalThis;
+let aloudNow = null, aloud = null; // the answer that is read aloud, and aloud.js, loaded at the first press
+function quiet() { aloud?.quiet(); }
+function listenButton(m, body) {
+  const T = W.thread, b = button(aloudNow === m ? T.listenStop : T.listen, async () => {
+    if (aloudNow === m) { quiet(); return; }
+    const show = (on) => { const now = b.isConnected ? b : document.querySelector(`[data-listen="${CSS.escape(m.id)}"]`); if (now) now.textContent = on ? T.listenStop : T.listen; };
+    quiet(); aloudNow = m; show(true);
+    const done = (problem) => { if (aloudNow === m) aloudNow = null; show(false); if (problem) toast(problem === 'voice' ? T.listenNone : T.listenFailed, true); };
+    try { aloud ??= await import('./aloud.js'); if (aloudNow === m && !await aloud.readAloud(body(), done, document.documentElement.lang)) done(); } catch (e) { console.error(e); done('failed'); }
+  });
+  b.title = T.listenHint; b.dataset.listen = m.id;
+  return b;
+}
+
 function waysButton(m) {
   const T = W.thread, b = button('', () => openMenu(b, T.ways, [{ title: T.waysTitle, items: [
     ...Object.keys(T.how).map((how) => ({ name: T.how[how], line: T.howLine[how], act: () => retry(m, { how }) })),
@@ -655,16 +674,16 @@ function reportCard(r) {
   return el('div', { className: 'report' },
     el('div', { className: 'report-head' }, el('h3', { textContent: r.name || W.token.unnamed }), r.symbol ? el('span', { className: 'report-symbol', textContent: r.symbol }) : null),
     el('dl', { className: 'report-facts' },
-      fact(F.address, r.address), fact(F.chain, chain), ...(r.facts ?? [[F.supply, r.supply], [F.decimals, r.decimals], [F.block, r.block?.toLocaleString('en-US')]]).map(([name, value]) => fact(name, value)),
+      fact(r.kind === 'tx' ? F.hash : F.address, r.address), fact(F.chain, chain), ...(r.facts ?? [[F.supply, r.supply], [F.decimals, r.decimals], [F.block, r.block?.toLocaleString('en-US')]]).map(([name, value]) => fact(name, value)),
       fact(F.readAt, r.readAt ? new Date(r.readAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'medium' }) : null)),
     r.summary ? el('p', { className: 'report-summary', textContent: r.summary }) : null,
     el('ul', { className: 'checks' }, ...r.checks.map((c) => {
       const li = el('li', { className: 'check' }, el('span', { className: 'check-title', textContent: c.title }),
-        el('span', { className: 'check-state', textContent: W.token.states[c.state], title: W.token.stateHints[c.state] }), el('p', { className: 'check-text', textContent: c.text }));
+        r.kind && c.state === 'note' ? null : el('span', { className: 'check-state', textContent: W.token.states[c.state], title: W.token.stateHints[c.state] }), el('p', { className: 'check-text', textContent: c.text }));
       li.dataset.state = c.state;
       return li;
     })),
-    el('p', { className: 'report-foot', textContent: W.token.advice }));
+    el('p', { className: 'report-foot', textContent: r.kind ? W.token.onlyRead : W.token.advice }));
 }
 
 let tellHolders = null; // holders.js, loaded when it is needed
@@ -981,9 +1000,15 @@ const answerIn = (id) => Object.assign(() => {
 }, { chat: id });
 
 async function readAddress(m, token, signal, chatOf = chat) {
-  m.report = findAddress(token) ? await (await import('./chain.js')).readToken(token, { rpcUrl: store.getSettings().rpcUrl, signal }) : await (await import('./coin.js')).readCoin(token, { signal });
+  const from = { rpcUrl: store.getSettings().rpcUrl, signal };
+  if (findTx(token)) m.report = await (await import('./xlayer-read.js')).readTransaction(token, from);
+  else if (!findAddress(token)) m.report = await (await import('./coin.js')).readCoin(token, { signal });
+  else {
+    m.report = await (await import('./chain.js')).readToken(token, from);
+    if (m.report.checks.some((x) => x.id === 'code' && x.state === 'flag') && !m.report.name) m.report = await (await import('./xlayer-read.js')).readWallet(token, from).catch((e) => { if (signal?.aborted) throw e; return null; }) ?? m.report; // no contract there: then it is a wallet
+  }
   const c = chatOf;
-  if (c.messages.length === 2) c.title = titleOf(W.token.titleFor(m.report.name || `${token.slice(0, 6)}…${token.slice(-4)}`));
+  if (c.messages.length === 2) c.title = titleOf((m.report.kind ? (x) => `${x} ${token.slice(0, 6)}…${token.slice(-4)}` : W.token.titleFor)(m.report.name || `${token.slice(0, 6)}…${token.slice(-4)}`));
 }
 
 /* ---------- files: read here, and only the passages that fit go to the model ---------- */
@@ -1040,7 +1065,7 @@ async function attach(files) {
 const tight = new Map(); // model -> room, after it said that a chat was too long
 const modelKey = () => { const { provider, baseUrl, model } = store.getSettings(); return `${provider} ${baseUrl} ${model}`; };
 const roomFor = (files = true) => Math.min(tight.get(modelKey()) ?? Infinity,
-  budget() ?? ({ openrouter: 48_000, huggingface: 48_000, custom: 32_000 }[store.getSettings().provider] ?? (isFixed(store.getSettings().provider) ? 32_000 : files ? 14_000 : 10_000)));
+  letters(mostPrompt()) ?? budget() ?? ({ openrouter: 48_000, huggingface: 48_000, custom: 32_000 }[store.getSettings().provider] ?? (isFixed(store.getSettings().provider) ? 32_000 : files ? 14_000 : 10_000)));
 
 // The files of the whole chat stay open for the next questions, and so do those of its project (`kept`).
 function readFiles(c, kept, upTo = c.messages.length) {
@@ -1100,7 +1125,7 @@ const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => wor
     let asked = round === 1 && !tools.length ? ext.callsForLinks(c) : null; // a model without tools: Kabto reads the links by itself
     for (let got = asked ? null : fit(); !asked;) {
       try {
-        asked = await speak(now, got.messages, signal, { ...way, tools, clock, question: c.messages.findLast((o) => o.role === 'user')?.content, roles: !!use });
+        asked = await speak(now, got.messages, signal, { ...way, wish: wish(), tools, clock, question: c.messages.findLast((o) => o.role === 'user')?.content, roles: !!use });
         now.missed = got.missed;
         break;
       } catch (e) { // too long for this model: send less of what came before, as long as there is something to leave out
@@ -1206,7 +1231,7 @@ async function oneCall(mine, c, call, signal, over) {
 
 // Streams one answer into its message. Resolves with the tool calls it asks for, if any. What the model should have kept for
 // itself is taken out while it comes, and an answer that goes round in a circle is stopped: see answers.js.
-async function speak(m, messages, signal, { tools = [], clock = null, tier = 'large', sampling = null, question = '', roles = false } = {}) {
+async function speak(m, messages, signal, { tools = [], clock = null, tier = 'large', sampling = null, wish = null, question = '', roles = false } = {}) {
   const { provider, baseUrl, model } = store.getSettings();
   m.starting = provider === 'browser' && !isStarted(model);
   if (m.starting && run?.msg === m) paint(m);
@@ -1218,7 +1243,7 @@ async function speak(m, messages, signal, { tools = [], clock = null, tier = 'la
     const t = tidy(raw, { final, system, question, tier, roles }), at = end === 'turn' ? -1 : loopAt(t.text, question);
     m.content = at < 0 ? t.text : cutAt(t.text, at);
     if (t.next.length) m.next = t.next;
-    if (!end) end = at >= 0 ? 'repeat' : t.over ? 'turn' : t.text.length > longest(tier) ? 'length' : '';
+    if (!end) end = at >= 0 ? 'repeat' : t.over ? 'turn' : t.text.length > Math.max(longest(tier), (wish?.max_tokens ?? 0) * 8) ? 'length' : '';
     if (end && !final) stop();
   };
   let kept = performance.now(), every = 1000; // when the half answer was last put on disk
@@ -1237,7 +1262,7 @@ async function speak(m, messages, signal, { tools = [], clock = null, tier = 'la
   let counted = 0;
   try {
     try {
-      for await (const e of converse({ provider, baseUrl, key: store.getKey({ provider, baseUrl }), model, messages, tools, sampling, signal: quit.signal })) {
+      for await (const e of converse({ provider, baseUrl, key: store.getKey({ provider, baseUrl }), model, messages, tools, sampling, wish, signal: quit.signal })) {
         if (e.type === 'tool_calls') { asked = e; continue; }
         if (e.type === 'usage') { counted = e.tokens; continue; }
         if (e.type === 'thought') { raw = ''; clock?.now('think'); continue; } // what came before was reasoning

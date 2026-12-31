@@ -161,6 +161,12 @@ async function linkMenu(one, from) {
   openMenu(from, T.link, [{ title: T.link, items: [
     { name: T.linkCopy, line: tx ? T.linkShort : T.linkIsLong(Math.round(link.length / 1000)), act: () => copy(link, from) },
     ...(one.said && tx ? [{ name: T.linkPost, line: T.linkPostLine, act: () => window.open(`https://x.com/intent/post?text=${encodeURIComponent(T.postText(one.said))}&url=${encodeURIComponent(link)}`, '_blank', 'noopener,noreferrer') }] : []),
+    ...(one.said && tx ? [{ name: T.cardSave, line: T.cardLine, act: async () => {
+      try {
+        const c = await (await import('./words-card.js')).wordsCard({ said: one.said, code: S.codeOf(s.maker), when: new Date(one.time * 1000).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }), link });
+        c.toBlob((b) => (b ? download('kabto-sealed-words.png', b, 'image/png') : toast(T.cardFailed, true)), 'image/png');
+      } catch (e) { console.error(e); toast(T.cardFailed, true); }
+    } }] : []),
     { name: T.linkHtml, line: T.linkHtmlLine, act: () => copy(`<a href="${html(link)}">${html(T.checkThis)}</a>`, from) }] }]);
 }
 

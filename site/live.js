@@ -9,7 +9,7 @@ const make = (tag, props, ...kids) => { const n = Object.assign(document.createE
 
 function fill() {
   const put = { address: TOKEN.address, bought: TOKEN.bought || 'We bought none at the launch.', wallets: TOKEN.wallets || 'See the page of the token on Flap.' };
-  const go = { page: /^https:\/\/([a-z0-9-]+\.)?flap\.sh\//.test(TOKEN.page) ? TOKEN.page : '', check: `app/#${new URLSearchParams({ q: `What does this token on X Layer say about itself? ${TOKEN.address}` })}`, explorer: `https://www.okx.com/web3/explorer/xlayer/address/${TOKEN.address}` };
+  const go = { page: /^https:\/\/([a-z0-9-]+\.)?flap\.sh\//.test(TOKEN.page) ? TOKEN.page : '', check: `app/#${new URLSearchParams({ q: `What does this token on X Layer say about itself? ${TOKEN.address}` })}`, pump: `https://pump.fun/coin/${TOKEN.address}`, explorer: `https://www.okx.com/web3/explorer/xlayer/address/${TOKEN.address}` };
   for (const [k, v] of Object.entries(put)) for (const n of document.querySelectorAll(`[data-fill="${k}"]`)) n.textContent = v;
   for (const [k, v] of Object.entries(go)) for (const n of document.querySelectorAll(`[data-fill="${k}"]`)) { if (v) n.href = v; else n.remove(); }
   for (const n of document.querySelectorAll('[data-when]')) n.hidden = n.dataset.when !== 'live';

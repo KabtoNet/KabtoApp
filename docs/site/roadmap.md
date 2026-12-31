@@ -28,6 +28,9 @@ What works, what needs more testing, and what does not exist. State on 31 Decemb
 - Teach, on many kinds of computers and phones
 - Corrections: a wrong answer you corrected goes to the model with the next similar question
 - The tiny browser, in the desktop app
+- [Answer options](chat.md): length, context, wording and thinking, tried only with stand-ins for the services
+- Listening to an answer: tried with a stand-in for the voices of a device
+- Reading a transaction or a wallet on X Layer: tried only with a stand-in for the chain
 - Speaking instead of typing: tried with the real model and one recording in English, not in other languages or on phones
 - Recording a seal on X Layer itself: the contract is on the chain since 31 December 2026, and the first seal was recorded on that day. Short links and ending a key are untried there
 - Five newer models in the browser: Qwen3.5 0.8B and 2B, that see pictures and use extensions, SmolLM2 360M, Granite 4.0 1B and Qwen 2.5 Coder 1.5B. SmolLM2 answered one question in a real browser, the others were not tried

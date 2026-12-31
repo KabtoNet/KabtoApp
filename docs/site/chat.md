@@ -13,6 +13,21 @@ The first time, Kabto downloads a speech model, [Whisper base](https://huggingfa
 - It makes mistakes, above all with names, noise and mixed languages. Read the text before you send it.
 - The button is there only when your browser can use a microphone.
 
+## Answer options
+
+In the menu of models, or under Settings, Answers:
+
+- **Longest answer (output).** From 256 to 16,384 tokens. A token is about three quarters of an English word. The answer stops there, even in the middle of a sentence. A model in this browser stops at 4,096.
+- **Memory of the chat (context).** How much of the chat, your files and your rules the model reads, from 2,048 to 131,072 tokens. A program such as Ollama has a limit of its own, which you set there.
+- **Wording.** Exact, balanced or free.
+- **Thinking.** For models at a service that think before they answer.
+
+They count for every answer in a chat, not for the Agent, games or Teach. If a service refuses one, Kabto asks again without all of them. Tried only with stand-ins for the services.
+
+## Listen to an answer
+
+Press **Listen** under an answer. Kabto reads it aloud, without code and tables, and **Stop reading** ends it. It uses only voices that are on your device, so nothing is sent. Some browsers also offer voices that send the text to a company: Kabto leaves them out. If there is no voice for the language, the app says so, and you can add one in the settings of your system. Tried with a stand-in for the voices, not with many real ones.
+
 ## Another answer, and back
 
 - **Try again**, under the last answer, writes a new one. The one before is kept: "2 of 2" shows which one you see, and the arrows beside it go back and forth.

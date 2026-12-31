@@ -462,13 +462,13 @@ const inBrowser = () => import('./browser.js').catch(() => {
 });
 
 // Yields text only: converse() takes the calls out of it.
-async function* inThisBrowser({ model, messages, tools = [], signal, sampling: free }) {
+async function* inThisBrowser({ model, messages, tools = [], signal, sampling: free, wish }) {
   if (!model) throw new LlmError('model', 'Choose a model in settings first.');
   const { chat: run } = await inBrowser();
   const think = thinkFilter();
   let yielded = false;
   try {
-    for await (const piece of run({ model, messages, tools, signal, sampling: free })) {
+    for await (const piece of run({ model, messages, tools, signal, sampling: free, wish })) {
       const text = think.push(piece);
       if (think.closed) { yielded = false; yield { type: 'thought' }; }
       if (text) { yielded = true; yield { type: 'text', text }; }
@@ -497,15 +497,21 @@ export async function* converse({ messages, tools, ...rest } = {}) {
   const list = Array.isArray(tools) ? tools : [];
   if (rest.provider === 'browser') {
     if (list.length && !supportsTools(rest)) throw new LlmError('tools', 'This model cannot use extensions. Choose another model, or turn the extensions off for this chat.');
-    yield* withWritten(inThisBrowser({ model: rest.model, messages, tools: list, signal: rest.signal, sampling: rest.sampling }), list);
+    yield* withWritten(inThisBrowser({ model: rest.model, messages, tools: list, signal: rest.signal, sampling: rest.sampling, wish: rest.wish }), list);
     return;
   }
   const FIELDS = ['role', 'content', 'tool_calls', 'tool_call_id', 'reasoning_details', 'reasoning_content'];
   const sent = messages.map((m) => Object.fromEntries(FIELDS.filter((k) => m[k] !== undefined).map((k) => [k, m[k]])));
   const ask = (more) => withWritten(exchange({ ...rest, ...more, tools: list, messages: sent }), list);
   try {
-    let events = ask(plain.has(who(rest)) ? { sampling: null } : {});
-    if (rest.sampling && !plain.has(who(rest))) events = orPlain(events, () => { plain.add(who(rest)); return ask({ sampling: null }); });
+    const bare = { sampling: null, wish: null }, on = who(rest);
+    let events = ask(plain.has(on) ? bare : {});
+    if ((rest.sampling || rest.wish) && !plain.has(on)) events = orPlain(events, (why) => {
+      const { max_tokens: most, ...others } = rest.wish ?? {};
+      const none = () => { plain.add(on); return ask(bare); };
+      // Newer services have another name for the longest answer.
+      return most && /max_completion_tokens/.test(why) ? orPlain(ask({ wish: { ...others, max_completion_tokens: most } }), none) : none();
+    });
     for await (const e of events) {
       if (e.type === 'tool_calls') learn(rest, true);
       yield e;
@@ -519,22 +525,22 @@ export async function* converse({ messages, tools, ...rest } = {}) {
 
 // How freely a model chooses its words is a wish. A service that refuses it is asked again without, and from then on never with.
 const plain = new Set();
-const NO_WISH = /temperature|top[_ ]?p\b|penalty|sampling|(unsupported|unknown|unrecognized|unexpected|extra|not (permitted|allowed|supported)).{0,60}(param|field|argument|input|key)/i;
+const NO_WISH = /temperature|max_(completion_)?tokens|reasoning|top[_ ]?p\b|penalty|sampling|(unsupported|unknown|unrecognized|unexpected|extra|not (permitted|allowed|supported)).{0,60}(param|field|argument|input|key)/i;
 async function* orPlain(events, again) {
   let begun = false;
   try { for await (const e of events) { begun = true; yield e; } } catch (e) {
     if (begun || !(e instanceof LlmError) || !['bad', 'server'].includes(e.kind) || !NO_WISH.test(e.message)) throw e;
-    yield* again();
+    yield* again(e.message);
   }
 }
 
-async function* exchange({ provider, baseUrl, key, model, messages, tools, signal, sampling: free, firstByteMs = FIRST_BYTE_MS, idleMs = IDLE_MS }) {
+async function* exchange({ provider, baseUrl, key, model, messages, tools, signal, sampling: free, wish, firstByteMs = FIRST_BYTE_MS, idleMs = IDLE_MS }) {
   const url = endpoint(baseUrl, '/chat/completions');
   if (!model) throw new LlmError('model', 'Choose a model in settings first.');
   const init = {
     method: 'POST',
     headers: headers(key, true),
-    body: JSON.stringify({ model, messages, stream: true, ...(provider === 'ollama' ? { stream_options: { include_usage: true } } : {}), ...(tools.length ? { tools } : {}), ...(free ?? {}) }), // Ollama counts tokens when asked, others may refuse the question
+    body: JSON.stringify({ model, messages, stream: true, ...(provider === 'ollama' ? { stream_options: { include_usage: true } } : {}), ...(tools.length ? { tools } : {}), ...(free ?? {}), ...(wish ?? {}) }), // Ollama counts tokens when asked, others may refuse the question
   };
   const pictures = messages.some((m) => Array.isArray(m.content) && m.content.some((p) => p?.type === 'image_url'));
   const refused = (status, body, retryAfter) => toError(status, body, key, tools.length > 0, pictures, retryAfter);

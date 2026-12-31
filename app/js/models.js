@@ -5,6 +5,7 @@ import { BROWSER_MODELS, support, line, load, cached, downloaded, remove, unload
 import { KEYS_PAGE, OpenRouterError, startLogin, listModels as openRouterModels } from './openrouter.js';
 import { TABLE, hostOf, isBridge, isFixed, isLocal, known, more, nameOf, provider as entry } from './providers.js';
 import { CLOSED, MAKERS, familyOf } from './open-models.js';
+import { isTuned } from './tuning.js';
 import { W } from './words.js';
 import { $, app, button, catchFocus, copy, el, field, inTauri, isAbort, local, onPhone, openMenu, openSheet, say, toast } from './ui.js';
 
@@ -42,6 +43,8 @@ export const budget = () => {
   const { provider, model } = store.getSettings();
   return provider === 'browser' ? find(model)?.budgetChars : undefined;
 };
+/** What the model in this browser can read, in tokens. */
+export const mostPrompt = () => { const { provider, model } = store.getSettings(); return provider === 'browser' ? find(model)?.maxPrompt : undefined; };
 const tellAll = () => tellLocal(BROWSER_MODELS.map(({ id, tools, sees }) => ({ id, tools: !!tools, sees: !!sees })));
 tellAll();
 export const canSee = () => supportsImages(store.getSettings()); // true, false, or null: nobody knows yet
@@ -948,7 +951,7 @@ export async function chooseModel(anchor, then = null) {
     ...tiers,
     { title: best ? E.more : G.browser.title, note: can.ok ? '' : inTauri ? B.desktop : can.reason || B.unsupported, items: mine.filter((m) => m !== best).map(entry) },
     // The other ways to connect have their place in Models: this list stays short.
-    { title: '', items: [{ name: W.composer.allModels, act: () => app.go('models') }] },
+    { title: '', items: [{ name: W.settings.tuning.title, line: W.settings.tuning.menu, state: isTuned() ? W.settings.tuning.changed : '', act: () => import('./tuning-view.js').then((x) => openSheet({ title: W.settings.tuning.title, line: W.settings.tuning.line, body: () => x.tuningFields() })).catch((e) => { console.error(e); toast(W.app.partFailed, true); }) }, { name: W.composer.allModels, act: () => app.go('models') }] },
   ]);
 }
 

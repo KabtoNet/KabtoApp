@@ -935,6 +935,31 @@ def t_providers_old(p): # what version 0.1 left behind
         p.evaluate("(d)=>localStorage.setItem('kabto.settings',d)", damaged); p.reload(); expect(p.locator('#connection')).to_contain_text('Automatic')
 def t_token_without_model(p):
     p.context.route(re.compile('xlayer'), lambda r: r.abort()); ask(p, '0x779Ded0c9e1022225f8E0630b35a9b54bE713736'); expect(p.locator('.msg.token')).to_be_visible(timeout=20000); idle(p)
+def t_token_transaction(p): # a transaction of X Layer, pasted alone: read without a model, and kept with the chat
+    h, one = '0x' + 'ab' * 32, 10 ** 18
+    def rpc(r):
+        q = r.request.post_data_json; many = q if isinstance(q, list) else [q]; A, B = '0x' + '1' * 40, '0x' + '2' * 40
+        say = {'eth_chainId': '0xc4', 'eth_blockNumber': '0x64', 'eth_getCode': '0x', 'eth_getBalance': hex(3 * one), 'eth_getTransactionCount': '0x2a', 'eth_getBlockByNumber': {'timestamp': '0x69000000'}, 'eth_getTransactionByHash': {'from': A, 'to': B, 'value': hex(2 * one), 'input': '0x'}, 'eth_getTransactionReceipt': {'status': '0x1', 'blockNumber': '0x60', 'gasUsed': '0x5208', 'effectiveGasPrice': '0x3b9aca00', 'logs': []}}
+        out = [{'jsonrpc': '2.0', 'id': x['id'], 'result': say.get(x['method'], '0x')} for x in many]; r.fulfill(json=out if isinstance(q, list) else out[0], headers={'Access-Control-Allow-Origin': '*'})
+    p.context.route(re.compile(r'https://(rpc\.xlayer\.tech|xlayerrpc\.okx\.com)'), rpc); ask(p, h); expect(p.locator('.report-head h3')).to_have_text('Transaction'); idle(p); expect(p.locator('.report-summary')).to_contain_text('It went through. It sent 2 OKB'); expect(p.locator('.report-facts')).to_contain_text(h)
+    expect(p.get_by_role('link', name='Open the explorer')).to_have_attribute('href', f'https://www.okx.com/web3/explorer/xlayer/tx/{h}'); expect(p.get_by_role('button', name='Who holds it')).to_have_count(0); p.wait_for_timeout(200); p.screenshot(path=str(ROOT / 'tests/shots/transaction.png'), full_page=True)
+    p.reload(); expect(p.locator('.report-facts')).to_contain_text('OKB sent'); p.click('#new-chat'); ask(p, '0x' + '1' * 40); expect(p.locator('.report-head h3')).to_have_text('Wallet'); idle(p); expect(p.locator('.report-summary')).to_contain_text('A wallet with 3 OKB'); p.screenshot(path=str(ROOT / 'tests/shots/wallet.png'), full_page=True)
+def t_web_table(p): # an empty cell keeps its place, or the numbers after it stand under the wrong name
+    t = p.evaluate("async()=>(await import('./js/web-read.js')).fromHtml('<main><table><tr><th>City</th><th>2024</th><th>2025</th></tr><tr><td>Lyon</td><td></td><td>12</td></tr><tr><td colspan=3>Only one</td></tr></table></main>','https://a.example/').text"); rows = [[c.strip() for c in l.strip('|').split('|')] for l in t.split('\n') if l.startswith('|')]
+    assert rows == [['City', '2024', '2025'], ['Lyon', '', '12']] and 'Only one' in t, t
+def t_tuning(p): # the options of an answer: from the menu of models, sent with the question, and the same in Settings
+    connect(p); mode['v'] = 'text'; p.click('#connection'); p.locator('.menu-item', has_text='Answer options').click(); p.select_option('dialog [name=tuning-length]', '1024'); p.select_option('dialog [name=tuning-wording]', 'exact'); p.wait_for_timeout(300); p.screenshot(path=str(ROOT / 'tests/shots/tuning.png')); p.keyboard.press('Escape')
+    ask(p, 'Hi'); idle(p); b = [x for x in seen if x[0] == 'POST'][-1][3]; assert b['max_tokens'] == 1024 and b['temperature'] == .2 and 'reasoning_effort' not in b, b
+    p.click('#connection'); expect(p.locator('.menu-item', has_text='Answer options')).to_contain_text('Changed'); p.keyboard.press('Escape'); p.click('#sidebar [data-go=settings]'); s = p.locator('#view-settings [name=tuning-length], [name=tuning-length]').first; expect(s).to_have_value('1024'); s.scroll_into_view_if_needed(); p.wait_for_timeout(200); p.screenshot(path=str(ROOT / 'tests/shots/tuning-settings.png'))
+    s.select_option(''); p.locator('[name=tuning-wording]').first.select_option(''); assert p.evaluate("localStorage.getItem('kabto.tuning')") in (None, '')
+def t_listen(p): # an answer read aloud: only with a voice of this device, and it stops when asked. The voices are stand-ins
+    p.add_init_script("""(()=>{window.spoke=[];window.Vs=[{lang:'en-US',name:'Cloud',localService:false,default:true},{lang:'en-GB',name:'Here',localService:true}];const s={getVoices:()=>Vs,cancel(){clearTimeout(s.t)},speak(u){spoke.push([u.text,u.voice.name]);s.t=setTimeout(()=>u.onend(),window.slow?60000:20)},addEventListener(){},removeEventListener(){}};Object.defineProperty(window,'speechSynthesis',{value:s});window.SpeechSynthesisUtterance=function(t){this.text=t}})()"""); p.reload()
+    connect(p); mode['v'] = 'text'; ask(p, 'Hi'); idle(p); b = p.locator('[data-listen]').last; expect(b).to_have_text('Listen'); p.screenshot(path=str(ROOT / 'tests/shots/listen.png')); b.click()
+    for _ in range(100):
+        if p.evaluate('spoke.length'): break
+        p.wait_for_timeout(50)
+    expect(b).to_have_text('Listen'); assert all(v == 'Here' for _, v in p.evaluate('spoke')), p.evaluate('spoke')
+    p.evaluate('window.slow=true;spoke.length=0'); b.click(); expect(b).to_have_text('Stop reading'); b.click(); expect(b).to_have_text('Listen'); p.evaluate('Vs.pop()'); b.click(); expect(p.locator('#toast')).to_contain_text('no voice for this language'); expect(b).to_have_text('Listen')
 def t_token_coin(p): # a link to Pump.fun gives a report without a model; only the address is sent
     asked = []; mint = 'pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn'; pair = {'chainId': 'solana', 'dexId': 'pumpfun', 'baseToken': {'address': mint, 'name': '<b>Pump</b>', 'symbol': 'PUMP'}, 'priceUsd': '0.0000072', 'txns': {'h1': {'buys': 9, 'sells': 40}}, 'volume': {'h1': 900, 'h24': 6560}, 'marketCap': 7130, 'pairCreatedAt': int(time.time() * 1000) - 3600_000}
     p.route('https://api.dexscreener.com/**', lambda r: (asked.append(r.request.url), r.fulfill(json=[pair], headers={'Access-Control-Allow-Origin': '*'})))

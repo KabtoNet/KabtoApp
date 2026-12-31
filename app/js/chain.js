@@ -18,7 +18,7 @@
 // Batches fall back to single requests when an RPC refuses them.
 
 import { CHAIN, findAddress } from './address.js';
-export { CHAIN, connect, endpoints, findAddress, quantity, toHex, word }; // holders.js reads with the same rules
+export { CHAIN, QUOTES, cleanText, connect, decodeString, decodeUint, endpoints, findAddress, formatUnits, quantity, toHex, word }; // holders.js and xlayer-read.js read with the same rules
 
 const BATCH = 10;
 const REQUEST_MS = 8_000;
@@ -813,6 +813,7 @@ function outcome(answer, method) {
     const time = quantity(value?.timestamp);
     return time === null ? { error: 'rpc' } : { value: time };
   }
+  if (method === 'eth_getTransactionByHash' || method === 'eth_getTransactionReceipt') return value === null || (typeof value === 'object' && !Array.isArray(value)) ? { value } : { error: 'rpc' };
   if (typeof value !== 'string' || !/^0x[0-9a-f]*$/i.test(value)) return { error: 'rpc' };
   return { value: value.toLowerCase() };
 }

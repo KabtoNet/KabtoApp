@@ -123,8 +123,10 @@ function blocks(root, noSide) {
   };
   const endRow = () => {
     flush();
-    const cells = (row ?? []).filter(Boolean);
+    let cells = row ?? [];
     row = null;
+    // An empty cell keeps its place, or the numbers after it would stand under the wrong name.
+    if (cells.filter(Boolean).length < 2 || cells.some((c) => c.length > 400)) cells = cells.filter(Boolean);
     // A table that only puts a page in place has whole pages in its cells.
     if (cells.length < 2 || cells.some((c) => c.length > 400)) for (const c of cells) for (const l of c.split('\n')) put('', l);
     else put('row', `| ${cells.map((c) => c.replace(/\n/g, ' ').replace(/\|/g, '/')).join(' | ')} |`);

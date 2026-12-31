@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+
+- **Read a transaction or a wallet on X Layer.** Paste its hash, its address or its link from the explorer into the message box. Kabto says who sent what to whom, what it cost, if it failed, and marks a permission without a limit. For a wallet it shows OKB and the usual money tokens. No model and no wallet needed. Tried only with a stand-in for the chain.
+- **Answer options.** Choose the longest answer (output), how much of the chat the model reads (context), how freely it words things and how long it thinks. In the menu of models and in Settings. A service that refuses them is asked again without. Tried only with stand-ins for the services.
+- **Five more programs to add as extensions**, 18 in all: Excel files, shadcn/ui, Exa, Perplexity and Airtable. Excel was called and worked, the others start and list their tools.
+- **Listen to an answer.** A button under each answer reads it aloud, only with voices that are on your device. Voices that send the text to a company are left out. Tried with a stand-in for the voices.
+- **Sealed words as a picture.** A dark card with your words, the time in UTC, your key and a code to scan. A picture can be faked, so the code opens the page that checks the words.
+- **QR codes**, an extension that is off until you turn it on. The code is made on your device. Two other programs agree with what it makes.
+- **Tables of web pages stay straight.** An empty cell keeps its place, so the numbers after it no longer stand under the wrong name.
+
 ## 0.4.0
 
 - **Seal your words.** A promise, a forecast or a statement, up to 1,000 letters. Kabto signs it on your device, your wallet puts the time on record on X Layer, and a short link shows the words with the check. Whoever changes one letter in the link sees that these are not the words that were sealed. Tried from end to end with our contract on a test chain, not yet on X Layer itself.

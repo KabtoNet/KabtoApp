@@ -72,6 +72,7 @@ const flat = (v, kinds = ['string', 'boolean', 'number']) => Object.fromEntries(
 function cleanReport(v) {
   if (!isObject(v) || typeof v.address !== 'string') return undefined;
   const r = flat(plain(v));
+  if (Array.isArray(v.facts)) r.facts = v.facts.slice(0, 20).filter((f) => Array.isArray(f) && typeof f[0] === 'string').map(([a, b]) => [a.slice(0, 60), typeof b === 'string' ? b.slice(0, 200) : null]);
   for (const k of ['name', 'symbol']) if (typeof r[k] !== 'string') r[k] = null;
   r.checks = (Array.isArray(v.checks) ? plain(v.checks) : []).filter(isObject).map((c) => ({
     ...c,

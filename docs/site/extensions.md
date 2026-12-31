@@ -1,6 +1,6 @@
 # Extensions
 
-An extension gives the model tools, such as a calculator or a search. Nine are built in, and you can add others.
+An extension gives the model tools, such as a calculator or a search. Ten are built in, and you can add others.
 
 ## What you need
 
@@ -21,18 +21,19 @@ These five run in this page and send nothing:
 And two that read a source:
 
 - **Open-source AI index.** Searches the list of projects on this site. The search happens on your device.
-- **X Layer token reader.** Reads what a token on the X Layer blockchain says and can do. It never connects a wallet, signs or sends anything. The address goes to a public X Layer server, which also sees your IP address.
+- **X Layer reader.** Reads a token, a transaction or a wallet on the X Layer blockchain. It never connects a wallet, signs or sends anything. See [Read a transaction or a wallet](#read-a-transaction-or-a-wallet). The address goes to a public X Layer server, which also sees your IP address.
 
-And two that are off until you turn them on:
+And three that are off until you turn them on:
 
 - **Pump.fun and Solana coins.** Reads the market of a coin on Solana. See [Read a coin from Pump.fun](#read-a-coin-from-pump-fun). The address goes to DEX Screener.
+- **QR codes.** Makes a code from a link or a short text, on your device. Up to 666 bytes. Save the picture from the chat.
 - **[Web](web.md).** Reads pages of the web, looks things up on Wikipedia and tells the weather. It asks before each new site.
 
 Each has a switch. Every tool that is on is described to the model with every question, so a small model does better with few.
 
 ## Add a program from the list
 
-Under Extensions, More to add, there are 13 programs that others made: files, memory, notes, a browser, a search and more. For each the app says who made it, its license, and where data goes.
+Under Extensions, More to add, there are 18 programs that others made: files, Excel, memory, notes, a browser, searches, Airtable and more. For each the app says who made it, its license, and where data goes.
 
 They run on your computer. You need Node.js and the `kabto` command.
 
@@ -41,7 +42,7 @@ They run on your computer. You need Node.js and the `kabto` command.
 
 The program runs with your own rights, and npx fetches its newest version from npm. We did not review its code. Give a program one folder, not your whole disk.
 
-What we checked, on 30 December 2026 on Linux: seven of them did what we asked (files, memory, MCPVault, Playwright, Chrome developer tools, ESLint, the test server). The other six start and list their tools, but we did not try the service behind them: Context7, AntV charts, Brave Search, Tavily, Notion, MongoDB. Four of these need a key of your own, which you give to the terminal and never to Kabto.
+What we checked, on 30 and 31 December 2026 on Linux: eight of them did what we asked (files, memory, MCPVault, Playwright, Chrome developer tools, ESLint, Excel, the test server). The other ten start and list their tools, but we did not try the service behind them: Context7, AntV charts, shadcn/ui, Brave Search, Tavily, Exa, Perplexity, Airtable, Notion, MongoDB. Seven of these need a key of your own, which you give to the terminal and never to Kabto.
 
 The `kabto` command: see [how to get it](command.md).
 
@@ -79,6 +80,15 @@ What the tool finds then goes to the model you chose. A result of more than 20,0
 When a server changes the name, the description or the data of a tool, that tool is off until you read the change and turn it on again.
 
 Add only servers you trust. A server sees what is sent to it and can send back anything, including text that tries to give the model orders. Kabto treats it as data, shows it as plain text, and takes out the marks that could pass for a message from you. A model can still be fooled by ordinary words.
+
+## Read a transaction or a wallet
+
+Paste one of these alone into the message box. No model is needed:
+
+- the hash of a transaction on X Layer, or its link from the explorer of OKX. You see who sent what to whom, the fee, the time, the tokens that moved, and if it failed. A permission without a limit gets a mark: it lets somebody take every token of that kind, now and later.
+- the address of a wallet. You see its OKB, the usual money tokens and how many transactions it sent. Other tokens it may hold are not shown.
+
+The name of a token is what its maker chose, so it proves nothing. Tried only with a stand-in for the chain, not yet with many real transactions.
 
 ## Read a coin from Pump.fun
 

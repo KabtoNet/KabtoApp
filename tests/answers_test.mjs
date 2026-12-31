@@ -126,6 +126,16 @@ await test('a service that refuses the temperature is asked again without it, on
   await assert.rejects(ask('other'), (e) => e instanceof LlmError && e.kind === 'bad'); eq(bodies.length, 1, 'another refusal is not asked twice');
   reply = (r) => stream(r, 'Good.'); bodies = []; await ask('easy'); eq(bodies[0].temperature, 0.5); await ask('easy', { sampling: null }); ok(!('temperature' in bodies[1]));
 });
+await test('answer options: sent when chosen, under the newer name when a service wants it, and left out when refused', async () => {
+  const kept = new Map(); globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => { kept.set(k, String(v)); }, removeItem: (k) => { kept.delete(k); } };
+  localStorage.setItem('kabto.tuning', '{"length":"512","wording":"exact","think":"low","room":"77"}'); const T = await import('../app/js/tuning.js'); assert.deepEqual(T.tuning(), { length: '512', room: '', wording: 'exact', think: 'low' });
+  const wish = T.wish(); assert.deepEqual(wish, { max_tokens: 512, temperature: 0.2, reasoning_effort: 'low' }); eq(T.letters(), null); T.setTuning({ room: '4096' }); eq(T.letters(), 14336); eq(T.letters(1000), 3500);
+  reply = (r) => stream(r, 'Good.'); bodies = []; await ask('w1', { wish }); eq(bodies[0].max_tokens, 512); eq(bodies[0].temperature, 0.2); eq(bodies[0].reasoning_effort, 'low'); ok(!('wish' in bodies[0]));
+  const no = (r, text) => { r.writeHead(400, { 'content-type': 'application/json' }); r.end(JSON.stringify({ error: { message: text } })); };
+  reply = (r, b) => ('max_tokens' in b ? no(r, "Unsupported parameter: 'max_tokens'. Use 'max_completion_tokens' instead.") : stream(r, 'New.')); bodies = []; eq((await ask('w2', { wish }))[0].text, 'New.'); eq(bodies[1].max_completion_tokens, 512); eq(bodies[1].reasoning_effort, 'low'); eq(bodies.length, 2);
+  reply = (r, b) => ('reasoning_effort' in b ? no(r, 'Unknown field: reasoning_effort') : stream(r, 'Bare.')); bodies = []; eq((await ask('w3', { wish }))[0].text, 'Bare.'); ok(!('max_tokens' in bodies[1])); await ask('w3', { wish }); eq(bodies.length, 3);
+  T.setTuning({ length: '', room: '', wording: '', think: '' }); eq(T.wish(), null); eq(T.isTuned(), false);
+});
 await test('reasoning whose beginning never came is told', async () => {
   reply = (r) => stream(r, 'The user wants ', 'a greeting.</thi', 'nk>\n\nHello', ' there.'); const got = await ask('m'), at = got.findIndex((e) => e.type === 'thought');
   ok(at >= 0); eq(got.slice(at).filter((e) => e.type === 'text').map((e) => e.text).join(''), 'Hello there.');

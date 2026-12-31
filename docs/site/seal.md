@@ -30,6 +30,8 @@ Say something now that nobody can change later, you included: a promise, a forec
 2. Press Record it on X Layer. Your wallet asks you first and pays a small network fee.
 3. Send the link. It shows the words, the key that signed them and since when they are on record.
 
+You can also press **Link to check it**, then **Save as a picture**. The picture shows your words, the time and your key. Anybody can fake a picture, so it carries a code that opens the check. Very long words leave no room for the code.
+
 The words themselves are in the part of the link after `#`, which a browser does not send to our server. X Layer keeps only their fingerprint. Whoever has the link can read them.
 
 Without a record the signature still counts, but nobody can tell when you wrote it. Sealed words can still be wrong: a seal shows who said something and when, not that it is true. And someone can seal many different forecasts and show only the right one.

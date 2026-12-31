@@ -3,6 +3,7 @@ import * as store from './store.js';
 import { BROWSER_MODELS, downloaded } from './browser.js';
 import { wordsFor } from './models.js';
 import { build, lookNow, version } from './start.js';
+import { tuningFields } from './tuning-view.js';
 import { voicePart } from './voice-view.js';
 import { LANG, LANGS, LANG_KEY, PUBLIC_DOWNLOAD, W, english } from './words.js';
 import { $, answerLanguage, button, catchFocus, copy, el, field, inTauri, local, onPhone, toast, toggle } from './ui.js';
@@ -60,6 +61,7 @@ function aboutPart() {
 const languagePart = () => section(S.speaks.title, field(S.speaks.label, pick('set-interface', LANGS, LANG, (v) => { local.set(LANG_KEY, v === 'en' ? '' : v); location.reload(); }), S.speaks.line));
 const answersPart = () => section(S.answers.title,
   field(S.answers.language, pick('set-language', [['', S.answers.same], ...LANGUAGES], answerLanguage(), (v) => { local.set('kabto.language', v); toast(W.toast.saved); }), S.answers.hint), followRow());
+const tuningPart = () => section(S.tuning.title, el('p', { className: 'part-line', textContent: S.tuning.line }), tuningFields());
 /** Questions that could follow an answer. Off until someone wants them. */
 function followRow() {
   const on = toggle(S.answers.next, local.get('kabto.next') === 'on', (yes) => { local.set('kabto.next', yes ? 'on' : ''); toast(W.toast.saved); });
@@ -210,7 +212,7 @@ function kabtoPart() {
 
 export function drawSettings(actions) {
   $('view-settings').replaceChildren(el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: S.title }), el('p', { className: 'page-line', textContent: S.line }),
-    ...[languagePart(), aboutPart(), answersPart(), lookPart(), section(S.keyboard, el('div', { className: 'get-row' }, button(W.keys.open, actions.showKeys, 'btn'))), speechPart(), installPart(), dataPart(actions), privacyPart(), chainPart(), healthPart(), kabtoPart()].filter(Boolean)));
+    ...[languagePart(), aboutPart(), answersPart(), tuningPart(), lookPart(), section(S.keyboard, el('div', { className: 'get-row' }, button(W.keys.open, actions.showKeys, 'btn'))), speechPart(), installPart(), dataPart(actions), privacyPart(), chainPart(), healthPart(), kabtoPart()].filter(Boolean)));
   // The page is long: its parts are named at the top.
   const page = $('view-settings').firstChild, nav = el('nav', { className: 'page-nav tabs' });
   nav.setAttribute('aria-label', S.title);

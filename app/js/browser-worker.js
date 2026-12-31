@@ -22,7 +22,7 @@ self.onmessage = async ({ data }) => {
     if (data.type === 'download') await download(data.model, post, mine.ctl.signal);
     else if (data.type === 'start') await startModel(data.model);
     else if (data.type === 'hear') await hear(data, post, mine);
-    else if (data.type === 'chat') await answer(data.messages, data.tools ?? [], post, mine, data.push);
+    else if (data.type === 'chat') await answer(data.messages, data.tools ?? [], post, mine, data.push, data.wish);
     post({ type: 'end' });
   } catch (e) {
     if (mine.ctl.signal.aborted) { post({ type: 'end' }); return; }
@@ -310,7 +310,8 @@ async function prompt(messages, tools) {
   return processor(text, await Promise.all(urls.map(openPicture)));
 }
 
-async function answer(messages, tools, post, mine, push) {
+async function answer(messages, tools, post, mine, push, wish) {
+  const most = Math.min(wish?.max_tokens || spec.maxNew, 4096); // more would fill the memory of a device
   if (!model) throw new Problem('model', 'The model is not started.', 'missing');
   const inputs = await prompt(messages, tools);
   const length = inputs.input_ids.dims.at(-1);
@@ -326,6 +327,6 @@ async function answer(messages, tools, post, mine, push) {
     token_callback_function: () => { tokens += 1; },
   });
   // The temperatures are those the makers of these models name. A light push against repeating, unless the model brings its own.
-  await model.generate({ ...inputs, max_new_tokens: spec.maxNew, ...(tools.length ? { do_sample: true, temperature: 0.3, top_p: 0.9, top_k: 20 } : { do_sample: true, temperature: 0.7, top_p: 0.8, top_k: 20 }), ...(push && !(model.generation_config?.repetition_penalty > 1) ? { repetition_penalty: 1.05 } : {}), streamer, stopping_criteria: criteria });
-  if (tokens >= spec.maxNew && !mine.ctl.signal.aborted) post({ type: 'length' });
+  await model.generate({ ...inputs, max_new_tokens: most, ...(tools.length ? { do_sample: true, temperature: 0.3, top_p: 0.9, top_k: 20 } : { do_sample: true, temperature: 0.7, top_p: 0.8, top_k: 20 }), ...(wish?.temperature ? { temperature: wish.temperature } : {}), ...(push && !(model.generation_config?.repetition_penalty > 1) ? { repetition_penalty: 1.05 } : {}), streamer, stopping_criteria: criteria });
+  if (tokens >= most && !mine.ctl.signal.aborted) post({ type: 'length' });
 }

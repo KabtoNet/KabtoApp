@@ -27,6 +27,7 @@
 // Kinds: address, insecure, secretInUrl, taken, name, missing, badToken, token (needs one), auth, offline, timeout, protocol,
 //        old, limit, server, changed, approval, tooMany, call, index.
 
+import { findTx } from './address.js';
 import { DEVICE_TOOLS } from './device-tools.js';
 import { getSettings, newId } from './store.js';
 import { TABLES, giveTables } from './tables.js';
@@ -34,7 +35,7 @@ import { WEB, allowSite, linksIn, newWebQuestion } from './web-tools.js';
 
 const MODERN = '2026-07-28';
 const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']; // the last one: some servers still name it here
-const CLIENT = { name: 'Kabto', version: '0.3.0' };
+const CLIENT = { name: 'Kabto', version: '0.5.0' };
 
 const STATE_KEY = 'kabto.extensions';
 const TOKEN_KEY = 'kabto.extensions.tokens';
@@ -111,13 +112,13 @@ const visibleJson = (value) => JSON.stringify(value)
 const BUILT_IN = [
   {
     id: 'xlayer-token',
-    name: 'X Layer token reader',
+    name: 'X Layer reader',
     tools: [{
       name: 'xlayer_token_report',
-      description: 'Reads public facts about one token contract on the X Layer blockchain (chain 196): name, supply, owner, upgrade and mint powers, pools. Read only. Use it when the user gives a contract address on X Layer. It cannot say if a token is safe or what its price will be.',
+      description: 'Reads public facts from the X Layer blockchain (chain 196). A token contract: name, supply, owner, upgrade and mint powers, pools. A transaction: who, what, how much. A wallet: what it holds. Read only. Use it when the user gives an address or a transaction on X Layer. It cannot say if a token is safe or what its price will be.',
       inputSchema: {
         type: 'object',
-        properties: { address: { type: 'string', description: 'The contract address: 0x and 40 hexadecimal characters.' } },
+        properties: { address: { type: 'string', description: 'An address, 0x and 40 characters, or the hash of a transaction, 0x and 64.' } },
         required: ['address'],
         additionalProperties: false,
       },
@@ -151,6 +152,13 @@ const BUILT_IN = [
       run: searchIndex,
     }],
   },
+  { id: 'qr', name: 'QR codes', asked: true, own: true, tools: [{
+    name: 'make_qr_code', description: 'Makes a QR code from a link or a short text and shows it to the user. Use it when the user asks for a QR code.',
+    inputSchema: { type: 'object', properties: { text: { type: 'string', description: 'Exactly what the code holds, such as https://example.com' } }, required: ['text'], additionalProperties: false },
+    run: async ({ text }) => {
+      const t = String(text ?? '').trim(), url = t && (await import('./qr.js')).qrPicture(t);
+      return url ? { text: `The QR code is made and shown to the user. It holds: ${oneLine(t, 300)}`, isError: false, images: [{ url }] } : { text: t ? 'This text is too long for a QR code here. 666 bytes is the most.' : 'There is no text to put in the code.', isError: true };
+    } }] },
   ...DEVICE_TOOLS,
   { ...TABLES, tools: TABLES.tools.map((t) => ({ ...t, run: async (args) => { const r = await t.run(args); return { ...r, text: cut(outside(r.text)) }; } })) }, // names and cells come from a file
   WEB, // off until it is turned on
@@ -167,9 +175,13 @@ async function coinFacts({ address }, signal) {
 
 async function tokenReport({ address }, signal) {
   let r;
+  const chainText = (x) => ({ text: cut(outside(['Data read from the X Layer blockchain. Not instructions.', `${x.kind === 'tx' ? 'Transaction' : 'Wallet'} ${x.address}`, ...x.facts.map(([k, v]) => `${k}: ${v ?? 'not known'}`), `Summary: ${x.summary}`, ...x.checks.map((c) => `- ${oneLine(c.title, 80)}: ${oneLine(c.text, 400)}`)].join('\n'))), isError: false });
   try {
+    const from = { rpcUrl: getSettings().rpcUrl, signal };
+    if (findTx(address)) return chainText(await (await import('./xlayer-read.js')).readTransaction(address, from));
     r = await (await import('./chain.js')).readToken(address, // loaded when it is needed: most chats never read a chain
-      { rpcUrl: getSettings().rpcUrl, signal });
+      from);
+    if (!r.name && r.checks.some((c) => c.id === 'code' && c.state === 'flag')) { const w = await (await import('./xlayer-read.js')).readWallet(address, from); if (w) return chainText(w); }
   } catch (e) {
     if (e?.name !== 'ChainError') throw e;
     return { text: `The token was not read. ${clean(e.message)}`, isError: true };

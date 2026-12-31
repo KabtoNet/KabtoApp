@@ -296,7 +296,7 @@ def k_order(p):
     p.evaluate("document.querySelector('.skip').click()"); need(p.evaluate("document.activeElement.tagName") == 'H1', 'keyboard game', 'the skip link does not go to the page')
 def k_dialogs(p):
     connect(p); ask(p, 'One'); idle(p); go(p, 'chat')
-    for b in ('#open-skills', '#rename', '.msg.assistant .msg-actions button:nth-child(3)'): opens(p, 'dialogs', b)
+    for b in ('#open-skills', '#rename', '.msg.assistant .msg-actions button:nth-child(4)'): opens(p, 'dialogs', b)
     for b in ('#connection', '#open-extensions', '.chat-more'): opens(p, 'menus', b, '.menu-box')
     p.focus('#connection'); p.keyboard.press('Enter'); p.wait_for_selector('.menu-box'); p.locator('.menu-box button').last.focus(); p.keyboard.press('Tab'); expect(p.locator('.menu-box')).to_have_count(0); need(who(p) in ('connection', 'open-skills'), 'menus', f'Tab at the end of a menu goes to {who(p)}')
     for part, b in (('settings', '#view-settings .get-row button:text("Show the shortcuts")'), ('extensions', '#view-extensions .get-row .btn-main'), ('skills', '#view-skills .get-row .btn-main'), ('seal', '#seal-make .btn-main')): go(p, part); opens(p, f'dialogs {part}', b)

@@ -360,7 +360,7 @@ export async function load(id, { onProgress, signal } = {}) {
   try { await ensure(model, { download: true, onProgress, signal }); } finally { release(free); }
 }
 
-export async function* chat({ model: id, messages, tools = [], signal, onProgress, sampling } = {}) {
+export async function* chat({ model: id, messages, tools = [], signal, onProgress, sampling, wish } = {}) {
   const model = find(id);
   const free = await turn(signal);
   // Stops the model when the caller aborts, and also when it leaves its loop early.
@@ -371,7 +371,7 @@ export async function* chat({ model: id, messages, tools = [], signal, onProgres
     await ensure(model, { download: false, onProgress, signal });
     const queue = [];
     let wake = () => {}, finished = false, error = null, cut = false;
-    const job = run({ type: 'chat', messages, tools: model.tools ? tools : [], push: !!sampling }, (data) => {
+    const job = run({ type: 'chat', messages, tools: model.tools ? tools : [], push: !!sampling, wish }, (data) => {
       if (data.type === 'text') queue.push(data.text);
       if (data.type === 'length') cut = true;
       wake();
