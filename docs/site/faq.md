@@ -16,7 +16,7 @@ Yes, often with confidence. Small models are wrong more often than large ones. [
 
 ## Do you read my messages?
 
-No. We have no server that receives them. Where they do go depends on the model you choose and the extensions you use: see [Models](models.md).
+No. We have no server that receives them. Where they do go depends on the model you choose and the extensions you use: see [Models](models.md). Your notes in [Memory](chat.md#memory) go the same way.
 
 ## Why is it slow?
 
@@ -46,13 +46,17 @@ They live in one browser on one device. Another browser, a private window or cle
 
 The text, yes. Pictures and files do not come over. See [Chat](chat.md#bring-your-chats-from-chatgpt-or-claude).
 
+## Does Kabto remember things about me?
+
+Only what you ask it to keep. Write "remember that …", and it becomes a note in this browser. Notes go to the model you use with your questions, also when they do not fit. See [Memory](chat.md#memory).
+
 ## Why does the model forget the beginning of a chat?
 
 It can read only so much at once. Kabto tells you when that happens and offers [a summary](chat.md#when-a-chat-gets-long).
 
 ## Can I install it?
 
-Yes, from the browser: Settings, then Kabto as an app. It opens in its own window, also without a connection. To answer without a connection it needs a model on your device.
+Yes. There are files for Windows, macOS and Linux: see [Install](download.md). Or from the browser: Settings, then Kabto as an app. It opens in its own window, also without a connection. To answer without a connection it needs a model on your device.
 
 ## Which languages does it speak?
 

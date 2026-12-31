@@ -30,7 +30,7 @@ What works, what needs more testing, and what does not exist. State on 31 Decemb
 - The tiny browser, in the desktop app
 - [Answer options](chat.md): length, context, wording and thinking, tried only with stand-ins for the services
 - Listening to an answer: tried with a stand-in for the voices of a device
-- Memory, sealed skills, the Agent reading X Layer and launching on Flap: tried only with stand-ins for the models, the chain and the launchpads. Bonsai 1.7B: not tried on a real graphics card
+- Memory, sealed skills, the Agent reading X Layer and the new steps for a launch on X Layer: tried only with stand-ins for the models, the chain and the launchpads. Bonsai 1.7B: not tried on a real graphics card
 - Who buys, who sells, and sealing a report: tried on one real token, the rest with a stand-in for the chain, the seal with the real contract in a real EVM
 - Reading a transaction or a wallet on X Layer: tried with one real transaction, the rest with a stand-in for the chain
 - Speaking instead of typing: tried with the real model and one recording in English, not in other languages or on phones

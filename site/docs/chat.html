@@ -105,7 +105,7 @@
 <p>In the menu of models, or under Settings, Answers:</p>
 <ul>
 <li><strong>Longest answer (output).</strong> From 256 to 16,384 tokens. A token is about three quarters of an English word. The answer stops there, even in the middle of a sentence. A model in this browser stops at 4,096.</li>
-<li><strong>Memory of the chat (context).</strong> How much of the chat, your files and your rules the model reads, from 2,048 to 131,072 tokens. A program such as Ollama has a limit of its own, which you set there.</li>
+<li><strong>Memory of the chat (context).</strong> This is not <a href="#memory">Memory</a>, the notes. It is how much of the chat, your files and your rules the model reads, from 2,048 to 131,072 tokens. A program such as Ollama has a limit of its own, which you set there.</li>
 <li><strong>Wording.</strong> Exact, balanced or free.</li>
 <li><strong>Thinking.</strong> For models at a service that think before they answer.</li>
 </ul>
@@ -163,6 +163,15 @@
 <h2 id="what-kabto-should-know-about-you">What Kabto should know about you</h2>
 <p>In Settings you can write something once, for every chat: what you do, how long answers should be, which language you want. Up to 2,000 characters. It is kept in this browser and goes to the model with every question, so do not write a password or anything the model should not read. A switch turns it off without deleting it.</p>
 <p>A small model may not always follow it.</p>
+<h2 id="memory">Memory</h2>
+<p>Write "remember that I am vegetarian", or <code>/remember I am vegetarian</code>, and Kabto keeps it as a short note in this browser. No model is asked for that. It also works in French, Spanish, Portuguese, German and Russian, and in Chinese and Japanese with a colon. In Settings, under Memory, you can add, change, download or forget notes, or turn Memory off.</p>
+<ul>
+<li><strong>What the model gets.</strong> Notes go with every question in a chat, and with every step of the <a href="agent.html">Agent</a>. First come those that share a word with it, then the newest, about 1,200 characters at most. So a few short notes all go along every time. A line at an answer in a chat says how many went along. The Agent does not say it.</li>
+<li><strong>Where they go.</strong> To the model you use. With an online service, they leave your device.</li>
+<li><strong>Limits.</strong> 200 notes of up to 300 characters. Kabto does not make notes by itself.</li>
+<li><strong>Never write a password, a key or a seed phrase.</strong> Kabto refuses many notes that look like one, but it cannot recognize them all.</li>
+</ul>
+<p>A <a href="#temporary-chat">temporary chat</a> neither reads nor writes notes. <strong>Export everything</strong> includes them, and <strong>Delete everything</strong> deletes them. Memory was tried only with a stand-in for the model.</p>
 <h2 id="shortcuts">Shortcuts</h2>
 <div class="table" tabindex="0"><table>
 <thead><tr><th scope="col">Keys</th><th scope="col">What they do</th></tr></thead>

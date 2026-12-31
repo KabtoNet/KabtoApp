@@ -2,14 +2,14 @@
 
 ## 0.7.0
 
-- **Memory.** Tell Kabto to remember something, in the chat or in Settings, and it keeps the note on your device. Every answer uses the notes that fit the question. Read, change or forget each note, download them all, or turn Memory off. Nothing that looks like a key, a password or a seed phrase is kept, and a temporary chat keeps nothing.
-- **The Agent remembers too,** and it says how many notes it used.
-- **The Agent reads X Layer by itself.** Turn on the X Layer reader and ask what happened with a token today. It reads who bought and who sold, who holds it, and whether a Kabto Seal is right, as X Layer checks it. Every answer names its block. It only reads: no key, no wallet, nothing signed. Tried with a stand-in for the model and the chain.
-- **Launch on X Layer from a chat, with more choice.** Flap joins Xeno and Pump.fun. The three launchpads stand side by side: what traders pay, what you can receive, what can never change. A bar shows where every 100 of fees goes, with plans to start from. The model can suggest names and a fee plan as buttons, and nothing goes into the form until you press one. After the launch, see who bought and who sold in the last 24 hours. Kabto still never signs: you do, on the launchpad. Tried only with stand-ins.
+- **Memory.** Tell Kabto to remember something, in the chat or in Settings, and it keeps the note on your device. With each question, the notes that share a word with it and then the newest go to the model you use, about 1,200 characters at most. An answer in a chat says how many it used. Read, change or forget each note, download them all, or turn Memory off. Many notes that look like a key, a password or a seed phrase are refused, but not all: never write one. A temporary chat keeps nothing.
+- **The Agent remembers too.** It reads the same notes at each step.
+- **The Agent reads X Layer by itself.** With the X Layer reader, which is on until you turn it off, ask what happened with a token today. It reads who bought and who sold, who holds a young token, and whether a Kabto Seal is right, as X Layer checks it. Every reading names its block. It only reads: no key, no wallet, nothing signed. Tried with a stand-in for the model and the chain.
+- **Launch on X Layer from a chat, with more choice.** Flap joins Xeno and Pump.fun. The three launchpads stand side by side: what traders pay, what you can receive, what can never change. A bar shows where every 100 of fees goes, with plans to start from. The model can suggest other names and a fee plan as buttons, and none of these goes into the form until you press it. After the launch, see who bought and who sold in the last 24 hours. Kabto still never signs: you do, on the launchpad. Tried only with stand-ins.
 - **Sealed skills.** A skill you import shows if it was sealed, if it changed since, or if its seal is false.
 - **Bonsai 1.7B,** a 1-bit model of 301 MB, about five times smaller than another model of the same size. Not yet tried on a real graphics card.
 - **River-1-Base** in the list of makers: open, but far too large for a computer.
-- Fixed: a code block no longer breaks while an answer is written after a formula; an import counts only the chats it really added; the first opening is a little lighter; a Solana key written as 64 numbers is caught before it goes anywhere.
+- Fixed: a code block no longer breaks while an answer is written after a formula; an import counts only the chats it really added; the first opening is a little lighter; in Launch, a Solana key written as 64 numbers is caught before it goes anywhere.
 
 ## 0.6.0
 

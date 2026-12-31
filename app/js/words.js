@@ -2538,7 +2538,7 @@ export const W = {
       listText: "When you ask for it, openrouter.ai sends its public list. It sees your IP address, not what you search. A copy stays on this device for a day.",
       extensions: "Extensions",
       chain: "Tokens and seals",
-      chainText: "When you read a token or check a seal, an X Layer server sees what you look up and your IP address.",
+      chainText: "When you or the Agent read a token or check a seal, an X Layer server sees what you look up and your IP address.",
       web: "Web",
       webText: "A search goes to DuckDuckGo. A page you open sees you like any visitor.",
       host: "The files of the app",
@@ -2555,11 +2555,11 @@ export const W = {
       newTitle: "New in Kabto",
       // The newest first. Six lines at most: what a person can do now.
       news: [
-        "The first question proposes one model for your device, with its size and time, and answers by itself when it is ready.",
-        "A download can be paused, says how long it takes, and goes on after you closed the tab.",
+        "Memory: write \"remember that …\" in a chat, and Kabto keeps a short note in this browser for later questions.",
+        "The Agent reads X Layer: who bought and sold a token, who holds a young one, and whether a Kabto Seal is right.",
         "Library: ask questions about your own documents. They stay in this browser.",
-        "Kabto can look for Ollama, Jan and LM Studio on your computer, and keep several services ready at once.",
-        "Settings: light colors, text size, language of the answers, and the space that is used.",
+        "Bonsai 1.7B: a model of 301 MB for this browser. Not tried on a real graphics chip yet.",
+        "Launch: three launchpads side by side, and a bar that shows where the fee goes.",
         "Games: a sentence becomes a game you can play.",
       ],
       privacy: "Privacy and licenses",
@@ -2599,8 +2599,8 @@ export const W = {
     },
     memory: {
       title: "Memory",
-      line: "Short notes that Kabto keeps about you. Write \"remember that …\" in a chat to add one. They stay in this browser and go only to the model you use. Temporary chats do not use them.",
-      use: "Use memory in my chats",
+      line: "Short notes that Kabto keeps about you. Write \"remember that …\" in a chat to add one. They are kept in this browser. With each question, those that share a word with it and then the newest go to the model you use, in chats and in the Agent. Temporary chats do not use them. Never write a password or a key here.",
+      use: "Use memory in chats and in the Agent",
       label: "A new note",
       placeholder: "I am vegetarian",
       add: "Keep",
@@ -2648,7 +2648,7 @@ export const W = {
       imported: (chats, skills, documents = 0, projects = 0) => `Loaded: ${plural(chats, "chat", "chats")}, ${plural(skills, "skill", "skills")}${projects ? `, ${plural(projects, "project", "projects")}` : ""}${documents ? `, ${plural(documents, "document", "documents")}` : ""}`,
       importFailed: "This is not a file Kabto saved, and not an export of ChatGPT or Claude that Kabto can read. Nothing was changed.",
       clear: "Delete everything",
-      clearHint: "Removes your chats, projects, skills, library, games, extensions, settings, downloaded models, the models you taught, and your Seal key with its list from this browser. There is no undo.",
+      clearHint: "Removes your chats, projects, tasks, notes in memory, skills, library, games, launches, extensions, settings, downloaded models, the models you taught, and your Seal key with its list from this browser. There is no undo.",
     },
   },
 
@@ -2710,7 +2710,7 @@ export const W = {
     },
     everything: {
       title: "Delete everything?",
-      text: "Your chats, projects, tasks, skills, library, games, extensions, settings, downloaded models and the models you taught are removed from this browser. So is your Seal key: without its backup file nobody can bring it back, and an export does not hold it. There is no undo. Export first if you want a copy.",
+      text: "Your chats, projects, tasks, notes in memory, skills, library, games, launches, extensions, settings, downloaded models and the models you taught are removed from this browser. So is your Seal key: without its backup file nobody can bring it back, and an export does not hold it. There is no undo. Export first if you want a copy.",
       yes: "Delete everything",
     },
     removeSkill: {

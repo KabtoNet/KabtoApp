@@ -54,8 +54,8 @@ Only take the files from this page or from [kabto.cloud](https://www.kabto.cloud
 
 | | |
 | --- | --- |
-| **Memory** | Say "remember that …" and Kabto keeps a short note on your device. The notes that fit go with each question. Read, change or forget every one. |
-| **An Agent that reads X Layer** | Ask what happened with a token today. It reads who bought, who sold and who holds it, checks a Kabto Seal with X Layer itself, and names the block of every answer. Read-only: no key, no wallet. |
+| **Memory** | Say "remember that …" and Kabto keeps a short note on your device. Notes go with each question to the model you use. Read, change or forget every one. |
+| **An Agent that reads X Layer** | Ask what happened with a token today. It reads who bought and who sold, who holds a young token, and checks a Kabto Seal with X Layer itself. Every reading names its block. Read-only: no key, no wallet. |
 | **Launch on X Layer, from a chat** | Three launchpads side by side, a bar that shows where every 100 of fees goes, and ideas from the model as buttons. Your own wallet signs, on the launchpad. |
 | **Sealed skills** | An imported skill shows if it was sealed, changed since, or falsely sealed. |
 | **A 1-bit model** | Bonsai 1.7B, 301 MB: about five times smaller than another model of the same size. |
@@ -109,11 +109,11 @@ Take a sealed file, change one letter, and look what happens: [**kabto.cloud/app
 | **Extensions** | Tools the model can use: a calculator, dates, units, a text counter and a table calculator on your device, 18 programs to add from a list, or any MCP server. Kabto shows every call to a server you added, with the exact data, and waits for your yes. |
 | **Seal** | Sign what you make, with signatures that a quantum computer is not expected to break. Anyone can check who made it and that nothing changed. [X Layer](docs/site/seal.md) checks it too, and can keep the time. A skill that comes with a seal is checked when you import it, and the answer stays beside the skill. |
 | **X Layer** | Paste a token, a transaction or a wallet. Kabto says in plain words what it did, who holds it, and who buys and sells. A report, not advice. |
-| **[Launch](docs/site/launch.md)** | Prepare a token in a conversation. Compare the launchpads, choose where the fees go, and Kabto hands everything to Xeno or Flap (X Layer) or Pump.fun (Solana), where your own wallet signs. After the launch, see who bought and sold. No real token was made with it yet. |
+| **[Launch](docs/site/launch.md)** | Prepare a token in a conversation. Compare the launchpads, choose where the fees go, and Kabto gives you each line to copy to Xeno or Flap (X Layer) or Pump.fun (Solana), where your own wallet signs. After the launch, see who bought and sold. No real token was made with it yet. |
 | **Games** | A sentence becomes a game you can play a second later: fights, mazes, platforms, races, flights, towers. The next one changes it. Share a link, or one HTML file. |
 | **3D** | A sentence becomes a scene. The next one changes it. Save a picture, a film, a GLB, or an STL for a 3D printer. |
 | **Teach** | Correct an answer, and the correction comes back with the next similar question. Or train a very small model on your own text, and open it in Ollama. |
-| **Memory** | Write "remember that …" in a chat, and Kabto keeps it as a short note in your browser. The notes that fit go with each question to the model you use, in chats and in the Agent. An answer in a chat says how many it used. Read, change, download or forget them in Settings. A temporary chat neither reads nor writes them. |
+| **Memory** | Write "remember that …" in a chat, and Kabto keeps it as a short note in your browser. With each question, the notes that share a word with it and then the newest go to the model you use, in chats and in the Agent. An answer in a chat says how many it used. Read, change, download or forget them in Settings. A temporary chat neither reads nor writes them. |
 | **Web** | A tiny browser, in a small window beside the chat. |
 | **Index** | 1,277 open AI projects, each with its license in plain words. |
 | **Languages** | English, Chinese, Spanish, Portuguese, French, Japanese, Russian and German. English is the original, the others are machine translations. |
@@ -143,7 +143,7 @@ Qwen, DeepSeek, GLM, Kimi, MiniMax, MiMo, Hy, ERNIE, Step, Gemma, gpt-oss, Mistr
 
 ## Where your messages go
 
-With a model in your browser, or an app on your computer, your messages stay on your device. With an online service, they go to that service, and the app says which one before you start. Some parts you turn on yourself use the network too, such as Web and extensions: [the full list](docs/ARCHITECTURE.md#where-data-goes). There is no Kabto account and no Kabto server that receives your chats.
+With a model in your browser, or an app on your computer, your messages stay on your device. With an online service, they go to that service, together with your notes in Memory, and the app says which one before you start. The X Layer reader is on until you turn it off: when it is used, a public X Layer server sees the address. Some parts you turn on yourself use the network too, such as Web and extensions: [the full list](docs/ARCHITECTURE.md#where-data-goes). There is no Kabto account and no Kabto server that receives your chats.
 
 ## What it does not do yet
 

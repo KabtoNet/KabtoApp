@@ -6,7 +6,7 @@ Kabto is a free app for open AI models. Choose a model, give it skills, connect 
 
 1. [Open the app](../app/).
 2. Type your question and send it. Kabto keeps it and proposes one model for your device, with its size, the time it takes and what to expect.
-3. Click Download and answer. The first time is the slow one: the smallest model is about 520 MB.
+3. Click Download and answer. The first time is the slow one: the proposed model is a download of about 370 to 580 MB.
 4. Wait, or use Games, 3D or Teach meanwhile: they need no model. Keep the tab open.
 5. When the model is ready, Kabto answers your question by itself.
 
@@ -18,7 +18,7 @@ A small model in a browser makes many mistakes. For harder work, choose a larger
 
 ## The parts
 
-- **[Chat](chat.md).** One box, and your earlier chats beside it.
+- **[Chat](chat.md).** One box, and your earlier chats beside it. Notes that you ask Kabto to keep are its [Memory](chat.md#memory).
 - **[Agent](agent.md).** A task in several steps, with a plan you check first.
 - **[Models](models.md).** The AI that answers. You choose which one, and where it runs.
 - **[Skills](skills.md).** Instructions for one kind of task.

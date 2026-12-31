@@ -107,7 +107,7 @@
 <p>And two that read a source:</p>
 <ul>
 <li><strong>Open-source AI index.</strong> Searches the list of projects on this site. The search happens on your device.</li>
-<li><strong>X Layer reader.</strong> Reads a token, a transaction or a wallet on the X Layer blockchain. It never connects a wallet, signs or sends anything. See <a href="#read-a-transaction-or-a-wallet">Read a transaction or a wallet</a>. The address goes to a public X Layer server, which also sees your IP address.</li>
+<li><strong>X Layer reader.</strong> Reads a token, a transaction or a wallet on the X Layer blockchain. In the <a href="agent.html#reading-x-layer">Agent</a> it also reads who bought, sold and holds a token, and checks a Kabto Seal. It never connects a wallet, signs or sends anything. See <a href="#read-a-transaction-or-a-wallet">Read a transaction or a wallet</a>. The address goes to a public X Layer server, which also sees your IP address.</li>
 </ul>
 <p>And three that are off until you turn them on:</p>
 <ul>
@@ -115,7 +115,7 @@
 <li><strong>QR codes.</strong> Makes a code from a link or a short text, on your device. Up to 666 bytes. Save the picture from the chat.</li>
 <li><strong><a href="web.html">Web</a>.</strong> Reads pages of the web, looks things up on Wikipedia and tells the weather. It asks before each new site.</li>
 </ul>
-<p>Each has a switch. Every tool that is on is described to the model with every question, so a small model does better with few.</p>
+<p>The built-in tools run without asking you, except Web. Each has a switch. Every tool that is on is described to the model with every question, so a small model does better with few.</p>
 <h2 id="add-a-program-from-the-list">Add a program from the list</h2>
 <p>Under Extensions, More to add, there are 18 programs that others made: files, Excel, memory, notes, a browser, searches, Airtable and more. For each the app says who made it, its license, and where data goes.</p>
 <p>They run on your computer. You need Node.js and the <code>kabto</code> command.</p>

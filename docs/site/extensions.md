@@ -21,7 +21,7 @@ These five run in this page and send nothing:
 And two that read a source:
 
 - **Open-source AI index.** Searches the list of projects on this site. The search happens on your device.
-- **X Layer reader.** Reads a token, a transaction or a wallet on the X Layer blockchain. It never connects a wallet, signs or sends anything. See [Read a transaction or a wallet](#read-a-transaction-or-a-wallet). The address goes to a public X Layer server, which also sees your IP address.
+- **X Layer reader.** Reads a token, a transaction or a wallet on the X Layer blockchain. In the [Agent](agent.md#reading-x-layer) it also reads who bought, sold and holds a token, and checks a Kabto Seal. It never connects a wallet, signs or sends anything. See [Read a transaction or a wallet](#read-a-transaction-or-a-wallet). The address goes to a public X Layer server, which also sees your IP address.
 
 And three that are off until you turn them on:
 
@@ -29,7 +29,7 @@ And three that are off until you turn them on:
 - **QR codes.** Makes a code from a link or a short text, on your device. Up to 666 bytes. Save the picture from the chat.
 - **[Web](web.md).** Reads pages of the web, looks things up on Wikipedia and tells the weather. It asks before each new site.
 
-Each has a switch. Every tool that is on is described to the model with every question, so a small model does better with few.
+The built-in tools run without asking you, except Web. Each has a switch. Every tool that is on is described to the model with every question, so a small model does better with few.
 
 ## Add a program from the list
 

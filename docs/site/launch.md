@@ -10,7 +10,7 @@ Kabto can prepare a token with you, in a conversation. The token itself is made 
    For Xeno and Flap, *Where every 100 of fees goes* shows the share of each place as a bar. Plans set it with one press: *Build* (all to your wallet), *Build and burn* (half each), *Burn all of it*, and on Flap *All to holders*. It shows where the fee goes, nothing more: it does not protect the price or raise it.
 3. Press **Check and launch**. In a chat, the form is under *Your token so far*. Kabto says what is missing and what can never be changed later.
 4. Copy each line to the launchpad, read what your wallet shows, and sign there.
-5. Paste the address of your token. For X Layer, Kabto reads the contract and shows what it says.
+5. Paste the address of your token. For X Layer, Kabto reads the contract and shows what it says. Press *Who bought and sold today* for the trades of the last 24 hours, in the pools that Kabto can read.
 6. Stay on the page and work on: posts, a website, a plan for the first days.
 
 ## Launchpads

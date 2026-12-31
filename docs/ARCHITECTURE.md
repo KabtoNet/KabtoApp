@@ -142,14 +142,14 @@ A new file of the app goes in three places, and the checks tell you when one is 
 | Where | When | What |
 | --- | --- | --- |
 | The model you chose | In Launch, with what you write | Your message, the form and what was said before |
-| The model you chose | With every question | The messages that fit, with the skill, the passages, your corrections that match, the notes of Memory that fit, and what you wrote about yourself |
+| The model you chose | With every question | The messages that fit, with the skill, the passages, your corrections that match, notes of Memory (those that share a word with the question first, then the newest, 1,200 characters at most), and what you wrote about yourself |
 | The same model | When you press "Let the model build it" in 3D or Games | Your sentence |
 | A server you added as an extension | When it connects, and when you allow a call | Its token, and the data you were shown |
 | huggingface.co | When you download a model | Which model. No message |
 | openrouter.ai | When you connect it | The sign-in, and the list of models |
 | raw.githubusercontent.com | When you import a skill by its address | Which file |
-| A public X Layer server | When a token is read or a seal is checked or recorded | The token address, or the prints of a seal |
-| A public X Layer server | When you connect a wallet in Launch for Xeno | The address of the wallet, to read its OKB |
+| A public X Layer server | When you or the Agent read a token, its trades or its holders, or a seal is checked or recorded | The address or the transaction, or the prints of a seal |
+| A public X Layer server | When you connect a wallet in Launch for X Layer | The address of the wallet, to read its OKB |
 | The page you open, Wikipedia, or duckduckgo.com | When you use the Web part | The address, or the words you search for |
 | A site, Wikipedia, Open-Meteo or raw.githubusercontent.com | When the extension Web is on and you allow it | The address you were shown |
 | `kabto web` on this computer | The same, when you connected it | The address, and its token |
