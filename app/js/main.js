@@ -130,7 +130,8 @@ function go(to, { keepUrl = false } = {}) {
   if (same) return;
   $(`view-${to}`).scrollTop = 0;
   if (!$(`view-${to}`).firstChild) $(`view-${to}`).append(el('p', { className: 'page help part-wait', textContent: W.app.partLoading })); // its files may take a moment
-  Promise.resolve(DRAW[to]()).catch(async (e) => { // the files of a newer version do not fit the ones already here
+  // A line that was away for a moment is no reason to give up: once more, a little later.
+  Promise.resolve(DRAW[to]()).catch(async (e) => { console.warn(e); await new Promise((r) => setTimeout(r, 700)); return part === to ? DRAW[to]() : null; }).catch(async (e) => { // the files of a newer version do not fit the ones already here
     console.error(e);
     $(`view-${to}`).querySelector(':scope > .part-wait')?.remove();
     if (!await (await import('./start.js')).look(true)) toast(W.app.partFailed, true);

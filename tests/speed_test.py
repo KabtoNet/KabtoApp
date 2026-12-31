@@ -286,11 +286,11 @@ def main():
         for name, fn in [(k[2:], v) for k, v in list(globals().items()) if k.startswith('t_')]:
             if only and not any(o in name for o in only): continue
             Net.reset(); say.clear(); say.update(mode='text', gone=0); asked.clear()
-            c = b.new_context(viewport={'width': 1280, 'height': 800}, service_workers='allow' if getattr(fn, 'worker', name.startswith('open')) else 'block'); c.add_init_script(WATCH); p = c.new_page(); p.set_default_timeout(15000); errs = []; p.on('pageerror', lambda e: errs.append(str(e)))
+            c = b.new_context(viewport={'width': 1280, 'height': 800}, service_workers='allow' if getattr(fn, 'worker', name.startswith('open')) else 'block'); c.add_init_script(WATCH); p = c.new_page(); p.set_default_timeout(15000); errs, said_ = [], []; p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: said_.append(m.text[:200]) if m.type in ('error', 'warning') else None)
             print('     ', name)
             try: fn(p); assert not errs, errs; print('ok   ', name)
             except Exception as e:
-                bad += 1; print('FAIL ', name, '\n      ', str(e)[:700].replace('\n', '\n       '))
+                bad += 1; print('FAIL ', name, '\n      ', str(e)[:700].replace('\n', '\n       '), '\n       console:', said_[-6:], '\n       network:', Net.hits[-8:], 'off' if Net.off else '')
                 try: Net.off = False; p.screenshot(path=str(ROOT / f'tests/shots/fail_speed_{name}.png'))
                 except Exception: pass
             sys.stdout.flush(); c.close()
