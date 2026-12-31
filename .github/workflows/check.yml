@@ -1,5 +1,5 @@
 # Runs on every push: is the site complete, does the app pass its tests, do the examples still work with it, is the
-# desktop configuration consistent.
+# desktop configuration consistent. The site is built once, and every other job tests those same files.
 # It cannot test a real model, the real chain, Windows or macOS.
 name: Check
 
@@ -15,10 +15,32 @@ concurrency:
   group: check-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  PYTHONUNBUFFERED: '1' # the log says which test ran last, also when a job is stopped
+
 jobs:
-  check:
+  site:
+    name: Assemble the site
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sh build.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 3
+
+  code:
+    name: Links, syntax, JavaScript
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,8 +48,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
-      - name: Assemble the site
-        run: sh build.sh
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
       - name: Links of the site and the docs
         run: python3 tests/links.py
       - name: JavaScript syntax
@@ -38,33 +62,130 @@ jobs:
         run: |
           python3 desktop/check.py
           cargo metadata --manifest-path desktop/Cargo.toml --locked --format-version 1 > /dev/null
+      - name: Tests without a browser
+        if: ${{ !cancelled() }}
+        run: |
+          failed=0
+          for t in tests/*_test.mjs; do echo "== $t"; node "$t" || { echo "::error::$t"; failed=1; }; done
+          echo "== examples"; node docs/examples/check.mjs || failed=1
+          exit "$failed"
+
+  command:
+    name: Engine, command, small tests
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
       - name: Engine
         run: |
           cargo build --release --locked
           cargo test --release --locked
           sh -n install.sh
-          for t in tests/*_test.mjs; do echo "== $t"; node "$t"; done
-          node docs/examples/check.mjs
       - name: Chromium
         run: |
           pip install playwright==1.63.0
           playwright install --with-deps chromium
+      # Every test in Python that has no job of its own below: a new file runs here without a change in this one.
       - name: Tests
         if: ${{ !cancelled() }}
         run: |
           failed=0
-          for t in tests/*_test.py; do echo "== $t"; python3 "$t" || failed=1; done
+          for t in tests/*_test.py; do
+            case $t in tests/app_test.py | tests/access_test.py | tests/speed_test.py | tests/start_test.py | tests/site_test.py) continue ;; esac
+            echo "== $t"; python3 "$t" || { echo "::error::$t"; failed=1; }
+          done
           echo "== examples"; python3 docs/examples/check_app.py || failed=1
           exit "$failed"
-      - name: Firefox
-        if: ${{ !cancelled() }}
-        run: |
-          pip install selenium==4.55.0
-          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1400x1000x24' python3 tests/other_browsers.py firefox
       - name: Keep the screenshots
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: screenshots
+          name: screenshots-command
           path: tests/shots/
           if-no-files-found: ignore
+
+  # The long ones, each on a computer of its own. app_test.py is cut in four: --part=2/4 takes every fourth test from the second on.
+  browser:
+    name: ${{ matrix.name }}
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: app 1 of 4, id: app-1, run: python3 tests/app_test.py --part=1/4 }
+          - { name: app 2 of 4, id: app-2, run: python3 tests/app_test.py --part=2/4 }
+          - { name: app 3 of 4, id: app-3, run: python3 tests/app_test.py --part=3/4 }
+          - { name: app 4 of 4, id: app-4, run: python3 tests/app_test.py --part=4/4 }
+          - { name: access, id: access, run: python3 tests/access_test.py }
+          - { name: speed, id: speed, run: python3 tests/speed_test.py }
+          - { name: start, id: start, run: python3 tests/start_test.py }
+          - { name: site, id: site, run: python3 tests/site_test.py }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Chromium
+        run: |
+          pip install playwright==1.63.0
+          playwright install --with-deps chromium
+      - name: Test
+        run: ${{ matrix.run }}
+      - name: Keep the screenshots
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots-${{ matrix.id }}
+          path: tests/shots/
+          if-no-files-found: ignore
+
+  firefox:
+    name: Firefox
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - run: |
+          pip install selenium==4.55.0 playwright==1.63.0
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1400x1000x24' python3 tests/other_browsers.py firefox
+
+  # One answer for all of them, under the name this check always had. Red when a job failed, was stopped or did not run.
+  check:
+    needs: [site, code, command, browser, firefox]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || exit 1; done
