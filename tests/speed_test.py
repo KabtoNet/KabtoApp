@@ -219,7 +219,7 @@ def t_tabs_retry(p): # a new answer in one tab must not bring back or lose the o
     q = both(p); p.locator('.msg').last.get_by_role('button', name=re.compile('another|again', re.I)).first.click(); idle(p); expect(answer(p)).to_contain_text('Fine, done'); expect(answer(q)).to_contain_text('Fine, done'); ask(q, 'Next'); idle(q); settle(q, 500)
     c = stored(p, 'chat-1')['messages']; assert [m['role'] for m in c] == ['user', 'assistant', 'user', 'assistant'], texts({'messages': c}); assert len(c[1]['alts']['all']) == 2, c[1]
 def t_import_old(p): # a backup that is older than the open chat changes nothing in it
-    begin(p); give(p, [chat(1)]); p.goto(URL + '#c=chat-1'); p.reload(); ask(p, 'Newer'); idle(p); holds(p, 'chat-1', 4); give(p, [chat(1)]); assert len(stored(p, 'chat-1')['messages']) == 4; ask(p, 'More'); idle(p); holds(p, 'chat-1', 6)
+    begin(p); give(p, [chat(1)]); p.goto(URL + '#c=chat-1'); p.reload(); expect(p.locator('.msg')).to_have_count(2); ask(p, 'Newer'); idle(p); holds(p, 'chat-1', 4); give(p, [chat(1)]); assert len(stored(p, 'chat-1')['messages']) == 4; ask(p, 'More'); idle(p); holds(p, 'chat-1', 6)
 def t_tabs_delete(p):
     q = both(p); q.fill('#input', 'half a sentence'); p.locator('.chat-item[data-id=chat-1]').hover(); p.locator('.chat-item[data-id=chat-1] .chat-more').click(); p.get_by_role('button', name='Delete chat').click(); p.locator('dialog[open] button').last.click(); expect(p.locator('.chat-item')).to_have_count(1)
     expect(q.locator('.chat-item')).to_have_count(1); expect(q.locator('#toast')).to_contain_text('another tab'); expect(q.locator('#input')).to_have_value('half a sentence'); assert q.locator('.msg').count() == 0; ask(q, 'A new one'); idle(q); settle(q, 500)

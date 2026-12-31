@@ -56,18 +56,21 @@ function setSidebar(open) {
 
 // 3D, Teach and Web load when they are opened for the first time: a chat does not wait for them.
 let scene = null, games = null;
+// Some browsers remember that a file did not load, and do not ask for it again before the page is new. Another address is another file to them.
+let again = 0;
+const part_ = (file) => import(file).catch((e) => { console.warn(e); return import(`${file}?again=${++again}`); });
 const DRAW = {
-  agent: async () => (await import('./agent-view.js')).drawAgent(),
+  agent: async () => (await part_('./agent-view.js')).drawAgent(),
   models: drawModels, extensions: drawExtensions, settings: drawSettings,
-  skills: async () => (await import('./skills-view.js')).drawSkills(),
-  library: async () => (await import('./library-view.js')).drawLibrary(),
-  projects: async () => (await import('./projects-view.js')).drawProjects(openedProject, { chats: () => store.listChats(), row: chatRow, newChat: (id) => newChatIn(id), task: async (id) => { (await import('./agent-view.js')).taskIn(id); go('agent'); }, search: (id) => searchChats(id), remove: removeProject }),
-  scene: async () => { scene ??= await import('./scene-view.js'); scene.showScene(part === 'scene'); if (part === 'scene') await scene.drawScene(); },
-  game: async () => { games ??= await import('./games-view.js'); games.showGames(part === 'game'); if (part === 'game') await games.drawGames(); },
-  teach: async () => (await import('./teach-view.js')).drawTeach(),
-  launch: async () => (await import('./launch-view.js')).drawLaunch(),
-  seal: async () => (await import('./seal-view.js')).drawSeal(),
-  web: async () => (await import('./web-view.js')).drawWeb(),
+  skills: async () => (await part_('./skills-view.js')).drawSkills(),
+  library: async () => (await part_('./library-view.js')).drawLibrary(),
+  projects: async () => (await part_('./projects-view.js')).drawProjects(openedProject, { chats: () => store.listChats(), row: chatRow, newChat: (id) => newChatIn(id), task: async (id) => { (await part_('./agent-view.js')).taskIn(id); go('agent'); }, search: (id) => searchChats(id), remove: removeProject }),
+  scene: async () => { scene ??= await part_('./scene-view.js'); scene.showScene(part === 'scene'); if (part === 'scene') await scene.drawScene(); },
+  game: async () => { games ??= await part_('./games-view.js'); games.showGames(part === 'game'); if (part === 'game') await games.drawGames(); },
+  teach: async () => (await part_('./teach-view.js')).drawTeach(),
+  launch: async () => (await part_('./launch-view.js')).drawLaunch(),
+  seal: async () => (await part_('./seal-view.js')).drawSeal(),
+  web: async () => (await part_('./web-view.js')).drawWeb(),
 };
 
 let panel = null; // web-panel.js: the pages read in the open chat, or for the open task of the Agent
