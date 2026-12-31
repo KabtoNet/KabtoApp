@@ -145,6 +145,11 @@
 <h2 id="check-a-folder">Check a folder</h2>
 <p>Choose the folder, with the seal in it. The app names the files that were changed, that are missing and that were added. A file that only got another name counts as missing and added, and a line says where it went. Two files that changed places are found too. You can also check one file, or some files, out of the list with the same seal. Then the app says which ones of the list you did not choose.</p>
 <p>A file that is right but has another name than in the seal gets a line that says so.</p>
+<h2 id="skills">Skills</h2>
+<p>Import a skill together with its seal, or from GitHub, where Kabto looks for <code>SKILL.md.seal.json</code> beside it. Your device checks the seal before you save the skill, and the result stays beside the skill: sealed, with the code of the maker, or changed since it was sealed, or a false seal, or none. A skill is never refused because of its seal. <a href="skills.html#a-skill-with-a-seal">More about skills with a seal</a>.</p>
+<p>To seal a skill of your own, open it in Skills and press Seal it. Give people the exported <code>SKILL.md</code> and its seal together.</p>
+<p>The built-in skills can carry one seal of the Kabto project, in <code>app/skills.seal.json</code>. It holds a list with one line for each skill, so a change of one skill shows on that skill alone. Only a seal from the key of the project, written into the app, counts as ours. The project has not sealed them yet: each built-in skill says Not sealed yet. The owner seals them with <code>node skills/seal.mjs</code> and the backup of the project key, which stays outside the project. <code>node skills/seal.mjs --check</code> says whether the seal still fits.</p>
+<p>Extensions are not sealed. An extension is a server that you add by its address, not a file. What Kabto does instead: it keeps a fingerprint of every tool a server shows, and turns a tool off when its description changes, until you have read the change.</p>
 <h2 id="check-without-the-app">Check without the app</h2>
 <p><a href="../app/check.html">This page</a> does only the check. It needs no account and no wallet.</p>
 <p>A maker can give you a link to it. There are three kinds:</p>

@@ -80,6 +80,14 @@ export const BROWSER_MODELS = [
     files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'onnx/model_q4f16.onnx'],
     minMemoryGB: 8, maxPrompt: 6000, budgetChars: 12000, maxNew: 1536,
   },
+  // One bit for each weight. Its cache stays in 32 bits, so the room for a chat is kept smaller. minBufferMB: the whole weight file, so any one table fits.
+  {
+    id: 'bonsai-1.7b', use: 'light', name: 'Bonsai 1.7B', sizeMB: 301, gpu: true, minBufferMB: 291,
+    needs: NEEDS.chip, license: 'Apache-2.0', good: GOOD['bonsai-1.7b'],
+    repo: 'onnx-community/Bonsai-1.7B-ONNX', revision: '89d9efdafdad2249a8c8f1568ecf2f1707866d31', dtype: 'q1',
+    files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'chat_template.jinja', 'onnx/model_q1.onnx', 'onnx/model_q1.onnx_data'],
+    minMemoryGB: 4, maxPrompt: 4000, budgetChars: 6500, maxNew: 1024,
+  },
 ];
 
 /* ---------- models that the person added from Hugging Face: see hub.js ---------- */

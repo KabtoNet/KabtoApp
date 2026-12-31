@@ -74,7 +74,7 @@ Everything is in the browser. Reading checks every field, because an old version
 | The models made in Teach, with their texts | IndexedDB `kabto-brain` |
 | The keys of Seal | IndexedDB `kabto-maker` |
 | Models that run in the browser | The private file system of the browser, folder `kabto-models` |
-| Settings, skills, addresses of extensions, corrections, games, launches, the language | `localStorage`, names that begin with `kabto.` |
+| Settings, skills, addresses of extensions, corrections, notes of Memory, games, launches, the language | `localStorage`, names that begin with `kabto.` |
 | Keys and tokens of services | `sessionStorage`: this tab only. Each is tied to the address it was given for, and dropped when that changes |
 
 When the browser refuses to write a chat, it stays in memory, is tried again with the next one, and the app says so. A message of a kind that this version does not know, written by a newer one, is kept aside in the chat (`unknown`) and comes back when it is known. New fields on a chat or a message stay with it in `later`, in the same way: a new field needs its name in `CHAT` or `MESSAGE` in `store.js`, or it is taken for one of a newer version. After the first saved chat the browser is asked not to clear the site, except Firefox, which would show a question. **Export everything** (`copy.js`) writes one JSON file without keys, piece by piece, and `read-parts.js` reads it one chat at a time, so the file can be longer than the longest text of a browser. It is read once to its end before anything is written. Downloaded models and the keys of Seal are not in it. The app does not encrypt what it keeps, except the keys of Seal.
@@ -92,9 +92,9 @@ The model in the browser runs in `browser-worker.js`, with transformers.js and O
 `answer()` in `main.js`, for one question:
 
 1. Turned-on extensions are connected. One that is down does not stop the question.
-2. `recall()` looks for corrections of similar questions.
+2. `recall()` looks for corrections of similar questions. `memory.chosen()` adds the notes of Memory that fit in what is left of a quarter of the room, those that share words with the question first; not in a temporary chat. The answer keeps how many (`remembered`, at most 9). The Agent reads them too, with its task as the question, at each turn.
 3. With a library or files, `passages.js` finds the passages that fit. When the library has nothing that fits, it stops here and no model is asked.
-4. `fitMessages()` in `llm.js` puts the request together: the rules, what the person wrote about themselves, the skill, the corrections, then as many messages as fit, from the newest back. It says how many did not fit. A summary stands for everything before it.
+4. `fitMessages()` in `llm.js` puts the request together: the rules, what the person wrote about themselves, the skill, the corrections and the notes, then as many messages as fit, from the newest back. It says how many did not fit. A summary stands for everything before it.
 5. `converse()` streams the answer. The text is drawn as it comes, after `tidy()` in `answers.js` took out what the model should have kept for itself. `loopAt()` finds an answer that goes round in a circle, and `speak()` stops it.
 6. If the model asks for tools, each call runs, its result goes in the chat, and the loop goes back to step 4. At most 6 rounds and 8 calls for one question.
 7. If the server says that the chat is too long, the room for this model is made smaller and step 4 runs again.
@@ -154,7 +154,7 @@ A new file of the app goes in three places, and the checks tell you when one is 
 | Where | When | What |
 | --- | --- | --- |
 | The model you chose | In Launch, with what you write | Your message, the form and what was said before |
-| The model you chose | With every question | The messages that fit, with the skill, the passages, your corrections that match, and what you wrote about yourself |
+| The model you chose | With every question | The messages that fit, with the skill, the passages, your corrections that match, the notes of Memory that fit, and what you wrote about yourself |
 | The same model | When the library finds little for your question | The question and the names of the languages of the documents |
 | The model you chose | With your question, after you chose pages of a scan | Up to four pages as pictures |
 | The same model | When you press "Let the model build it" in 3D or Games | Your sentence |

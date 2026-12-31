@@ -10,6 +10,7 @@ const LINES = {
 // In this order: "deepseek-r1-distill-qwen" is of DeepSeek, and "gpt-oss" is no GPT of the paid kind but has the same maker.
 const KNOWN = [[/deepseek/, 'deepseek'], [/smol/, 'smollm'], [/qwen|qwq/, 'qwen'], [/gpt|openai|(^|\/)o\d/, 'gpt-oss'], [/claude/, 'claude'], [/gemma/, 'gemma'], [/gemini/, 'gemini'], [/grok/, 'grok'], [/glm|z-ai|zai/, 'glm'], [/kimi|moonshot/, 'kimi'],
   [/minimax/, 'minimax'], [/hunyuan|tencent/, 'hunyuan'], [/ernie|baidu/, 'ernie'], [/step/, 'step'], [/mistral|mixtral|codestral|devstral/, 'mistral'], [/nemotron|nvidia/, 'nemotron'], [/llama/, 'llama'], [/granite|ibm/, 'granite'], [/olmo|allenai/, 'olmo'],
+  [/^river/, 'model'], [/bonsai|prism-ml/, 'model'], // makers whose sign is not in the file: the plain one, and none is made up
   [/^ollama$/, 'ollama'], [/^(openrouter|free)$/, 'openrouter']];
 
 /** Who made it, by any name of a model, of a row or of a maker. 'model' when Kabto does not know. */

@@ -13,6 +13,7 @@ import { $, answerLanguage, app, button, byFinger, confirmIt, copy, download, el
 import { budget, canSee, canUseTools, drawModels, goOn, isStarted, modelName, chooseModel, explain, isFreeOnline, lookHere, modelPanel, mostPrompt, needsDownload, openModels, placeOf, probe, ready, setConnection, setStarted, showConnected, unfinished, useDevice, useOnline, waitingChat, wantModel, whenReady, wordsFor } from './models.js';
 import { isFixed, isLocal } from './providers.js';
 import { asText, forgetAll, learn, recall } from './learned.js';
+import * as memory from './memory.js';
 import { ACCEPT, FileError, isPicture, readFile, readPicture } from './files.js';
 import { keyWords, sources } from './passages.js';
 import { drawLibraryChip, library, libraryBody, libraryError, libraryLine, libraryWays, readLibrary, sameLibrary, setLibrary, withSources } from './library-chat.js';
@@ -568,7 +569,8 @@ function paint(m) {
       el('h2', { className: 'msg-name', textContent: m.role === 'token' ? (m.report?.kind ? W.token.chainTitle : W.token.title) : m.model ? modelName(m.model) : 'Kabto' }),
       m.skill && !m.reviewOf ? el('span', { className: 'msg-skill', textContent: W.composer.using(m.skill.name) }) : null,
       m.how ? el('span', { className: 'msg-skill', textContent: W.thread.how[m.how] }) : null,
-      m.learned ? el('span', { className: 'msg-skill', textContent: W.correct.used(m.learned) }) : null));
+      m.learned ? el('span', { className: 'msg-skill', textContent: W.correct.used(m.learned) }) : null,
+      m.remembered ? el('span', { className: 'msg-skill', textContent: W.memory.used(m.remembered) }) : null));
   }
   if (m.reviewOf) kids.push(el('p', { className: 'msg-about', textContent: W.check.note() }));
 
@@ -913,6 +915,17 @@ async function submit() {
     const said = (await import('./launch.js')).launchCommand(text);
     if (said) { await startLaunch(said); return; }
   }
+  // "Remember that …" keeps a note in this browser. The model hears nothing of it.
+  const note = editing || attached.length ? null : memory.asked(text);
+  if (note !== null) {
+    if (temporary || chat?.temporary) { toast(W.memory.notTemporary, true); return; }
+    if (!note) { toast(W.memory.how); return; }
+    const kept = memory.remember(store.withoutKey(note));
+    if (!kept.ok) { toast(W.memory.refused[kept.why], true); return; }
+    input.value = ''; keepDraft();
+    toast(!kept.kept ? W.memory.tabOnly : memory.isOn() ? W.memory.kept(kept.note.text) : W.memory.keptOff(kept.note.text), !kept.kept);
+    return;
+  }
   const slash = slashSkill(text);
   if (slash) {
     skill = slash.hit;
@@ -960,6 +973,8 @@ async function submit() {
 // A launch as a part of this chat. The model hears nothing of it, and it stays the last message.
 async function startLaunch(text) {
   if (waitFirst()) return;
+  // The first sentence is kept in the chat and in the launch, and the model reads it later: a seed phrase never gets that far.
+  if ((await import('./launch.js')).isSecret(text)) { input.value = ''; keepDraft(); toast(W.launch.seed, true); return; }
   const id = (await import('./launch-view.js')).begin(text);
   chat ??= { id: store.newId(), title: titleOf(text), createdAt: Date.now(), messages: [], ...(nextProject() ? { project: nextProject() } : {}) };
   setProject(''); address();
@@ -1195,6 +1210,13 @@ const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => wor
   // Corrections of earlier answers to the same question.
   const known = recall(c.messages.findLast((o) => o.role === 'user')?.content ?? '');
   if (known.length) { m.learned = known.length; if (run?.msg === m) paint(m); }
+  // The notes kept in this browser, in what is left of the quarter of the room that notes may take. A temporary chat does not read them.
+  const fixes = asText(known), question = c.messages.findLast((o) => o.role === 'user')?.content ?? '';
+  const notesIn = (room) => {
+    const mine = c.temporary ? { text: '', n: 0 } : memory.chosen(question, Math.floor(room / 4) - fixes.length - 2);
+    if ((m.remembered ?? 0) !== mine.n) { if (mine.n) m.remembered = mine.n; else delete m.remembered; if (run?.msg === m) paint(m); }
+    return [fixes, mine.text].filter(Boolean).join('\n\n');
+  };
   const kept = await filesOf(c.project), project = projectOf(c.project), along = (q, room, before) => fitting(kept, q, room, before);
   const read = async () => { // a question to the library brings its own passages
     const ref = c.messages.findLast((o) => o.role === 'user')?.library;
@@ -1221,7 +1243,7 @@ const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => wor
     const tools = canUseTools() === false ? [] : ext.toolsForModel();
     const history = withoutNumbers(c.messages.filter((o) => o !== now && !o.ghost));
     const way = wayOf(store.getSettings(), { tools: tools.length > 0 }), language = languageOf(c, use);
-    const fit = () => fitMessages({ tier: way.tier, project, closing, next: local.get('kabto.next') === 'on', skill: use || undefined, about: about.on ? about.text : '', notes: asText(known), language, history: withTable(files ? files.put(history, way.tier !== 'large') : history, worked), tools, budgetChars: roomFor(!!files), pictures: canSee() === false ? 0 : 4 });
+    const fit = () => fitMessages({ tier: way.tier, project, closing, next: local.get('kabto.next') === 'on', skill: use || undefined, about: about.on ? about.text : '', notes: notesIn(roomFor(!!files)), language, history: withTable(files ? files.put(history, way.tier !== 'large') : history, worked), tools, budgetChars: roomFor(!!files), pictures: canSee() === false ? 0 : 4 });
     if (shelf) Object.assign(now, shelf.message);
     let asked = round === 1 && !tools.length ? ext.callsForLinks(c) : null; // a model without tools: Kabto reads the links by itself
     for (let got = asked ? null : fit(); !asked;) {
@@ -2094,15 +2116,17 @@ try {
   drawWords();
   // Back from openrouter.ai: this comes before anything reads the address or the settings.
   const login = /[?&](code|error)=/.test(location.search) ? await import('./openrouter.js').then((o) => o.finishLogin()).catch((e) => (e?.name === 'OpenRouterError' ? e : { message: W.errors.unknown })) : null;
-  const known = Promise.all([loadSkills(), loadProjects()]); // a first message does not wait for them, a link to one does
-  if (location.hash || location.search) await known;
+  // A first message does not wait for the skills and projects, a link to one does. Without a link the list of skills is read once
+  // the box can be typed in: it is not needed for that, and on a slow line it made the start later.
+  const linked = !!(location.hash || location.search), places = loadProjects(), known = linked ? Promise.all([loadSkills(), places]) : places;
+  if (linked) await known;
   if (/^#v=/.test(location.hash) && $('more-list').querySelector(`[data-go="${CSS.escape(new URLSearchParams(location.hash.slice(1)).get('v') ?? '')}"]`)) more = true; // a link to a part shows where it is
   try { input.value ||= sessionStorage.getItem(DRAFT) || ''; } catch { /* blocked */ }
   keepDraft();
   setSidebar(undefined);
   probe();
   if (!await openLink()) { drawPart(); await drawChats(); input.focus(); }
-  known.then(() => { if (!skill) { suggest(input.value); drawChip(); } });
+  (linked ? known : loadSkills()).then(() => { if (!skill) { suggest(input.value); drawChip(); } });
   if (login?.connected) await showConnected(login.model);
   else if (login) toast(login.message, true);
   try { if (sessionStorage.getItem('kabto.cleared')) { sessionStorage.removeItem('kabto.cleared'); toast(W.toast.clearedAll); } } catch { /* blocked */ }

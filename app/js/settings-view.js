@@ -7,7 +7,8 @@ import { build, lookNow, version } from './start.js';
 import { tuningFields } from './tuning-view.js';
 import { voicePart } from './voice-view.js';
 import { LANG, LANGS, LANG_KEY, PUBLIC_DOWNLOAD, W, english } from './words.js';
-import { $, answerLanguage, button, catchFocus, copy, el, field, inTauri, local, onPhone, toast, toggle } from './ui.js';
+import { $, answerLanguage, button, catchFocus, confirmIt, copy, download, el, field, inTauri, local, onPhone, toast, toggle } from './ui.js';
+import * as memory from './memory.js';
 
 const S = W.settings;
 // The name the model reads, and the name its speakers read.
@@ -56,6 +57,50 @@ function aboutPart() {
   }, 'btn');
   return section(A.title, el('p', { className: 'part-line', textContent: A.line }), field(A.label, text, A.where),
     el('div', { className: 'about-row' }, keep, el('label', { htmlFor: use.id, textContent: A.use }), use));
+}
+
+/** The notes that Kabto keeps about the person: see memory.js. Each one can be changed or forgotten. */
+function memoryPart() {
+  const M = S.memory;
+  const use = toggle(M.use, memory.isOn(), (on) => { if (!memory.setOn(on)) toast(S.about.notSaved, true); else toast(W.toast.saved); });
+  use.id = 'set-memory-on';
+  const box = el('div', { className: 'memory-list', id: 'set-memory-list' });
+  const count = el('p', { className: 'help memory-count' });
+  const input = el('input', { id: 'set-memory-new', type: 'text', maxLength: memory.MAX_NOTE, placeholder: M.placeholder, autocomplete: 'off' });
+  const said = (r) => toast(!r.ok ? W.memory.refused[r.why] : r.kept ? W.toast.saved : W.memory.tabOnly, !r.ok || !r.kept);
+  const add = button(M.add, () => { const r = memory.remember(store.withoutKey(input.value)); said(r); if (r.ok) { input.value = ''; draw(); } input.focus(); }, 'btn');
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); add.click(); } });
+  const file = button(M.file, () => download('kabto-memory.md', memory.asFile(), 'text/markdown'), 'btn');
+  const all = button(M.all, async () => { if (!await confirmIt(M.sure)) return; memory.forgetAll(); toast(M.gone); draw(); catchFocus(input); }, 'btn');
+  function row(n) {
+    const words = el('p', { className: 'row-line', textContent: n.text });
+    const change = button(M.edit, () => {
+      const field2 = el('input', { type: 'text', maxLength: memory.MAX_NOTE, value: n.text });
+      field2.setAttribute('aria-label', M.editLabel(n.text));
+      const keep = button(M.save, () => { if (memory.change(n.id, store.withoutKey(field2.value))) { toast(W.toast.saved); draw(); catchFocus(box.querySelector(`[data-id="${n.id}"] button`)); } else toast(W.memory.refused[field2.value.trim() ? (field2.value.trim().length > memory.MAX_NOTE ? 'long' : 'secret') : 'empty'], true); }, 'btn');
+      const back = button(M.cancel, () => { draw(); catchFocus(box.querySelector(`[data-id="${n.id}"] button`)); }, 'btn');
+      field2.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); keep.click(); } else if (e.key === 'Escape') { e.preventDefault(); back.click(); } });
+      line.replaceChildren(field2, keep, back);
+      field2.focus();
+    }, 'btn');
+    change.setAttribute('aria-label', M.editLabel(n.text));
+    const drop = button(M.forget, () => { memory.forget(n.id); draw(); catchFocus(box.querySelector('.memory-row button') ?? input); }, 'btn');
+    drop.setAttribute('aria-label', M.forgetLabel(n.text));
+    const line = el('div', { className: 'row memory-row' }, words, change, drop);
+    line.dataset.id = n.id;
+    return line;
+  }
+  function draw() {
+    const list = memory.notes();
+    count.textContent = list.length ? M.count(list.length) : '';
+    box.replaceChildren(...(list.length ? list.map(row) : [el('p', { className: 'help', textContent: M.none })]));
+    file.disabled = all.disabled = !list.length;
+  }
+  draw();
+  const s = section(M.title, el('p', { className: 'part-line', textContent: M.line }),
+    el('div', { className: 'about-row' }, el('label', { htmlFor: use.id, textContent: M.use }), use),
+    el('div', { className: 'memory-add' }, field(M.label, input), add), count, box, el('div', { className: 'get-row' }, file, all));
+  return s;
 }
 
 /** The language of the sentences on the screen. The page opens again, because every part reads its sentences once. */
@@ -217,7 +262,7 @@ function kabtoPart() {
 
 export function drawSettings(actions) {
   $('view-settings').replaceChildren(el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: S.title }), el('p', { className: 'page-line', textContent: S.line }),
-    ...[languagePart(), aboutPart(), answersPart(), tuningPart(), lookPart(), section(S.keyboard, el('div', { className: 'get-row' }, button(W.keys.open, actions.showKeys, 'btn'))), speechPart(), installPart(), dataPart(actions), privacyPart(), chainPart(), healthPart(), kabtoPart()].filter(Boolean)));
+    ...[languagePart(), aboutPart(), memoryPart(), answersPart(), tuningPart(), lookPart(), section(S.keyboard, el('div', { className: 'get-row' }, button(W.keys.open, actions.showKeys, 'btn'))), speechPart(), installPart(), dataPart(actions), privacyPart(), chainPart(), healthPart(), kabtoPart()].filter(Boolean)));
   // The page is long: its parts are named at the top.
   const page = $('view-settings').firstChild, nav = el('nav', { className: 'page-nav tabs' });
   nav.setAttribute('aria-label', S.title);

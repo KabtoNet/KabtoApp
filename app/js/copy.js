@@ -4,6 +4,7 @@ import * as store from './store.js';
 import * as ext from './extensions.js';
 import { listSkills, saveSkill, setEnabled } from './skills.js';
 import { corrections, learn } from './learned.js';
+import * as memory from './memory.js';
 import { isOurs, readParts } from './read-parts.js';
 import { $, button, download, el, local, toast } from './ui.js';
 import { W } from './words.js';
@@ -19,7 +20,7 @@ export async function exportAll() {
     const began = Date.now();
     const skills = (await listSkills()).filter((s) => s.source !== 'built-in').map(({ name, description, body, source, from, author, license, enabled }) => ({ name, description, body, source, from, author, license, enabled }));
     const [{ exportJobs }, { exportLaunches }, { libraryJson }] = await Promise.all([import('./agent-store.js'), import('./launch-view.js'), import('./library.js')]);
-    const file = await store.exportAll({ tasks: await exportJobs(), skills, extensions: ext.exportExtensions(), about: store.getAbout().text, corrections: corrections().map(({ ask, answer }) => ({ ask, answer })), games: savedGames(), launches: exportLaunches() }, { library: libraryJson(), models: modelsJson() });
+    const file = await store.exportAll({ tasks: await exportJobs(), skills, extensions: ext.exportExtensions(), about: store.getAbout().text, corrections: corrections().map(({ ask, answer }) => ({ ask, answer })), memory: memory.notes().map((n) => n.text), games: savedGames(), launches: exportLaunches() }, { library: libraryJson(), models: modelsJson() });
     download(`kabto-${new Date(began).toISOString().slice(0, 10)}.json`, file, 'application/json');
     keep({ at: began });
     $('copy-note')?.remove();
@@ -66,13 +67,14 @@ export async function importAll(file, redraw) {
     }
     parts = () => Object.entries(data).flatMap(([k, v]) => (Array.isArray(v) ? v.map((x) => [k, x]) : [[k, v]]));
   }
-  const first = !(await store.listChats()).length, rest = { projects: [], skills: [], extensions: [], corrections: [], games: [], tasks: [], launches: [] }, most = { projects: 1000, tasks: 2000 };
+  const first = !(await store.listChats()).length, rest = { projects: [], skills: [], extensions: [], corrections: [], memory: [], games: [], tasks: [], launches: [] }, most = { projects: 1000, tasks: 2000 };
   let about = '', chats = 0, read = 0, documents = 0, models = 0, huge = 0, shown = performance.now(), some = [], room = 0;
   const write = async () => { chats += await store.importChats(some); some = []; room = 0; };
   for await (const [name, v] of parts()) {
     if (performance.now() - shown > 2500) { shown = performance.now(); toast(W.settings.everything.reading); }
     if (v === undefined) huge++;
     else if (name === 'about' && typeof v === 'string') about = v;
+    else if (name === 'memory' && typeof v === 'string') { if (rest.memory.length < memory.MOST) rest.memory.push(v); }
     else if (!isObject(v)) continue;
     else if (name === 'chats') {
       if (++read > 20_000) continue;
@@ -90,6 +92,7 @@ export async function importAll(file, redraw) {
   }
   for (const x of rest.extensions) { try { ext.setEnabled(ext.addExtension({ name: x.name, url: x.url }).id, false); } catch { /* here already, or not allowed */ } }
   for (const c of rest.corrections.reverse()) if (typeof c.ask === 'string' && typeof c.answer === 'string') learn(c.ask, c.answer);
+  memory.bring(rest.memory);
   if (about && !store.getAbout().text) store.saveAbout({ text: about, on: false });
   if (rest.games.length) await importGames(rest.games);
   if (rest.tasks.length) await (await import('./agent-store.js')).importJobs(rest.tasks);

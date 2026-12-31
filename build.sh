@@ -65,6 +65,7 @@ live.js
 assets/logo/kabto.webp
 licenses.js
 app/skills.json
+app/skills.seal.json
 projects.json
 featured.json
 privacy.html
@@ -127,12 +128,14 @@ app/js/providers.js
 app/js/skills.js
 app/js/skills-view.js
 app/js/skill-check.js
+app/js/skill-seal.js
 app/js/extensions.js
 app/js/extensions-view.js
 app/js/worked.js
 app/js/agent.js
 app/js/agent-store.js
 app/js/agent-view.js
+app/js/agent-chain.js
 app/js/words.js
 app/js/lang/fr.js
 app/js/lang/es.js
@@ -201,6 +204,7 @@ app/js/check-page.js
 app/check.html
 app/vendor/pqc.min.js
 app/js/learned.js
+app/js/memory.js
 app/js/files.js
 app/js/read-files.js
 app/js/passages.js

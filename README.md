@@ -50,6 +50,32 @@
 
 Only take the files from this page or from [kabto.cloud](https://www.kabto.cloud/download).
 
+## New in 0.8
+
+| | |
+| --- | --- |
+| **Answers others can check** | Seal an answer of a small open model and send the link. Whoever opens it asks the same model again and sees if it says the same. |
+| **Your ChatGPT pictures** | Load the .zip of ChatGPT: the pictures and the text of attached files come into the chats, and Kabto says what is missing. |
+| **A library that finds more** | When a search finds little, the model writes a few search words, and you see which ones. |
+| **Safer chats** | Games, launches, notes and taught models are in the export too, and Kabto says when the browser refused to write. |
+| **Models at a glance** | Each one has the sign of its maker, where Kabto has it. |
+
+[All the notes of 0.8](docs/releases/v0.8.0.md)
+
+## New in 0.7
+
+| | |
+| --- | --- |
+| **Memory** | Say "remember that …" and Kabto keeps a short note on your device. The notes that fit go with each question. Read, change or forget every one. |
+| **An Agent that reads X Layer** | Ask what happened with a token today. It reads who bought, who sold and who holds it, checks a Kabto Seal with X Layer itself, and names the block of every answer. Read-only: no key, no wallet. |
+| **Launch on X Layer, from a chat** | Three launchpads side by side, a bar that shows where every 100 of fees goes, and ideas from the model as buttons. Your own wallet signs, on the launchpad. |
+| **Sealed skills** | An imported skill shows if it was sealed, changed since, or falsely sealed. |
+| **A 1-bit model** | Bonsai 1.7B, 301 MB: about five times smaller than another model of the same size. |
+
+![Memory in Settings: every note can be read, changed or forgotten](docs/images/memory.webp)
+
+[All the notes of 0.7](docs/releases/v0.7.0.md) · [Changelog](docs/CHANGELOG.md)
+
 ## Say it, and play it
 
 ![Somebody writes: a kart race on the beach. The race starts. Then the same game, at night in the snow](docs/images/play.webp)
@@ -96,19 +122,20 @@ Seal an answer of a small open model and send the link. Whoever opens it asks th
 | --- | --- |
 | **Models** | Open models run inside your browser, with nothing to install. Some can look at a picture. Or connect Ollama, Jan or LM Studio on your computer, or an online service that speaks the OpenAI format. |
 | **[Chat](docs/site/chat.md)** | Every new answer keeps the one before. Branch a chat, write the next message early, go on with a summary when a chat gets long, or start one that is not saved. Bring your chats from ChatGPT, with their pictures, or the text of those from Claude. |
-| **[Agent](docs/site/agent.md)** | A task in several steps. You check the plan first, watch each step, and can stop at any time. Not yet tried with real models. |
+| **[Agent](docs/site/agent.md)** | A task in several steps. You check the plan first, watch each step, and can stop at any time. With the X Layer reader on, it reads tokens, holders and seals on the chain by itself. Not yet tried with real models. |
 | **Files** | Ask about a PDF, Word, Excel, PowerPoint, EPUB or text file. It is read on your device, and the answer links to the passage it comes from. A scan can go to a model that sees, four pages at a time. |
 | **[Tables](docs/site/tables.md)** | Attach a CSV or Excel file and ask for a total, an average or a top 5. Kabto works out the number on the real cells, shows which rows it used, and says what it left out. Not yet tried with real models. |
 | **[Library](docs/site/library.md)** | Documents that stay in your browser, for any chat. The answer carries numbers, and each one opens the passage. When nothing fits, Kabto says so. The model can add search words, and you see which ones. |
 | **Skills** | Instructions for one kind of task, in the open `SKILL.md` format. 31 are built in, in six groups, and [anyone can add one](skills/README.md). Write your own, or import one from a file or from GitHub: Kabto shows what it asks for and warns about known tricks. |
 | **Create** | A picture or a video from one sentence, by an open model at a service, with your own Hugging Face token. It costs money there. Tried only with stand-ins for the services. |
 | **Extensions** | Tools the model can use: a calculator, dates, units, a text counter and a table calculator on your device, 18 programs to add from a list, or any MCP server. Kabto shows every call to a server you added, with the exact data, and waits for your yes. |
-| **Seal** | Sign what you make, with signatures that a quantum computer is not expected to break. Anyone can check who made it and that nothing changed. [X Layer](docs/site/seal.md) checks it too, and can keep the time. You can also seal [an answer that others can check](docs/site/check-answers.md). |
+| **Seal** | Sign what you make, with signatures that a quantum computer is not expected to break. Anyone can check who made it and that nothing changed. [X Layer](docs/site/seal.md) checks it too, and can keep the time. You can also seal [an answer that others can check](docs/site/check-answers.md). A skill that comes with a seal is checked when you import it, and the answer stays beside the skill. |
 | **X Layer** | Paste a token, a transaction or a wallet. Kabto says in plain words what it did, who holds it, who buys and sells, and what changed since your last report. A report, not advice. |
-| **[Launch](docs/site/launch.md)** | Prepare a token in a conversation. Kabto asks for what a launchpad needs and hands it to Xeno (X Layer) or Pump.fun (Solana), where your own wallet signs. No real token was made with it yet. |
+| **[Launch](docs/site/launch.md)** | Prepare a token in a conversation. Compare the launchpads, choose where the fees go, and Kabto hands everything to Xeno or Flap (X Layer) or Pump.fun (Solana), where your own wallet signs. After the launch, see who bought and sold. No real token was made with it yet. |
 | **Games** | A sentence becomes a game you can play a second later: fights, mazes, platforms, races, flights, towers. The next one changes it. Share a link, or one HTML file. |
 | **3D** | A sentence becomes a scene. The next one changes it. Save a picture, a film, a GLB, or an STL for a 3D printer. |
 | **Teach** | Correct an answer, and the correction comes back with the next similar question. Or train a very small model on your own text, and open it in Ollama. |
+| **Memory** | Write "remember that …" in a chat, and Kabto keeps it as a short note in your browser. The notes that fit go with each question to the model you use, in chats and in the Agent. An answer in a chat says how many it used. Read, change, download or forget them in Settings. A temporary chat neither reads nor writes them. |
 | **Web** | A tiny browser, in a small window beside the chat. |
 | **Index** | 1,277 open AI projects, each with its license in plain words. |
 | **Languages** | English, Chinese, Spanish, Portuguese, French, Japanese, Russian and German. English is the original, the others are machine translations. |
@@ -118,7 +145,7 @@ Seal an answer of a small open model and send the link. Whoever opens it asks th
 <details>
 <summary><b>Open models, from every maker</b></summary>
 
-Qwen, DeepSeek, GLM, Kimi, MiniMax, MiMo, Hy, ERNIE, Step, Gemma, gpt-oss, Mistral, Llama, Nemotron, Granite, OLMo. The app says which of them fit your computer, how much memory they need and under which license, and gives you the line to paste.
+Qwen, DeepSeek, GLM, Kimi, MiniMax, MiMo, Hy, ERNIE, Step, Gemma, gpt-oss, Mistral, Llama, Nemotron, Granite, OLMo, River. The app says which of them fit your computer, how much memory they need and under which license, and gives you the line to paste.
 
 </details>
 
@@ -143,7 +170,8 @@ With a model in your browser, or an app on your computer, your messages stay on 
 ## What it does not do yet
 
 - It has not been tested on real phones, and most models have never been tried with it. Our tests use stand-ins for models.
-- The Agent has not been tried with real models.
+- The Agent has not been tried with real models, and its X Layer tools only with a stand-in for the chain.
+- Bonsai 1.7B, the 1-bit model, has not been tried on a real graphics card.
 - The translations are by a machine. No native speaker has checked them, and some sentences are still in English.
 - 3D reads English only. Games read English and French. In a chat, *Launch* orders are understood in English and French.
 - The library compares words, not meaning. For other words or another language, a model adds search words: tried only with words that we wrote in its place.
@@ -209,7 +237,7 @@ Most of these run on every push. Models, wallets and outside services are replac
 
 | What | What the tests do |
 | --- | --- |
-| The app | 132 runs in Chromium: chat, versions, files, the library, the Agent, Web, extensions and their approvals, keys that stay home, games, 3D, Teach, Seal, Launch, broken and hostile input |
+| The app | 139 runs in Chromium: chat, versions, files, the library, the Agent, Web, extensions and their approvals, keys that stay home, games, 3D, Teach, Seal, Launch, broken and hostile input |
 | The logic | [Tests in Node](tests) for the answer loop, the Agent, extensions, skills, the library, games, 3D, Teach, Seal, security and Launch |
 | Translations | Every sentence in another language exists in English too, and keeps its addresses and code |
 | The search | 82 questions with one right passage, in 18 documents among 72 others, all written by us: it comes first for 91%, among the first five for 98% |
@@ -265,6 +293,8 @@ Three libraries are in `app/vendor`, with their licenses and sums: [pdf.js](http
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) says where things are, where your data goes, and why there is no framework.
 
 ## Contributing
+
+Plain JavaScript, no framework, no build step to learn: read one file, change one thing, and the tests show if it still works. Models run in the browser, so you can try a change without a server. Every pull request is read.
 
 [CONTRIBUTING.md](.github/CONTRIBUTING.md) says how to run, change and test it. There are [small first tasks](docs/GOOD_FIRST_ISSUES.md), and some need no code: check a translation in your own language, or try the app on your phone. Found a security problem? [SECURITY.md](.github/SECURITY.md).
 

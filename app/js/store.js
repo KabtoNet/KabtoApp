@@ -89,7 +89,7 @@ function cleanReport(v) {
 // with it as `later`, and a version that knows them puts them back. When writing, only `later` counts: what else is on a
 // message then is of this page alone.
 const CHAT = new Set('id title skill updatedAt pinned project library pages createdAt messages unknown later'.split(' '));
-const MESSAGE = new Set('id role content ts launch model skill calls keep callId name isError state call page error stopped files images lost library web sources read learned without words how next reviewOf ms tokens about missed work table n alts report holders flows before later'.split(' '));
+const MESSAGE = new Set('id role content ts launch model skill calls keep callId name isError state call page error stopped files images lost library web sources read learned remembered without words how next reviewOf ms tokens about missed work table n alts report holders flows before later'.split(' '));
 /** Gives [v with what is known again, what is still not known or null]. */
 function sinceLater(v, known, strict) {
   const back = {}, later = {};
@@ -160,6 +160,7 @@ function cleanMessage(raw, strict) {
   if (m.role === 'assistant' && Array.isArray(m.sources)) out.sources = m.sources.slice(0, web ? 140 : library ? 40 : 3).filter((s) => strings(s, 1)).map((s) => ({ file: String(s.file ?? '').slice(0, 120), ...strings(s, 2000), ...(isId(s.doc) && Number.isSafeInteger(s.p) ? { doc: s.doc, p: s.p } : {}), ...(isWeb(s.url) ? { url: s.url } : {}) }));
   if (m.role === 'assistant' && isObject(m.read)) out.read = { n: +m.read.n || 0, all: +m.read.all || 0, found: m.read.found !== false };
   if (m.role === 'assistant' && Number.isSafeInteger(m.learned) && m.learned > 0) out.learned = Math.min(m.learned, 9);
+  if (m.role === 'assistant' && Number.isSafeInteger(m.remembered) && m.remembered > 0) out.remembered = Math.min(m.remembered, 9); // notes from memory
   if (m.role === 'assistant' && typeof m.without === 'string' && m.without) out.without = m.without.slice(0, 80); // the collection that had nothing about the question
   if (m.role === 'assistant' && Array.isArray(m.words)) { const words = m.words.filter((t) => typeof t === 'string' && t.trim()).slice(0, 8).map((t) => t.slice(0, 40)); if (words.length) out.words = words; } // search words of the model, see search-words.js
   if (m.role === 'assistant' && ['shorter', 'longer', 'simpler'].includes(m.how)) out.how = m.how; // asked for in the menu beside "Try again"
@@ -496,16 +497,17 @@ function addMedia(old, from) {
 }
 
 // retry: a flush of an old memory copy, or a chat from a file, which must not overwrite a newer one.
-// Gives what another tab wrote in the meantime. It is in `chat` then, and on disk. base null: a chat from a file, the newer one stays whole.
+// Gives {news, wrote}: what another tab wrote in the meantime, which is in `chat` then and on disk, and whether this was written at
+// all. base null: a chat from a file, the newer one stays whole, and only takes the pictures that it lacks.
 function put(chat, retry, base = bases.get(chat.id), told = null) {
-  let news = [];
+  let news = [], wrote = false;
   return run('readwrite', (tx) => {
     const write = (old, raw) => {
       if (old && retry && !base && old.updatedAt >= chat.updatedAt) {
-        if (addMedia(old, chat)) { tx.objectStore('chats').put(old); tx.objectStore('heads').put(headOf(old)); if (told) told.filled = true; }
-        else news.stays = true;
+        if (addMedia(old, chat)) { tx.objectStore('chats').put(old); tx.objectStore('heads').put(headOf(old)); wrote = true; if (told) told.filled = true; }
         return;
       }
+      wrote = true;
       if (base && old && raw) {
         news = newsOf(raw, chat.messages, base.texts);
         weave(chat.messages, news);
@@ -526,7 +528,7 @@ function put(chat, retry, base = bases.get(chat.id), told = null) {
       if (head && base?.at === head.updatedAt && base.title === head.title) { write(head); return; } // nobody else wrote: no need to read a chat full of pictures
       read(tx.objectStore('chats').get(chat.id), (raw) => write(cleanChat(raw), raw));
     });
-  }).then(() => news);
+  }).then(() => ({ news, wrote }));
 }
 
 /** How many chats are only in the memory of this tab, because the browser refused to write them. */
@@ -541,8 +543,9 @@ export async function importChats(list, told = {}) {
     if (!chat?.messages.length) continue;
     chat.updatedAt ||= Date.now();
     gone.delete(chat.id);
+    // The same copy, or an older one, that is here already is not counted: a file loaded twice adds nothing the second time.
     if (await inOrder(async () => {
-      try { const kept = await put(chat, true, null, told); if (pending.get(chat.id)?.updatedAt === chat.updatedAt) pending.delete(chat.id); return !kept.stays; } catch (e) { warn(e); told.memory = (told.memory ?? 0) + 1; pending.set(chat.id, newest(pending.get(chat.id), chat)); return true; }
+      try { const { wrote } = await put(chat, true, null, told); if (pending.get(chat.id)?.updatedAt === chat.updatedAt) pending.delete(chat.id); return wrote; } catch (e) { warn(e); told.memory = (told.memory ?? 0) + 1; pending.set(chat.id, newest(pending.get(chat.id), chat)); return pending.get(chat.id) === chat; }
     })) n++;
   }
   if (n) tell({ type: 'change' });
@@ -566,7 +569,7 @@ export async function saveChat(input, { quiet = false } = {}) {
     if (before) chat.createdAt = Math.min(chat.createdAt, before.createdAt);
     let persisted = true;
     try {
-      news = await put(chat, false, base);
+      ({ news } = await put(chat, false, base));
       pending.delete(chat.id);
       hold(chat);
       if (!quiet) tell({ type: 'save', id: chat.id });
@@ -578,7 +581,7 @@ export async function saveChat(input, { quiet = false } = {}) {
     if (persisted) {
       for (const [id, c] of [...pending]) {
         try {
-          const more = await put(c, true);
+          const { news: more } = await put(c, true);
           pending.delete(id);
           if (!more.length) hold(c); // else the next save finds it again, and tells
         } catch { break; }

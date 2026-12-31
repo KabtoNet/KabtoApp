@@ -74,6 +74,16 @@ Choose the folder, with the seal in it. The app names the files that were change
 
 A file that is right but has another name than in the seal gets a line that says so.
 
+## Skills
+
+Import a skill together with its seal, or from GitHub, where Kabto looks for `SKILL.md.seal.json` beside it. Your device checks the seal before you save the skill, and the result stays beside the skill: sealed, with the code of the maker, or changed since it was sealed, or a false seal, or none. A skill is never refused because of its seal. [More about skills with a seal](skills.md#a-skill-with-a-seal).
+
+To seal a skill of your own, open it in Skills and press Seal it. Give people the exported `SKILL.md` and its seal together.
+
+The built-in skills can carry one seal of the Kabto project, in `app/skills.seal.json`. It holds a list with one line for each skill, so a change of one skill shows on that skill alone. Only a seal from the key of the project, written into the app, counts as ours. The project has not sealed them yet: each built-in skill says Not sealed yet. The owner seals them with `node skills/seal.mjs` and the backup of the project key, which stays outside the project. `node skills/seal.mjs --check` says whether the seal still fits.
+
+Extensions are not sealed. An extension is a server that you add by its address, not a file. What Kabto does instead: it keeps a fingerprint of every tool a server shows, and turns a tool off when its description changes, until you have read the change.
+
 ## Check without the app
 
 [This page](../app/check.html) does only the check. It needs no account and no wallet.

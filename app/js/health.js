@@ -2,6 +2,7 @@
 import * as store from './store.js';
 import { support } from './browser.js';
 import { corrections } from './learned.js';
+import { notes } from './memory.js';
 import { build, errors } from './start.js';
 import { inTauri } from './ui.js';
 
@@ -35,7 +36,7 @@ export async function facts() {
     { what: 'Room for models', ok: works !== null, value: room ? `${size(room.usage ?? 0)} used of ${size(room.quota ?? 0)}${kept ? ', kept' : `, the ${inTauri ? 'system' : 'browser'} may delete it`}` : 'unknown' },
     { what: 'Computer', ok: null, value: `${navigator.hardwareConcurrency || '?'} threads${navigator.deviceMemory ? `, at least ${navigator.deviceMemory} GB of memory` : ''}, screen ${screen.width} by ${screen.height}` },
     { what: 'In use', ok: null, value: s.model ? `${s.provider}, ${safe(s.model).slice(0, 80)}` : 'no model' },
-    { what: 'Saved here', ok: null, value: `${chats?.length ?? '?'} chats, ${corrections().length} corrections` },
+    { what: 'Saved here', ok: null, value: `${chats?.length ?? '?'} chats, ${corrections().length} corrections, ${notes().length} notes in memory` },
   ];
 }
 

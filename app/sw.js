@@ -6,7 +6,7 @@
 // hidden behind an old copy. One exception: when the page itself has not come after SLOW_MS, the whole visit uses the
 // copy, so that a very slow line does not leave an empty window. The whole visit, not one file: line and copy are not mixed. Change VERSION when the list changes; old caches are then deleted.
 // desktop/check.py fails when a file in js/ is missing from the list.
-const VERSION = '71';
+const VERSION = '80';
 const PREFIX = 'kabto-shell-';
 const CACHE = PREFIX + VERSION;
 
@@ -21,6 +21,7 @@ const FILES = [
   'logo.webp',
   'helmet.webp',
   'skills.json',
+  'skills.seal.json',
   'manifest.webmanifest',
   'fonts/geist-latin-wght-normal.woff2',
   'icons/icon-192.png',
@@ -74,6 +75,7 @@ const FILES = [
   'js/providers.js',
   'js/skills.js',
   'js/skills-view.js',
+  'js/skill-seal.js',
   'js/skill-check.js',
   'js/extensions.js',
   'js/extensions-view.js',
@@ -81,6 +83,7 @@ const FILES = [
   'js/agent.js',
   'js/agent-store.js',
   'js/agent-view.js',
+  'js/agent-chain.js',
   'js/openrouter.js',
   'js/browser.js',
   'js/open-models.js',
@@ -132,6 +135,7 @@ const FILES = [
   'js/check-page.js',
   'check.html',
   'js/learned.js',
+  'js/memory.js',
   'js/files.js',
   'js/read-files.js',
   'js/passages.js',

@@ -47,7 +47,7 @@ export function render(text, { copyLabel = 'Copy', copiedLabel = 'Copied', table
 // How far a text that still grows is finished: the start of its last block that follows an empty line, outside of code and
 // formulas. `from`: what this said before, for the same text.
 function settled(text, from) {
-  let at = from, fence = null, math = 0, close = '', empty = false;
+  let at = from, fence = null, empty = false;
   for (let i = from, end; (end = text.indexOf('\n', i)) >= 0; i = end + 1) {
     const line = text.slice(i, end).trimEnd(), begin = line.trimStart();
     if (line.includes('\r')) return from;
@@ -57,14 +57,31 @@ function settled(text, from) {
       empty = false;
       continue;
     }
-    if (math) { math = line.includes(close) ? 0 : math - 1; empty = false; continue; }
     if (empty && /^[\p{L}#`~|]/u.test(line)) at = i;
     fence = fenceOf(line);
-    close = begin.startsWith('$$') ? '$$' : begin.startsWith('\\[') ? '\\]' : '';
-    if (close && !begin.slice(2).includes(close)) math = MAX_MATH_LINES;
+    const close = begin.startsWith('$$') ? '$$' : begin.startsWith('\\[') ? '\\]' : '';
+    if (close && !begin.slice(2).includes(close)) {
+      const after = formulaEnd(text, i, close);
+      if (after < 0) return at; // its end may still come
+      if (after) { end = after - 1; empty = false; continue; }
+    }
     empty = !line;
   }
   return at;
+}
+
+// Where the formula that begins on the line at `i` ends, by the rule of mathAt(): the start of the line after it. 0: these lines
+// are no formula, and are read as any others. -1: not known yet, the text is still growing.
+function formulaEnd(text, i, close) {
+  for (let n = 0, from = i, end; n < MAX_MATH_LINES; n++, from = end + 1) {
+    end = text.indexOf('\n', from);
+    if (end < 0) return -1;
+    const part = n ? text.slice(from, end).trim() : text.slice(from, end).trim().slice(2);
+    if (part.includes('\r')) return -1;
+    const stop = part.indexOf(close);
+    if (stop >= 0) return /^[.,;:]?$/.test(part.slice(stop + 2).trim()) ? end + 1 : 0;
+  }
+  return 0;
 }
 
 const drawn = new WeakMap(); // box -> {head, blocks}: the finished part of its text, and in how many nodes it is drawn

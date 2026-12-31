@@ -1,5 +1,5 @@
 // open-models.js: who makes open models, which of them fit a computer at home, and which ones only a service can run.
-// Read on 29 December 2026: names and sizes at ollama.com/library, licenses at each maker's page or in two comparisons (docs/site/models.md).
+// Read on 29 December 2026 (River on 31 December): names and sizes at ollama.com/library, licenses at each maker's page or in two comparisons (docs/site/models.md).
 // run: [name in Ollama, about how many GB of free memory, license]. Memory is worked out: 4 bits for each weight, plus room for a chat.
 // from: where the maker is: 'cn' China, 'us' the United States, 'eu' Europe.
 // ids: how the maker's models begin in the lists of OpenRouter, Hugging Face and routers. Some of them are closed.
@@ -19,6 +19,7 @@ export const MAKERS = [
   { id: 'llama', from: 'us', name: 'Llama', by: 'Meta', ids: ['meta-llama', 'meta'], run: [['llama3.2:3b', 4, 'Llama license'], ['llama3.1:8b', 7, 'Llama license']], online: 'Llama 3.3 70B, Llama 4' },
   { id: 'nemotron', from: 'us', name: 'Nemotron', by: 'NVIDIA', ids: ['nvidia'], run: [['nemotron-3-nano:4b', 5, 'NVIDIA license'], ['nemotron-3-nano:30b', 21, 'NVIDIA license']], online: 'Nemotron 3 Super' },
   { id: 'granite', from: 'us', name: 'Granite', by: 'IBM', ids: ['ibm-granite'], run: [['granite4.1:3b', 4, 'Apache-2.0'], ['granite4.1:8b', 7, 'Apache-2.0']], online: '' },
+  { id: 'river', from: 'us', name: 'River', by: 'River AI. Its first model is a base model, for builders to train further', ids: ['riverai-org'], run: [], online: 'River-1-Base, 2.66T, own license: needs data center hardware' },
   { id: 'olmo', from: 'us', name: 'OLMo', by: 'Ai2. Its training data is open too', ids: ['allenai'], run: [['olmo-3:7b', 6, 'Apache-2.0'], ['olmo-3.1:32b', 22, 'Apache-2.0']], online: '' },
 ];
 

@@ -1,13 +1,13 @@
 # Changelog
 
-## 0.7.0
+## 0.8.0
 
 - **Answers others can check.** A small model answers one question on your device and always takes its most likely word. You seal the answer and send a link. Whoever opens it asks the same model again and sees if it says the same, down to the numbers behind the words. [How it works](site/check-answers.md).
 - **Your ChatGPT pictures come with you.** Load the .zip of ChatGPT: the pictures and the text of attached files are now in the chats, and Kabto says what is missing. The export of Claude holds no files, only the text of attachments and names.
 - **A sealed example to break yourself.** One click on the site opens the real file, one with a changed letter and one under a false name. Every check shows how it was made, step by step. No account, no wallet, no model.
 - **Ask your library in your own words.** When a search finds little, or your question is in another language than your documents, the chosen model writes a few search words. You see which ones. It gets the question and nothing of your documents.
 - **What changed in a token since your last report.** Kabto compares supply, owner, burn, liquidity, holders and warnings, with both blocks. The older report comes from your own chats.
-- **Your chats are safer.** The browser is asked to keep them. Kabto never says "Loaded" when the browser refused to write. An older app keeps messages it does not know. Games, launches and taught models are in the export, and a quiet reminder tells you to make a copy.
+- **Your chats are safer.** The browser is asked to keep them. Kabto never says "Loaded" when the browser refused to write. An older app keeps messages it does not know. Games, launches, notes of Memory and taught models are in the export, and a quiet reminder tells you to make a copy.
 - **An answer that failed names its next step**, as a button: paste your key, another model, a new chat, or try again.
 - **Choosing a model is easier to read.** Each one has the sign of its maker, in the message box, in the menu and in Models.
 - **Better on a phone.** The first download is in sight, the name of a model is no longer cut, and Send keeps its place.
@@ -24,6 +24,17 @@
 - Teach in the app finds the pieces of words 2 to 11 times faster, most of all in Japanese and Chinese. The `kabto` command had this since 0.4.0, but the app still carried the older engine. A check now compares that file with its source.
 - The `kabto` command leaves no program behind, and a slow caller no longer holds its place. The install script follows redirects only over https.
 - A page of the docs says what a 1.0 still needs: [docs/V1.md](V1.md).
+
+## 0.7.0
+
+- **Memory.** Tell Kabto to remember something, in the chat or in Settings, and it keeps the note on your device. Every answer uses the notes that fit the question. Read, change or forget each note, download them all, or turn Memory off. Nothing that looks like a key, a password or a seed phrase is kept, and a temporary chat keeps nothing.
+- **The Agent remembers too,** and it says how many notes it used.
+- **The Agent reads X Layer by itself.** Turn on the X Layer reader and ask what happened with a token today. It reads who bought and who sold, who holds it, and whether a Kabto Seal is right, as X Layer checks it. Every answer names its block. It only reads: no key, no wallet, nothing signed. Tried with a stand-in for the model and the chain.
+- **Launch on X Layer from a chat, with more choice.** Flap joins Xeno and Pump.fun. The three launchpads stand side by side: what traders pay, what you can receive, what can never change. A bar shows where every 100 of fees goes, with plans to start from. The model can suggest names and a fee plan as buttons, and nothing goes into the form until you press one. After the launch, see who bought and who sold in the last 24 hours. Kabto still never signs: you do, on the launchpad. Tried only with stand-ins.
+- **Sealed skills.** A skill you import shows if it was sealed, if it changed since, or if its seal is false.
+- **Bonsai 1.7B,** a 1-bit model of 301 MB, about five times smaller than another model of the same size. Not yet tried on a real graphics card.
+- **River-1-Base** in the list of makers: open, but far too large for a computer.
+- Fixed: a code block no longer breaks while an answer is written after a formula; an import counts only the chats it really added; the first opening is a little lighter; a Solana key written as 64 numbers is caught before it goes anywhere.
 
 ## 0.6.0
 

@@ -20,4 +20,6 @@ License texts are in `licenses/`. The ONNX Runtime texts come from the `onnxrunt
 
 To update: `npm pack @huggingface/transformers`, copy `dist/transformers.min.js`, then take the four `ort-*` files from the exact `onnxruntime-web` version named in its `package.json`.
 
-Model files are not here. They are downloaded from huggingface.co by the user. All five are Apache-2.0 according to their original pages (Qwen/Qwen2.5-0.5B-Instruct, Qwen/Qwen3-0.6B, Qwen/Qwen3-1.7B, Qwen/Qwen3.5-0.8B, Qwen/Qwen3.5-2B); the converted onnx-community repositories do not repeat a license.
+Model files are not here. They are downloaded from huggingface.co by the user. All nine are Apache-2.0 according to their pages: Qwen/Qwen2.5-0.5B-Instruct, Qwen/Qwen3-0.6B, Qwen/Qwen3-1.7B, Qwen/Qwen3.5-0.8B, Qwen/Qwen3.5-2B and Qwen/Qwen2.5-Coder-1.5B-Instruct (the converted onnx-community repositories do not repeat a license), HuggingFaceTB/SmolLM2-360M-Instruct, onnx-community/granite-4.0-1b-ONNX-web (from ibm-granite/granite-4.0-1b), and onnx-community/Bonsai-1.7B-ONNX (from prism-ml/Bonsai-1.7B-unpacked, read on 31 December 2026).
+
+Bonsai uses the dtype `q1`, one bit for each weight. Transformers.js has it since 4.1.0; the one here is 4.4.0. It runs only with WebGPU here.

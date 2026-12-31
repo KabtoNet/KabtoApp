@@ -108,7 +108,7 @@ export function checkSkills(root) {
   for (const id of readdirSync(root).sort()) {
     const stat = lstatSync(join(root, id));
     if (stat.isSymbolicLink()) { at(id)('This is a link. Use a real folder.'); continue; }
-    if (!stat.isDirectory()) { if (!['README.md', 'build.mjs'].includes(id)) at(id)('This file does not belong to a skill. Each skill has its own folder.'); continue; }
+    if (!stat.isDirectory()) { if (!['README.md', 'build.mjs', 'seal.mjs'].includes(id)) at(id)('This file does not belong to a skill. Each skill has its own folder.'); continue; }
     const s = readOne(join(root, id), id, at(id));
     if (s) skills.push(s);
   }

@@ -20,6 +20,10 @@ const MAX_ABOUT = 120; // author, license
 const FETCH_MS = 15_000;
 const OWN_ID = /^u-[0-9a-f]{32}$/;
 const MAKER = /^[0-9A-Z]{4}(?:-[0-9A-Z]{4}){3}$/; // the code of a maker, from codeOf() in seal.js
+// What the seal of an imported skill said when it came, from skillSeal() in skill-seal.js. 'edited': it was good, then the person
+// changed the text. A skill is never refused for its seal: the seal is only shown.
+const SEALS = ['none', 'good', 'changed', 'false', 'unread', 'edited'];
+const sealOf = (seal, maker) => (seal === 'good' || (seal === undefined && maker) ? (MAKER.test(maker) ? 'good' : 'none') : SEALS.includes(seal) ? seal : 'none');
 
 /**
  * kind: 'format' | 'name' | 'taken' | 'body' | 'tooLong' | 'address' | 'offline' | 'missing' | 'unknown', the keys of
@@ -368,6 +372,7 @@ function readOwn(id) {
     id, name: v.name, description: typeof v.description === 'string' ? v.description : '', body: v.body, example: '',
     source: imported ? 'imported' : 'yours', from: typeof v.from === 'string' ? v.from : '', enabled: isOn(id, !imported),
     author: text(v.author), license: text(v.license), maker: imported && MAKER.test(v.maker) ? v.maker : '',
+    seal: imported ? sealOf(v.seal, v.maker) : '',
     savedAt: Number.isFinite(v.savedAt) ? v.savedAt : 0,
   };
 }
@@ -405,12 +410,13 @@ export async function getSkill(id) {
 
 /**
  * Saves a new skill, or changes one of the user's when `id` is given (fields left out stay as they are).
- * Where a skill came from never changes: an imported one stays imported. `maker` is the code of a seal that was good.
+ * Where a skill came from never changes: an imported one stays imported. `maker` is the code of a seal that was good, `seal` what
+ * the seal said: 'none', 'good', 'changed', 'false' or 'unread' (see skill-seal.js). Both only for an imported skill.
  * Resolves to the skill plus `persisted`. false means "in memory, lost when this tab closes": show W.skills.errors.storage.
  */
 export async function saveSkill(input) {
   if (!isObject(input)) throw new SkillError('unknown', 'saveSkill needs a skill.');
-  const { id, source, from, maker } = input;
+  const { id, source, from, maker, seal } = input;
   const given = { name: input.name, description: input.description, body: input.body, author: input.author, license: input.license }; // copied before the first await
   const ours = await builtIn();
   if (ours.some((s) => s.id === id)) throw new SkillError('builtIn', 'A built-in skill cannot be changed. Save a copy with another name.');
@@ -439,6 +445,7 @@ export async function saveSkill(input) {
     author: text(given.author ?? old?.author), license: text(given.license ?? old?.license),
     // The seal was good for the text as it came. After a change it says nothing about it any more.
     maker: old ? (old.description === description && old.body === body ? old.maker : '') : source === 'imported' && MAKER.test(maker) ? maker : '',
+    seal: old ? (old.description === description && old.body === body ? old.seal : old.seal === 'good' ? 'edited' : old.seal) : source === 'imported' ? sealOf(seal === 'edited' ? 'none' : seal, maker) : '',
     savedAt: old ? old.savedAt : Date.now(),
   };
   const key = old ? old.id : newId;

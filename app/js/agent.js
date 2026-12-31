@@ -198,6 +198,7 @@ export function endPrompt(job, room) {
  *   now(kind, more), text(t), ms()      the clock of worked.js; ms() is work, not waiting
  *   live(text)                          the words that come in, while they come in
  *   tier, language, about, project      as in fitMessages()
+ *   notes(room)                         the notes kept in memory for this task, at most room characters, or ''
  * signal aborts with halted('pause') or halted('stop').
  */
 export async function runJob(job, io, signal) {
@@ -281,7 +282,7 @@ async function turn(job, io, signal, me, { prompt, history = () => [], tools = [
     const fits = tools.length ? chooseTools(tools, about, room * 0.3, written ? (t) => inWords(t, 140).length : undefined) : [];
     const said = hint ?? `${P.rules}\n${!fits.length ? P.noTools : written ? P.written(fits.map((t) => inWords(t, 140)).join('\n')) : 'You can call tools. If a tool fails or is refused, go on without it.'}`;
     const native = written ? [] : fits;
-    const given = fitMessages({ history: [{ role: 'user', question: job.task, content: prompt(Math.floor(room * 0.75)) }, ...history(written)], tools: native, budgetChars: room, language: io.language || languageFor(job.task), tier: io.tier, project: io.project, about: io.about ?? '', aboutTools: said, pictures: 0 });
+    const given = fitMessages({ history: [{ role: 'user', question: job.task, content: prompt(Math.floor(room * 0.75)) }, ...history(written)], tools: native, budgetChars: room, language: io.language || languageFor(job.task), tier: io.tier, project: io.project, about: io.about ?? '', notes: io.notes?.(Math.floor(room / 4)) ?? '', aboutTools: said, pictures: 0 });
     let text = '', asked = null, tokens = 0, cutShort = false, looked = 0;
     rest(io);
     io.live('');

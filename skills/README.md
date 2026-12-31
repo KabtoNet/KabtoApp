@@ -20,6 +20,17 @@ You can add one in ten minutes. You need no code, only a text editor.
 
 7. **Send one pull request with one skill.** Say which model you tried and paste one answer.
 
+## The seal of the project
+
+The owner of the project can seal all built-in skills with the key of the project, so that the app shows beside each one whether it is the skill that was sealed. After `node skills/build.mjs`:
+
+```sh
+node skills/seal.mjs ~/keys/kabto-maker-XXXX.json   # the backup of the project key, made in the app under Seal. Asks for its password
+node skills/seal.mjs --check                        # does app/skills.seal.json still fit app/skills.json?
+```
+
+It writes `app/skills.seal.json`, the maker of the project in `app/js/skill-seal.js` the first time, and a new `VERSION` in `app/sw.js`. It refuses a backup that lies inside the project, and a key that is not the one of the project. Never commit the backup. A pull request that changes a skill does not need to seal it.
+
 ## SKILL.md
 
 ```
