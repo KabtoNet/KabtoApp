@@ -5,7 +5,7 @@ import { Drawing } from './draw3d.js';
 import { MODEL_PROMPT, fromModel, layOut, placeOf, read, toNumbers } from './scene3d.js';
 import { mesh } from './engine.js';
 import { modelName, needsDownload, ready } from './models.js';
-import { W } from './words.js';
+import { W, english } from './words.js';
 import { $, button, catchFocus, copy, download, el, isAbort, linkBase, openMenu, painted, say as aloud, toast } from './ui.js';
 
 const S = W.scene;
@@ -81,7 +81,8 @@ export async function drawScene() {
   } catch (e) {
     console.error(e);
     drawing = null;
-    state.textContent = S.noCard;
+    stage.replaceChildren(el('p', { className: 'game-none', textContent: S.noCard }));
+    form.hidden = save.hidden = true;
     ideas.replaceChildren();
     return;
   }
@@ -104,7 +105,7 @@ function draw() {
     ui.state.hidden = false;
   }
   const ideas = scene ? [...S.next.filter((t) => !(scene.spin && t === S.next[5])), ...(scene.spin ? [S.stop] : [])] : S.first;
-  ui.ideas.replaceChildren(...ideas.map((t) => button(t, () => say(t === S.stop ? 'stop spinning' : t), 'btn')));
+  ui.ideas.replaceChildren(...ideas.map((t) => button(t, () => say(t === S.stop ? 'stop spinning' : english.get(t) ?? t), 'btn')));
   drawNote();
 }
 
