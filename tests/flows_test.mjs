@@ -56,4 +56,32 @@ await ok('a report as words to seal: short, with the block and the time', async 
   const w = reportWords(r, { flows }); a.ok(w.length <= 1000, w.length); a.match(w, /^Token report by Kabto: Gold \(GLD\)\n0x7+\nBlock 10,000, read 31 December 2026 at 15:49 UTC\n/); a.match(w, /54,041,284\.29 tokens at 0x…dead, 5\.40% of the supply\.\n/); a.match(w, /Not advice\.$/);
   a.ok(reportWords({ ...r, summary: 'y'.repeat(3000) }).length <= 1000);
 });
+// What is not a trade, or not the trade of the one it looks like. Each of these was told wrong before.
+await ok('two people in one bundle: the purchase of one does not hide the sale of the other', () => {
+  const r = sums([move('0x20', POOL, ANN, 1000), swap('0x20', 0, 10, 1000, 0), move('0x20', BOB, POOL, 900), swap('0x20', 900, 0, 0, 9)], TOKEN, pools);
+  a.equal(r.buys, 1); a.equal(r.sells, 1); a.equal(r.people.get(ANN).bought, 1000n * E18); a.equal(r.people.get(BOB).sold, 900n * E18); a.equal(r.people.get(BOB).got.WOKB, 9n * E18); a.equal(r.money.WOKB.bought, 10n * E18); a.equal(r.money.WOKB.sold, 9n * E18);
+});
+await ok('a token that only passes from pool to pool is not bought, also when it takes a tax on the way', () => {
+  const P2 = A('e'), two = new Map([...pools, [P2, { quote: 'USDT', first: true }]]), r = sums([move('0x21', POOL, ROUTER, 500), swap('0x21', 0, 5, 500, 0), move('0x21', ROUTER, P2, 490), move('0x21', ROUTER, TAX, 10), { ...swap('0x21', 490, 0, 0, 400), address: P2 }], TOKEN, two);
+  a.equal(r.buys + r.sells, 0); a.equal(r.people.size, 0); a.deepEqual(r.money, {});
+});
+await ok('bought and put into the pool at once, and taken out and sold: only the trade counts', () => {
+  const zap = sums([move('0x22', POOL, ANN, 1000), swap('0x22', 0, 10, 1000, 0), move('0x22', ANN, POOL, 400)], TOKEN, pools), o = zap.people.get(ANN); a.equal(zap.buys, 1); a.equal(o.bought, 1000n * E18); a.equal(o.paid.WOKB, 10n * E18);
+  const out = sums([move('0x23', POOL, BOB, 1000), move('0x23', BOB, POOL, 300), swap('0x23', 300, 0, 0, 3)], TOKEN, pools); a.equal(out.sells, 1); a.equal(out.buys, 0); a.equal(out.loose, 1); a.equal(out.people.has(BOB), false); a.equal(out.money.WOKB.sold, 3n * E18);
+  const both = sums([move('0x24', POOL, CID, 5000), move('0x24', CID, POOL, 5000)], TOKEN, pools); a.equal(both.buys + both.sells + both.people.size, 0);
+});
+await ok('a little liquidity beside a sale is not sold', () => { const r = sums([move('0x25', ANN, POOL, 1000), swap('0x25', 800, 0, 0, 8)], TOKEN, pools); a.equal(r.people.get(ANN).sold, 800n * E18); });
+await ok('an address that gets a small part of every purchase has not bought', async () => {
+  chain(); const f = await readFlows(TOKEN, 1), tax = f.top.buyers.find((r) => r.address === TAX), t = tellFlows(f); a.equal(tax.aside, true); a.match(t.groups[1][1].find(([x]) => x === TAX)[2], /Got \d+ out of what others bought, often a tax or a fee\. Holds/); a.equal(f.top.buyers.find((r) => r.address !== TAX).aside, false);
+});
+await ok('a pool that is not read here is neither buyer nor seller', async () => {
+  const OTHER = A('e'), mine = [...buy('0x30', ANN, 1000, 5, 9900), move('0x31', POOL, OTHER, 9000, 9950), swap('0x31', 0, 50, 9000, 0, 9950)]; chain(); const old = globalThis.fetch;
+  globalThis.fetch = async (u, o) => { const q = [].concat(JSON.parse(o.body)), r = [].concat(await (await old(u, o)).json()).map((x) => { const c = q.find((y) => y.id === x.id), p = c.params?.[0]; if (c.method === 'eth_getLogs' && x.result) return { ...x, result: mine.filter((l) => Number(l.blockNumber) >= Number(p.fromBlock) && Number(l.blockNumber) <= Number(p.toBlock)) }; if (c.method === 'eth_getCode' && p === OTHER) return { ...x, result: '0x6001' }; if (c.method === 'eth_call' && p.to === OTHER && p.data === '0xd21220a7') return { ...x, result: pad(TOKEN) }; return x; }); return new Response(JSON.stringify(Array.isArray(JSON.parse(o.body)) ? r : r[0])); };
+  const f = await readFlows(TOKEN, 1); a.equal(f.markets, 1); a.equal(f.top.buyers[0].address, ANN); a.ok(!f.top.buyers.some((r) => r.address === OTHER)); a.equal(f.buyers, 2); a.match(tellFlows(f).facts.join(' '), /1 other pool of this token took part/);
+});
+await ok('a contract with most of the selling is said, and an address that was not checked is no wallet', () => {
+  const row = (kind, share, own = false) => ({ address: A('9'), kind, share, own, amount: '5', got: '', paid: '', left: '0' }), say = (...sellers) => tellFlows({ hours: 6, buys: 1, sells: 2, buyers: 1, sellers: 2, pools: 1, in: '', out: '', top: { buyers: [], sellers } }).facts.join(' ');
+  a.match(say(row('contract', 6000), row('wallet', 490)), /made 4\.9%.*A contract made 60\.0% of the selling\. It can be a smart wallet/); a.doesNotMatch(say(row('contract', 6000, true), row('wallet', 490)), /A contract made/);
+  const u = say(row('unknown', 7000)); a.doesNotMatch(u, /One wallet/); a.match(u, /could not be checked made 70\.0%/);
+});
 console.log(`${n} tests passed`);
