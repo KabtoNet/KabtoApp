@@ -3,7 +3,7 @@
 // The rules are in launch.js. A wallet is only asked for its address. Text from people, models and the chain enters as text nodes.
 import * as store from './store.js';
 import { LlmError, converse, wayOf } from './llm.js';
-import { PADS, NO, blank, findToken, firstWords, fit, flapLike, fromPerson, isSecret, mine, missing, nextAsk, readAnswer, readPrompt, settle, sheet, splitOf, strangeAddress, tokenPage, troubles, workPrompt } from './launch.js';
+import { ORDER_PADS, PADS, PLANS, NO, blank, findToken, firstWords, fit, flapLike, flow, fromPerson, isSecret, mine, missing, nextAsk, planOf, promises, readAnswer, readPrompt, settle, sheet, splitOf, strangeAddress, tokenPage, troubles, usePlan, workPrompt } from './launch.js';
 import { explain, keyMissing, placeOf, ready, setConnection, setStarted } from './models.js';
 import { FileError, isPicture } from './files.js';
 import { render } from './markdown.js';
@@ -17,6 +17,8 @@ let all = [];          // {id, plan, talk, skipped, asked, token, facts, step, s
 let now = null;
 let picture = null;    // {blob, url}: 512 x 512 for the launchpad and a small one to show, of the open launch. Only a tiny copy is kept.
 let ui = null, busy = null, purse = null, report = null;
+let offers = null;      // {id, ideas, plan}: what the model suggested last, as buttons. Nothing of it is in the form until the person presses one.
+let seeCompare = null;  // the comparison of the launchpads in the form: null opens it while no launchpad is chosen
 
 /* ---------- what is kept, on this device ---------- */
 
@@ -46,7 +48,7 @@ function keep() {
 }
 const write = () => local.set(KEY, all.length ? JSON.stringify(all.map((x) => ({ ...x, skipped: [...x.skipped], talk: x.talk.slice(-TALK) }))) : '');
 /** Another launch, or a new one. What the model or the chain still answers belongs to the old one and is dropped. */
-function turn(to) { busy?.abort(); busy = null; now = to; picture = null; report = null; }
+function turn(to) { busy?.abort(); busy = null; now = to; picture = null; report = null; offers = null; seeCompare = null; }
 const fresh = () => ({ id: store.newId(), plan: blank(), talk: [], skipped: new Set(), asked: '', token: null, facts: [], step: 'plan', small: '', at: Date.now() });
 
 /* ---------- open ---------- */
@@ -133,10 +135,11 @@ function bubble(m) {
 }
 let told = { of: null, n: 0 }, turned = false; // turned: another step has begun, so its start is shown and not the end
 function drawTalk() {
-  ui.log.replaceChildren(...now.talk.map(bubble));
+  const cmp = now.step === 'plan' && now.asked === 'pad' && !busy ? compare(true) : null; // the question of the launchpad comes with the three side by side
+  ui.log.replaceChildren(...now.talk.map(bubble)); if (cmp) ui.log.lastChild.append(cmp); // inside the question, which stays the last message
   const news = told.of === now ? now.talk.slice(told.n).filter((m) => m.who !== 'you') : now.talk.slice(-1); told = { of: now, n: now.talk.length };
   if (news.length) say(news.map((m) => m.text).join(' ')); // read once, not the whole talk again
-  drawChips(); requestAnimationFrame(() => { if (!ui) return; if (ui.fold) { app.launchSaid(); if (now.step !== 'plan' && turned) ui.fold.scrollIntoView({ block: 'start' }); turned = false; } else ui.log.scrollTop = ui.log.scrollHeight; });
+  drawChips(); requestAnimationFrame(() => { if (!ui) return; if (ui.fold) { app.launchSaid(); if (now.step !== 'plan' && turned) ui.fold.scrollIntoView({ block: 'start' }); turned = false; } else ui.log.scrollTop = ui.log.scrollHeight; if (cmp && !ui.fold) ui.log.scrollTop -= Math.max(0, cmp.getBoundingClientRect().bottom - cmp.getBoundingClientRect().top - ui.log.clientHeight + 80); });
 }
 /** The next question, or the word that everything is there. */
 function ask() {
@@ -148,10 +151,46 @@ function ask() {
 /** The question for a field: some are asked another way for Flap. */
 const askOf = (f) => (now.plan.pad === 'flap' && T.askFlap[f]) || T.ask[f];
 const againOf = (k) => (now.plan.pad === 'flap' && T.againFlap[k]) || T.again[k];
-function setSplit(split) { now.plan.split = splitOf(split); now.skipped.add('split'); keep(); draw(); }
-function splitChips(chip) {
-  const say = (text, split) => chip(text, () => { add('you', text); setSplit(split); ask(); keep(); draw(); });
-  return [say(T.split.all, { creator: 100 }), say(T.split.half, { creator: 50, burn: 50 }), say(T.split.burn, { burn: 100 }), chip(T.split.own, () => { now.skipped.add('split'); if (ui.fold) ui.fold.open = true; ui.side.querySelector('#launch-split-creator')?.focus(); ask(); keep(); draw(); })];
+/** A plan for the fee, pressed by the person: in the talk it is also the answer to the question. */
+function pickPlan(id) {
+  if (!usePlan(now.plan, id)) return;
+  now.skipped.add(now.plan.pad === 'flap' ? 'split' : 'wallets'); if (offers) offers.plan = '';
+  if (now.step === 'plan' && ['split', 'wallets'].includes(now.asked)) { add('you', T.flow.presets[id]); ask(); }
+  keep(); draw();
+}
+/** A name the model offered, chosen by the person. */
+function useIdea(idea) {
+  now.plan.name = idea.name; if (idea.ticker) now.plan.ticker = idea.ticker; offers.ideas = [];
+  add('you', T.idea(idea.name, idea.ticker)); ask(); keep(); draw();
+}
+function choosePad(id) {
+  if (now.step === 'plan' && now.asked === 'pad') { send(PADS[id].name); return; }
+  now.plan.pad = id; settle(now.plan); seeCompare = false; keep(); draw();
+}
+/** The three launchpads side by side, X Layer first: what traders pay, what the creator can receive and where it can go, what never changes, what it costs. */
+function compare(inTalk) {
+  const C = T.compare, x = PADS.xeno, top = Math.max(...Object.keys(x.taxes).map(Number));
+  const facts = { xeno: { chain: x.chain, pay: C.xeno.pay(top), get: C.xeno.get(x.taxes[top], top), goes: C.xeno.goes(x.wallets, x.buyback), fixed: C.xeno.fixed, cost: C.xeno.cost },
+    flap: { chain: PADS.flap.chain, pay: C.flap.pay(PADS.flap.tax), get: C.flap.get(PADS.flap.tax), goes: C.flap.goes, fixed: C.flap.fixed, cost: C.flap.cost }, pump: { chain: PADS.pump.chain, ...C.pump } };
+  const cards = ORDER_PADS.map((id) => {
+    const on = now.plan.pad === id, pick = button(C.choose(PADS[id].name), () => choosePad(id), on ? 'btn btn-main' : 'btn'); pick.setAttribute('aria-pressed', String(on));
+    return el('section', { className: `launch-pad${on ? ' is-on' : ''}` }, el(inTalk ? 'h2' : 'h3', { textContent: PADS[id].name }), ...Object.keys(C.rows).map((k) => el('p', {}, el('span', { className: 'help', textContent: C.rows[k] }), el('span', { textContent: facts[id][k] }))), pick);
+  });
+  return el('div', { className: 'launch-compare', id: inTalk ? 'launch-compare' : 'launch-compare-form' }, el('p', { className: 'help', textContent: C.line }), el('div', { className: 'launch-pads' }, ...cards));
+}
+/** Where every 100 of fees goes, as bars. choose: with the plans to press. */
+function flowPart(choose) {
+  const p = now.plan, F = T.flow, rows = flow(p), at = planOf(p), box = el('section', { className: 'launch-flow' }, el('h3', { textContent: F.title }));
+  if (choose) box.id = 'launch-flow';
+  if (choose) { const g = el('div', { className: 'get-row', role: 'group' }); g.setAttribute('aria-label', F.plans); g.append(...Object.keys(PLANS[p.pad]).map((id) => { const b = button(F.presets[id], () => pickPlan(id), 'btn'); b.setAttribute('aria-pressed', String(at === id)); return b; })); box.append(g); }
+  if (p.tax === '') box.append(el('p', { className: 'where', textContent: F.none }));
+  if (rows.length) box.append(el('ul', { className: 'launch-bars' }, ...rows.map((r) => {
+    const bar = el('span', {}); bar.style.width = `${r.part}%`;
+    const line = F.lines[r.to], track = el('span', { className: 'launch-bar' }, bar); track.setAttribute('aria-hidden', 'true');
+    return el('li', {}, el('span', { className: 'launch-bar-name', textContent: r.to === 'wallet' ? F.wallet(r.label) : F.names[r.to] }), el('span', { className: 'launch-bar-part', textContent: F.of(r.part) }), track, ...(line ? [el('span', { className: 'help', textContent: line })] : []));
+  })));
+  if (rows.length) box.append(el('p', { className: 'help', textContent: `${F[p.pad]} ${F.line}` }));
+  return box;
 }
 function drawChips() {
   const chip = (text, act) => button(text, act, 'btn'), out = [], answer = (text) => chip(text, () => send(text)), f = now.asked;
@@ -159,12 +198,15 @@ function drawChips() {
   if (now.step === 'live') out.push(...T.work.map(({ name, ask: a }) => chip(name, () => send(a))));
   else if (now.step === 'plan') {
     if (f === 'picture') out.push(chip(T.choose, choosePicture));
-    if (f === 'pad') out.push(chip(T.pads.flap, () => send('Flap')), chip(T.pads.xeno, () => send('Xeno')), chip(T.pads.pump, () => send('Pump.fun')));
+    if (offers?.id === now.id) {
+      out.push(...offers.ideas.map((i) => chip(T.idea(i.name, i.ticker), () => useIdea(i))));
+      if (offers.plan && PLANS[now.plan.pad]?.[offers.plan] !== undefined && now.plan.tax !== '0') out.push(chip(T.usePlan(T.flow.presets[offers.plan]), () => pickPlan(offers.plan)));
+    }
     if (f === 'tax') out.push(...(now.plan.pad === 'flap' ? ['5', '3', '1', '0'] : ['3', '2', '1', '0']).map((t) => chip(t === '0' ? T.noTax : `${t}%`, () => send(`${t}%`))));
     if (f === 'dex') out.push(...PADS.flap.dexes.map((d) => answer(d)));
-    if (f === 'split') out.push(...splitChips(chip));
+    if (f === 'split') out.push(...Object.keys(PLANS.flap).map((id) => chip(T.flow.presets[id], () => pickPlan(id))), chip(T.split.own, () => { now.skipped.add('split'); if (ui.fold) ui.fold.open = true; ui.side.querySelector('#launch-split-creator')?.focus(); ask(); keep(); draw(); }));
     if (f === 'opening') out.push(...['0', '1', '3', '5'].map((t) => answer(`${t}%`)));
-    if (f === 'wallets') out.push(chip(T.keepAll, () => { now.skipped.add('wallets'); add('you', T.keepAll); ask(); keep(); draw(); }), chip(T.shareIt, () => { if (ui.fold) ui.fold.open = true; addWallet(); [...ui.side.querySelectorAll('.launch-wallet')].at(-1)?.querySelector('input').focus(); }));
+    if (f === 'wallets') out.push(chip(T.keepAll, () => { now.skipped.add('wallets'); add('you', T.keepAll); ask(); keep(); draw(); }), chip(T.flow.presets.buildBurn, () => pickPlan('buildBurn')), chip(T.shareIt, () => { if (ui.fold) ui.fold.open = true; addWallet(); [...ui.side.querySelectorAll('.launch-wallet')].at(-1)?.querySelector('input').focus(); }));
     if (['website', 'x', 'telegram'].includes(f)) out.push(chip(T.skip, () => send('no')));
     if (!f) out.push(chip(T.check, check));
     if (ui.fold && now.talk.length <= 3) out.push(chip(T.inChat, () => app.notLaunch(now.id)));
@@ -181,7 +223,7 @@ export async function send(raw) {
   const text = String(raw ?? '').trim();
   if (!text || busy) return;
   if (isSecret(text)) { toast(T.seed, true); ui.input.value = ''; return; } // it is not kept, and no model gets it
-  ui.input.value = ''; ui.input.style.height = 'auto';
+  ui.input.value = ''; ui.input.style.height = 'auto'; offers = null;
   const token = !now.token && text.length < 300 && tokenIn(text, now.plan.pad);
   if (token) { add('you', text); drawTalk(); return found(token); }
   if (now.token) return work(text);
@@ -216,7 +258,8 @@ async function byModel(text, f) {
   if (!got || (!Object.keys(got.fields).length && !got.say)) { byHand(text, f); return; }
   const said = fromPerson(got.fields, text, now.talk.filter((m) => m.who === 'you').map((m) => m.text).join('\n'));
   for (const [k, v] of Object.entries(said)) if (now.plan[k] === before[k]) now.plan[k] = v; // what the person changed in the form meanwhile stays
-  if (got.say) add('ai', got.say);
+  if (promises(got.say)) add('kabto', T.modelPromise); else if (got.say) add('ai', got.say);
+  offers = { id: now.id, ideas: got.ideas, plan: got.plan };
 }
 /** One answer of the model in use, piece by piece. Returns what went wrong, or ''. */
 async function stream(messages, piece) {
@@ -279,17 +322,22 @@ function planForm() {
   const box = (k, most) => field(T.fields[k], put(k, el(k === 'about' ? 'textarea' : 'input', { maxLength: most, ...(k === 'about' ? { rows: 3 } : {}) })));
   const select = (k, options) => field(T.fields[k], put(k, el('select', {}, ...options.map(([value, textContent]) => el('option', { value, textContent })))));
   const out = [el('div', { className: 'launch-top' }, face(), el('div', {}, el('h2', { textContent: p.name || T.yours, tabIndex: -1 }), el('p', { className: 'where', textContent: p.ticker ? `$${p.ticker}` : T.noTicker })), button(picture || now.small ? T.change : T.choose, choosePicture, 'btn')),
-    box('name', 32), box('ticker', 11), box('about', 500), select('pad', [['', T.chooseOne], ['xeno', T.pads.xeno], ['flap', T.pads.flap], ['pump', T.pads.pump]])];
+    box('name', 32), box('ticker', 11), box('about', 500), select('pad', [['', T.chooseOne], ...ORDER_PADS.map((id) => [id, T.pads[id]])])];
   if (p.pad) out.push(el('p', { className: 'help', textContent: T.padLine[p.pad] }));
+  if (!(now.asked === 'pad' && now.step === 'plan')) { // while the talk asks, the comparison stands there
+    const more = el('details', { className: 'launch-more', open: seeCompare ?? !p.pad }, el('summary', { textContent: T.compare.title }), compare(false));
+    more.firstChild.onclick = () => { seeCompare = !more.open; };
+    out.push(more);
+  }
   out.push(box('website', 300), box('x', 300), box('telegram', 300));
   if (p.pad === 'xeno') {
     out.push(select('pair', PADS.xeno.pairs.map((x) => [x, x])), select('tax', [['', T.chooseOne], ...Object.keys(PADS.xeno.taxes).map(Number).sort((a, b) => b - a).map((t) => [String(t), t ? T.taxLine(t, PADS.xeno.taxes[t]) : T.noTax])]), select('opening', [['', T.chooseOne], ...[0, 1, 2, 3, 4, 5].map((n) => [String(n), `${n}%`])]));
-    if (p.tax !== '0' || p.wallets.length || p.buyback > 0) out.push(receivers());
+    if (p.tax !== '0' || p.wallets.length || p.buyback > 0) out.push(receivers(), flowPart(true));
   }
   if (p.pad === 'flap') {
     if (!PADS.flap.pairs.includes(p.pair)) p.pair = 'OKB';
     out.push(select('pair', PADS.flap.pairs.map((x) => [x, x])), select('dex', [['', T.chooseOne], ...PADS.flap.dexes.map((d) => [d, d])]), select('tax', [['', T.chooseOne], ...[10, 5, 3, 2, 1, 0].map((t) => [String(t), t ? T.flapTax(t) : T.noTax])]));
-    if (p.tax !== '' && p.tax !== '0') out.push(shares());
+    if (p.tax !== '' && p.tax !== '0') out.push(shares(), flowPart(true));
   }
   const bad = troubles(p), gone = missing(p, picture || now.small);
   out.push(notices(bad), el('div', { className: 'get-row' }, button(T.check, check, 'btn btn-main')), gone.length ? el('p', { className: 'help', textContent: T.missing(gone.map((f) => T.fields[f]).join(', ')) }) : null);
@@ -340,7 +388,7 @@ function hand() {
   return [el('div', { className: 'launch-top' }, face(), el('div', {}, el('h2', { textContent: T.ready, tabIndex: -1 }), el('p', { className: 'where', textContent: `${p.name}, $${p.ticker}` })), button(T.edit, () => { now.step = 'plan'; now.asked = ''; keep(); draw(); }, 'btn')),
     notices(troubles(p)),
     part(1, T.stepWallet, el('p', { className: 'where', textContent: T.walletLine[p.pad] }), walletBox(p.pad)),
-    part(2, T.stepOpen(pad.name), el('p', { className: 'where', textContent: T.openLine(pad.name) }), ...rows, el('div', { className: 'get-row' }, ...(picture ? [save] : [button(T.choose, choosePicture, 'btn')]), el('a', { className: 'btn btn-main', id: 'launch-go', href: pad.page, target: '_blank', rel: 'noopener noreferrer', textContent: T.openPad(pad.name) }), el('a', { href: pad.docs, target: '_blank', rel: 'noopener noreferrer', textContent: T.docs(pad.name) }))),
+    part(2, T.stepOpen(pad.name), el('p', { className: 'where', textContent: T.openLine(pad.name) }), ...rows, ...(flow(p).length ? [flowPart(false)] : []), el('div', { className: 'get-row' }, ...(picture ? [save] : [button(T.choose, choosePicture, 'btn')]), el('a', { className: 'btn btn-main', id: 'launch-go', href: pad.page, target: '_blank', rel: 'noopener noreferrer', textContent: T.openPad(pad.name) }), el('a', { href: pad.docs, target: '_blank', rel: 'noopener noreferrer', textContent: T.docs(pad.name) }))),
     part(3, T.stepSign, el('p', { className: 'where', textContent: T.signLine[p.pad] }), el('p', { className: 'where', textContent: T.forGood[p.pad] })),
     part(4, T.stepAddress, field(T.pasteLabel, paste, T.pasteHint), el('div', { className: 'get-row' }, button(T.show, got, 'btn btn-main')))].filter(Boolean);
 }
@@ -353,14 +401,14 @@ function walletBox(pad) {
     go.disabled = true; said.textContent = T.connecting;
     try {
       const address = pad === 'pump' ? await solanaAddress() : await (async () => { const w = await wallet(go, T.which); return w && walletAddress(w); })();
-      if (!address) { said.textContent = T.noWallet; return; }
+      if (!address) { said.textContent = pad === 'pump' ? T.noWalletSol : T.noWallet; return; }
       let line = T.connected(`${address.slice(0, 6)}...${address.slice(-4)}`);
       if (PADS[pad].evm) { const have = await balanceOf(address).catch(() => null); line += ` ${have === null ? T.balanceUnknown : have === 0n ? T.noOkb : T.haveOkb(okb(have))}`; }
       purse = { pad, address, line }; tell(); if ($('launch-purse')) $('launch-purse').textContent = said.textContent;
     } catch (e) { said.textContent = e?.code === 4001 ? T.refused : T.walletFailed; } finally { go.disabled = false; }
   }, 'btn');
   go.id = 'launch-connect'; tell();
-  return el('div', {}, el('div', { className: 'get-row' }, go, el('a', { href: 'https://web3.okx.com/download', target: '_blank', rel: 'noopener noreferrer', textContent: T.getOkx })), said);
+  return el('div', {}, el('div', { className: 'get-row' }, go, el('a', { href: 'https://web3.okx.com/download', target: '_blank', rel: 'noopener noreferrer', textContent: T.getOkx })), said, el('p', { className: 'help', textContent: T.connectOnly }));
 }
 
 /* ---------- the token is there ---------- */

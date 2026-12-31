@@ -23,6 +23,8 @@ export const PADS = {
     most: { name: 32, ticker: 10, about: 500 },
   },
 };
+/** The order in which they are shown: X Layer first. */
+export const ORDER_PADS = ['xeno', 'flap', 'pump'];
 export const FIELDS = ['name', 'ticker', 'about', 'website', 'x', 'telegram', 'pad', 'pair', 'tax', 'opening', 'dex'];
 export const blank = () => ({ name: '', ticker: '', about: '', website: '', x: '', telegram: '', pad: '', pair: 'OKB', tax: '', opening: '', buyback: 0, wallets: [], dex: '', split: { creator: 100, burn: 0, dividend: 0, liquidity: 0 } });
 
@@ -108,6 +110,41 @@ export function settle(plan) {
   if (plan.pad !== 'flap') plan.dex = '';
   return plan;
 }
+/* ---------- where the fee goes ---------- */
+
+// Plans the person can choose with one press. Xeno: the part of what is left, after the other wallets, that buys back and burns.
+// Flap: the shares of the tax. A plan never adds a wallet: an address comes from the person.
+export const PLANS = {
+  xeno: { build: 0, buildBurn: 50, burn: 100 },
+  flap: { build: { creator: 100 }, buildBurn: { creator: 50, burn: 50 }, burn: { burn: 100 }, holders: { dividend: 100 } },
+};
+/** Puts a plan into the form. False: there is no such plan on this launchpad. */
+export function usePlan(plan, id) {
+  const it = PLANS[plan.pad]?.[id]; if (it === undefined) return false;
+  if (plan.pad === 'flap') plan.split = splitOf(it);
+  else { const left = 100 - plan.wallets.reduce((n, w) => n + (Number(w.part) || 0), 0); plan.buyback = Math.max(0, Math.floor((left * it) / 100)); }
+  return true;
+}
+/** The plan the form holds now, or ''. */
+export function planOf(plan) {
+  const all = PLANS[plan.pad]; if (!all) return '';
+  if (plan.pad === 'flap') return Object.keys(all).find((id) => PADS.flap.split.every((k) => (all[id][k] ?? 0) === plan.split[k])) ?? '';
+  return Object.keys(all).find((id) => { const p = { ...plan, buyback: 0 }; usePlan(p, id); return p.buyback === plan.buyback; }) ?? '';
+}
+const tenth = (n) => Math.round(n * 10) / 10;
+/** Where every 100 that traders pay in fees goes: [{to, part, label}], or [] when there is no fee, or the shares do not add up yet.
+ *  to: xeno (what Xeno keeps), mine, wallet, buyback; or for Flap: creator, burn, dividend, liquidity. */
+export function flow(plan) {
+  const t = Number(plan.tax); if (!(t > 0)) return [];
+  if (plan.pad === 'flap') return splitSum(plan) !== 100 ? [] : PADS.flap.split.filter((k) => plan.split[k] > 0).map((k) => ({ to: k, part: plan.split[k] }));
+  if (plan.pad !== 'xeno' || !Object.hasOwn(PADS.xeno.taxes, String(t)) || mine(plan) < 0) return [];
+  const base = (PADS.xeno.taxes[t] / t) * 100;
+  return [{ to: 'xeno', part: tenth(100 - base) }, { to: 'mine', part: tenth((base * mine(plan)) / 100) }, ...plan.wallets.map((w, i) => ({ to: 'wallet', label: w.label || String(i + 1), part: tenth((base * (Number(w.part) || 0)) / 100) })),
+    { to: 'buyback', part: tenth((base * (Number(plan.buyback) || 0)) / 100) }].filter((r) => r.part > 0);
+}
+/** The same in one line of English, for the model. */
+export const flowLine = (plan) => flow(plan).map((r) => `${r.part} to ${r.to === 'wallet' ? `wallet ${r.label}` : { xeno: 'Xeno', mine: 'the wallet that launches', buyback: 'buying back and burning', creator: 'the creator wallet', burn: 'burning', dividend: 'holders', liquidity: 'the pool' }[r.to]}`).join(', ');
+
 /** Does this address look like a token that Flap made on X Layer? */
 export const flapLike = (address) => PADS.flap.ends.test(String(address ?? ''));
 
@@ -137,10 +174,16 @@ export function troubles(plan) {
     if (plan.split.dividend > 0) look('dividend');
   }
   if (KNOWN.has(plan.ticker) || KNOWN.has(plan.name.toUpperCase().replace(/[^A-Z0-9]/g, ''))) look('known', plan.ticker);
-  if (/\b(guarantee[ds]?|risk[- ]?free|\d+\s?x\b|to the moon|passive income|profits?|returns?|get rich|will (?:pump|moon|rise|go up)|price target|dividends?|roi)\b/i.test(plan.about)) look('promise');
+  if (PROMISE.test(plan.about)) look('promise');
   if (/\b(official|partner(?:ed|ship)?|backed by|endorsed)\b/i.test(plan.about)) look('partner');
   return out;
 }
+const PROMISE = /\b(guarantee[ds]?|risk[- ]?free|\d+\s?x\b|to the moon|passive income|profits?|returns?|get rich|will (?:pump|moon|rise|go up)|price target|dividends?|roi)\b/i;
+// What a model must never say. A sentence that says no ("nobody can promise a price") is not a promise.
+const SURE = /\b(guarantee[ds]?|risk[- ]?free|\d+\s?x\b|to the moon|passive income|get rich|easy money|will (?:surely |definitely )?(?:pump|moon|rise|go up|explode|make you)|price target|garanti[es]*|sans risque)(?![\p{L}\p{N}])/iu;
+const NOT = /\b(?:not?|never|cannot|can't|won't|nobody|nothing|without|avoid|ne|pas|jamais|personne|aucune?|sin|nunca|nadie)\b|n't\b/i;
+/** Does a text of the model promise money? */
+export const promises = (text) => String(text ?? '').split(/[.!?\n\u3002]+/).some((s) => SURE.test(s) && !NOT.test(s));
 // Names that belong to somebody else: a copy of one of them fools people, and launchpads take it down.
 const KNOWN = new Set(['BTC', 'BITCOIN', 'ETH', 'ETHEREUM', 'SOL', 'SOLANA', 'OKB', 'OKX', 'XLAYER', 'USDT', 'USDC', 'USDG', 'BNB', 'XRP', 'DOGE', 'DOGECOIN', 'PEPE', 'SHIB', 'BONK', 'TRUMP', 'MELANIA', 'PUMP', 'PUMPFUN', 'XENO', 'OPENAI', 'CHATGPT', 'CLAUDE', 'ANTHROPIC', 'GEMINI', 'GOOGLE', 'TESLA', 'NVIDIA', 'APPLE', 'BINANCE', 'COINBASE', 'KRAKEN', 'UNISWAP']);
 
@@ -195,16 +238,29 @@ export const tokenPage = (pad, address) => (pad === 'pump' ? `https://pump.fun/c
 
 /* ---------- the model ---------- */
 
-/** The model reads what the person wrote. It fills in words, never an address, a share or anything that moves money. */
-export const readPrompt = (plan, asked) => `You help a person prepare the launch of a crypto token in the app Kabto. The app asks the questions and has the form. You read the last message and answer with ONE JSON object and nothing else:
-{"fields": {}, "say": ""}
-fields: only what the person just said, or asked you to write for them. Keys and limits: name (32 letters), ticker (2 to 10 letters or digits), about (what the token is about, 500 letters), website, x, telegram (only links or names the person gave), pad ("xeno" for Xeno on X Layer, "flap" for Flap on X Layer, or "pump" for Pump.fun on Solana), pair (Xeno: "OKB" or "USDC"; Flap: "OKB" or "USDT0"), tax (Xeno: 0, 1, 1.5, 2, 2.5 or 3; Flap: 0 to 10, the same on buys and sells), opening (Xeno only, 0 to 5), dex (Flap only: "Uniswap" or "PotatoSwap", where the token moves once 80% is sold).
+/** The model reads what the person wrote. It may write words and suggest; it never fills in an address, a share or anything that moves money:
+ *  what it suggests for the fee comes back as a plan that the person can press, or not. */
+export function readPrompt(plan, asked) {
+  const x = PADS.xeno, top = Math.max(...Object.keys(x.taxes).map(Number)), plans = (pad) => Object.keys(PLANS[pad]).map((id) => `"${id}"`).join(', ');
+  return `You help a person prepare the launch of a crypto token in the app Kabto. Kabto prepares it; the person launches it and signs on the site of the launchpad, with their own wallet. The app asks the questions and has the form. You read the last message and answer with ONE JSON object and nothing else:
+{"fields": {}, "ideas": [], "plan": "", "say": ""}
+fields: what goes into the form. Keys and limits: name (32 letters), ticker (2 to 10 letters or digits), about (what the token is about, 500 letters), website, x, telegram, pad ("xeno" for Xeno on X Layer, "flap" for Flap on X Layer, or "pump" for Pump.fun on Solana), pair (Xeno: "OKB" or "USDC"; Flap: "OKB" or "USDT0"), tax (Xeno: 0, 1, 1.5, 2, 2.5 or 3; Flap: 0 to ${PADS.flap.tax}, the same on buys and sells), opening (Xeno only, 0 to ${x.opening}), dex (Flap only: "Uniswap" or "PotatoSwap").
+- name, ticker and about: write them when the person asks, or describes what the token is for and has none yet. Plain and true to what they said. The person can change them.
+- website, x, telegram, pad, pair, tax, opening and dex: only what the person said themselves. Never choose them for the person.
+ideas: when names are wanted, up to 3 more as {"name": "", "ticker": ""}. The app shows them as buttons.
+plan: only when the person asks what to do with the fee, or says it in words: a plan of where the fee goes that the app shows as a button. Xeno: ${plans('xeno')}. Flap: ${plans('flap')}. build: all to the wallet that launches, to pay for building. buildBurn: half of it buys back and burns the token. burn: all of it does. holders: all of it is shared among holders. Leave it empty otherwise.
 say: one to three short sentences in the language of the person. Answer their question, or give the ideas they asked for. Do not ask the next question: the app does it. Leave it empty when there is nothing to add.
-Rules: never invent a link, an address, a number, a partner or a user. Never promise or predict a price, a profit or a return, and say no when asked to. Do not copy the name of a known coin, brand or person. Wallet addresses and shares are typed into the form by the person: say so when they give you one. Kabto never asks for a seed phrase or a private key.
+The launchpads, as their sites said when Kabto was made (their own form is right when it differs):
+- Xeno, on X Layer: a fee of 0 to ${top}% on every trade, fixed for good. Of ${top}%, ${x.taxes[top]}% is the creator fee and the rest is Xeno's. The creator fee can be shared among up to ${x.wallets} wallets, and ${x.buyback}% of it or more can buy back and burn the token. Xeno charges nothing to launch; the network fee is paid in OKB.
+- Flap, on X Layer: a tax of 0 to ${PADS.flap.tax}% on every buy and sell, fixed for good, shared in whole percents between the creator wallet, burning, holders and the pool. Traders also pay Flap a fee on the curve. After 80% is sold the token moves to Uniswap or PotatoSwap.
+- Pump.fun, on Solana: the name, the ticker and the picture can never change. Its fees are set by Pump.fun.
+When asked which one to choose, compare these facts in a few words and let the person choose.
+Rules: never invent a link, an address, a number, a partner or a user. Never promise or predict a price, a profit or a return, and say no when asked to. Buying back, burning and a share for holders do not protect or raise the price: never say they do, and never call a share for holders income. Do not copy the name of a known coin, brand or person. Wallet addresses and shares are typed into the form by the person: say so when they give you one. Kabto never asks for a seed phrase or a private key.
 The form now: ${JSON.stringify(Object.fromEntries(FIELDS.map((f) => [f, plan[f]])))}
-The app just asked for: ${asked || 'nothing, the form is complete'}`;
+${flow(plan).length ? `Of every 100 paid in fees now: ${flowLine(plan)}.\n` : ''}The app just asked for: ${asked || 'nothing, the form is complete'}`;
+}
 
-/** What came back, reduced to what fits. Returns {fields, say}, or null when it is not an answer in this form. */
+/** What came back, reduced to what fits. Returns {fields, ideas, plan, say}, or null when it is not an answer in this form. */
 export function readAnswer(text, pad = 'xeno') {
   const s = String(text ?? '').replace(/<think>[\s\S]*?<\/think>/g, ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
   if (a < 0 || b <= a) return null;
@@ -212,15 +268,23 @@ export function readAnswer(text, pad = 'xeno') {
   if (!raw || typeof raw !== 'object') return null;
   const fields = {};
   for (const f of FIELDS) { const v = raw.fields?.[f]; if (typeof v === 'string' || typeof v === 'number') { const ok = fit(f, v, fields.pad || pad); if (ok) fields[f] = ok; } } // pad comes before the fields that depend on it
-  return { fields, say: typeof raw.say === 'string' ? raw.say.slice(0, 1500).trim() : '' };
+  const ideas = [], seen = new Set([fields.name?.toLowerCase()]);
+  for (const i of Array.isArray(raw.ideas) ? raw.ideas.slice(0, 6) : []) {
+    const name = fit('name', typeof i === 'string' ? i : i?.name), ticker = fit('ticker', typeof i?.ticker === 'string' ? i.ticker : '');
+    if (!name || seen.has(name.toLowerCase()) || ideas.length >= 3 || [name.toUpperCase().replace(/[^A-Z0-9]/g, ''), ticker].some((k) => KNOWN.has(k))) continue;
+    seen.add(name.toLowerCase()); ideas.push({ name, ticker });
+  }
+  const on = fields.pad || pad, plan = typeof raw.plan === 'string' && Object.hasOwn(PLANS[on] ?? {}, raw.plan) ? raw.plan : '';
+  return { fields, ideas, plan, say: typeof raw.say === 'string' ? raw.say.slice(0, 1500).trim() : '' };
 }
 
-/** Of the fields the model filled in, those that the person has said: a link, a fee and a buy come from the person and never from the model.
+/** Of the fields the model filled in, those that the person has said: a link, a launchpad, a fee and a buy come from the person and never from the model.
  *  now: the last message. all: everything the person wrote. */
 export function fromPerson(fields, now, all) {
   const last = String(now).toLowerCase(), said = String(all).toLowerCase(), out = { ...fields };
   if (out.website && !said.includes(out.website.replace(/^https:\/\/(www\.)?/, '').toLowerCase())) delete out.website;
   for (const f of ['x', 'telegram']) if (out[f] && !said.includes(out[f].split('/').at(-1).toLowerCase())) delete out[f];
+  if (out.pad && fit('pad', last) !== out.pad && fit('pad', said) !== out.pad) delete out.pad;
   for (const f of ['tax', 'opening']) if (out[f] && !(last.match(/\d+(?:[.,]\d+)?/g) ?? []).some((n) => Number(n.replace(',', '.')) === Number(out[f])) && !(out[f] === '0' && /\b(?:no|none|zero|without|sans|aucune?|sin|ninguna?)\b|[\u4e0d\u65e0\u6ca1\u96f6]/.test(last))) delete out[f];
   if (out.pair && !last.includes(out.pair.toLowerCase().replace(/0$/, ''))) delete out.pair;
   if (out.dex && !last.includes(out.dex.toLowerCase().slice(0, 4))) delete out.dex;

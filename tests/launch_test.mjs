@@ -51,7 +51,7 @@ ok('a seed phrase or a key is seen, a sentence is not', () => {
 });
 ok('the model fills in words, never an address or a share', () => {
   const r = L.readAnswer('<think>{"x":1}</think>Sure: {"fields":{"name":"Blue Shale","ticker":"$shale","wallets":[{"address":"x"}],"buyback":90,"website":"javascript:1","tax":3,"opening":"50"},"say":"Nice."} ok');
-  a.deepEqual(r, { fields: { name: 'Blue Shale', ticker: 'SHALE', tax: '3' }, say: 'Nice.' }); a.equal(L.readAnswer('no json'), null); a.equal(L.readAnswer('{bad}'), null); a.deepEqual(L.readAnswer('{"fields":null}'), { fields: {}, say: '' });
+  a.deepEqual(r, { fields: { name: 'Blue Shale', ticker: 'SHALE', tax: '3' }, ideas: [], plan: '', say: 'Nice.' }); a.equal(L.readAnswer('no json'), null); a.equal(L.readAnswer('{bad}'), null); a.deepEqual(L.readAnswer('{"fields":null}'), { fields: {}, ideas: [], plan: '', say: '' });
   const f = { name: 'Blue', website: 'https://blue.example', x: 'https://x.com/blue_shale', telegram: 'https://t.me/fake', tax: '3', opening: '5', pair: 'USDC' };
   a.deepEqual(L.fromPerson(f, 'find a name', 'find a name'), { name: 'Blue' }, 'a link, a fee or a buy that nobody said'); a.deepEqual(L.fromPerson(f, '3% and I buy 5%, in USDC', 'www.Blue.example, @blue_shale'), { name: 'Blue', website: 'https://blue.example', x: 'https://x.com/blue_shale', tax: '3', opening: '5', pair: 'USDC' });
   a.deepEqual(L.fromPerson({ tax: '0', opening: '3' }, 'no fee, and 13 friends', ''), { tax: '0' });
@@ -70,5 +70,34 @@ ok('Flap, on X Layer', () => {
   const t = L.findToken(`0x${'a'.repeat(36)}7777`, 'flap'); a.equal(t.pad, 'flap'); a.ok(L.flapLike(t.address)); a.ok(!L.flapLike(W2));
   a.deepEqual(L.readAnswer('{"fields":{"pad":"flap","tax":8,"dex":"PotatoSwap"},"say":""}').fields, { pad: 'flap', tax: '8', dex: 'PotatoSwap' });
   a.ok(L.workPrompt(p, t, []).includes('launched on Flap'));
+});
+ok('three launchpads, X Layer first', () => {
+  a.deepEqual(L.ORDER_PADS, ['xeno', 'flap', 'pump']); for (const id of L.ORDER_PADS) a.ok(L.PADS[id]);
+  a.deepEqual(L.ORDER_PADS.map((id) => L.PADS[id].chain), ['X Layer', 'X Layer', 'Solana']);
+});
+ok('where every 100 of fees goes', () => {
+  const p = plan({}); a.deepEqual(L.flow(p), [{ to: 'xeno', part: 33.3 }, { to: 'mine', part: 66.7 }]); a.equal(L.planOf(p), 'build');
+  a.ok(L.usePlan(p, 'buildBurn')); a.equal(p.buyback, 50); a.equal(L.planOf(p), 'buildBurn'); a.deepEqual(L.flow(p).map((r) => r.part), [33.3, 33.3, 33.3]);
+  a.ok(L.usePlan(p, 'burn')); a.equal(L.mine(p), 0); a.deepEqual(L.flow(p).map((r) => r.to), ['xeno', 'buyback']); a.ok(!L.usePlan(p, 'holders'), 'Xeno has no share for holders'); a.equal(p.buyback, 100);
+  const shared = plan({ tax: '2.5', wallets: [{ label: 'Team', address: W1, part: 40 }] }); L.usePlan(shared, 'buildBurn'); a.equal(shared.buyback, 30, 'half of what is left after the other wallets'); a.equal(L.mine(shared), 30);
+  a.deepEqual(L.flow(shared), [{ to: 'xeno', part: 35 }, { to: 'mine', part: 19.5 }, { to: 'wallet', label: 'Team', part: 26 }, { to: 'buyback', part: 19.5 }]); a.deepEqual(L.troubles(shared).filter((t) => t.stop), []);
+  a.equal(L.usePlan(shared, 'build') && shared.buyback, 0); a.deepEqual(shared.wallets.length, 1, 'a plan never takes a wallet away');
+  a.deepEqual(L.flow(plan({ tax: '0' })), []); a.deepEqual(L.flow(plan({ tax: '' })), []); a.deepEqual(L.flow(plan({ wallets: [{ label: '', address: W1, part: 120 }] })), [], 'more than 100');
+  const f = plan({ pad: 'flap', tax: '5' }); a.deepEqual(L.flow(f), [{ to: 'creator', part: 100 }]); a.ok(L.usePlan(f, 'holders')); a.deepEqual(L.flow(f), [{ to: 'dividend', part: 100 }]); a.equal(L.planOf(f), 'holders'); a.deepEqual(L.troubles(f).map((t) => t.what), ['dividend']);
+  L.usePlan(f, 'buildBurn'); a.equal(L.flowLine(f), '50 to the creator wallet, 50 to burning'); f.split = L.splitOf({ creator: 70 }); a.deepEqual(L.flow(f), []); a.equal(L.planOf(f), '');
+  a.ok(!L.usePlan(plan({ pad: 'pump' }), 'build'));
+});
+ok('the model suggests, the person chooses', () => {
+  const r = L.readAnswer('{"fields":{"name":"Blue Shale"},"ideas":[{"name":"Blue Shale","ticker":"SHALE"},{"name":"Flint","ticker":"$flint"},"Slate",{"name":"Bitcoin","ticker":"BTC2"},{"name":"Granite","ticker":"OKB"},{"name":"Basalt"},{"name":"Quartz"}],"plan":"buildBurn","say":"Ideas."}');
+  a.deepEqual(r.ideas, [{ name: 'Flint', ticker: 'FLINT' }, { name: 'Slate', ticker: '' }, { name: 'Basalt', ticker: '' }], 'no copy of the form, no known coin, three at most'); a.equal(r.plan, 'buildBurn');
+  a.equal(L.readAnswer('{"plan":"holders"}').plan, '', 'Xeno has no plan for holders'); a.equal(L.readAnswer('{"fields":{"pad":"flap"},"plan":"holders"}').plan, 'holders'); a.equal(L.readAnswer('{"plan":"moon"}', 'flap').plan, ''); a.deepEqual(L.readAnswer('{"ideas":"Flint"}').ideas, []);
+  a.deepEqual(L.fromPerson({ name: 'Flint', pad: 'flap' }, 'find me a name', 'a token about stones'), { name: 'Flint' }, 'the launchpad comes from the person');
+  a.deepEqual(L.fromPerson({ pad: 'flap' }, 'on Flap please', ''), { pad: 'flap' }); a.deepEqual(L.fromPerson({ pad: 'xeno' }, 'yes', 'I want it on X Layer'), { pad: 'xeno' });
+  const prompt = L.readPrompt(plan({ pad: 'xeno', tax: '3', buyback: 50 }), 'the fee');
+  for (const s of ['seed phrase', 'never call a share for holders income', '"buildBurn"', 'Of every 100 paid in fees now: 33.3 to Xeno, 33.3 to the wallet that launches, 33.3 to buying back and burning', 'up to 7 wallets', 'Never choose them for the person']) a.ok(prompt.includes(s), s);
+});
+ok('a model that promises money is caught, one that says no is not', () => {
+  for (const s of ['This will pump hard!', 'Easy 10x for holders.', 'Burning guarantees the price.', 'To the moon \u{1F680}', 'Holders get passive income.', 'Un gain garanti.']) a.ok(L.promises(s), s);
+  for (const s of ['Nobody can guarantee a price.', "I can't promise it will go up.", 'Burning does not raise the price. Here are three names.', 'A calm token about stones.', '', null, 'Ne promettez jamais un gain garanti.']) a.ok(!L.promises(s), s);
 });
 console.log(`all passed: ${n}`);
