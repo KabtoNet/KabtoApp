@@ -689,7 +689,7 @@ def t_update(p):
     p.get_by_role('button', name='Later').click(); expect(p.locator('#update')).to_have_count(0)
 def t_broken(p):
     p.route('**/js/store.js', lambda r: r.abort()); p.reload(); expect(p.locator('#broken')).to_contain_text('did not load'); p.unroute('**/js/store.js'); p.get_by_role('button', name='Reload').click(); expect(p.locator('#suggestions button').first).to_be_visible(); expect(p.locator('#broken')).to_have_count(0)
-    p.route('**/js/web-view.js', lambda r: r.abort()); p.click('[data-go=web]'); expect(p.locator('#toast')).to_contain_text('did not load'); p.click('[data-go=chat]'); expect(p.locator('#input')).to_be_visible()
+    p.route('**/js/web-view.js*', lambda r: r.abort()); p.click('[data-go=web]'); expect(p.locator('#toast')).to_contain_text('did not load'); p.click('[data-go=chat]'); expect(p.locator('#input')).to_be_visible()
 def t_backup(p):
     connect(p); mode['v'] = 'text'; ask(p, 'Remember the blue door'); idle(p); p.click('[data-go=settings]')
     with p.expect_download() as d: p.click('#set-export')
