@@ -29,6 +29,8 @@ A small model in a browser makes many mistakes. For harder work, choose a larger
 - **[3D](3d.md).** A sentence becomes a scene you can turn around.
 - **[Teach](teach.md).** Make a very small AI from your own text.
 - **[Seal](seal.md).** Show who made a file, and that nobody changed it.
+- **[Answers others can check](check-answers.md).** Show what a model really said. Others ask it again.
+- **[Try to break it](prize.md).** Forge the signature behind Seal.
 - **[Launch](launch.md).** Prepare a token in a conversation. Not needed for anything else.
 - **[Web](web.md).** The model reads pages that you allow, and you see them in a small browser.
 - **[Index](the-index.md).** A list of open AI projects, on this site.

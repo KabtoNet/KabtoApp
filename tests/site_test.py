@@ -120,7 +120,7 @@ def t_still(b): # reduced motion
     c = b.new_context(reduced_motion='reduce', viewport={'width': 1280, 'height': 800}); p = c.new_page(); p.goto(URL); walk(p); assert p.evaluate("document.getAnimations().filter((a) => a.playState === 'running').length") == 0; c.close()
 def t_no_script(b): # everything can be read, and nothing waits for a script
     c = b.new_context(java_script_enabled=False, viewport={'width': 1280, 'height': 800}); p = c.new_page(); p.goto(URL)
-    for id in ('chat', 'library', 'in-this-browser', 'on-your-computer', 'online', 'skill-panel', 'make', 'seal', 'teach', 'install', 'faq'): expect(p.locator(f'#{id}')).to_be_visible()
+    for id in ('chat', 'library', 'answers', 'in-this-browser', 'on-your-computer', 'online', 'skill-panel', 'make', 'seal', 'teach', 'install', 'faq'): expect(p.locator(f'#{id}')).to_be_visible()
     assert 'The app needs JavaScript' in p.locator('body').inner_text(); expect(p.locator('#approve button').first).to_be_hidden(); expect(p.locator('.bar')).to_be_hidden(); expect(p.locator('#results')).to_be_hidden(); p.screenshot(path=str(SHOTS / 'site-no-script.png'), full_page=True)
     p.locator('.faq summary').first.click(); expect(p.locator('.faq p').first).to_be_visible(); p.goto(URL + '/docs/'); expect(p.locator('h1')).to_have_text('Start'); c.close()
 

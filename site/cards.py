@@ -17,9 +17,11 @@ FEAT = [('games', 'game-karts', 'center', 'Say a game. Play it.', 'One sentence,
 def down(o): return f"<div class='c d'><div class=dots></div><h2>{o[1]}</h2><p>{o[2]}</p><span class=go>{o[3]}</span></div>"
 def feat(o): return f"<div class='c f'><div class=pic style=\"background-image:url({uri(IMG / (o[1] + '.webp'), 'image/webp')});background-position:{o[2]}\"></div><div class=t><h2>{o[3]}</h2><p>{o[4]}</p></div></div>"
 SEAL = "<div class='c s'><div class=dots></div><h2>We changed one bit.<br>X Layer said no.</h2><p>Kabto Seal signs what you make with post-quantum signatures. Change one letter, and the check fails, on your device and on the chain.</p><div class=r><div class=b><span class=k>signature, 26,472 bits</span><br>as it was made<br><span class=ok>X Layer: yes</span></div><div class=b><span class=k>the same, 1 bit changed</span><br>nobody would see it<br><span class=no>X Layer: no</span></div></div></div>"
+# The words and the fingerprint of a real run: the first line that site/repeat_shot.py prints.
+ANSWER = "<div class='c s'><div class=dots></div><h2>Did the AI<br>really say this?</h2><p>Do not trust a picture of an answer. Ask the same model again, on your own device: the same words, and the same numbers behind them.</p><div class=r><div class=b><span class=k>somebody sends you</span><br>The capital of France is Paris.<br><span class=k>numbers b3c5a021…6b9c04</span></div><div class=b><span class=k>you ask the model again</span><br>The capital of France is Paris.<br><span class=k>numbers b3c5a021…6b9c04</span> <span class=ok>the same</span></div></div></div>"
 with sync_playwright() as p:
     b = p.chromium.launch(); g = b.new_page(viewport={'width': 2000, 'height': 700}, device_scale_factor=1)
-    for name, body in [('get-' + o[0], down(o)) for o in DOWN] + [('see-' + o[0], feat(o)) for o in FEAT] + [('seal', SEAL)]:
+    for name, body in [('get-' + o[0], down(o)) for o in DOWN] + [('see-' + o[0], feat(o)) for o in FEAT] + [('seal', SEAL), ('answer', ANSWER)]:
         g.set_content(f'<style>{CSS}</style>{body}'); g.evaluate('document.fonts.ready'); g.wait_for_timeout(120)
         Image.open(io.BytesIO(g.locator('.c').screenshot(omit_background=True))).save(OUT / f'{name}.webp', quality=88, method=6)
     b.close()

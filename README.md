@@ -77,6 +77,16 @@ Only take the files from this page or from [kabto.cloud](https://www.kabto.cloud
 
 Take a sealed file, change one letter, and look what happens: [**kabto.cloud/app/check**](https://www.kabto.cloud/app/check). No wallet and no account. [How Seal works](docs/site/seal.md), [the contract](contracts), and [the page that asks X Layer itself](https://www.kabto.cloud/app/xlayer).
 
+## Did the AI really say this?
+
+<p align="center">
+  <a href="docs/site/check-answers.md"><img src="docs/images/cards/answer.webp" alt="Do not trust a picture of an answer. Ask the same model again: the same words, the same numbers" width="100%"></a>
+</p>
+
+Seal an answer of a small open model and send the link. Whoever opens it asks the same model again, on their own device, and sees if it says the same. It does not show that the answer is right. [How it works, and what was not tried](docs/site/check-answers.md).
+
+*The question, the answer and the fingerprint are from a real run of SmolLM2 135M, which stood in for the 360M model of the app.*
+
 ## Everything in it
 
 <details>
@@ -85,16 +95,16 @@ Take a sealed file, change one letter, and look what happens: [**kabto.cloud/app
 | | |
 | --- | --- |
 | **Models** | Open models run inside your browser, with nothing to install. Some can look at a picture. Or connect Ollama, Jan or LM Studio on your computer, or an online service that speaks the OpenAI format. |
-| **[Chat](docs/site/chat.md)** | Every new answer keeps the one before. Branch a chat, write the next message early, go on with a summary when a chat gets long, or start one that is not saved. Bring the text of your chats from ChatGPT or Claude. |
+| **[Chat](docs/site/chat.md)** | Every new answer keeps the one before. Branch a chat, write the next message early, go on with a summary when a chat gets long, or start one that is not saved. Bring your chats from ChatGPT, with their pictures, or the text of those from Claude. |
 | **[Agent](docs/site/agent.md)** | A task in several steps. You check the plan first, watch each step, and can stop at any time. Not yet tried with real models. |
-| **Files** | Ask about a PDF, Word, Excel, PowerPoint, EPUB or text file. It is read on your device, and the answer links to the passage it comes from. |
+| **Files** | Ask about a PDF, Word, Excel, PowerPoint, EPUB or text file. It is read on your device, and the answer links to the passage it comes from. A scan can go to a model that sees, four pages at a time. |
 | **[Tables](docs/site/tables.md)** | Attach a CSV or Excel file and ask for a total, an average or a top 5. Kabto works out the number on the real cells, shows which rows it used, and says what it left out. Not yet tried with real models. |
-| **[Library](docs/site/library.md)** | Documents that stay in your browser, for any chat. The answer carries numbers, and each one opens the passage. When nothing fits, Kabto says so. |
+| **[Library](docs/site/library.md)** | Documents that stay in your browser, for any chat. The answer carries numbers, and each one opens the passage. When nothing fits, Kabto says so. The model can add search words, and you see which ones. |
 | **Skills** | Instructions for one kind of task, in the open `SKILL.md` format. 31 are built in, in six groups, and [anyone can add one](skills/README.md). Write your own, or import one from a file or from GitHub: Kabto shows what it asks for and warns about known tricks. |
 | **Create** | A picture or a video from one sentence, by an open model at a service, with your own Hugging Face token. It costs money there. Tried only with stand-ins for the services. |
 | **Extensions** | Tools the model can use: a calculator, dates, units, a text counter and a table calculator on your device, 18 programs to add from a list, or any MCP server. Kabto shows every call to a server you added, with the exact data, and waits for your yes. |
-| **Seal** | Sign what you make, with signatures that a quantum computer is not expected to break. Anyone can check who made it and that nothing changed. [X Layer](docs/site/seal.md) checks it too, and can keep the time. |
-| **X Layer** | Paste a token, a transaction or a wallet. Kabto says in plain words what it did, who holds it, and who buys and sells. A report, not advice. |
+| **Seal** | Sign what you make, with signatures that a quantum computer is not expected to break. Anyone can check who made it and that nothing changed. [X Layer](docs/site/seal.md) checks it too, and can keep the time. You can also seal [an answer that others can check](docs/site/check-answers.md). |
+| **X Layer** | Paste a token, a transaction or a wallet. Kabto says in plain words what it did, who holds it, who buys and sells, and what changed since your last report. A report, not advice. |
 | **[Launch](docs/site/launch.md)** | Prepare a token in a conversation. Kabto asks for what a launchpad needs and hands it to Xeno (X Layer) or Pump.fun (Solana), where your own wallet signs. No real token was made with it yet. |
 | **Games** | A sentence becomes a game you can play a second later: fights, mazes, platforms, races, flights, towers. The next one changes it. Share a link, or one HTML file. |
 | **3D** | A sentence becomes a scene. The next one changes it. Save a picture, a film, a GLB, or an STL for a 3D printer. |
@@ -136,7 +146,10 @@ With a model in your browser, or an app on your computer, your messages stay on 
 - The Agent has not been tried with real models.
 - The translations are by a machine. No native speaker has checked them, and some sentences are still in English.
 - 3D reads English only. Games read English and French. In a chat, *Launch* orders are understood in English and French.
-- The library compares words, not meaning, and wants the question in the language of the document.
+- The library compares words, not meaning. For other words or another language, a model adds search words: tried only with words that we wrote in its place.
+- Chats from ChatGPT and Claude were loaded only from files made in the shape of their exports, not from real ones. Pictures and files of Claude are not in its export.
+- Answers that others can check work with two small models, not with online services. The same numbers came out in Chromium on one Linux computer. Firefox, Safari, phones and ARM chips were not tried.
+- A scan is read by a model that sees, a few pages at a time. The library cannot search it. Tried only with stand-ins.
 - The models that run in the browser are small: expect mistakes. The two newest ones, which see pictures and use extensions, have not been tried on many computers yet.
 - Teach makes a new, very small model. It does not train the larger ones you chat with.
 - The desktop builds are not signed, and they have not been tested on every system. In the Linux window the built-in models do not run and films cannot be made: use Ollama, Jan or LM Studio there, or the browser.
@@ -196,7 +209,7 @@ Most of these run on every push. Models, wallets and outside services are replac
 
 | What | What the tests do |
 | --- | --- |
-| The app | 104 runs in Chromium: chat, versions, files, the library, the Agent, Web, extensions and their approvals, keys that stay home, games, 3D, Teach, Seal, Launch, broken and hostile input |
+| The app | 122 runs in Chromium: chat, versions, files, the library, the Agent, Web, extensions and their approvals, keys that stay home, games, 3D, Teach, Seal, Launch, broken and hostile input |
 | The logic | [Tests in Node](tests) for the answer loop, the Agent, extensions, skills, the library, games, 3D, Teach, Seal, security and Launch |
 | Translations | Every sentence in another language exists in English too, and keeps its addresses and code |
 | The search | 82 questions with one right passage, in 18 documents among 72 others, all written by us: it comes first for 91%, among the first five for 98% |
