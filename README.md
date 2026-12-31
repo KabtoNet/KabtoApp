@@ -209,7 +209,7 @@ Most of these run on every push. Models, wallets and outside services are replac
 
 | What | What the tests do |
 | --- | --- |
-| The app | 122 runs in Chromium: chat, versions, files, the library, the Agent, Web, extensions and their approvals, keys that stay home, games, 3D, Teach, Seal, Launch, broken and hostile input |
+| The app | 132 runs in Chromium: chat, versions, files, the library, the Agent, Web, extensions and their approvals, keys that stay home, games, 3D, Teach, Seal, Launch, broken and hostile input |
 | The logic | [Tests in Node](tests) for the answer loop, the Agent, extensions, skills, the library, games, 3D, Teach, Seal, security and Launch |
 | Translations | Every sentence in another language exists in English too, and keeps its addresses and code |
 | The search | 82 questions with one right passage, in 18 documents among 72 others, all written by us: it comes first for 91%, among the first five for 98% |

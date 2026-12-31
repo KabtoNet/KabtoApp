@@ -54,7 +54,22 @@ Sums of rounded numbers depend on their order, so programs for graphics chips of
 
 ## What was measured
 
-@@MEASURED@@
+Model: SmolLM2 135M Instruct, 8 bit weights (`model_quantized.onnx`), real. Machine: one Intel Xeon in the cloud with 2 processors. Chromium with the app as it is built, and Node with the same worker.
+
+| Way of running it | Threads | Questions | Tokens | Same as the first run |
+| --- | --- | --- | --- | --- |
+| Chromium, one thread (the first run) | 1 | 32 | 2,115 | |
+| Chromium | 4 | 32 | 2,115 | all |
+| Chromium | 2 | 8 | 594 | all |
+| Chromium | 3 | 8 | 594 | all |
+| Chromium | 8, on 2 processors | 8 | 594 | all |
+| Chromium without AVX and FMA, like an older processor | 2 | 8 | 594 | all |
+| Node, the same worker | 1 | 32 | 2,115 | all |
+| Chromium, four long questions of up to 498 letters | 1 and 3 | 4 | 481 | all |
+| Node, the four long questions | 1 | 4 | 481 | all |
+| Chromium, only its slow compiler | 1 | 4 | 85 | all |
+
+"The same" means the same words, the same count, the same end and the same `numbers`, so every logit of every step had the same bits. The 32 questions hold code, HTML, sums, eight languages, emoji, control characters and text that runs from right to left. Two of the 32 hold marks that tell the model who is speaking. Those were refused, each time in the same way.
 
 **Not measured:** Firefox, Safari, any ARM processor, any phone, any second computer, any model of the list in the app itself (SmolLM2 360M and Qwen 2.5 0.5B). All runs above used V8, the engine of Chromium, on one Intel Xeon. An honest device that gives another answer is possible, so the app says "try a second device before you blame somebody".
 

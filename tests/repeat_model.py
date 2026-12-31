@@ -26,7 +26,7 @@ def hub(r):
     if '/tree/' in u: r.fulfill(json=[{'path': f, 'size': len(d), 'oid': hashlib.sha1(b'blob %d\0' % len(d) + d).hexdigest()} for f, d in data.items()], headers=head); return
     f = next(f for f in FILES if u.split('?')[0].endswith('/' + f)); r.fulfill(body=data[f], headers={**head, 'content-type': 'application/octet-stream'})
 ASKS = ['What is the capital of France?', 'Write one sentence about the sea.', 'Why is the sky blue? Answer in two sentences.', 'Schreibe einen Satz über Käse 🧀.']
-WAYS = [('one thread', False, [], 1), ('three threads', True, [], 3), ('eight threads', True, [], 8), ('an older processor: no AVX, no FMA, two threads', True, ['--js-flags=--no-enable-avx --no-enable-avx2 --no-enable-fma3'], 2), ('slow compiler only', False, ['--js-flags=--liftoff-only'], 1)]
+WAYS = [('one thread', False, [], 1), ('three threads', True, [], 3), ('four threads', True, [], 4), ('an older processor: no AVX, no FMA, two threads', True, ['--js-flags=--no-enable-avx --no-enable-avx2 --no-enable-fma3'], 2), ('slow compiler only', False, ['--js-flags=--liftoff-only'], 1)]
 WAYS = WAYS[:0] if "--way" in sys.argv else WAYS
 first, bad = None, 0
 with sync_playwright() as p:
