@@ -10,7 +10,7 @@ import { WebError, askReader, readPage } from './web-read.js';
 import { keepPage, reader, setReader, siteOf, taken } from './web-tools.js';
 import { codeLine } from './extensions-view.js';
 import { readBridge } from './extension-list.js';
-import { W } from './words.js';
+import { DATES, W } from './words.js';
 import { $, app, button, catchFocus, el, field, inTauri, isAbort, openSheet, say, toast } from './ui.js';
 
 const S = W.web, R = S.reader;
@@ -126,7 +126,7 @@ export function tinyBrowser({ book, marksOf = () => [], onClose, onSize, read })
     if (!p) { top(url ? siteOf(url) : S.title, url); state.textContent = S.empty; body.replaceChildren(); tools.replaceChildren(); steps(); return; }
     const marks = marksOf(p).map((s) => placeOf(p.text, s)).filter(Boolean), { out, first } = drawText(p.text, marks);
     top(p.title, p.url);
-    state.textContent = [p.at && S.readAt(new Date(p.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })), first.size && S.marked(first.size), p.cut && S.cut].filter(Boolean).join(' ');
+    state.textContent = [p.at && S.readAt(new Date(p.at).toLocaleString(DATES, { dateStyle: 'medium', timeStyle: 'short' })), first.size && S.marked(first.size), p.cut && S.cut].filter(Boolean).join(' ');
     const missing = lost && !first.has(n) ? [el('p', { className: 'help', textContent: S.moved }), el('blockquote', { textContent: lost.text })] : [];
     const links = p.links.length ? el('details', { className: 'web-links' }, el('summary', { textContent: S.links(p.links.length) }), el('p', { className: 'help', textContent: S.linksLine }),
       el('ul', {}, ...p.links.map((l) => { const b = button('', () => read(l.url), 'web-link'); b.append(el('span', { textContent: l.text }), ' ', el('small', { textContent: siteOf(l.url) })); b.title = l.url; return el('li', {}, b); }))) : null;

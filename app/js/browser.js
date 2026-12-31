@@ -12,10 +12,12 @@
 //   'long': the question does not fit. 'length': the text already yielded is good, only cut.
 // - When `signal` is aborted both throw a DOMException named 'AbortError'.
 import { LlmError } from './llm.js';
+import { W } from './words.js';
 
 const MB = 1_000_000;
 export const HUB = 'https://huggingface.co';
 const ROOT = 'kabto-models';
+const { good: GOOD, needs: NEEDS, cannot: CANNOT } = W.connect.browser;
 
 // sizeMB is the real download (all files, decimal megabytes), read from the file listing in December 2026.
 // The revision is pinned, so the files cannot change under us.
@@ -26,62 +28,54 @@ const QWEN35 = (dtype) => ['config.json', 'generation_config.json', 'tokenizer_c
 export const BROWSER_MODELS = [
   {
     id: 'qwen2.5-0.5b', use: 'anywhere', name: 'Qwen 2.5 0.5B', sizeMB: 519, gpu: false,
-    needs: 'Any recent browser on a computer, about 2.5 GB of free memory. No graphics chip needed. Slow.',
-    license: 'Apache-2.0', good: 'Short answers and rewording. It makes many mistakes.',
+    needs: NEEDS.plain, license: 'Apache-2.0', good: GOOD['qwen2.5-0.5b'],
     repo: 'onnx-community/Qwen2.5-0.5B-Instruct', revision: '22942cb7d7ba4cc81bb4673549ca4d4614469b5e', dtype: 'q8',
     files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'onnx/model_quantized.onnx'],
     minMemoryGB: 4, maxPrompt: 3000, budgetChars: 4000, maxNew: 768,
   },
   {
     id: 'qwen3-0.6b', use: 'everyday', name: 'Qwen3 0.6B', sizeMB: 579, gpu: true, minBufferMB: 312,
-    needs: 'A browser with WebGPU and about 3 GB of free memory.',
-    license: 'Apache-2.0', good: 'Quick everyday answers. It still makes mistakes.',
+    needs: NEEDS.chip, license: 'Apache-2.0', good: GOOD['qwen3-0.6b'],
     repo: 'onnx-community/Qwen3-0.6B-ONNX', revision: '79346d370dfae34801d26993fda9ae2372900fd0', dtype: 'q4f16',
     files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'chat_template.jinja', 'onnx/model_q4f16.onnx'],
     minMemoryGB: 4, maxPrompt: 6000, budgetChars: 10000, maxNew: 1536,
   },
   {
     id: 'qwen3-1.7b', use: 'careful', name: 'Qwen3 1.7B', sizeMB: 1435, gpu: true, minBufferMB: 623,
-    needs: 'A computer with WebGPU, 8 GB of memory or more, and a good graphics chip.',
-    license: 'Apache-2.0', good: 'Longer, more careful answers. Text only.',
+    needs: NEEDS.strong, license: 'Apache-2.0', good: GOOD['qwen3-1.7b'],
     repo: 'onnx-community/Qwen3-1.7B-ONNX', revision: '3231b522c6e703b2f9b3cd8ea27426a1289a02f2', dtype: 'q4f16',
     files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'chat_template.jinja', 'onnx/model_q4f16.onnx'],
     minMemoryGB: 8, maxPrompt: 6000, budgetChars: 12000, maxNew: 1536,
   },
   {
     id: 'qwen3.5-0.8b', use: 'pictures', name: 'Qwen3.5 0.8B', sizeMB: 665, gpu: true, minBufferMB: 160, sees: true, tools: true,
-    needs: 'A browser with WebGPU and about 3 GB of free memory.',
-    license: 'Apache-2.0', good: 'New here, and not tried on many computers yet. It can look at a picture and use extensions.',
+    needs: NEEDS.chip, license: 'Apache-2.0', good: GOOD['qwen3.5-0.8b'],
     repo: 'onnx-community/Qwen3.5-0.8B-ONNX-OPT', revision: 'fafab72d87a9e6be3925b38caf48286d2838f2d0', dtype: 'q4f16', files: QWEN35('q4f16'),
     minMemoryGB: 4, maxPrompt: 8000, budgetChars: 16000, maxNew: 1536,
   },
   {
     id: 'qwen3.5-2b', use: 'strongest', name: 'Qwen3.5 2B', sizeMB: 1600, gpu: true, minBufferMB: 320, sees: true, tools: true,
-    needs: 'A computer with WebGPU, 8 GB of memory or more, and a good graphics chip.',
-    license: 'Apache-2.0', good: 'New here, and not tried on many computers yet. More careful answers, pictures and extensions.',
+    needs: NEEDS.strong, license: 'Apache-2.0', good: GOOD['qwen3.5-2b'],
     repo: 'onnx-community/Qwen3.5-2B-ONNX-OPT', revision: 'ed446636739bf426e73c5a00714fd8e010d36c21', dtype: 'q4f16', files: QWEN35('q4f16'),
     minMemoryGB: 8, maxPrompt: 8000, budgetChars: 20000, maxNew: 2048,
   },
   {
     id: 'smollm2-360m', use: 'smallest', name: 'SmolLM2 360M', sizeMB: 367, gpu: false,
-    needs: 'Any recent browser on a computer, about 2 GB of free memory. No graphics chip needed.',
-    license: 'Apache-2.0', good: 'The smallest download. Very simple answers, in English only. It is often wrong.',
+    needs: NEEDS.light, license: 'Apache-2.0', good: GOOD['smollm2-360m'],
     repo: 'HuggingFaceTB/SmolLM2-360M-Instruct', revision: 'a10cc1512eabd3dde888204e902eca88bddb4951', dtype: 'q8',
     files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'onnx/model_quantized.onnx'],
     minMemoryGB: 4, maxPrompt: 2500, budgetChars: 4000, maxNew: 768,
   },
   {
     id: 'granite-4.0-1b', use: 'texts', name: 'Granite 4.0 1B', sizeMB: 1252, gpu: true, minBufferMB: 412,
-    needs: 'A computer with WebGPU, 8 GB of memory or more, and a good graphics chip.',
-    license: 'Apache-2.0', good: 'New here, and not tried on many computers yet. Made by IBM for summaries and questions about a text.',
+    needs: NEEDS.strong, license: 'Apache-2.0', good: GOOD['granite-4.0-1b'],
     repo: 'onnx-community/granite-4.0-1b-ONNX-web', revision: 'd65b1a480bfab70bc828208d7903cf9de4bdfaa1', dtype: 'q4f16',
     files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'chat_template.jinja', 'onnx/model_q4f16.onnx', 'onnx/model_q4f16.onnx_data'],
     minMemoryGB: 8, maxPrompt: 6000, budgetChars: 12000, maxNew: 1536,
   },
   {
     id: 'qwen2.5-coder-1.5b', use: 'code', name: 'Qwen 2.5 Coder 1.5B', sizeMB: 1356, gpu: true, minBufferMB: 467,
-    needs: 'A computer with WebGPU, 8 GB of memory or more, and a good graphics chip.',
-    license: 'Apache-2.0', good: 'New here, and not tried on many computers yet. For code: short functions and explanations.',
+    needs: NEEDS.strong, license: 'Apache-2.0', good: GOOD['qwen2.5-coder-1.5b'],
     repo: 'onnx-community/Qwen2.5-Coder-1.5B-Instruct', revision: '774cc908b6c2be23bc4e8d4e401e4f8b8fba7daf', dtype: 'q4f16',
     files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'onnx/model_q4f16.onnx'],
     minMemoryGB: 8, maxPrompt: 6000, budgetChars: 12000, maxNew: 1536,
@@ -153,25 +147,25 @@ export function starter({ models, webgpu, phone, weak, english, freeMB, not = ''
 // When ok is false nothing runs here. When webgpu is false only models with gpu:false run.
 export async function support() {
   const no = (reason) => ({ ok: false, webgpu: false, reason, recommended: null, phone: false, freeMB: null });
-  if (!globalThis.isSecureContext) return no('A model can run in the browser only on an https address or on localhost.');
+  if (!globalThis.isSecureContext) return no(CANNOT.address);
   if (typeof Worker === 'undefined' || typeof WebAssembly === 'undefined' || !WebAssembly.validate(SIMD)) {
-    return no('This browser is too old to run a model. Update it, or use Chrome, Edge, Firefox or Safari.');
+    return no(CANNOT.old);
   }
   try { await (await navigator.storage.getDirectory()).getDirectoryHandle(ROOT, { create: true }); } catch {
-    return no('This browser does not let the page keep files. A private window does that. Open a normal window.');
+    return no(CANNOT.files);
   }
   const phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
   const memory = navigator.deviceMemory; // Chrome only, rounded
   const small = Math.min(...BROWSER_MODELS.map((m) => m.minMemoryGB));
-  if (memory && memory < small) return no(`This device reports ${memory} GB of memory. A model here needs ${small} GB.`);
+  if (memory && memory < small) return no(CANNOT.memory(memory, small));
   const buffer = await gpuLimits();
   const fits = (m) => !m.gpu || (buffer >= m.minBufferMB * MB && !(memory && memory < m.minMemoryGB));
   const webgpu = BROWSER_MODELS.some((m) => m.gpu && fits(m));
   let freeMB = null;
   try { const { quota, usage } = await navigator.storage.estimate(); freeMB = Math.max(0, Math.round((quota - usage) / MB)); } catch { /* not known */ }
   let reason = '';
-  if (phone) reason = 'A phone may not have enough memory. If the page closes by itself, use another choice.';
-  else if (!webgpu) reason = 'This browser gives no access to a suitable graphics chip (WebGPU), so only the small model runs, slowly.';
+  if (phone) reason = CANNOT.phone;
+  else if (!webgpu) reason = CANNOT.chip;
   const models = BROWSER_MODELS.filter(fits).map((m) => m.id), cores = navigator.hardwareConcurrency || 8;
   const weak = memory <= 4 || (!webgpu && cores <= 4); // little memory, or no graphics chip and an old processor
   const english = /^en\b/i.test(navigator.language || 'en') && /^(en\b|$)/i.test(globalThis.document?.documentElement.lang ?? '');

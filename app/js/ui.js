@@ -93,19 +93,26 @@ if (vv && !document.body.classList.contains('alone')) for (const what of ['resiz
 const toastBox = $('toast');
 let toastTimer = 0;
 if (toastBox.showPopover) toastBox.popover = 'manual';
-export function toast(text, bad = false) {
+/** way: {name, act}, a button for the next step. Such a message stays until it is used or closed. */
+export function toast(text, bad = false, way = null) {
   clearTimeout(toastTimer);
   toastBox.dataset.state = bad ? 'error' : '';
   toastBox.textContent = text;
+  toastBox.classList.toggle('has-way', !!way);
+  if (way) {
+    const cross = button('', () => toast(''), 'icon-btn cross');
+    cross.setAttribute('aria-label', W.toast.dismiss);
+    toastBox.append(button(way.name, () => { toast(''); way.act(); }, 'btn'), cross);
+  }
   say(text);
   if (toastBox.showPopover) { // the top layer, or an open dialog would cover it
     if (toastBox.matches(':popover-open')) toastBox.hidePopover();
     toastBox.showPopover();
   }
-  toastTimer = setTimeout(() => {
+  if (!way) toastTimer = setTimeout(() => {
     toastBox.textContent = '';
     if (toastBox.hidePopover && toastBox.matches(':popover-open')) toastBox.hidePopover();
-  }, Math.max(3000, text.length * 70));
+  }, text ? Math.max(3000, text.length * 70) : 0);
 }
 
 /** What was just put on the page is on the screen: now something slow may start. */

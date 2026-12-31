@@ -83,7 +83,8 @@ body[data-view="game"] #view-game { display: flex; flex-direction: column; }
 .game-wrap { position: relative; flex: 1 1 0; min-height: 300px; margin: var(--sp-3) var(--sp-4) 0; }
 #view-game .game-stage { position: absolute; inset: 0; border: 1px solid var(--line); border-radius: var(--r-lg); }
 .game-busy { position: absolute; inset: auto auto var(--sp-3) var(--sp-3); padding: 3px 9px; border-radius: 6px; background: var(--inverse); color: var(--inverse-text); font-size: var(--fs-xs); font-weight: 600; }
-.game-none { padding: var(--sp-6); max-width: 46ch; }
+.game-none { padding: var(--sp-6); max-width: 46ch; margin-inline: auto; text-align: center; }
+:has(> .game-none) { display: grid; align-content: center; background: var(--bg); color: var(--text); }
 #view-game .scene-bar { flex-wrap: wrap; }
 @media (max-width: 640px) { .scene-bar { flex-wrap: wrap; justify-content: flex-end; } .scene-bar .scene-said:not(:empty) { flex-basis: 100%; white-space: normal; } }
 #view-game .scene-said { font-weight: 600; color: var(--text); }

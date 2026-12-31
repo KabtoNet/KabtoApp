@@ -53,9 +53,9 @@ async function run() {
   if (busy) return;
   const text = ui.input.value.trim(), m = model(), typed = ui.key.value.trim();
   ui.more.replaceChildren();
-  if (!text) { tell(T.empty, true); ui.input.focus(); return; }
+  if (!text) { tell(T.empty, true); toast(T.empty, true); ui.input.focus(); return; } // the line under the button can be out of sight
   if (!store.getKey(HF)) {
-    if (!/^hf_[\w-]{8,}$/.test(typed)) { tell(typed ? T.badKey : T.noKey, true); ui.key.focus(); return; }
+    if (!/^hf_[\w-]{8,}$/.test(typed)) { const why = typed ? T.badKey : T.noKey; tell(why, true); toast(why, true); ui.key.focus(); return; }
     store.setKey(typed, HF);
     ui.key.value = '';
     ui.token.hidden = true;

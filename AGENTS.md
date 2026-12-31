@@ -7,6 +7,7 @@ Kabto is a free app for open AI models. Plain JavaScript in `app/`, a Rust engin
 ```sh
 sh build.sh                              # makes dist/, stops when a file is missing
 for t in tests/*_test.mjs; do node "$t" || break; done
+node tests/lang_missing.mjs                   # sentences that a language does not have yet; with fr: each of them
 node docs/examples/check.mjs                  # providers are complete, the examples work with the app
 node docs/examples/provider/server.mjs        # a stand-in for a model server: http://localhost:8099/v1
 python3 desktop/check.py                 # every file of the app is in the lists it has to be in

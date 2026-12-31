@@ -4,7 +4,7 @@ import { ACCEPT, readFile } from './files.js';
 import { corrections, forgetOne } from './learned.js';
 import { STORIES } from './stories.js';
 import { look, sentences } from './teach-text.js';
-import { W } from './words.js';
+import { DATES, W } from './words.js';
 import { $, app, button, catchFocus, confirmIt, download, el, field, isAbort, say, toast } from './ui.js';
 
 const T = W.teach;
@@ -53,7 +53,7 @@ async function drawList() {
       const go = on ? el('span', { className: 'row-state', textContent: T.isOpen }) : button(T.open, () => openKept(m), 'btn');
       if (!on) { go.setAttribute('aria-label', T.openFor(name)); go.disabled = !!busy; }
       return el('div', { className: 'row learned' }, el('div', {}, el('p', { className: 'row-name', textContent: name }),
-        el('p', { className: 'row-line', textContent: T.row(T.from(m.chars), T.states[m.why] ?? '', new Date(m.when).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) })), go);
+        el('p', { className: 'row-line', textContent: T.row(T.from(m.chars), T.states[m.why] ?? '', new Date(m.when).toLocaleDateString(DATES, { month: 'short', day: 'numeric' })) })), go);
     }));
 }
 
