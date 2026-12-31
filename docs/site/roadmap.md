@@ -18,7 +18,8 @@ What works, what needs more testing, and what does not exist. State on 31 Decemb
 
 - Files and the library: PDF, Word, Excel, PowerPoint, EPUB and text from many different programs
 - [Tables](tables.md), with real models: whether a model asks the table calculator well, and whether it repeats the number it was given. Tried only with stand-ins, and with tables we made
-- The text of chats from ChatGPT and Claude: tried only with files made in the shape of their exports, not with real ones
+- Chats from ChatGPT and Claude, with the pictures and files of ChatGPT: tried only with files made in the shape of their exports, not with real ones
+- Search words that a model writes for the library, and scanned pages given to a model that sees: tried only with stand-ins for the models
 - The new instructions for small models, measured on real ones
 - The Agent, with real models. It was tried only with scripted stand-ins
 - How well a small model writes a summary, or puts the right number behind a sentence
@@ -57,27 +58,25 @@ If one of these fails for you, that is useful to know.
 ## Does not exist
 
 - Training one of the larger chat models on your text
-- Files and pictures from an export of ChatGPT or Claude. Only the text comes over
+- Files and pictures from an export of Claude: its export does not hold them. Sound and projects of ChatGPT
 - A skill that is chosen by itself in another language than English. With `/` it works in any language
 - An audit of the Seal contract by an outside firm
 - Signing in to an extension with an account (OAuth). A token works. So Higgsfield does not work in Kabto yet: see [Create](create.md)
 - Making pictures or videos on your own device
 - This site and the docs in other languages than English
-- Search by meaning in the library. It compares words
-- Library questions in another language than the documents
+- Search by meaning in the library. It compares words, and a model can add some
 - Scripts and extra files that come with a skill
 - Accounts, or chats that follow you to another device
 - A list of the holders of an old token, or a report on a token of another chain than X Layer
 - Signed files, and automatic updates for them
-- Reading a scanned PDF. A picture of a page works with a model that sees
+- Searching a scanned PDF in the library
 - An outside security review
 
 ## Next
 
 1. Fix what the first users find.
 2. Try the newest small models on many graphics chips, and drop the older ones.
-3. Files and pictures from ChatGPT and Claude exports.
-4. Search by meaning in the library, and questions in another language than the documents.
-5. Sign the desktop files.
+3. Search by meaning in the library.
+4. Sign the desktop files.
 
 No dates. When something works, it moves up this page.

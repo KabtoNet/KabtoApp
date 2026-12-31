@@ -1,6 +1,6 @@
 [package]
 name = "kabto"
-version = "0.6.0"
+version = "0.7.0"
 description = "Kabto desktop shell around ../app"
 edition = "2021"
 rust-version = "1.90"

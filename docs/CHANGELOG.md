@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+
+- **Your ChatGPT pictures come with you.** Load the .zip of ChatGPT: the pictures and the text of attached files are now in the chats, and Kabto says what is missing. The export of Claude holds no files, only the text of attachments and names.
+- **Ask your library in your own words.** When a search finds little, or your question is in another language than your documents, the chosen model writes a few search words. You see which ones. It gets the question and nothing of your documents.
+- **Scanned PDFs.** Kabto says that a PDF is only pictures of pages, and can give up to four pages at a time to a model that sees. It says first if they leave your device.
+- **Files in other alphabets.** Cyrillic, Japanese, Chinese and Korean text files are read as they are. One damaged letter no longer spoils a whole file.
+- Dates and empty cells in Excel, the order of slides, doubled text boxes in Word and repeated cells in OpenDocument are right.
+
 ## 0.6.0
 
 - **Who buys, who sells.** Under the report of an X Layer token: the money that went into its pools and out of them in the last hour, 6 hours or 24 hours, and the addresses that bought and sold the most. No list when a part of the chain could not be read.
