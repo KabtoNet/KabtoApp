@@ -4,12 +4,12 @@ import { CHAIN } from './chain.js';
 import * as S from './seal.js';
 import { CALL, END, PRIZE, TOKEN, WORDS, claimCall, prizeKey, prizeMessage, readSignature } from './prize-call.js';
 import { landed, send, wallet } from './wallet.js';
-import { W } from './words.js';
+import { DATES, W, sayPage } from './words.js';
 import { $, button, copy, download, el, field } from './ui.js';
 
 const T = W.prize, urls = CHAIN.rpcUrls;
 const isAddress = (a) => /^0x[0-9a-f]{40}$/i.test(a);
-const tokens = (n) => (n / 10n ** 18n).toLocaleString('en');
+const tokens = (n) => (n / 10n ** 18n).toLocaleString(DATES);
 const why = (e) => (e?.kind === 'offline' ? W.xlayer.offline : e?.kind === 'missing' ? W.xlayer.missing : `${W.xlayer.other} ${e?.detail ?? e?.message ?? ''}`);
 
 async function draw(page) {
@@ -66,4 +66,5 @@ async function draw(page) {
     part(T.ownTitle, p(T.ownLine), form), part(T.textTitle, p(T.textLine), el('pre', { className: 'text code', tabIndex: 0, textContent: text }), el('div', { className: 'get-row' }, button(T.save, () => download('kabto-try-to-break-it.txt', text, 'text/plain'), 'btn'), button(T.copy, (e) => copy(text, e?.currentTarget), 'btn'))), part(T.limitsTitle, el('ul', {}, ...T.limits.map((t) => el('li', { textContent: t })))));
   look();
 }
+sayPage(document.body); document.title = `${T.title}, Kabto Seal`;
 draw($('prize'));

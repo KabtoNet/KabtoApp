@@ -1158,6 +1158,8 @@ export const W = {
 
   // The page prize.html.
   prize: {
+    title: "Try to break it",
+    line: "Forge one post-quantum signature, and a contract on X Layer pays you by itself.",
     now: "The prize",
     prize: "In the contract now",
     until: "Open until",
@@ -1809,6 +1811,7 @@ https://www.kabto.cloud/app/prize`,
     limit: "This shows what this model answers to this question when it always takes its most likely word. It does not show that the answer is right.",
   },
   sealPage: {
+    line: "Did it come from its maker, unchanged? The file stays on your device.",
     chooseFile: "Choose the file",
     sealOne: "This link brings the seal of a file. Now choose that file.",
     seal: (name) => `This link brings the seal of “${name}”. Now choose that file.`,

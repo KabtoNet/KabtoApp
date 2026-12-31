@@ -5,11 +5,11 @@ import { checker, dropZone, example, picker } from './seal-check.js';
 import { WORDS_NAME, openLink, wordsFile } from './seal-link.js';
 import { showText } from './seal-list.js';
 import { ANSWER_NAME, readAnswer } from './repeat.js';
-import { W } from './words.js';
+import { W, sayPage } from './words.js';
 import { $, el } from './ui.js';
 
 const T = W.sealPage, page = $('check'), about = el('p', { className: 'where', id: 'check-link' }), out = el('div', { id: 'seal-result' }), again = el('div');
-about.setAttribute('role', 'status');
+about.setAttribute('role', 'status'); sayPage(document.body); document.title = `${W.seal.checkTitle}, Kabto Seal`;
 // Is there a key in this browser? Only then is the part of the app that knows it loaded.
 const me = async () => { try { if (indexedDB.databases && !(await indexedDB.databases()).some((d) => d.name === 'kabto-maker')) return null; return await (await import('./maker.js')).me(); } catch { return null; } };
 const c = checker({ out, me }), slot = el('div'), ours = example(c.take, c.fail), take = (...a) => { ours.clear(); c.take(...a); };

@@ -7,7 +7,7 @@
 import { W, LANGS } from '../app/js/words.js';
 const args = process.argv.slice(2), same = args.includes('--same'), [only, part] = args.filter((a) => a !== '--same');
 // Names, signs, what only a model reads, and the examples for a box that reads English (games: French too).
-const STAYS = /^(app\.name|connection\.(ok|inBrowser)|connect\.\w+\.name|connect\.browser\.size|web\.places|web\.errors\.(said|forModel)|tools\.deniedForModel|long\.(system|so|part|prompt)|check\.prompt|scene\.(title|placeholder)|game\.placeholder(Next)?|(seal|agent|skills\.seal)\.title|sidebar\.seal|seal\.chain|settings\.(chain|health\.issues)|launch\.(fields\.(x|telegram)|wallet\.part)|extensions\.list\.unix|tables\.is\.[<>]=?)$/;
+const STAYS = /^(app\.name|connection\.(ok|inBrowser)|connect\.\w+\.name|connect\.browser\.size|web\.places|web\.errors\.(said|forModel)|tools\.deniedForModel|long\.(system|so|part|prompt)|check\.prompt|scene\.(title|placeholder)|game\.placeholder(Next)?|(seal|agent|skills\.seal)\.title|sidebar\.seal|seal\.chain|settings\.(chain|health\.issues)|prize\.text|launch\.(fields\.(x|telegram)|wallet\.part)|extensions\.list\.unix|tables\.is\.[<>]=?)$/;
 const leaf = (v) => typeof v === 'string' || typeof v === 'function' || Array.isArray(v); // a list is replaced as a whole
 /** The sentences of all that mine has not: [the way to it, the English one] */
 export function missing(all, mine, at = [], test = (a, b) => b === undefined) {
