@@ -6,7 +6,7 @@ import { W } from './words.js';
 import { landed, send, wallet } from './wallet.js';
 import { cardOf, checker, dropZone, example, hashAll, kindOf, known, nameMaker, picker, problem, same, when } from './seal-check.js';
 import { leftOut, makeList, showText } from './seal-list.js';
-import { WORDS_MOST, WORDS_NAME, checkPage, makerLink, sealLink, wordsFile } from './seal-link.js';
+import { WORDS_MOST, WORDS_NAME, checkPage, makerLink, postUrl, sealLink, wordsFile } from './seal-link.js';
 import { crew } from './seal-work.js';
 import * as Book from './sealed.js';
 import { $, button, catchFocus, confirmIt, copy, download, el, field, local, openMenu, openSheet, say as aloud, toast } from './ui.js';
@@ -161,7 +161,7 @@ async function linkMenu(one, from) {
   if (!link) { toast(T.linkLong, true); return; }
   openMenu(from, T.link, [{ title: T.link, items: [
     { name: T.linkCopy, line: tx ? T.linkShort : T.linkIsLong(Math.round(link.length / 1000)), act: () => copy(link, from) },
-    ...(one.said && tx ? [{ name: T.linkPost, line: T.linkPostLine, act: () => window.open(`https://x.com/intent/post?text=${encodeURIComponent(T.postText(one.said).replace(/\p{Cs}/gu, ''))}&url=${encodeURIComponent(link)}`, '_blank', 'noopener,noreferrer') }] : []),
+    ...(one.said && tx ? [{ name: T.linkPost, line: T.linkPostLine, act: () => window.open(postUrl(T.postText(one.said), link), '_blank', 'noopener,noreferrer') }] : []),
     ...(one.said && tx ? [{ name: T.cardSave, line: T.cardLine, act: async () => {
       try {
         const c = await (await import('./words-card.js')).wordsCard({ said: showText(one.said), code: S.codeOf(s.maker), when: new Date(one.time * 1000).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }), link });
