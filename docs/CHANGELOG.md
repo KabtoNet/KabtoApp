@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1
+
+- **Memory notes no longer disappear.** Choosing "Memory of this computer" in the list of all models wrote over every note. The two now have places of their own. Notes that were lost this way cannot be brought back.
+- Memory refuses more kinds of secrets: keys of Solana, keys of AWS, and a seed phrase with numbers or capital letters. It still cannot know every secret.
+- **The $KABTO page is live.** Every burn and every step of the project wallet, read from X Layer by your browser while you look, each with its proof.
+- The docs and the privacy page say exactly what Memory and the X Layer reader do.
+
 ## 0.7.0
 
 - **Memory.** Tell Kabto to remember something, in the chat or in Settings, and it keeps the note on your device. With each question, the notes that share a word with it and then the newest go to the model you use, about 1,200 characters at most. An answer in a chat says how many it used. Read, change or forget each note, download them all, or turn Memory off. Many notes that look like a key, a password or a seed phrase are refused, but not all: never write one. A temporary chat keeps nothing.
