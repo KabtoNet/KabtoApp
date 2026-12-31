@@ -12,6 +12,7 @@ Used by `app/js/browser-worker.js`, to run a model inside the browser, by `app/j
 | pqc.min.js | 46,427 | The kit of X Layer for post-quantum signatures, github.com/okx/xlayer-sdk pqc/js 0.1.0, with @noble/post-quantum 0.7.1, @noble/hashes 2.4.0 and @noble/curves, put in one file with esbuild 0.25 | MIT OR Apache-2.0, MIT |
 | pdfjs/pdf.min.mjs | 474,284 | pdfjs-dist 6.5.438, Mozilla, to read a PDF that you attach | Apache-2.0 |
 | pdfjs/pdf.worker.min.mjs | 1,271,915 | same | Apache-2.0 |
+| ../icons/makers.svg | 28,112 | 21 small signs of makers from @lobehub/icons-static-svg 1.107.0, put in one file. The signs belong to their owners. Kabto shows them only to say who made a model | MIT |
 
 A visitor fetches one pair, never both: 29.5 MB with WebGPU, 15.5 MB without (7.3 MB and 4.0 MB when the host compresses with gzip).
 

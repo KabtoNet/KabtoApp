@@ -4,6 +4,7 @@
 import { BROWSER_MODELS, support } from './browser.js';
 import { FILTERS, KEEP_MS, MEMORY, ORDERS, PURPOSES, choose, costOf, fits, nextFree, ofFamily, pack, pickHere, pickOnline, prepare, unpack, wordsIn } from './catalogue.js';
 import { listModels } from './llm.js';
+import { mark } from './marks.js';
 import { explain, isOnlineReady, openModels, pasteKeyFor, placeOf, useLocal, useOnline, wantModel } from './models.js';
 import { OpenRouterError, listModels as readList, startLogin } from './openrouter.js';
 import { provider } from './providers.js';
@@ -69,7 +70,7 @@ const badges = (m) => el('ul', { className: 'cat-badges' }, ...[['free', m.free]
   return li;
 }));
 const named = (b, label) => { b.setAttribute('aria-label', label); return b; };
-const nameNode = (m) => el('p', { className: 'cat-name', textContent: m.short }, el('span', { textContent: m.maker }));
+const nameNode = (m) => el('p', { className: 'cat-name' }, mark(m.id), m.short, el('span', { textContent: m.maker }));
 
 /* ---------- use it ---------- */
 

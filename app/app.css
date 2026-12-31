@@ -152,9 +152,20 @@ html:not([lang="en"]) #private > span { position: absolute; width: 1px; height: 
 #open-extensions b { font-weight: 500; color: var(--text); }
 #connection::after { content: ""; flex: none; width: 5px; height: 5px; margin: -3px 2px 0 2px; border: solid currentColor; border-width: 0 1.4px 1.4px 0; transform: rotate(45deg); }
 #connection span { overflow: hidden; text-overflow: ellipsis; }
-#connection::before { content: ""; flex: none; width: 7px; height: 7px; border: 1.5px solid var(--text-2); }
-#connection[data-state="ok"]::before { background: var(--text); border-color: var(--text); }
-#connection[data-state="checking"]::before { border-style: dotted; }
+/* The sign of who made the model. It breathes while the model is on its way. */
+.mark { flex: none; width: 16px; height: 16px; }
+.mark.is-maker { fill: currentColor; }
+#connection .mark { color: var(--text); }
+#connection[data-state="checking"] .mark { animation: mark-wait 1.4s ease-in-out infinite alternate; }
+@keyframes mark-wait { from { opacity: .35; } }
+:is(.get-name, .row-name, .cat-name) .mark { display: inline-block; vertical-align: -.2em; margin-inline-end: 9px; }
+.menu-item.has-sign { grid-template-columns: 32px 1fr auto; align-items: start; row-gap: 1px; }
+.menu-sign { display: grid; place-items: center; place-content: center; grid-row: 1 / span 2; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--text); }
+.menu-sign .mark { width: 17px; height: 17px; }
+.menu-sign:has(.mark + .mark) { grid-template-columns: 11px 11px; gap: 3px; }
+.menu-sign:has(.mark + .mark) .mark { width: 11px; height: 11px; }
+.has-sign > :is(.menu-line) { grid-column: 2 / -1; }
+.has-sign > .menu-name:nth-last-child(1), .has-sign > .menu-name:nth-last-child(2):has(+ .menu-state) { align-self: center; min-height: 32px; display: flex; align-items: center; }
 #connection:is([data-state="off"], [data-state="error"]) { color: var(--text); border-color: var(--line-strong); background: var(--surface-2); }
 #connection[data-state="error"] { font-weight: 600; }
 
@@ -659,7 +670,7 @@ body[data-view="home"] #main { overflow-y: auto; }
 [data-keyboard] :is(#home img, #suggestions > :not(#first), .composer-note) { display: none; }
 [data-keyboard] #composer { margin-block-end: var(--sp-2); }
 @media (forced-colors: active) {
-  #connection::before, .check::before { forced-color-adjust: none; }
+  .check::before { forced-color-adjust: none; }
   #send, #stop, #toast, .btn-main, #skill-chip, #library-chip, #file-chips .chip, .msg.user .msg-body { border: 1px solid; }
   /* Shapes that are only a background would be gone */
   .cross::before, .cross::after, .chat-more::before, .chat-item[data-state]::before, .fact .state:is(.ok, .bad), .seal-card h3::before { forced-color-adjust: none; color: CanvasText; background: CanvasText; }

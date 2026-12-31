@@ -5,6 +5,7 @@ import { BROWSER_MODELS, support, line, load, cached, downloaded, remove, unload
 import { TABLE, hostOf, isBridge, isFixed, isLocal, known, more, nameOf, provider as entry } from './providers.js';
 import { CLOSED, MAKERS, familyOf } from './open-models.js';
 import { isTuned } from './tuning.js';
+import { mark } from './marks.js';
 import { W } from './words.js';
 import { $, app, button, catchFocus, copy, el, field, inTauri, isAbort, local, onPhone, openMenu, openSheet, say, toast } from './ui.js';
 
@@ -68,8 +69,10 @@ function drawConnection() {
   }[connection];
   const node = $('connection');
   node.dataset.state = dot;
-  if (node.title === text) return;
-  node.replaceChildren(el('span', { textContent: text }));
+  const sign = dot === 'error' ? 'error' : getting && needsDownload() ? getting.id : model || 'auto';
+  if (node.title === text && node.dataset.sign === sign) return;
+  node.dataset.sign = sign;
+  node.replaceChildren(mark(sign), el('span', { textContent: text }));
   node.title = text;
   node.setAttribute('aria-label', `${W.connection.choose}. ${text}`);
 }
@@ -402,7 +405,7 @@ export function modelPanel({ then, focus, sheet = false } = {}) {
           r.onchange = () => panel.label();
           rows.set(m.id, r);
           list.append(el('label', { className: 'get-model' }, r,
-            el('span', { className: 'get-name', textContent: m.name }), el('span', { className: 'get-size' }), el('span', { className: 'get-good' })));
+            el('span', { className: 'get-name' }, mark(m.id), m.name), el('span', { className: 'get-size' }), el('span', { className: 'get-good' })));
         }
       }
       for (const m of BROWSER_MODELS) {
@@ -751,7 +754,7 @@ function makerRow(m) {
 function familyRow(m, by, state = '', more = []) {
   const M = W.models, box = el('div', { className: 'maker-online' });
   const row = el('details', { className: 'row', id: `maker-${m.id}` },
-    el('summary', {}, el('span', { className: 'row-name', textContent: m.name }), el('span', { className: 'row-state', textContent: state }), el('span', { className: 'row-line', textContent: by })),
+    el('summary', {}, el('span', { className: 'row-name' }, mark(m.id), m.name), el('span', { className: 'row-state', textContent: state }), el('span', { className: 'row-line', textContent: by })),
     el('div', { className: 'row-body' }, box, ...more));
   const find = button(M.show, async () => {
     row.open = true;
@@ -918,11 +921,12 @@ export async function chooseModel(anchor, then = null) {
   const s = store.getSettings();
   const G = W.models.groups;
   const set = store.connections();
-  const ready = set.map((c) => ({ name: nameOf(c), line: c.model, on: isUsed(c), state: noKey(c) ? W.models.needsKey : isUsed(c) ? W.models.inUse : '', act() { if (then && isUsed(c) && !noKey(c)) then(); else if (isUsed(c)) openModels(c.provider, c); else if (useConnection(c)) { if (then) then(); else $('input').focus(); } } }));
+  const ready = set.map((c) => ({ sign: [mark(c.model)], name: nameOf(c), line: c.model, on: isUsed(c), state: noKey(c) ? W.models.needsKey : isUsed(c) ? W.models.inUse : '', act() { if (then && isUsed(c) && !noKey(c)) then(); else if (isUsed(c)) openModels(c.provider, c); else if (useConnection(c)) { if (then) then(); else $('input').focus(); } } }));
   const E = W.models.easy, mine = BROWSER_MODELS.filter((m) => can.ok && can.models.includes(m.id));
   const here = (m) => have[BROWSER_MODELS.indexOf(m)];
   const best = s.model ? null : mine.find((m) => m.id === can.recommended); // nothing chosen yet: say which one to take
   const entry = (m) => ({
+    sign: [mark(m.id)],
     name: E.uses[m.use] ?? m.name, whole: true, line: m.use ? `${m.name}. ${m.good}` : m.good, on: inUse(m.id), state: inUse(m.id) ? W.models.inUse : here(m) ? W.models.downloaded : B.size(m.sizeMB),
     act() {
       if (here(m) && !getting) {
@@ -942,9 +946,9 @@ export async function chooseModel(anchor, then = null) {
   const pick = (free) => { app.go('models'); import('./catalogue-view.js').then((x) => x.pickForMe({ place: 'online', free })).catch((e) => { console.error(e); toast(W.app.partFailed, true); }); };
   const tiers = [
     { title: E.free, items: [
-      ...(onPhone ? [] : [{ name: E.computer, line: E.computerLine, whole: true, state: E.isFree, act: () => { lookNow(then); } }]),
-      { name: E.big, line: E.bigLine, whole: true, state: E.isLimited, act: () => pick('free') }] },
-    { title: E.paid, items: [{ name: E.others, line: E.othersLine, whole: true, state: E.costs, act: () => { app.go('models'); $('models-makers').scrollIntoView({ block: 'start' }); } }] },
+      ...(onPhone ? [] : [{ sign: [mark('computer')], name: E.computer, line: E.computerLine, whole: true, state: E.isFree, act: () => { lookNow(then); } }]),
+      { sign: [mark('openrouter')], name: E.big, line: E.bigLine, whole: true, state: E.isLimited, act: () => pick('free') }] },
+    { title: E.paid, items: [{ sign: ['gpt', 'claude', 'gemini', 'grok'].map(mark), name: E.others, line: E.othersLine, whole: true, state: E.costs, act: () => { app.go('models'); $('models-makers').scrollIntoView({ block: 'start' }); } }] },
   ];
   openMenu(anchor, W.connection.choose, [
     ...(then ? [{ title: W.thread.otherModel, items: [], note: W.thread.otherNote }] : []),
@@ -953,7 +957,7 @@ export async function chooseModel(anchor, then = null) {
     ...tiers,
     { title: best ? E.more : G.browser.title, note: can.ok ? '' : inTauri ? B.desktop : can.reason || B.unsupported, items: mine.filter((m) => m !== best).map(entry) },
     // The other ways to connect have their place in Models: this list stays short.
-    { title: '', items: [{ name: W.settings.tuning.title, line: W.settings.tuning.menu, state: isTuned() ? W.settings.tuning.changed : '', act: () => import('./tuning-view.js').then((x) => openSheet({ title: W.settings.tuning.title, line: W.settings.tuning.line, body: () => x.tuningFields() })).catch((e) => { console.error(e); toast(W.app.partFailed, true); }) }, { name: W.composer.allModels, act: () => app.go('models') }] },
+    { title: '', items: [{ sign: [mark('tune')], name: W.settings.tuning.title, line: W.settings.tuning.menu, state: isTuned() ? W.settings.tuning.changed : '', act: () => import('./tuning-view.js').then((x) => openSheet({ title: W.settings.tuning.title, line: W.settings.tuning.line, body: () => x.tuningFields() })).catch((e) => { console.error(e); toast(W.app.partFailed, true); }) }, { sign: [mark('all')], name: W.composer.allModels, act: () => app.go('models') }] },
   ]);
 }
 

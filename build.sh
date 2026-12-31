@@ -150,6 +150,8 @@ app/js/lang/reports/ru.js
 app/js/lang/reports/de.js
 app/js/browser.js
 app/js/open-models.js
+app/js/marks.js
+app/icons/makers.svg
 app/js/catalogue.js
 app/js/catalogue-view.js
 app/js/hub.js

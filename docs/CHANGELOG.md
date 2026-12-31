@@ -9,6 +9,7 @@
 - **What changed in a token since your last report.** Kabto compares supply, owner, burn, liquidity, holders and warnings, with both blocks. The older report comes from your own chats.
 - **Your chats are safer.** The browser is asked to keep them. Kabto never says "Loaded" when the browser refused to write. An older app keeps messages it does not know. Games, launches and taught models are in the export, and a quiet reminder tells you to make a copy.
 - **An answer that failed names its next step**, as a button: paste your key, another model, a new chat, or try again.
+- **Choosing a model is easier to read.** Each one has the sign of its maker, in the message box, in the menu and in Models.
 - **Better on a phone.** The first download is in sight, the name of a model is no longer cut, and Send keeps its place.
 - **Scanned PDFs.** Kabto says that a PDF is only pictures of pages, and can give up to four pages at a time to a model that sees. It says first if they leave your device.
 - **Who holds, who buys, told with more care.** Bundles, taxes, liquidity put in or taken out in the same transaction, pools Kabto does not read and contracts are named as what they are.
