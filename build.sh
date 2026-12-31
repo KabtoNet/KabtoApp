@@ -103,6 +103,7 @@ app/js/import-view.js
 app/js/scans.js
 app/js/search-words.js
 app/js/chain.js
+app/js/report-words.js
 app/js/holders.js
 app/js/token-changes.js
 app/js/xlayer-read.js
@@ -138,6 +139,13 @@ app/js/lang/pt.js
 app/js/lang/ja.js
 app/js/lang/ru.js
 app/js/lang/de.js
+app/js/lang/reports/fr.js
+app/js/lang/reports/es.js
+app/js/lang/reports/zh.js
+app/js/lang/reports/pt.js
+app/js/lang/reports/ja.js
+app/js/lang/reports/ru.js
+app/js/lang/reports/de.js
 app/js/browser.js
 app/js/open-models.js
 app/js/catalogue.js

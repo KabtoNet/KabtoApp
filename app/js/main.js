@@ -272,13 +272,14 @@ async function removeChat(id) {
 }
 
 /** The chat as Markdown, to keep or to send to someone. */
-function saveText(c) {
+async function saveText(c) {
+  if (c.messages.some((m) => m.report)) await reportWordsHere();
   const took = new Map(); // the answer that has the words -> the line about its work, which is kept with its first message
   for (const m of c.messages) if (m.work) { const all = answerOf(m, c), last = all.findLast((o) => o.content && o.role !== 'tool'); if (last) took.set(last, workText(m.work, all.filter((o) => o.role === 'tool'))); }
   const said = c.messages.filter((m) => !m.ghost && m.role !== 'tool' && (m.content || m.report || m.files || m.images || m.lost)).map((m) => {
     const who = m.role === 'user' ? W.thread.you : m.role === 'token' ? (m.report?.kind ? W.token.chainTitle : W.token.title) : m.model ? modelName(m.model) : 'Kabto';
     const files = [...(m.files ?? []), ...(m.images ?? []), ...(m.lost ?? [])].map((f) => `\n[${f.name || W.files.picture('')}]`).join('');
-    return `## ${who}\n${files}${took.has(m) ? `\n_${took.get(m).replace(/[_\\]/g, '\\$&')}_\n` : ''}\n${withSources(m) || m.report?.summary || ''}\n${(m.library || m.web ? [] : m.sources ?? []).map((s) => `\n${W.files.from(s.file, s.at)}`).join('')}`;
+    return `## ${who}\n${files}${took.has(m) ? `\n_${took.get(m).replace(/[_\\]/g, '\\$&')}_\n` : ''}\n${withSources(m) || (m.report && inMine(m.report).summary) || ''}\n${(m.library || m.web ? [] : m.sources ?? []).map((s) => `\n${W.files.from(s.file, s.at)}`).join('')}`;
   });
   download(`${c.title.replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'chat'}.md`, `# ${c.title}\n\n${said.join('\n')}`, 'text/markdown');
 }
@@ -462,7 +463,7 @@ function sayEnd(m) {
     const walk = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
     while (walk.nextNode()) if (!walk.currentNode.parentElement.closest('button:not(.cite), .md-code-head, annotation')) words.push(walk.currentNode.data);
   }
-  let text = m.report?.summary || words.join(' ').replace(/\s+/g, ' ').replace(/ (?=[.,;:!?)])/g, '').trim();
+  let text = (m.report && inMine(m.report).summary) || words.join(' ').replace(/\s+/g, ' ').replace(/ (?=[.,;:!?)])/g, '').trim();
   if (text.length > 1500) text = `${text.slice(0, 1500).replace(/\S*$/, '')}\u2026 ${W.thread.restThere}`;
   const end = m.error ? errorText(m) : m.stopped === 'length' ? W.errors.length : m.stopped === 'repeat' ? W.thread.repeat : m.stopped ? W.thread.stopped : '';
   if (text || end) say(`${text} ${end}`.trim());
@@ -686,11 +687,23 @@ function sourceLine(m) {
   return box;
 }
 
+// A report keeps codes beside its English text. In another language its words are loaded with the first report, see report-words.js.
+let sayReport, reportIn; // undefined: English, or not loaded yet
+async function reportWordsHere() {
+  if (LANG !== 'en' && !sayReport) try { const x = await import('./report-words.js'); sayReport = await x.reportLanguage(LANG); reportIn = x.reportIn; } catch (e) { console.error(e); } // then it stays English
+  return sayReport;
+}
+const inMine = (r) => (reportIn ? reportIn(sayReport, r) : r);
 function reportCard(r) {
+  const box = el('div', { className: 'report' }), fill = () => { box.replaceChildren(...reportParts(inMine(r))); };
+  fill(); if (LANG !== 'en' && !reportIn) reportWordsHere().then((x) => { if (x) fill(); });
+  return box;
+}
+function reportParts(r) {
   const F = W.token.fields;
   const fact = (name, value) => el('div', {}, el('dt', { textContent: name }), el('dd', { textContent: value ?? W.token.states.unknown }));
   const chain = r.chainId === CHAIN.id ? `${CHAIN.name} (${CHAIN.id})` : r.chainId;
-  return el('div', { className: 'report' },
+  return [
     el('div', { className: 'report-head' }, el('h3', { textContent: r.name || W.token.unnamed }), r.symbol ? el('span', { className: 'report-symbol', textContent: r.symbol }) : null),
     el('dl', { className: 'report-facts' },
       fact(r.kind === 'tx' ? F.hash : F.address, r.address), fact(F.chain, chain), ...(r.facts ?? [[F.supply, r.supply], [F.decimals, r.decimals], [F.block, r.block?.toLocaleString('en-US')]]).map(([name, value]) => fact(name, value)),
@@ -702,10 +715,11 @@ function reportCard(r) {
       li.dataset.state = c.state;
       return li;
     })),
-    el('p', { className: 'report-foot', textContent: r.kind ? W.token.onlyRead : W.token.advice }));
+    el('p', { className: 'report-foot', textContent: r.kind ? W.token.onlyRead : W.token.advice })].filter(Boolean);
 }
 
-let tellHolders = null; // holders.js, loaded when it is needed
+let tellHolders = null; // holders.js, loaded when it is needed, with the words of the language
+const loadHolders = async () => { const [x, say] = await Promise.all([import('./holders.js'), reportWordsHere()]); tellHolders = (h) => x.tell(h, say); return x; };
 /** The largest holders, under the report. The box is filled when the words are there. */
 function holdersCard(h) {
   const box = el('div', { className: 'report holders' });
@@ -714,14 +728,14 @@ function holdersCard(h) {
     box.replaceChildren(el('p', { className: 'report-summary', textContent: t.line }), ...(t.facts.length ? [el('ul', { className: 'holders-facts' }, ...t.facts.map((x) => el('li', { textContent: x })))] : []),
       ...(t.rows.length ? [el('ol', { className: 'checks' }, ...t.rows.map(row))] : []), ...(t.foot ? [el('p', { className: 'report-foot', textContent: t.foot })] : []));
   };
-  if (tellHolders) fill(); else import('./holders.js').then((x) => { tellHolders = x.tell; fill(); }).catch(() => box.remove());
+  if (tellHolders) fill(); else loadHolders().then(fill).catch(() => box.remove());
   return box;
 }
 /** What is different since the last report of this token that is kept here. */
 function changesCard(m) {
   const box = el('div', { className: 'report holders changes' });
-  import('./token-changes.js').then(({ tellChanges }) => {
-    const t = tellChanges(m.before, m.report, m.holders);
+  Promise.all([import('./token-changes.js'), reportWordsHere()]).then(([{ tellChanges }, say]) => {
+    const t = tellChanges(m.before, m.report, m.holders, say);
     box.replaceChildren(el('h4', { className: 'flows-title', textContent: W.token.changes }), el('p', { className: 'report-summary', textContent: t.line }), ...(t.rows.length ? [el('ul', { className: 'checks' }, ...t.rows.map(([title, text]) => el('li', { className: 'check' }, el('span', { className: 'check-title', textContent: title }), el('p', { className: 'check-text', textContent: text }))))] : []),
       ...(t.facts.length ? [el('ul', { className: 'holders-facts' }, ...t.facts.map((x) => el('li', { textContent: x })))] : []), el('p', { className: 'report-foot', textContent: t.foot }));
   }).catch((e) => { console.error(e); box.remove(); });
@@ -731,8 +745,8 @@ const LOAD_FLOWS = () => import('./flows.js');
 /** Who bought and who sold, under the report. */
 function flowsCard(f) {
   const box = el('div', { className: 'report holders flows' });
-  LOAD_FLOWS().then(({ tellFlows }) => {
-    const t = tellFlows(f), row = ([address, share, text]) => el('li', { className: 'check' }, el('span', { className: 'check-title', textContent: address }), el('span', { className: 'check-state', textContent: share }), el('p', { className: 'check-text', textContent: text }));
+  Promise.all([LOAD_FLOWS(), reportWordsHere()]).then(([{ tellFlows }, say]) => {
+    const t = tellFlows(f, say), row = ([address, share, text]) => el('li', { className: 'check' }, el('span', { className: 'check-title', textContent: address }), el('span', { className: 'check-state', textContent: share }), el('p', { className: 'check-text', textContent: text }));
     box.replaceChildren(el('p', { className: 'report-summary', textContent: t.line }), ...(t.facts.length ? [el('ul', { className: 'holders-facts' }, ...t.facts.map((x) => el('li', { textContent: x })))] : []),
       ...t.groups.flatMap(([name, rows]) => [el('h4', { className: 'flows-title', textContent: name }), el('ol', { className: 'checks' }, ...rows.map(row))]), ...(t.foot ? [el('p', { className: 'report-foot', textContent: t.foot })] : []));
   }).catch(() => box.remove());
@@ -762,7 +776,7 @@ async function whoHolds(m, from) {
   const c = chat, ctl = counting = new AbortController(), say = (t) => { from.textContent = t; };
   say(W.token.counting(0));
   try {
-    const x = await import('./holders.js'); tellHolders = x.tell;
+    const x = await loadHolders();
     m.holders = await x.readHolders(m.report.address, { rpcUrl: store.getSettings().rpcUrl, signal: ctl.signal, told: (blocks) => say(W.token.counting(blocks)) });
     await save(c); if (chat === c) paint(m);
   } catch (e) { say(W.token.who); if (!ctl.signal.aborted) { console.error(e); toast(W.token.rpcFailed, true); } } finally { counting = null; }
@@ -1075,8 +1089,9 @@ async function readAddress(m, token, signal, chatOf = chat) {
     if (m.report.checks.some((x) => x.id === 'code' && x.state === 'flag') && !m.report.name) m.report = await (await import('./xlayer-read.js')).readWallet(token, from).catch((e) => { if (signal?.aborted) throw e; return null; }) ?? m.report; // no contract there: then it is a wallet
     if (m.report.supply) try { const { lastBefore } = await import('./token-changes.js'), was = lastBefore([...await store.reportsOf(m.report.address), ...chatOf.messages.filter((o) => o !== m)], m.report); if (was) m.before = was; } catch (e) { console.error(e); } // the report counts without it
   }
+  await reportWordsHere(); // before it is shown
   const c = chatOf;
-  if (c.messages.length === 2) c.title = titleOf((m.report.kind ? (x) => `${x} ${token.slice(0, 6)}…${token.slice(-4)}` : W.token.titleFor)(m.report.name || `${token.slice(0, 6)}…${token.slice(-4)}`));
+  if (c.messages.length === 2) c.title = titleOf((m.report.kind ? (x) => `${x} ${token.slice(0, 6)}…${token.slice(-4)}` : W.token.titleFor)(inMine(m.report).name || `${token.slice(0, 6)}…${token.slice(-4)}`));
 }
 
 /* ---------- files: read here, and only the passages that fit go to the model ---------- */

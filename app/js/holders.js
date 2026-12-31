@@ -3,6 +3,7 @@
 // address got and sent, and says so only when the sums match the supply. An older token has too many blocks for that:
 // then it says how far it came and gives no list, because half a list would be wrong.
 import { CHAIN, ChainError, connect, decodeAddress, endpoints, findAddress, quantity, toHex, word } from './chain.js';
+import { inEnglish } from './report-words.js';
 
 const EVENT = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'; // Transfer(address,address,uint256)
 const ZERO = `0x${'0'.repeat(40)}`, DEAD = '0x000000000000000000000000000000000000dead';
@@ -108,25 +109,14 @@ export async function readHolders(address, { rpcUrl, signal = new AbortControlle
   };
 }
 
-const percent = (share) => (share ? `${(share / 100).toFixed(2)}%` : 'under 0.01%');
-const plural = (n, noun) => `${n.toLocaleString('en-US')} ${noun}${n === 1 ? '' : 's'}`;
-const KIND = { burn: 'Burned', contract: 'Contract', pool: 'Pool', own: 'The token itself', wallet: 'Wallet', unknown: 'Not checked' };
+const percent = (share) => (share ? ['n', `${(share / 100).toFixed(2)}%`] : ['under', ['n', '0.01%']]);
 
-/** The words, in the same English as the report above it. Rows are [address, kind, share]. */
-export function tell(h) {
-  if (!h.complete) return { line: `Kabto read ${plural(h.transfers, 'transfer')} in the last ${plural(h.blocks, 'block')} and did not reach the first one. This token is too old or too busy to add up here, so there is no list: half a list would be wrong.`, facts: [], rows: [] };
-  const facts = [
-    `The ${h.wallets.n === 1 ? 'largest wallet holds' : `${h.wallets.n} largest wallets hold`} ${percent(h.wallets.share)} of the supply. Contracts and burned tokens are not in this number.`,
-    `${plural(h.gone, 'address').replace(/addresss$/, 'addresses')} had tokens and moved all of them out.`,
-    `${plural(h.early.all, 'address').replace(/addresss$/, 'addresses')} got tokens in the first ${EARLY} blocks. ${h.early.kept} still hold some, ${percent(h.early.share)} together.`,
-  ];
-  if (h.contract >= 500) facts.push(`The largest contract that is not a pool holds ${percent(h.contract)}. It can be a launchpad, a lock or the smart wallet of one person: that is not known here.`);
-  if (h.unsure) facts.push(`${plural(h.unsure, 'large address').replace(/addresss$/, 'addresses')} could not be checked, so the largest wallets can hold more than this.`);
-  if (h.wrong) facts.unshift(`Careful: for ${h.wrong} of the largest, the balance that the contract reports differs from its own transfers. Do not trust the list.`);
-  else if (h.unread) facts.push(`${h.unread} balances could not be compared with the contract.`);
-  return {
-    line: `${plural(h.holders, 'address').replace(/addresss$/, 'addresses')} hold it at block ${h.block.toLocaleString('en-US')}, added up from all ${plural(h.transfers, 'transfer')} since the first token.`,
-    facts, rows: h.top.map((r) => [r.address, KIND[r.kind], percent(r.share)]),
-    foot: 'An address is not a person: one person can have many. A contract can be a launchpad, a lock or a smart wallet; which one was not checked. Routers and launchpads that passed tokens on are counted among those that moved them out. Moving tokens out can be a sale or a gift.',
-  };
+/** The words, in the language of `say`, see report-words.js. Rows are [address, kind, share]. */
+export function tell(h, say = inEnglish) {
+  if (!h.complete) return { line: say(['hold.short', h.transfers, h.blocks]), facts: [], rows: [] };
+  const facts = [['hold.top', h.wallets.n, percent(h.wallets.share)], ['hold.gone', h.gone], ['hold.early', h.early.all, EARLY, h.early.kept, percent(h.early.share)]];
+  if (h.contract >= 500) facts.push(['hold.contract', percent(h.contract)]);
+  if (h.unsure) facts.push(['hold.unsure', h.unsure]);
+  if (h.wrong) facts.unshift(['hold.wrong', h.wrong]); else if (h.unread) facts.push(['hold.unread', h.unread]);
+  return { line: say(['hold.line', h.holders, h.block, h.transfers]), facts: facts.map(say), rows: h.top.map((r) => [r.address, say([`hold.kind.${r.kind}`]), say(percent(r.share))]), foot: say(['hold.foot']) };
 }

@@ -2,6 +2,7 @@
 // In every transaction that touches a pool, what each address got and gave is added up. Routers pass tokens on, so they come
 // out at zero. The money is what the pool itself wrote down about the swap. Events: Uniswap v2 and v3 pairs, ERC-20.
 import { CHAIN, ChainError, QUOTES, UNISWAP_V2, UNISWAP_V3, V3_FEES, connect, decodeAddress, decodeUint, endpoints, findAddress, formatUnits, quantity, toHex, word } from './chain.js';
+import { inEnglish, together } from './report-words.js';
 
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 const SWAP2 = '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822', SWAP3 = '0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67';
@@ -117,26 +118,30 @@ export async function readFlows(address, hours, { rpcUrl, signal = new AbortCont
   };
 }
 
-const percent = (s) => (s ? `${(s / 100).toFixed(1)}%` : 'under 0.1%'), many = (n, one) => `${n.toLocaleString('en-US')} ${one}${n === 1 ? '' : /s$/.test(one) ? 'es' : 's'}`;
-/** The words. Rows are [address, share, what it did]. */
-export function tellFlows(f) {
-  const time = f.hours === 1 ? 'the last hour' : `the last ${f.hours} hours`;
-  if (f.none) return { line: 'There is no pool of this token on Uniswap v2 or v3 against the usual money tokens. It may still be on the curve of its launchpad, which is not read here.', facts: [], groups: [] };
-  if (!f.buys && !f.sells) return { line: `Nobody bought or sold it in ${f.pools === 1 ? 'its pool' : 'its pools'} in ${time}.`, facts: [], groups: [] };
-  const big = f.top.sellers.find((r) => r.kind === 'wallet'), code = f.top.sellers.find((r) => r.kind !== 'wallet' && !r.own && r.share >= 2000), facts = [`${many(f.buyers, 'address')} ended with more than before, ${f.sellers.toLocaleString('en-US')} with less.`];
-  if (big) facts.push(`${big.share >= 5000 ? 'One wallet made more than half of the selling' : big.share >= 2000 ? 'One wallet made a large part of the selling' : 'No single wallet made a large part of the selling'}: the largest made ${percent(big.share)}.`);
-  if (code) facts.push(`${code.kind === 'contract' ? 'A contract' : 'An address that could not be checked'} made ${percent(code.share)} of the selling. ${code.kind === 'contract' ? 'It can be a smart wallet of one person, a bot or a router for many: that' : 'It can be a wallet or a contract: that'} is not known here.`);
-  if (f.loose) facts.push(`${many(f.loose, 'trade')} went together with adding or taking out liquidity, so no address is named for ${f.loose === 1 ? 'it' : 'them'}.`);
-  if (f.markets) facts.push(`${many(f.markets, 'other pool')} of this token took part and ${f.markets === 1 ? 'is' : 'are'} not read here. Tokens that moved between pools are left out of the lists.`);
-  const row = (sale) => (r) => [r.address, percent(r.share), `${r.own ? 'The token itself, often its tax. ' : r.kind === 'contract' ? 'Contract. ' : r.kind === 'unknown' ? 'Not checked. ' : ''}${!sale && r.aside ? `Got ${r.amount} out of what others bought, often a tax or a fee` : `${sale ? 'Sold' : 'Bought'} ${r.amount}`}${!sale && r.aside ? '' : (sale ? r.got : r.paid) ? ` for about ${sale ? r.got : r.paid}` : ''}. ${r.left === null ? '' : r.left === '0' ? 'Holds none now.' : `Holds ${r.left} now.`}`.trim()];
+const percent = (s) => (s ? ['n', `${(s / 100).toFixed(1)}%`] : ['under', ['n', '0.1%']]);
+/** "25 WOKB and 3 USDT", as readFlows keeps it, as codes. */
+const cash = (t) => (t ? ['ands', ...t.split(' and ').map((x) => { const at = x.lastIndexOf(' '); return ['unit', ['n', x.slice(0, at)], x.slice(at + 1)]; })] : null);
+/** The words, in the language of `say`, see report-words.js. Rows are [address, share, what it did]. */
+export function tellFlows(f, say = inEnglish) {
+  if (f.none) return { line: say(['flow.noPool']), facts: [], groups: [] };
+  if (!f.buys && !f.sells) return { line: say(['flow.quiet', f.hours, f.pools]), facts: [], groups: [] };
+  const big = f.top.sellers.find((r) => r.kind === 'wallet'), code = f.top.sellers.find((r) => r.kind !== 'wallet' && !r.own && r.share >= 2000), facts = [['flow.ended', f.buyers, f.sellers]];
+  if (big) facts.push([big.share >= 5000 ? 'flow.half' : big.share >= 2000 ? 'flow.large' : 'flow.small', percent(big.share)]);
+  if (code) facts.push([code.kind === 'contract' ? 'flow.contract' : 'flow.unchecked', percent(code.share)]);
+  if (f.loose) facts.push(['flow.loose', f.loose]);
+  if (f.markets) facts.push(['flow.markets', f.markets]);
+  const row = (sale) => (r) => [r.address, say(percent(r.share)), together(say, [
+    ...(r.own ? [['flow.isOwn']] : r.kind === 'contract' ? [['flow.isContract']] : r.kind === 'unknown' ? [['flow.isUnknown']] : []),
+    !sale && r.aside ? ['flow.aside', ['n', r.amount]] : sale ? ['flow.sold', ['n', r.amount], cash(r.got)] : ['flow.bought', ['n', r.amount], cash(r.paid)],
+    ...(r.left === null ? [] : [r.left === '0' ? ['flow.none'] : ['flow.left', ['n', r.left]]]),
+  ])];
   return {
-    line: `In ${time}: ${many(f.buys, 'purchase')} for ${f.in || 'nothing'}, and ${many(f.sells, 'sale')} for ${f.out || 'nothing'}.`, facts,
-    groups: [['Sold the most', f.top.sellers.map(row(true))], ['Bought the most', f.top.buyers.map(row(false))]].filter(([, r]) => r.length),
-    foot: 'An address is not a person: one person can have many. A contract can be a router, a bot, a smart wallet or the tax of the token itself. Only Uniswap v2 and v3 are read, and transfers without a trade are left out.',
+    line: say(['flow.line', f.hours, f.buys, cash(f.in), f.sells, cash(f.out)]), facts: facts.map(say),
+    groups: [[say(['flow.sellers']), f.top.sellers.map(row(true))], [say(['flow.buyers']), f.top.buyers.map(row(false))]].filter(([, r]) => r.length), foot: say(['flow.foot']),
   };
 }
 
-/** A report as words to seal: only what was read, with the block, short enough for Seal. */
+/** A report as words to seal, always in English: only what was read, with the block, short enough for Seal. */
 export function reportWords(r, { holders, flows, tellHolders } = {}, most = 1000) {
   const when = new Date(r.readAt).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }), first = (id) => /^.*?\.(?=\s|$)/.exec(r.checks.find((c) => c.id === id)?.text ?? '')?.[0];
   const lines = [r.kind ? `X Layer ${r.kind === 'tx' ? 'transaction' : 'wallet'}, read by Kabto` : `Token report by Kabto: ${r.name || 'no name'}${r.symbol ? ` (${r.symbol})` : ''}`, r.address, `${r.block ? `Block ${r.block.toLocaleString('en-US')}, read` : 'Read'} ${when} UTC`, r.summary];

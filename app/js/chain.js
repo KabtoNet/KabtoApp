@@ -134,13 +134,6 @@ const POWERS = {
   ],
 };
 
-const POWER_WORDS = {
-  mint: ['Minting', 'new tokens can be created'],
-  pause: ['Pause or trading switch', 'transfers or trading can be switched on or off'],
-  blacklist: ['Blacklist', 'chosen addresses can be blocked'],
-  tax: ['Tax or fee changes', 'the fee on transfers can be changed'],
-};
-
 /** kind: 'address' | 'url' | 'offline' | 'limit' | 'server' | 'bad' */
 export class ChainError extends Error {
   constructor(kind, message) {
@@ -176,18 +169,18 @@ async function read(token, urls, signal) {
   const report = {
     address: token, chainId: null, block: null, name: null, symbol: null, decimals: null, supply: null, summary: '', checks: [], readAt: Date.now(),
   };
-  // Every check carries its own limit: the last sentence says what it does not prove.
-  const add = (id, title, state, text, limit) => report.checks.push({ id, title, state, text: `${text} ${limit}` });
-  const done = () => {
-    report.summary = summarise(report.checks);
-    return report;
+  // Every check is kept as codes: its title, then its sentences. The last one says what it does not prove.
+  const add = (id, state, texts, limit) => report.checks.push({ id, state, say: [`titles.${id}`, ...texts, limit] });
+  const done = async () => {
+    report.say = summarise(report.checks);
+    return (await import('./report-words.js')).written(report); // here, because Seal needs this file and no report
   };
 
   // 1. The right chain, and the one block that every later read uses.
   const { rpc, chainId, block, used } = await connect(urls, signal);
   report.chainId = chainId;
   if (chainId !== CHAIN.id) {
-    add('network', 'Network', 'flag', `This RPC serves chain ${chainId}, not X Layer (${CHAIN.id}), so nothing else was read.`, 'This says nothing about the token. Check the RPC address in Settings.');
+    add('network', 'flag', [['net.other', chainId, CHAIN.id]], ['net.otherLimit']);
     return done();
   }
   const at = toHex(block);
@@ -209,8 +202,8 @@ async function read(token, urls, signal) {
   const code = codeRead.value.slice(2);
   if (!code || isDelegatedWallet(code)) {
     network(null);
-    if (!code) add('code', 'Contract', 'flag', 'There is no contract at this address on X Layer.', 'This does not say what it is: it may be a wallet, or a token on another chain.');
-    else add('code', 'Contract', 'flag', 'This is a wallet that delegates to a contract (EIP-7702), not a token contract.', 'This does not say who owns the wallet.');
+    if (!code) add('code', 'flag', [['code.none']], ['code.noneLimit']);
+    else add('code', 'flag', [['code.wallet']], ['code.walletLimit']);
     return done();
   }
 
@@ -263,7 +256,7 @@ async function read(token, urls, signal) {
   ]);
 
   network(time.error ? null : time.value);
-  add('code', 'Contract', 'ok', `There is contract code at this address (${(code.length / 2).toLocaleString('en-US')} bytes).`, 'This does not say what the code does, or that anyone reviewed it.');
+  add('code', 'ok', [['code.is', code.length / 2]], ['code.limit']);
   labelCheck(add, nameText, symbolText, name, symbol);
   supplyCheck(add, report, rawSupply, supply, decimals);
   ownerCheck(add, { owner, getOwner, ownerAddress, ownerSet, ownerCode, logic });
@@ -271,7 +264,7 @@ async function read(token, urls, signal) {
   for (const id of ['mint', 'pause', 'blacklist', 'tax']) powerCheck(add, id, logic, { isProxy, slotsRead });
   burnCheck(add, [burn0, burn1], rawSupply, report.decimals);
   transferCheck(add, transfers);
-  add('holders', 'Holders', 'unknown', 'Not checked yet. A public RPC has no list of holders. Who holds it, under this report, adds up every transfer of a young token.', 'Until then, this report cannot say whether a few wallets hold most of the supply.');
+  add('holders', 'unknown', [['holders.later']], ['holders.limit']);
   poolCheck(add, pools, report.decimals);
   lockCheck(add, pools);
   keepNumbers(report, { rawSupply, ownerAddress, impl, burned: [burn0, burn1].map((b) => decodeUint(b.value)), pools });
@@ -389,156 +382,107 @@ async function readPools(rpc, call, token, until) {
 
 /* ---------- checks ---------- */
 
-/** One line, made only from the checks: which ones to look at, and which ones have no answer. */
+/** One line, made only from the checks: which ones to look at, and which ones have no answer. As codes, like every sentence here. */
 function summarise(checks) {
   const last = checks[checks.length - 1];
-  if (checks.length <= 2 && last.state === 'flag') return last.text;
+  if (checks.length <= 2 && last.state === 'flag') return last.say.slice(1);
   const titles = (state, most) => {
-    const t = checks.filter((c) => c.state === state).map((c) => c.title);
-    return { n: t.length, list: t.slice(0, most).join(', ') + (t.length > most ? ` and ${t.length - most} more` : '') };
+    const t = checks.filter((c) => c.state === state).map((c) => [c.say[0]]);
+    return { n: t.length, list: t.length > most ? ['listMore', t.length - most, ...t.slice(0, most)] : ['list', ...t] };
   };
   const flag = titles('flag', 6);
   const unknown = titles('unknown', 6);
-  const first = flag.n ? `${flag.n} of ${checks.length} checks ${flag.n === 1 ? 'needs' : 'need'} a closer look: ${flag.list}.` : `None of the ${checks.length} checks was flagged, which does not make the token safe.`;
-  return `${first}${unknown.n ? ` No answer for ${unknown.n}: ${unknown.list}.` : ''}`;
+  return [flag.n ? ['sum.flags', flag.n, checks.length, flag.list] : ['sum.clean', checks.length], ...(unknown.n ? [['sum.unknown', unknown.n, unknown.list]] : [])];
 }
 
 function networkCheck(add, report, time, hosts) {
-  const via = hosts.length ? ` through ${hosts.join(' and ')}` : ' through the RPC address in Settings';
+  const via = hosts.length ? ['net.via', ['ands', ...hosts]] : ['net.own'];
   const age = time === null ? 0 : Math.round(report.readAt / 1000) - Number(time);
-  const limit = 'This trusts the RPC: its answers were not compared with an independent source.';
-  if (age > STALE_S) {
-    add('network', 'Network', 'flag', `X Layer, chain ${CHAIN.id}, block ${report.block}${via}. That block is ${duration(age)} old: the RPC may be stuck, or the clock of this device is wrong.`, limit);
-  } else {
-    add('network', 'Network', 'ok', `X Layer, chain ${CHAIN.id}, everything read at block ${report.block}${via}.`, limit);
-  }
+  if (age > STALE_S) add('network', 'flag', [['net.old', CHAIN.id, report.block, via, duration(age)]], ['net.limit']);
+  else add('network', 'ok', [['net.ok', CHAIN.id, report.block, via]], ['net.limit']);
 }
 
 function labelCheck(add, name, symbol, nameRead, symbolRead) {
-  const out = (state, text) => add('label', 'Name and symbol', state, text, 'A name does not prove who made the token: compare the address with the project\'s official source.');
-  if (name.dirty || symbol.dirty) {
-    return out('flag', 'The name or symbol held hidden, control or excess characters. They were removed or cut here. This is sometimes used to imitate another token.');
-  }
+  const out = (state, text) => add('label', state, [[`label.${text}`]], ['label.limit']);
+  if (name.dirty || symbol.dirty) return out('flag', 'dirty');
   if (!name.text || !symbol.text) {
     const failed = (!name.text && nameRead.error === 'rpc') || (!symbol.text && symbolRead.error === 'rpc');
-    if (failed) return out('unknown', 'The RPC did not return the name or the symbol.');
-    return out('flag', 'The contract does not give a readable name and symbol. It may not be a token.');
+    return failed ? out('unknown', 'unread') : out('flag', 'none');
   }
-  if (/[^\x20-\x7e]/.test(name.text + symbol.text)) {
-    return out('note', 'The contract chose this name and symbol itself. They use characters outside basic Latin, and some of those look like Latin letters.');
-  }
-  return out('note', 'The contract chose this name and symbol itself, and other tokens can use the same ones.');
+  return out('note', /[^\x20-\x7e]/.test(name.text + symbol.text) ? 'odd' : 'own');
 }
 
 function supplyCheck(add, report, raw, supplyRead, decimalsRead) {
-  const out = (state, text) => add('supply', 'Supply', state, text, 'This does not say who holds the tokens, or whether the figure can change.');
-  if (raw === null) {
-    if (supplyRead.error === 'rpc') return out('unknown', 'The RPC did not return the total supply.');
-    return out('flag', 'totalSupply() gives no usable answer, so this does not behave like a standard ERC-20 token.');
-  }
-  if (report.decimals === null) {
-    const why = decimalsRead.error === 'rpc' ? 'the RPC did not return the decimals' : 'the contract gives no usable decimals';
-    return out('unknown', `The contract reports ${thousands(raw.toString())} base units, but ${why}, so the number of whole tokens is not known.`);
-  }
-  if (raw === 0n) return out('flag', 'The contract reports a total supply of zero.');
-  return out('note', `The contract itself reports ${report.supply} tokens, with ${report.decimals} decimals.`);
+  const out = (state, ...text) => add('supply', state, [text], ['supply.limit']);
+  if (raw === null) return supplyRead.error === 'rpc' ? out('unknown', 'supply.unread') : out('flag', 'supply.odd');
+  if (report.decimals === null) return out('unknown', decimalsRead.error === 'rpc' ? 'supply.unreadUnits' : 'supply.noUnits', ['n', thousands(raw.toString())]);
+  if (raw === 0n) return out('flag', 'supply.zero');
+  return out('note', 'supply.is', ['n', report.supply], report.decimals);
 }
 
 function ownerCheck(add, { owner, getOwner, ownerAddress, ownerSet, ownerCode, logic }) {
-  const roles = has(logic, GRANT_ROLE) ? ' The bytecode also suggests separate roles, which can hold powers of their own.' : '';
-  const out = (state, text, limit) => add('owner', 'Owner', state, text + roles, limit);
+  const roles = has(logic, GRANT_ROLE) ? [['owner.roles']] : [];
+  const out = (state, texts, limit) => add('owner', state, [...texts, ...roles], [limit]);
   if (ownerSet) {
-    let kind = 'The RPC did not say whether it is a wallet or a contract.';
+    let kind = 'owner.unsaid';
     if (ownerCode && !ownerCode.error) {
       const c = ownerCode.value.slice(2);
-      kind = !c || isDelegatedWallet(c)
-        ? 'It is a wallet: whoever holds its key has the owner\'s powers.'
-        : 'It is a contract. It may be a multisig or a timelock; this was not checked.';
+      kind = !c || isDelegatedWallet(c) ? 'owner.wallet' : 'owner.contract';
     }
-    return out('flag', `The owner is ${ownerAddress}. ${kind}`, 'This does not show who is behind the address, or everything it can do.');
+    return out('flag', [['owner.is', ownerAddress], [kind]], 'owner.limit');
   }
-  const limit = 'This does not prove that nobody controls the token.';
-  if (ownerAddress !== null) return out('note', 'The contract reports the zero address as owner, so ownership looks given up. Other roles or a proxy admin can still hold powers.', limit);
-  if (owner.error === 'rpc' || getOwner.error === 'rpc') return out('unknown', 'The RPC did not return the owner.', limit);
-  return out('unknown', 'The contract does not answer owner() or getOwner().', limit);
+  if (ownerAddress !== null) return out('note', [['owner.zero']], 'owner.limitNone');
+  return out('unknown', [[owner.error === 'rpc' || getOwner.error === 'rpc' ? 'owner.unread' : 'owner.silent']], 'owner.limitNone');
 }
 
 function proxyCheck(add, { minimal, impl, implRead, implCode, beacon, admin, slotsRead, code, isProxy }) {
-  const out = (state, text) => add('proxy', 'Upgradeable code', state, text, isProxy
-    ? 'This does not show whether an upgrade is planned, or what it would change.'
-    : 'This does not prove that the code is fixed: only EIP-1967 and EIP-1167 proxies are recognised.');
+  const out = (state, ...texts) => add('proxy', state, texts, [isProxy ? 'proxy.limit' : 'proxy.limitNone']);
   if (!isProxy) {
-    if (!slotsRead) return out('unknown', 'The RPC did not return the proxy slots, so it is not known whether the code can be replaced.');
-    if (!has(code, TRANSFER)) {
-      return out('unknown', 'No proxy was found, but the usual transfer function was not found in the bytecode either. It may forward to other code in a way not recognised here.');
-    }
-    return out('note', 'No proxy was found.');
+    if (!slotsRead) return out('unknown', ['proxy.unread']);
+    return has(code, TRANSFER) ? out('note', ['proxy.none']) : out('unknown', ['proxy.odd']);
   }
-  if (impl && implRead && !implRead.error && !implCode) {
-    return out('flag', `This is a proxy that points to ${impl}, where there is no code. It may not work at all.`);
-  }
-  const unread = impl && implCode ? '' : ' The code behind it could not be read.';
-  if (minimal) {
-    return out('note', `This is a minimal proxy (EIP-1167). It always runs the code at ${impl}, and its own target cannot be changed. That code was not checked for a further proxy.${unread}`);
-  }
-  if (!impl && !beacon) {
-    return out('flag', `A proxy admin is set (${admin}), but no implementation was found. The code may be replaceable.${unread}`);
-  }
-  if (beacon) {
-    return out('flag', `This is a beacon proxy (EIP-1967). The beacon ${beacon} chooses the code${impl ? `, now ${impl}` : ''}. Whoever controls the beacon may be able to replace it.${unread}`);
-  }
-  let who = 'No proxy admin is set, and who can upgrade it is not known.';
-  if (admin) who = `The proxy admin is ${admin}. It can probably replace the code, and with it every rule of the token.`;
-  else if (found('upgrade', implCode).length) who = 'The code behind it suggests an upgrade function, so the rules of the token may be replaceable.';
-  return out('flag', `This is a proxy (EIP-1967) that runs the code at ${impl}. ${who}${unread}`);
+  if (impl && implRead && !implRead.error && !implCode) return out('flag', ['proxy.empty', impl]);
+  const unread = impl && implCode ? [] : [['proxy.behind']];
+  if (minimal) return out('note', ['proxy.minimal', impl], ...unread);
+  if (!impl && !beacon) return out('flag', ['proxy.lost', admin], ...unread);
+  if (beacon) return out('flag', ['proxy.beacon', beacon, impl], ...unread);
+  const who = admin ? ['proxy.admin', admin] : [found('upgrade', implCode).length ? 'proxy.upgrade' : 'proxy.noAdmin'];
+  return out('flag', ['proxy.is', impl], who, ...unread);
 }
 
 function powerCheck(add, id, logic, { isProxy, slotsRead }) {
-  const [title, meaning] = POWER_WORDS[id];
-  const missing = 'This does not prove the power is absent.';
-  if (!logic) return add(id, title, 'unknown', 'Not known: the code behind the proxy could not be read.', missing);
-  const where = isProxy ? 'The code behind the proxy' : 'The bytecode';
+  if (!logic) return add(id, 'unknown', [['power.unread']], ['power.limit']);
+  const where = [isProxy ? 'power.behind' : 'power.code'];
   const hits = found(id, logic);
-  if (hits.length) {
-    const shown = hits.slice(0, 3).join(', ') + (hits.length > 3 ? ` and ${hits.length - 3} more` : '');
-    return add(id, title, 'flag', `${where} suggests ${meaning}: ${shown}.`, 'This is a hint, not proof. It does not show who can call it, or within what limits.');
-  }
-  if (!isProxy && (!slotsRead || !has(logic, TRANSFER))) {
-    return add(id, title, 'unknown', 'Not known: the token\'s real code may be somewhere else.', missing);
-  }
-  return add(id, title, 'note', `${where} shows none of the ${POWERS[id].length} usual functions looked for.`, `${missing} It can exist under another name.`);
+  if (hits.length) return add(id, 'flag', [['power.has', where, [`power.${id}`], hits.length > 3 ? ['listMore', hits.length - 3, ...hits.slice(0, 3)] : ['list', ...hits]]], ['power.hint']);
+  if (!isProxy && (!slotsRead || !has(logic, TRANSFER))) return add(id, 'unknown', [['power.elsewhere']], ['power.limit']);
+  return add(id, 'note', [['power.none', where, POWERS[id].length], ['power.limit']], ['power.named']);
 }
 
 function burnCheck(add, reads, supply, decimals) {
-  const out = (state, text) => add('burned', 'Burn addresses', state, text, 'This does not count tokens burned by lowering the supply, and the balances are the contract\'s own figures.');
   const values = reads.map((r) => decodeUint(r.value));
   // Some tokens refuse balanceOf(0x0) on purpose, so one answer is still worth showing.
   const known = values.filter((v) => v !== null);
-  if (!known.length) return out('unknown', 'The balances of the burn addresses could not be read.');
+  const out = (state, ...text) => add('burned', state, [text, ...(known.length && known.length < values.length ? [['burned.half']] : [])], ['burned.limit']);
+  if (!known.length) return out('unknown', 'burned.unread');
   const sum = known.reduce((a, b) => a + b, 0n);
-  const part = known.length < values.length ? ' Only one of the two addresses gave an answer.' : '';
-  const where = 'the zero address and 0x…dead';
-  if (sum === 0n) return out('note', `No tokens were found at ${where}.${part}`);
-  if (supply !== null && sum > supply) return out('flag', `The contract reports more tokens at ${where} than its total supply. Its figures do not add up.${part}`);
-  return out('note', `${amount(sum, decimals)}${decimals === null ? '' : ' tokens'} at ${where}${supply ? `, ${percent(sum, supply)} of the reported supply` : ''}.${part}`);
+  if (sum === 0n) return out('note', 'burned.none');
+  if (supply !== null && sum > supply) return out('flag', 'burned.odd');
+  const much = amount(sum, decimals);
+  return out('note', 'burned.is', decimals === null ? much : ['tokens', much], supply ? percent(sum, supply) : null);
 }
 
 function transferCheck(add, seen) {
-  const out = (state, text) => add('transfers', 'Recent transfers', state, text, 'This is not a number of holders or of people, and a contract can write transfers that never happened.');
-  if (!seen) return out('unknown', 'The RPC did not return the transfer events of the latest blocks.');
-  const span = `in the last ${plural(seen.blocks, 'block')}${seen.seconds === null ? '' : ` (${duration(seen.seconds)})`}`;
-  if (!seen.count) return out('note', `No transfers seen ${span}. Older ones were not looked for.`);
-  const minted = seen.minted ? ` ${seen.minted.toLocaleString('en-US')} of them came from the zero address, which usually means newly created tokens.` : '';
-  return out('note', `${plural(seen.count, 'transfer')} seen ${span}.${minted}`);
+  const out = (state, ...texts) => add('transfers', state, texts, ['transfers.limit']);
+  if (!seen) return out('unknown', ['transfers.unread']);
+  const span = [seen.blocks, seen.seconds === null ? null : duration(seen.seconds)];
+  if (!seen.count) return out('note', ['transfers.none', ...span]);
+  return out('note', ['transfers.seen', seen.count, ...span], ...(seen.minted ? [['transfers.minted', seen.minted]] : []));
 }
 
 function poolCheck(add, { pools, total, unanswered, asked, quotes }, decimals) {
-  const against = `${quotes.slice(0, -1).join(', ')} or ${quotes.at(-1)}`;
-  const out = (state, text) => add('liquidity', 'Liquidity', state, text, 'This does not show the price, that you could sell, or that the liquidity will stay. Other exchanges were not checked.');
-  if (!total) {
-    if (unanswered === asked) return out('unknown', 'Uniswap v2 and v3 did not answer, so it is not known whether pools exist.');
-    return out('unknown', `No pool against ${against} was found on Uniswap v2 or v3${unanswered ? `, but ${unanswered} of ${asked} lookups had no answer` : ''}. The token may trade elsewhere, or nowhere.`);
-  }
+  const out = (state, ...texts) => add('liquidity', state, texts, ['liquidity.limit']);
+  if (!total) return out('unknown', unanswered === asked ? ['liquidity.silent'] : ['liquidity.none', ['or', ...quotes], unanswered, asked]);
   const held = new Map();
   for (const p of pools) {
     if (p.theirs === null) continue;
@@ -548,28 +492,19 @@ function poolCheck(add, { pools, total, unanswered, asked, quotes }, decimals) {
   }
   const mine = pools.every((p) => p.mine !== null) ? pools.reduce((a, p) => a + p.mine, 0n) : null;
   const parts = [...held].map(([q, h]) => amount(h.sum, h.decimals === null ? null : Number(h.decimals), q));
-  if (mine !== null) parts.push(`${amount(mine, decimals)} of this token by its own count`);
-  const gaps = [
-    total > pools.length ? `${total - pools.length} more were found but not read.` : '',
-    unanswered ? `${unanswered} of ${asked} lookups had no answer.` : '',
-  ].filter(Boolean).map((t) => ' ' + t).join('');
-  const count = `${plural(pools.length, 'pool')} read on Uniswap v2 and v3`;
-  if (!parts.length) return out('unknown', `${plural(total, 'pool')} found on Uniswap v2 and v3, but what they hold could not be read.${gaps}`);
-  const contents = `${count}, holding ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0]}.`;
-  const active = pools.filter((p) => p.active).length;
-  if (!active && total === pools.length && !unanswered && pools.every((p) => p.active === false)) {
-    return out('flag', `${contents} None has liquidity in use at the current price.`);
-  }
-  return out('note', `${contents} ${active} of them ${active === 1 ? 'has' : 'have'} liquidity in use at the current price.${gaps}`);
+  if (mine !== null) parts.push(['liquidity.mine', amount(mine, decimals)]);
+  const gaps = [...(total > pools.length ? [['liquidity.more', total - pools.length]] : []), ...(unanswered ? [['liquidity.gaps', unanswered, asked]] : [])];
+  if (!parts.length) return out('unknown', ['liquidity.unread', total], ...gaps);
+  const contents = ['liquidity.holds', pools.length, ['and', ...parts]];
+  if (total === pools.length && !unanswered && pools.every((p) => p.active === false)) return out('flag', contents, ['liquidity.idle']);
+  return out('note', contents, ['liquidity.used', pools.filter((p) => p.active).length], ...gaps);
 }
 
 function lockCheck(add, { pools }) {
-  const out = (state, text) => add('lock', 'Liquidity lock', state, text, 'This does not prove that liquidity is locked or free: locker contracts are not recognised here. Ask for the lock address and its end date.');
   const read = pools.filter((p) => p.version === 2 && p.active && p.shares && p.burnedShares !== null && p.burnedShares <= p.shares);
-  if (!read.length) return out('unknown', 'Not checked. No Uniswap v2 pool in use could be read, and v3 positions do not show in a plain RPC read.');
-  const shares = read.map((p) => `${percent(p.burnedShares, p.shares)} of the pool against ${p.quote}`).join(', ');
-  const v3 = pools.some((p) => p.version === 3) ? ' The v3 pools were not checked for this.' : '';
-  return out('note', `Pool shares sent to burn addresses, which nobody is known to control, on Uniswap v2: ${shares}.${v3}`);
+  if (!read.length) return add('lock', 'unknown', [['lock.none']], ['lock.limit']);
+  const shares = ['list', ...read.map((p) => ['lock.part', percent(p.burnedShares, p.shares), p.quote])];
+  return add('lock', 'note', [['lock.is', shares], ...(pools.some((p) => p.version === 3) ? [['lock.v3']] : [])], ['lock.limit']);
 }
 
 /* ---------- bytecode ---------- */
@@ -650,24 +585,23 @@ function formatUnits(value, decimals) {
   return fraction ? `${whole}.${fraction}` : whole;
 }
 
+/* The next ones are codes too, see report-words.js. */
+
 function percent(part, all) {
-  if (part === 0n) return '0%';
   const hundredths = (part * 10_000n) / all;
-  if (hundredths === 0n) return 'less than 0.01%';
-  return `${hundredths / 100n}.${String(hundredths % 100n).padStart(2, '0')}%`;
+  return ['n', part === 0n ? '0%' : hundredths === 0n ? 'less than 0.01%' : `${hundredths / 100n}.${String(hundredths % 100n).padStart(2, '0')}%`];
 }
 
-const amount = (value, decimals, unit = '') => (decimals === null || decimals > 255
-  ? `${thousands(value.toString())} base units${unit ? ` of ${unit}` : ''}`
-  : `${formatUnits(value, decimals)}${unit ? ` ${unit}` : ''}`);
-
-const plural = (n, noun) => `${n.toLocaleString('en-US')} ${noun}${n === 1 ? '' : 's'}`;
+function amount(value, decimals, unit = '') {
+  const bare = decimals === null || decimals > 255, n = ['n', bare ? thousands(value.toString()) : formatUnits(value, decimals)];
+  return bare ? (unit ? ['baseOf', n, unit] : ['base', n]) : unit ? ['unit', n, unit] : n;
+}
 
 function duration(seconds) {
-  if (seconds < 120) return plural(seconds, 'second');
-  if (seconds < 7_200) return `about ${plural(Math.round(seconds / 60), 'minute')}`;
-  if (seconds < 172_800) return `about ${plural(Math.round(seconds / 3_600), 'hour')}`;
-  return `about ${plural(Math.round(seconds / 86_400), 'day')}`;
+  if (seconds < 120) return ['seconds', seconds];
+  if (seconds < 7_200) return ['about', ['minutes', Math.round(seconds / 60)]];
+  if (seconds < 172_800) return ['about', ['hours', Math.round(seconds / 3_600)]];
+  return ['about', ['days', Math.round(seconds / 86_400)]];
 }
 
 const toHex = (n) => '0x' + n.toString(16);

@@ -72,7 +72,8 @@ const flat = (v, kinds = ['string', 'boolean', 'number']) => Object.fromEntries(
 function cleanReport(v) {
   if (!isObject(v) || typeof v.address !== 'string') return undefined;
   const r = flat(plain(v));
-  if (Array.isArray(v.facts)) r.facts = v.facts.slice(0, 20).filter((f) => Array.isArray(f) && typeof f[0] === 'string').map(([a, b]) => [a.slice(0, 60), typeof b === 'string' ? b.slice(0, 200) : null]);
+  if (Array.isArray(v.facts)) r.facts = v.facts.slice(0, 20).filter((f) => Array.isArray(f) && typeof f[0] === 'string').map(([a, b, code]) => [a.slice(0, 60), typeof b === 'string' ? b.slice(0, 200) : null, ...(Array.isArray(code) ? [plain(code)] : [])]);
+  if (Array.isArray(v.say)) r.say = plain(v.say); // the same as codes, for another language: see report-words.js
   for (const k of ['name', 'symbol']) if (typeof r[k] !== 'string') r[k] = null;
   r.checks = (Array.isArray(v.checks) ? plain(v.checks) : []).filter(isObject).map((c) => ({
     ...c,

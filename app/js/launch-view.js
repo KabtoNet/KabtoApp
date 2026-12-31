@@ -10,7 +10,7 @@ import { render } from './markdown.js';
 import { balanceOf, okb } from './seal.js';
 import { solanaAddress, wallet, walletAddress } from './wallet.js';
 import { $, app, button, byFinger, catchFocus, confirmIt, copy, download, el, field, isAbort, local, openMenu, say, toast } from './ui.js';
-import { W } from './words.js';
+import { LANG, W } from './words.js';
 
 const T = W.launch, KEY = 'kabto.launch', MOST = 8, TALK = 60;
 let all = [];          // {id, plan, talk, skipped, asked, token, facts, step, small, at}
@@ -352,12 +352,15 @@ async function readChain() {
     const r = await (await import('./chain.js')).readToken(address, { rpcUrl: store.getSettings().rpcUrl });
     if (report !== mark) return; // another launch is open, or it is read again
     const same = !mineNow.plan.ticker || !r.symbol || r.symbol.toUpperCase() === mineNow.plan.ticker;
-    report = { state: 'read', r, same };
+    let shown = r; // the facts for the model stay English
+    if (LANG !== 'en') try { const x = await import('./report-words.js'); shown = x.reportIn(await x.reportLanguage(LANG), r); } catch (e) { console.error(e); }
+    if (report !== mark) return;
+    report = { state: 'read', r: shown, same };
     if (!mineNow.plan.name && r.name) mineNow.plan.name = fit('name', r.name);
     if (!mineNow.plan.ticker && r.symbol) mineNow.plan.ticker = fit('ticker', r.symbol);
     mineNow.facts = [r.supply ? `Supply: ${r.supply}` : '', ...r.checks.map((c) => `${c.title}: ${c.text}`)].filter(Boolean).slice(0, 14).map((f) => f.slice(0, 500));
     keep();
-  } catch (e) { if (report !== mark) return; report = { state: 'bad', text: e?.name === 'ChainError' ? e.message : T.chainFailed }; }
+  } catch (e) { if (report !== mark) return; report = { state: 'bad', text: e?.name !== 'ChainError' ? T.chainFailed : LANG === 'en' ? e.message : W.token.rpcFailed }; }
   drawSide();
 }
 function live() {
