@@ -156,7 +156,7 @@ function cleanMessage(m, strict) {
   if (alts) out.alts = alts;
   const report = cleanReport(m.report);
   if (report) out.report = report;
-  for (const k of ['holders', 'flows']) if (report && isObject(m[k])) { const text = JSON.stringify(m[k]); if (text.length < 20_000) out[k] = JSON.parse(text); }
+  for (const k of ['holders', 'flows', 'before']) if (report && isObject(m[k])) { const text = JSON.stringify(m[k]); if (text.length < 20_000) out[k] = JSON.parse(text); }
   return out;
 }
 
@@ -578,6 +578,14 @@ export async function chatTexts(ids) {
   };
   try { await run('readonly', (tx) => { for (const id of ids) if (!pending.has(id)) read(tx.objectStore('chats').get(id), take); }); } catch (e) { warn(e); }
   for (const id of ids) if (pending.has(id)) take(pending.get(id));
+  return out;
+}
+
+/** The messages with a report of this address, out of all chats on this device, also those in other versions of a chat. */
+export async function reportsOf(address) {
+  const out = [], want = String(address).toLowerCase(), from = (list) => { for (const m of Array.isArray(list) ? list : []) { if (isObject(m?.report) && String(m.report.address).toLowerCase() === want) { const c = cleanMessage(m, false); if (c) out.push(c); } if (Array.isArray(m?.alts?.all)) m.alts.all.forEach(from); } };
+  try { await run('readonly', (tx) => { read(tx.objectStore('chats').getAllKeys(), (keys) => { for (const k of keys || []) if (!pending.has(k)) read(tx.objectStore('chats').get(k), (c) => from(c?.messages)); }); }); } catch (e) { warn(e); }
+  for (const c of pending.values()) from(c.messages);
   return out;
 }
 

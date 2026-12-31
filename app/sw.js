@@ -48,6 +48,7 @@ const FILES = [
   'js/search-words.js',
   'js/chain.js',
   'js/holders.js',
+  'js/token-changes.js',
   'js/xlayer-read.js',
   'js/flows.js',
   'js/qr.js',

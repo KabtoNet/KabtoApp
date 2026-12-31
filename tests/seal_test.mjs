@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as S from '../app/js/seal.js';
 import * as L from '../app/js/seal-list.js';
-import { fromParts, makerLink, openLink, sealLink } from '../app/js/seal-link.js';
+import { fromParts, makerLink, openLink, postUrl, sealLink } from '../app/js/seal-link.js';
 import { ml, slh } from '../app/vendor/pqc.min.js';
 
 let bad = 0;
@@ -89,6 +89,14 @@ ok([...odd.says.by].length <= 9 && odd.says.says === undefined && odd.says.date 
 ok(good(await S.readSeal(await seal(eve, 'x', 'not json at all'))) && good(await S.readSeal(await seal(eve, 'x', 'null'))), 'a note that is not ours does no harm');
 ok(L.showName('a\u202Eb\x1b') === 'a\\u{202e}b\\u{1b}', 'a name from a disk shows what is invisible in it');
 
+const smile = `a${'😀'.repeat(700)}`, full = S.makeNote({ name: smile, by: smile, says: smile, made: 'a\ud83d b' }); ok(full.isWellFormed() && !/\\ud/i.test(full) && /^a +b$/.test(JSON.parse(full).made_with) && good(await S.readSeal(await seal(ana, 'x', full))), 'a note full of emoji is cut between them, never in the middle of one');
+ok(good(await S.readSeal(await seal(ana, 'x', { name: '"'.repeat(300), by: '\\'.repeat(99), made: '"'.repeat(300), says: '"'.repeat(900) }))), 'the longest note, full of quotation marks, can be read again');
+ok(L.showText('a\u202eb\r\n\tü 👩\u200d🚀 \u2066c') === 'a\\u{202e}b\\u{d}\n\tü 👩\u200d🚀 \\u{2066}c', 'words with something hidden in them show it, and emoji and line breaks stay');
+const loose = L.compare(L.readList(list), [{ path: 'a.js', hash: rows[1].hash }], false), gone = L.compare(L.readList(list), [...rows.slice(1), { path: 'read.me', hash: h }], true); ok(loose.rest.length === 3 && !loose.rest.includes('lib/a.js') && gone.moved.join() === 'readme.md,read.me' && gone.missing.length === 1 && gone.extra.length === 1, 'files that were not chosen are named, and a file under a new name is found');
+ok(['x.seal.json', 'x.seal (1).json', 'x.SEAL(12).json'].every((x) => L.SEAL_NAME.test(x)) && !['x.json', 'seal.json', 'x.seal (a).json'].some((x) => L.SEAL_NAME.test(x)), 'the second download of a seal is still a seal');
+{ const X = await import('../app/js/seal-example.js'), x = await S.readSeal(X.FOLDER_SEAL), f = await S.readSeal(X.FALSE_SEAL), at = async (o) => L.compare(x.files, await Promise.all(Object.entries(o).map(async ([path, t]) => ({ path, hash: await sha(t) }))), true), t = await at(X.TAMPERED), g = await at(X.FILES);
+  ok(good(x) && g.same.length === 3 && !g.missing.length && [t.changed, t.missing, t.extra].map(String).join(' ') === 'count.js license.txt install.sh', 'the example folder is good, and its other version has one of each fault'); ok(!good(f) && S.hex(f.file) === await sha(X.TEXT) && f.says.by === 'Somebody else' && /demo key/.test(x.says.says), 'the false example fails by its signature alone'); }
+
 /* ---------- links ---------- */
 const page = 'https://www.kabto.cloud/app/check.html', link = sealLink(s, null, page), back = await openLink(new URL(link).hash);
 ok(good(back.seal) && back.seal.note === s.note && S.hex(back.seal.message) === S.hex(s.message), `a seal goes into a link and comes back, ${link.length} letters`);
@@ -96,6 +104,8 @@ const rl = sealLink(r, null, page), rb = await openLink(new URL(rl).hash); ok(go
 const short = sealLink(s, `0x${'ab'.repeat(32)}`, page); ok(short.length < 400 && (await openLink(new URL(short).hash)).tx === `0x${'ab'.repeat(32)}`, `a recorded one is short, ${short.length} letters`);
 const told = 'I will ship it in March. Écrit à 100 %.', wl = sealLink(s, null, page, told), ws = sealLink(s, `0x${'ab'.repeat(32)}`, page, told); ok((await openLink(new URL(wl).hash)).said === told && (await openLink(new URL(ws).hash)).said === told && ws.length < 500, `sealed words travel in the link, ${ws.length} letters when recorded`);
 ok(S.hex((await openLink(new URL(makerLink(ana.maker, page)).hash)).maker) === S.hex(ana.maker), 'a link can name a maker');
+ok(new URL(postUrl('😀'.repeat(200).slice(0, 179), page)).searchParams.get('text') === '😀'.repeat(89), 'a post is cut between two emoji, not in the middle of one');
+ok(good((await openLink(new URL(link).hash.replace(/&/g, '&amp;'))).seal), 'a link that a mail program wrote with &amp; still works');
 ok(await openLink('') === null && await openLink('#v=seal') === null, 'no seal in the address: nothing');
 for (const [t, what] of [[link.slice(0, -300), 'cut off in the note'], [link.slice(0, 3000), 'cut off in the signature'], [`${page}#s=%00%00`, 'with nonsense'], [`${page}#m=12`, 'with half a maker'], [`${page}#t=zz&n=`, 'with a wrong number'], [`${rl.slice(0, -1)}`, 'with a cut list']]) {
   let x; try { x = await openLink(new URL(t).hash); } catch { x = null; } ok(!x?.seal || !good(x.seal), `a link ${what} is never good`);

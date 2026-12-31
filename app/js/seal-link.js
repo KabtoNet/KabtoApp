@@ -29,9 +29,11 @@ export function sealLink(s, tx = null, page = checkPage(), said = '') {
   const link = `${page}#${main}&n=${url64(utf8(s.note))}${s.list ? `&l=${url64(packList(s.list))}` : ''}${said ? `&w=${url64(utf8(said))}` : ''}`;
   return link.length > LINK_MOST ? null : link;
 }
+/** The page of X with a post ready to send. Half an emoji at the cut would be an error there. */
+export const postUrl = (text, link) => `https://x.com/intent/post?text=${encodeURIComponent(text.replace(/\p{Cs}/gu, ''))}&url=${encodeURIComponent(link)}`;
 /** What a link holds: null for nothing, {maker}, {seal} or {tx, note, list}, the last two with said when there are words. Throws for a damaged one. */
 export async function openLink(hash) {
-  const q = new URLSearchParams(String(hash).replace(/^#/, '')), get = (k) => q.get(k);
+  const q = new URLSearchParams(String(hash).replace(/^#/, '').replace(/&amp;/g, '&')), get = (k) => q.get(k);
   if (!get('s') && !get('t') && !get('m')) return null;
   if (get('m')) { if (!/^[0-9a-f]{64}$/.test(get('m'))) throw new Error('link'); return { maker: unhex(get('m'), 32) }; }
   const note = words.decode(un64(get('n') ?? '', 12_000)), list = get('l') ? openList(un64(get('l'), LINK_MOST)) : null, said = get('w') ? words.decode(un64(get('w'), 6000)) : '';

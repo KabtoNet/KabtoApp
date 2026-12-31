@@ -31,23 +31,34 @@ export function sums(logs, token, pools) {
       tx.swaps.push({ quote: p.quote, mine, theirs });
     }
   }
-  const people = new Map(), money = {}; let buys = 0, sells = 0;
-  const of = (a) => people.get(a) ?? (people.set(a, { bought: 0n, sold: 0n, paid: {}, got: {} }), people.get(a));
-  for (const { net, swaps } of txs.values()) {
-    if (!swaps.length) continue; // a gift, or liquidity
-    const into = swaps.reduce((n, s) => n + s.mine, 0n); if (!into) continue;
-    const sale = into > 0n; if (sale) sells++; else buys++;
-    const ones = [...net].filter(([a, n]) => !pools.has(a) && !DEAD.test(a) && (sale ? n < 0n : n > 0n)), all = ones.reduce((n, [, v]) => n + v, 0n);
-    // A launchpad that fills a new pool moves far more tokens than were traded in that transaction. Only the trade counts.
-    const moved = all < 0n ? -all : all, traded = into < 0n ? -into : into, cut = (n) => (moved * 2n > traded * 3n ? (n * traded) / moved : n);
-    const cash = {}; for (const s of swaps) cash[s.quote] = (cash[s.quote] ?? 0n) + (sale ? -s.theirs : s.theirs);
+  const people = new Map(), money = {}; let buys = 0, sells = 0, loose = 0;
+  const of = (a) => people.get(a) ?? (people.set(a, { bought: 0n, sold: 0n, paid: {}, got: {}, main: 0, aside: 0 }), people.get(a));
+  /** One side of one transaction. traded: what went through the pools that way. ones: [address, how much], all above zero. */
+  const count = (sale, traded, ones, cash, liquid, both) => {
+    const all = ones.reduce((n, [, v]) => n + v, 0n);
+    if (both && all * 5n < traded) return; // it only passed from one pool to the next: nobody bought or sold it
+    if (sale) sells++; else buys++;
+    const part = both && all < traded ? [all, traded] : [1n, 1n]; // of what passed through, only this much stayed or came from somebody
+    for (const q of Object.keys(cash)) cash[q] = (cash[q] * part[0]) / part[1];
     for (const [q, v] of Object.entries(cash)) { const m = money[q] ??= { bought: 0n, sold: 0n }; if (v > 0n) m[sale ? 'sold' : 'bought'] += v; }
+    if (!all) { loose++; return; } // bought and put into the pool at once, or taken out of it and sold: no address shows it
+    // A launchpad that fills a new pool, or somebody who adds or takes out liquidity in the same transaction, moves other amounts than were traded. Only the trade counts.
+    const cut = (n) => ((liquid && !both) || all * 2n > traded * 3n ? (n * traded) / all : n), most = ones.reduce((n, [, v]) => (v > n ? v : n), 0n);
     for (const [a, n] of ones) { // several in one transaction share the money by what each moved
-      const o = of(a); if (sale) o.sold -= cut(n); else o.bought += cut(n);
+      const o = of(a); if (sale) o.sold += cut(n); else { o.bought += cut(n); if (n * 4n < most) o.aside++; else o.main++; }
       for (const [q, v] of Object.entries(cash)) if (v > 0n) { const w = sale ? o.got : o.paid; w[q] = (w[q] ?? 0n) + (v * n) / all; }
     }
+  };
+  for (const { net, swaps } of txs.values()) {
+    const into = swaps.filter((s) => s.mine > 0n), out = swaps.filter((s) => s.mine < 0n); if (!into.length && !out.length) continue; // a gift, or liquidity
+    const sum = (list) => list.reduce((n, s) => n + s.mine, 0n), both = into.length > 0 && out.length > 0, cash = (list, sign) => { const c = {}; for (const s of list) c[s.quote] = (c[s.quote] ?? 0n) + sign * s.theirs; return c; };
+    const people = [...net].filter(([a, n]) => n && !pools.has(a) && !DEAD.test(a)), kept = [...net].reduce((n, [a, v]) => (pools.has(a) ? n + v : n), 0n);
+    const liquid = kept !== sum(swaps); // the pools got or gave more than was traded
+    // A bundle can hold the purchase of one person and the sale of another: each side is counted by itself.
+    if (into.length) count(true, sum(into), people.filter(([, n]) => n < 0n).map(([a, n]) => [a, -n]), cash(into, -1n), liquid, both);
+    if (out.length) count(false, -sum(out), people.filter(([, n]) => n > 0n), cash(out, 1n), liquid, both);
   }
-  return { people, money, buys, sells };
+  return { people, money, buys, sells, loose };
 }
 
 // Two places are enough above one, and none in the thousands.
@@ -86,17 +97,21 @@ export async function readFlows(address, hours, { rpcUrl, signal = new AbortCont
     }
     if (lasts.length) throw new ChainError('limit', 'The RPC stopped answering before all trades were read.');
   }
-  const { people, money, buys, sells } = sums(logs, token, pools);
+  const { people, money, buys, sells, loose } = sums(logs, token, pools);
   const decimals = decodeUint(mine.value), d = decimals !== null && decimals <= 36n ? Number(decimals) : 18, unit = new Map(quotes.map(([q], i) => [q, Number(decodeUint(units[i].value) ?? 18n)]));
-  const net = (o) => o.bought - o.sold, order = (f) => (a, b) => (f(b[1]) > f(a[1]) ? 1 : -1), all = [...people];
-  const top = { buyers: all.filter(([, o]) => net(o) > 0n).sort(order(net)).slice(0, TOP + 5), sellers: all.filter(([, o]) => net(o) < 0n).sort(order((o) => -net(o))).slice(0, TOP + 5) };
-  const ones = [...new Set([...top.buyers, ...top.sellers].map(([a]) => a))], more = await rpc(ones.flatMap((a) => [['eth_getCode', [a, 'latest']], call(token, `0x70a08231${word(a)}`)]), { until });
+  const net = (o) => o.bought - o.sold, order = (f) => (a, b) => (f(b[1]) > f(a[1]) ? 1 : -1), every = [...people];
+  const most10 = { buyers: every.filter(([, o]) => net(o) > 0n).sort(order(net)).slice(0, TOP + 5), sellers: every.filter(([, o]) => net(o) < 0n).sort(order((o) => -net(o))).slice(0, TOP + 5) };
+  const ones = [...new Set([...most10.buyers, ...most10.sellers].map(([a]) => a))], more = await rpc(ones.flatMap((a) => [['eth_getCode', [a, 'latest']], call(token, `0x70a08231${word(a)}`)]), { until });
   const about = new Map(ones.map((a, i) => { const c = more[i * 2], h = decodeUint(more[i * 2 + 1].value); return [a, { kind: c.error ? 'unknown' : c.value.length > 2 && !/^0xef0100/.test(c.value) ? 'contract' : 'wallet', left: h === null ? null : short(h, d) }]; }));
+  // A pool that is not read here gets the tokens that a bot carries over from one that is. It is a market, not a buyer or a seller.
+  const code = ones.filter((a) => about.get(a).kind === 'contract' && a !== token), sides = code.length ? await rpc(code.flatMap((a) => [call(a, '0x0dfe1681'), call(a, '0xd21220a7')]), { until }) : [];
+  const markets = new Set(code.filter((a, i) => [0, 1].some((k) => decodeAddress(sides[i * 2 + k].value)?.toLowerCase() === token)));
+  const all = every.filter(([a]) => !markets.has(a)), top = { buyers: most10.buyers.filter(([a]) => !markets.has(a)), sellers: most10.sellers.filter(([a]) => !markets.has(a)) };
   const cash = (w) => Object.entries(w).filter(([, v]) => v > 0n).map(([q, v]) => `${short(v, unit.get(q))} ${q}`).join(' and ');
   const sold = all.reduce((n, [, o]) => n + (net(o) < 0n ? -net(o) : 0n), 0n), bought = all.reduce((n, [, o]) => n + (net(o) > 0n ? net(o) : 0n), 0n);
-  const row = (whole) => ([a, o]) => { const n = net(o) < 0n ? -net(o) : net(o); return { address: a, ...about.get(a), own: a === token, amount: short(n, d), share: whole ? Number((n * 10_000n) / whole) : 0, got: cash(o.got), paid: cash(o.paid) }; };
+  const row = (whole) => ([a, o]) => { const n = net(o) < 0n ? -net(o) : net(o); return { address: a, ...about.get(a), own: a === token, aside: o.aside > 1 && !o.main && !o.sold, amount: short(n, d), share: whole ? Number((n * 10_000n) / whole) : 0, got: cash(o.got), paid: cash(o.paid) }; };
   return {
-    hours, block: head, pools: pools.size, buys, sells, buyers: all.filter(([, o]) => net(o) > 0n).length, sellers: all.filter(([, o]) => net(o) < 0n).length,
+    hours, block: head, pools: pools.size, buys, sells, loose, markets: markets.size, buyers: all.filter(([, o]) => net(o) > 0n).length, sellers: all.filter(([, o]) => net(o) < 0n).length,
     in: cash(Object.fromEntries(Object.entries(money).map(([q, m]) => [q, m.bought]))), out: cash(Object.fromEntries(Object.entries(money).map(([q, m]) => [q, m.sold]))),
     top: { buyers: top.buyers.map(row(bought)).slice(0, TOP), sellers: top.sellers.map(row(sold)).slice(0, TOP) },
   };
@@ -108,9 +123,12 @@ export function tellFlows(f) {
   const time = f.hours === 1 ? 'the last hour' : `the last ${f.hours} hours`;
   if (f.none) return { line: 'There is no pool of this token on Uniswap v2 or v3 against the usual money tokens. It may still be on the curve of its launchpad, which is not read here.', facts: [], groups: [] };
   if (!f.buys && !f.sells) return { line: `Nobody bought or sold it in ${f.pools === 1 ? 'its pool' : 'its pools'} in ${time}.`, facts: [], groups: [] };
-  const big = f.top.sellers.find((r) => r.kind !== 'contract'), facts = [`${many(f.buyers, 'address')} ended with more than before, ${f.sellers.toLocaleString('en-US')} with less.`];
+  const big = f.top.sellers.find((r) => r.kind === 'wallet'), code = f.top.sellers.find((r) => r.kind !== 'wallet' && !r.own && r.share >= 2000), facts = [`${many(f.buyers, 'address')} ended with more than before, ${f.sellers.toLocaleString('en-US')} with less.`];
   if (big) facts.push(`${big.share >= 5000 ? 'One wallet made more than half of the selling' : big.share >= 2000 ? 'One wallet made a large part of the selling' : 'No single wallet made a large part of the selling'}: the largest made ${percent(big.share)}.`);
-  const row = (sale) => (r) => [r.address, percent(r.share), `${r.own ? 'The token itself, often its tax. ' : r.kind === 'contract' ? 'Contract. ' : r.kind === 'unknown' ? 'Not checked. ' : ''}${sale ? 'Sold' : 'Bought'} ${r.amount}${(sale ? r.got : r.paid) ? ` for about ${sale ? r.got : r.paid}` : ''}. ${r.left === null ? '' : r.left === '0' ? 'Holds none now.' : `Holds ${r.left} now.`}`.trim()];
+  if (code) facts.push(`${code.kind === 'contract' ? 'A contract' : 'An address that could not be checked'} made ${percent(code.share)} of the selling. ${code.kind === 'contract' ? 'It can be a smart wallet of one person, a bot or a router for many: that' : 'It can be a wallet or a contract: that'} is not known here.`);
+  if (f.loose) facts.push(`${many(f.loose, 'trade')} went together with adding or taking out liquidity, so no address is named for ${f.loose === 1 ? 'it' : 'them'}.`);
+  if (f.markets) facts.push(`${many(f.markets, 'other pool')} of this token took part and ${f.markets === 1 ? 'is' : 'are'} not read here. Tokens that moved between pools are left out of the lists.`);
+  const row = (sale) => (r) => [r.address, percent(r.share), `${r.own ? 'The token itself, often its tax. ' : r.kind === 'contract' ? 'Contract. ' : r.kind === 'unknown' ? 'Not checked. ' : ''}${!sale && r.aside ? `Got ${r.amount} out of what others bought, often a tax or a fee` : `${sale ? 'Sold' : 'Bought'} ${r.amount}`}${!sale && r.aside ? '' : (sale ? r.got : r.paid) ? ` for about ${sale ? r.got : r.paid}` : ''}. ${r.left === null ? '' : r.left === '0' ? 'Holds none now.' : `Holds ${r.left} now.`}`.trim()];
   return {
     line: `In ${time}: ${many(f.buys, 'purchase')} for ${f.in || 'nothing'}, and ${many(f.sells, 'sale')} for ${f.out || 'nothing'}.`, facts,
     groups: [['Sold the most', f.top.sellers.map(row(true))], ['Bought the most', f.top.buyers.map(row(false))]].filter(([, r]) => r.length),
@@ -124,7 +142,7 @@ export function reportWords(r, { holders, flows, tellHolders } = {}, most = 1000
   const lines = [r.kind ? `X Layer ${r.kind === 'tx' ? 'transaction' : 'wallet'}, read by Kabto` : `Token report by Kabto: ${r.name || 'no name'}${r.symbol ? ` (${r.symbol})` : ''}`, r.address, `${r.block ? `Block ${r.block.toLocaleString('en-US')}, read` : 'Read'} ${when} UTC`, r.summary];
   if (!r.kind) lines.push(r.supply ? `Supply: ${r.supply}.` : null, first('burned'), first('liquidity'), /^Not checked/.test(first('lock') ?? '') ? null : first('lock'));
   if (holders?.complete && tellHolders) { const t = tellHolders(holders); lines.push(t.line, t.facts[0]); }
-  if (flows) { const t = tellFlows(flows); lines.push(t.line, t.facts[1]); }
+  if (flows) { const t = tellFlows(flows); lines.push(t.line, ...t.facts.slice(1)); }
   const end = 'Read by a program. Not advice.'; let out = '';
   for (const l of lines.filter(Boolean)) { if (out.length + l.length + end.length + 2 > most) break; out += `${l}\n`; }
   return out + end;
