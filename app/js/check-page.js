@@ -3,6 +3,7 @@
 import * as S from './seal.js';
 import { checker, dropZone, example, picker } from './seal-check.js';
 import { WORDS_NAME, openLink, wordsFile } from './seal-link.js';
+import { showText } from './seal-list.js';
 import { W } from './words.js';
 import { $, el } from './ui.js';
 
@@ -27,7 +28,8 @@ async function start() {
   const said = !bad && !s?.badList && !s?.lost && link?.said;
   if (said) {
     about.textContent = T.words; ours.clear(); ours.node.hidden = true;
-    slot.replaceChildren(el('blockquote', { className: 'sealed-words', textContent: said }));
+    const seen = showText(said); // letters that hide or turn the text around are written out: people read this, not the bytes
+    slot.replaceChildren(el('blockquote', { className: 'sealed-words', dir: 'auto', textContent: seen }), ...(seen === said ? [] : [el('p', { className: 'where', textContent: T.wordsOdd })]));
     c.take([{ file: wordsFile(said), path: WORDS_NAME }], '', null, true);
     return;
   }
@@ -35,6 +37,7 @@ async function start() {
   const ready = s || link?.tx;
   ours.clear(); ours.node.hidden = !!link || bad; // with a link, the person came for another file
   slot.replaceChildren(picker(ready ? T.chooseFile : W.seal.choose, 'seal-check', take, ready ? '' : W.seal.chooseHint));
+  if (location.hash === '#example') ours.run(); // the link on the site says that X Layer is asked
 }
 addEventListener('hashchange', start);
 start();

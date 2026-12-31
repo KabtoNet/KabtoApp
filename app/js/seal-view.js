@@ -5,7 +5,7 @@ import { getSettings } from './store.js';
 import { W } from './words.js';
 import { landed, send, wallet } from './wallet.js';
 import { cardOf, checker, dropZone, example, hashAll, kindOf, known, nameMaker, picker, problem, same, when } from './seal-check.js';
-import { leftOut, makeList } from './seal-list.js';
+import { leftOut, makeList, showText } from './seal-list.js';
 import { WORDS_MOST, WORDS_NAME, checkPage, makerLink, sealLink, wordsFile } from './seal-link.js';
 import { crew } from './seal-work.js';
 import * as Book from './sealed.js';
@@ -118,7 +118,7 @@ function wordsPart() {
   const go = el('button', { type: 'submit', className: 'btn', textContent: T.wordsSeal }), out = el('div', { id: 'sealed-words' });
   const form = el('form', { id: 'seal-words-form' }, field(T.wordsLabel, text, T.wordsHint), el('div', { className: 'get-row' }, go));
   form.onsubmit = async (e) => {
-    e.preventDefault(); const said = text.value.trim();
+    e.preventDefault(); const said = text.value.trim().replace(/\p{Cs}/gu, '');
     if (!said) { text.focus(); return; }
     go.disabled = true;
     try { await seal([{ file: wordsFile(said), path: WORDS_NAME }], false, { name: WORDS_NAME, kind: 'text', by: local.get('kabto.maker-name') || '', made: '', says: '' }, out, said); } catch (err) { out.replaceChildren(el('p', { className: 'part-line is-error', textContent: problem(err) })); }
@@ -161,10 +161,10 @@ async function linkMenu(one, from) {
   if (!link) { toast(T.linkLong, true); return; }
   openMenu(from, T.link, [{ title: T.link, items: [
     { name: T.linkCopy, line: tx ? T.linkShort : T.linkIsLong(Math.round(link.length / 1000)), act: () => copy(link, from) },
-    ...(one.said && tx ? [{ name: T.linkPost, line: T.linkPostLine, act: () => window.open(`https://x.com/intent/post?text=${encodeURIComponent(T.postText(one.said))}&url=${encodeURIComponent(link)}`, '_blank', 'noopener,noreferrer') }] : []),
+    ...(one.said && tx ? [{ name: T.linkPost, line: T.linkPostLine, act: () => window.open(`https://x.com/intent/post?text=${encodeURIComponent(T.postText(one.said).replace(/\p{Cs}/gu, ''))}&url=${encodeURIComponent(link)}`, '_blank', 'noopener,noreferrer') }] : []),
     ...(one.said && tx ? [{ name: T.cardSave, line: T.cardLine, act: async () => {
       try {
-        const c = await (await import('./words-card.js')).wordsCard({ said: one.said, code: S.codeOf(s.maker), when: new Date(one.time * 1000).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }), link });
+        const c = await (await import('./words-card.js')).wordsCard({ said: showText(one.said), code: S.codeOf(s.maker), when: new Date(one.time * 1000).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }), link });
         c.toBlob((b) => (b ? download('kabto-sealed-words.png', b, 'image/png') : toast(T.cardFailed, true)), 'image/png');
       } catch (e) { console.error(e); toast(T.cardFailed, true); }
     } }] : []),
@@ -199,14 +199,14 @@ function drawBook() {
     } catch (e) { toast(e?.message === 'book' ? T.badBook : problem(e), true); }
   };
   const rows = show.map((one) => {
-    const said = el('p', { className: 'row-line' }), code = mine && one.maker === S.hex(mine.id) ? '' : ` ${T.withKey(S.codeOf(S.unhex(one.maker, 32)))}`; said.setAttribute('role', 'status');
+    const name = one.said ? `“${S.line(one.said, 60)}${one.said.length > 60 ? '…' : ''}”` : one.name, said = el('p', { className: 'row-line' }), code = mine && one.maker === S.hex(mine.id) ? '' : ` ${T.withKey(S.codeOf(S.unhex(one.maker, 32)))}`; said.setAttribute('role', 'status');
     said.textContent = `${kindOf(one.kind)}${one.count ? `, ${T.filesCount(one.count)}` : ''}${one.date ? `, ${one.date}` : ''}. ${one.time ? T.onRecord(when(one.time)) : one.tx ? T.waitingShort : T.notRecorded}${code}`;
-    const more = button(T.more, () => openMenu(more, one.name, [{ title: one.name, items: [
+    const more = button(T.more, () => openMenu(more, name, [{ title: name, items: [
       { name: T.save, act: () => saveSeal(one) }, { name: T.link, act: () => linkMenu(one, more) },
       ...(one.time ? [] : [{ name: T.record, act: async () => { more.disabled = true; const ok = await recordIt(one, more, said); more.disabled = false; drawTodo(); if (ok) { toast(T.onRecord(when(one.time))); drawBook(); } } }]),
       { name: T.drop, line: T.dropLine, act: async () => { await Book.drop(one.id); book = book.filter((o) => o !== one); drawBook(); drawTodo(); } }] }]), 'btn');
-    more.setAttribute('aria-label', T.moreFor(one.name));
-    return el('div', { className: 'row learned' }, el('div', {}, el('p', { className: 'row-name', textContent: one.name || T.noName }), said), more);
+    more.setAttribute('aria-label', T.moreFor(name));
+    return el('div', { className: 'row learned' }, el('div', {}, el('p', { className: 'row-name', textContent: name || T.noName }), said), more);
   });
   const ask = button(T.askChain, () => refresh(book, ask), 'btn');
   ui.book.replaceChildren(...[el('h2', { textContent: T.bookTitle }), el('p', { className: 'part-line', textContent: book.length ? T.bookLine : T.bookNone }), ...rows,
@@ -317,4 +317,4 @@ export async function drawSeal() {
 /** From another part of the app: this file, ready to be sealed. */
 export function giveSeal(file, kind, made = '') { given = { file, kind, made }; }
 /** The same for words. They wait until there is a key. */
-export function giveWords(text) { saying = text.slice(0, WORDS_MOST); }
+export function giveWords(text) { saying = S.cut(text, WORDS_MOST); }

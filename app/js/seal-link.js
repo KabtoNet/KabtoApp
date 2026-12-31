@@ -31,7 +31,7 @@ export function sealLink(s, tx = null, page = checkPage(), said = '') {
 }
 /** What a link holds: null for nothing, {maker}, {seal} or {tx, note, list}, the last two with said when there are words. Throws for a damaged one. */
 export async function openLink(hash) {
-  const q = new URLSearchParams(String(hash).replace(/^#/, '')), get = (k) => q.get(k);
+  const q = new URLSearchParams(String(hash).replace(/^#/, '').replace(/&amp;/g, '&')), get = (k) => q.get(k);
   if (!get('s') && !get('t') && !get('m')) return null;
   if (get('m')) { if (!/^[0-9a-f]{64}$/.test(get('m'))) throw new Error('link'); return { maker: unhex(get('m'), 32) }; }
   const note = words.decode(un64(get('n') ?? '', 12_000)), list = get('l') ? openList(un64(get('l'), LINK_MOST)) : null, said = get('w') ? words.decode(un64(get('w'), 6000)) : '';

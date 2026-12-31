@@ -54,8 +54,10 @@ export function codeOf(maker) {
 
 /* ---------- the note and the seal file ---------- */
 
+/** The first letters of a text, never half of a sign that takes two places, such as an emoji. */
+export const cut = (t, most) => String(t).slice(0, most).replace(/[\ud800-\udbff]$/, '');
 /** Text from a stranger on one line: nothing invisible, nothing that turns the text around, no piles of accents over other lines. */
-export const line = (v, most) => String(v ?? '').slice(0, most * 4).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/gu, ' ').replace(/(\p{M}{4})\p{M}+/gu, '$1').trim().slice(0, most);
+export const line = (v, most) => cut(cut(v ?? '', most * 4).replace(/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]+/gu, ' ').replace(/(\p{M}{4})\p{M}+/gu, '$1').trim(), most);
 
 /** What the maker says about a file. The text is signed exactly as it stands here. */
 export function makeNote({ name, kind, by, made, says, date, files }) {

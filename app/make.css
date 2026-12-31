@@ -131,7 +131,14 @@ body.alone.is-over { outline: 2px dashed var(--line-strong); outline-offset: -8p
 .seal-why a { color: var(--text); text-underline-offset: 3px; }
 .seal-example { margin-block-start: var(--sp-5); }
 .seal-example .get-row { margin-block-start: var(--sp-2); }
-.seal-example .get-row + .where:not(:empty) { margin-block-start: var(--sp-3); }
+.seal-own { margin-block-start: var(--sp-4); }
+.seal-steps ol { display: grid; gap: var(--sp-3); margin-block: var(--sp-3); padding-inline-start: 1.4em; list-style: decimal; }
+.seal-steps li { min-width: 0; overflow-wrap: anywhere; }
+.seal-steps strong { display: block; margin-block-start: var(--sp-1); font-weight: 600; }
+.seal-steps p, .step-hash { color: var(--text-2); }
+.step-hash { display: block; margin-block-start: var(--sp-1); overflow-wrap: anywhere; }
+.step-hash code { color: var(--text); }
+.seal-example :is(.get-row, .seal-own) + .where:not(:empty) { margin-block-start: var(--sp-3); }
 #records .where + div:not(:empty) { margin-block-start: var(--sp-4); }
 .record-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-1) var(--sp-4); font-size: var(--fs-sm); }
 .record-links a { color: var(--text-2); text-underline-offset: 3px; }
