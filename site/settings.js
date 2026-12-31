@@ -8,10 +8,10 @@ export const CONTACT = '';   // an e-mail address, for privacy questions
 
 // $KABTO. Fill it in on the day of the launch, copied from the page of the token itself: live.js shows the rest by itself.
 export const TOKEN = {
-  address: '', // 0x and 40 signs, on X Layer
-  page: '',    // the page of the token on flap.sh
-  bought: '',  // what we bought at the launch, as one sentence
-  wallets: '', // the wallet that gets our part of the fee
+  address: '0xa965a7468286dd7914bb5068f7092a973ca17777', // 0x and 40 signs, on X Layer
+  page: 'https://flap.sh/xlayer/0xa965a7468286dd7914bb5068f7092a973ca17777',    // the page of the token on flap.sh
+  bought: 'We bought some at the launch, with our own money. The page of the token shows every wallet.',  // what we bought at the launch, as one sentence
+  wallets: '0x02E87cB5aF4082696F67D7b41CB24d97Cd6A8595 made the token and gets our 75% of the fee.', // the wallet that gets our part of the fee
 };
 
 // The files of a GitHub release. The site asks GitHub which of them exist, so a button never leads to nothing.

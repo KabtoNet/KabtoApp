@@ -64,7 +64,7 @@ In Settings: dark or light colors, and four text sizes.
 
 ## Is there a token, and do I need it?
 
-There is no token today, and Kabto needs none: it is free without one. If someone sells you one with our name, it is not ours. The [$KABTO page](token.md) says where an address would be.
+There is one, $KABTO on X Layer, and you do not need it: Kabto is free without it. The [$KABTO page](token.md) has the only real address.
 
 ## Are you part of OKX or X Layer?
 

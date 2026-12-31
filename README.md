@@ -12,7 +12,12 @@
   <a href="https://www.kabto.cloud/docs/">Docs</a> ·
   <a href="#install">Install</a> ·
   <a href="docs/learn">Course</a> ·
-  <a href="https://x.com/KabtoAI">X</a>
+  <a href="https://x.com/KabtoAI">X</a> ·
+  <a href="https://t.me/KabtoAI">Telegram</a>
+</p>
+
+<p align="center">
+  <b><a href="https://www.kabto.cloud/token">$KABTO</a> on X Layer:</b> <code>0xa965a7468286dd7914bb5068f7092a973ca17777</code>
 </p>
 
 <p align="center">

@@ -1,8 +1,12 @@
 # $KABTO
 
-There is no $KABTO token yet. No contract, no sale, no list to join. If someone sells you one, it is not ours.
+$KABTO is on X Layer since 31 December 2026. The only real address is this one:
 
-What it will pay for, where the fees go and the real address, once there is one: [the $KABTO page](../token.html).
+```
+0xa965a7468286dd7914bb5068f7092a973ca17777
+```
+
+Compare it, letter by letter, with [the $KABTO page](../token.html), which also says what the token pays for and where the fees go. The page of the token [on Flap](https://flap.sh/xlayer/0xa965a7468286dd7914bb5068f7092a973ca17777) shows the tax and the burn. A token with our name and another address is not ours, and we never send an address in a private message.
 
 ## Do you need it?
 
