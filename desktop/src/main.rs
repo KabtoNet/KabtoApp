@@ -1,15 +1,21 @@
 // Kabto desktop shell. It shows ../app in the system web view and adds nothing the page can call:
-// no Tauri command, no plugin and an empty permission list (capabilities/default.json).
+// no Tauri command and an empty permission list (capabilities/default.json). The page can only ask, with a click, for the
+// newest release of Kabto: the shell knows where it is and takes it only with the signature of Kabto.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::{
     collections::HashMap,
     fs::{self, File},
     path::{Path, PathBuf},
-    sync::{Arc, Mutex},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc, Mutex,
+    },
     thread,
     time::Duration,
 };
+
+use tauri_plugin_updater::UpdaterExt;
 
 use tauri::{
     webview::{Color, DownloadEvent, NewWindowResponse},
@@ -66,6 +72,57 @@ fn open_web(app: &AppHandle, address: &str) {
             eprintln!("Kabto Web could not open: {error}");
         }
     });
+}
+
+/// The key that a new version has to be signed with, from tauri.conf.json. Without one there is no update from inside the app.
+fn has_key(app: &AppHandle) -> bool {
+    let key = app.config().plugins.0.get("updater").and_then(|u| u.get("pubkey")).and_then(|k| k.as_str());
+    key.is_some_and(|k| !k.is_empty())
+}
+
+/// Tells the page how the update goes. The words are fixed ones and numbers, never text from outside.
+fn tell(app: &AppHandle, how: &str, share: u64) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.eval(format!("dispatchEvent(new CustomEvent('kabto-update', {{ detail: {{ how: '{how}', share: {share} }} }}))"));
+    }
+}
+
+/// Fetches the newest release, checks its signature and the version in it, puts it in place and opens Kabto again.
+/// Nothing is changed before the whole file is here and its signature is right.
+async fn update(app: AppHandle) {
+    let got = async {
+        let Some(new) = app.updater_builder().timeout(Duration::from_secs(1800)).build()?.check().await? else {
+            return Ok::<_, tauri_plugin_updater::Error>(false);
+        };
+        let (mut have, mut said) = (0u64, 0u64);
+        let file = new
+            .download(
+                |part, whole| {
+                    have += part as u64;
+                    let share = whole.filter(|w| *w > 0).map_or(0, |w| (have * 100 / w).min(100));
+                    if share > said {
+                        said = share;
+                        tell(&app, "part", share);
+                    }
+                },
+                || {},
+            )
+            .await?;
+        tell(&app, "install", 100);
+        // Time for the page to say so: on Windows the installer closes this program at once.
+        thread::sleep(Duration::from_millis(700));
+        new.install(file)?;
+        Ok(true)
+    }
+    .await;
+    match got {
+        Ok(true) => app.restart(),
+        Ok(false) => tell(&app, "same", 0),
+        Err(error) => {
+            eprintln!("The update did not work: {error}");
+            tell(&app, "failed", 0);
+        }
+    }
 }
 
 /// A path in `dir` that does not exist yet, so an export never replaces a file.
@@ -165,6 +222,7 @@ fn main() {
     let place = Arc::new(Mutex::new(None::<Place>));
     let (at_start, at_end) = (place.clone(), place.clone());
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .on_window_event(move |window, event| {
             if window.label() == "main" && matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_)) {
                 // Read before the lock is taken: asking the window can bring the next event at once.
@@ -186,8 +244,10 @@ fn main() {
             *at_start.lock().unwrap() = was;
             let (width, height) = was.map_or((1200.0, 800.0), |p| (p.2, p.3));
             let names = Mutex::new(HashMap::new());
+            let (updates, updating) = (has_key(&handle), Arc::new(AtomicBool::new(false)));
             let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Kabto")
+                .initialization_script(format!("window.kabtoUpdates = {updates}"))
                 .inner_size(width, height)
                 .min_inner_size(390.0, 560.0)
                 // Many laptops have a screen that is smaller than 1200 by 800.
@@ -204,6 +264,17 @@ fn main() {
                 .on_navigation(move |url| {
                     if url.scheme() == "kabto-web" {
                         open_web(&handle, url.as_str().trim_start_matches("kabto-web:"));
+                        return false;
+                    }
+                    if url.scheme() == "kabto-update" {
+                        // One at a time.
+                        if updates && !updating.swap(true, Ordering::SeqCst) {
+                            let (app, busy) = (handle.clone(), updating.clone());
+                            tauri::async_runtime::spawn(async move {
+                                update(app).await;
+                                busy.store(false, Ordering::SeqCst);
+                            });
+                        }
                         return false;
                     }
                     if is_app(url) || url.scheme() == "blob" {

@@ -12,7 +12,7 @@ This is the simple way. It updates by itself, and your system does not warn you.
 
 ## Files for Windows, macOS and Linux
 
-When a file is ready, it is on [the download page](../download.html). If your system is not there, there is no file yet.
+The files are on [the download page](../download.html), with their version. A file can be older than the app in the browser, which always is the newest version.
 
 These files are not signed. Nobody has vouched to Microsoft or Apple for who made them, so your system will warn you, and it is right to. We cannot take that warning away without buying a certificate, and we have not done that yet.
 

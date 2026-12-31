@@ -21,17 +21,31 @@ Six tasks to try are on the page. They need no added extension.
 
 If you close the page, the finished steps are kept. Open the task and press **Go on**. A call that was on its way when the page closed is not simply made again.
 
+## Reading X Layer
+
+The extension [X Layer reader](extensions.md) is on until you turn it off. With it, the Agent can read a token, a transaction or a wallet, and three things more:
+
+- **Who bought and who sold** a token in the last 1, 6 or 24 hours, in its pools on Uniswap v2 and v3 only.
+- **Who holds it,** for a young token. An old or busy one gives no list.
+- **Whether a [Kabto Seal](seal.md) is right,** from the transaction that recorded it. X Layer checks the signature itself.
+
+Each reading gives its block to the model. The answer is still written by a model, which can leave the block out or get a number wrong: open the step and compare. These tools only read. They have no key and no wallet, and sign nothing. They do not ask you before a call. A public X Layer server sees the address or the transaction, and your IP address.
+
+## Memory
+
+The Agent reads the notes of [Memory](chat.md#memory) at every step, with your task as the question. It does not show how many it used. You can turn Memory off in Settings.
+
 ## Which model
 
 A model that is marked "Can use extensions" in Models is the best choice, and larger ones make better plans. Other models get the tools explained in words, which goes wrong more often. Each step sends only the task, the plan and short results, so that a model with little room can follow.
 
-The task, the plan and what the tools find go to the model you chose at every step. With a model on this device, they stay on it.
+The task, the plan, your notes in Memory and what the tools find go to the model you chose at every step. With a model on this device, they stay on it.
 
 ## What it cannot do yet
 
 - It works only while the page is open.
 - One task at a time, and not while a chat is being answered: they use the same model and wait for each other.
 - It cannot look at pictures.
-- It was tried only with a stand-in for a model, not with real ones. How well a real model plans and works is not measured.
+- It was tried only with a stand-in for a model, not with real ones. How well a real model plans and works is not measured. The X Layer tools were tried only with a stand-in for the chain.
 
 Tasks are kept in this browser. **Export everything** includes them, and **Delete everything** deletes them.

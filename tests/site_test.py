@@ -64,17 +64,45 @@ def t_with_github(p): # the address is back: everything comes back
     expect(p.locator('#terminal')).to_be_visible(); expect(p.locator('#line-sh')).to_have_text('curl -fsSL https://raw.githubusercontent.com/example/kabto/main/install.sh | sh'); expect(p.locator('#line-ps')).to_contain_text('example/kabto/main/install.ps1'); expect(p.locator('#unsigned a')).to_have_attribute('href', 'https://github.com/example/kabto/releases')
     expect(p.locator('header [aria-label=GitHub]')).to_be_visible(); expect(p.locator('footer [aria-label=GitHub]')).to_be_visible(); p.locator('#install').screenshot(path=str(SHOTS / 'site-install.png'))
     p.set_viewport_size({'width': 360, 'height': 740}); assert wide(p) <= 360; p.unroute('https://api.github.com/**'); p.route('https://api.github.com/**', lambda r: r.abort()); p.goto(URL); expect(p.locator('[data-until=files]')).to_be_visible(); expect(p.locator('#terminal')).to_be_hidden()
-def chain(p, burned=30_000_000, ours=0, fees=5.5): # a stand-in for the X Layer server
+FEES, WALLET, DEAD, KABTO = '0x8ccbc7287025de1f7ed11ab4767b58195a8e01a0', '0x02e87cb5af4082696f67d7b41cb24d97cd6a8595', '0x000000000000000000000000000000000000dead', '0xa965a7468286dd7914bb5068f7092a973ca17777'
+def chain(p, burned=30_000_000, ours=0, fees=5.5, moves=(), sent=(), old=True, most=100, copy=None): # a stand-in for the X Layer server. moves: (block, from, to, how many), sent: (block, to, OKB, data)
+    p.route('**/burns.json', lambda r: r.fulfill(json=copy or {})); state = {'moves': list(moves), 'burned': burned, 'head': 80_000_000, 'asked': [], 'down': False, 'posts': 0, 'most': 0}; t = lambda b: 1798694541 + (b - 79_925_505); pad = lambda a: '0x' + a[2:].rjust(64, '0')
     def answer(r):
-        q = json.loads(r.request.post_data); d = q['params'][0].get('data', '') if q['params'] else ''; n = 196 if q['method'] == 'eth_chainId' else 80_000_000 if q['method'] == 'eth_blockNumber' else 10**27 if d == '0x18160ddd' else int(fees * 10**18) if d == '0x209d2b04' else burned * 10**18 if d.endswith('dead') else ours * 10**18
-        r.fulfill(json={'jsonrpc': '2.0', 'id': q['id'], 'result': hex(n)}, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'})
+        if state['down']: r.abort(); return
+        q = json.loads(r.request.post_data); state['posts'] += 1; state['most'] = max(state['most'], len(q) if isinstance(q, list) else 1)
+        r.fulfill(json=[one(x) for x in q] if isinstance(q, list) else one(q), headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'})
+    def one(q):
+        m, a = q['method'], q['params']; state['asked'].append(m); d = a[0].get('data', '') if m == 'eth_call' else ''; v = None
+        if m == 'eth_getLogs':
+            f = a[0]; lo, hi = int(f['fromBlock'], 16), int(f['toBlock'], 16); fits = lambda want, x: want is None or x in (want if isinstance(want, list) else [want])
+            if hi - lo < most: v = [{'address': KABTO, 'topics': [f['topics'][0], pad(x), pad(y)], 'data': '0x' + hex(n * 10**18)[2:].rjust(64, '0'), 'blockNumber': hex(b), 'transactionHash': '0x' + f'{b:064x}', 'logIndex': '0x1'} for b, x, y, n in state['moves'] if lo <= b <= hi and fits(f['topics'][1], pad(x)) and (len(f['topics']) < 3 or fits(f['topics'][2], pad(y)))]
+        elif m == 'eth_getBlockByNumber':
+            b = int(a[0], 16); v = {'timestamp': hex(t(b)), 'transactions': [{'hash': '0x' + f'{x:064x}', 'from': WALLET, 'to': y, 'value': hex(int(n * 10**18)), 'input': z} for x, y, n, z in sent if x == b] if a[1] else []}
+        elif m == 'eth_getTransactionCount': v = hex(5 + sum(1 for x in sent if a[1] == 'latest' or x[0] <= int(a[1], 16))) if old or a[1] == 'latest' else None
+        elif m == 'eth_getTransactionReceipt': v = {'logs': []}
+        else: v = hex(196 if m == 'eth_chainId' else state['head'] if m == 'eth_blockNumber' else 268 * 10**17 if m == 'eth_getBalance' else 10**27 if d == '0x18160ddd' else int(fees * 10**18) if d == '0x209d2b04' else state['burned'] * 10**18 if d.endswith('dead') else ours * 10**18)
+        return {'jsonrpc': '2.0', 'id': q['id'], **({'result': v} if v is not None else {'error': {'code': -32000, 'message': 'no'}})}
     for u in ('https://rpc.xlayer.tech/**', 'https://xlayerrpc.okx.com/**'): p.route(u, answer)
+    return state
 def t_token_numbers(p): # fresh from the chain, and without the chain the last check with its date
     chain(p); p.goto(URL + '/token.html'); now = p.locator('.token-now'); expect(now).to_contain_text('at block 80,000,000'); expect(p.locator('[data-now=burned]')).to_have_text('30,000,000'); expect(p.locator('[data-now=left]')).to_have_text('970,000,000'); expect(p.locator('[data-now=share]')).to_contain_text('3.00%'); expect(p.locator('[data-now=fees]')).to_have_text('5.5 OKB'); expect(p.locator('[data-now=squares]')).to_have_text('30')
     for w in (1280, 1000, 768, 360, 320): p.set_viewport_size({'width': w, 'height': 800}); p.wait_for_timeout(150); assert wide(p) <= w, (w, wide(p)); now.screenshot(path=str(SHOTS / f'site-token-numbers-{w}.png'))
     for u in ('https://rpc.xlayer.tech/**', 'https://xlayerrpc.okx.com/**'): p.unroute(u); p.route(u, lambda r: r.abort())
     p.reload(); p.wait_for_timeout(400); expect(now).to_contain_text('As they were on 31 December 2026'); expect(p.locator('[data-now=burned]')).to_have_text('24,146,562'); assert 'NaN' not in now.inner_text()
     rows = [int(n.replace(',', '')) for n in p.locator('.token-lists > div:first-child td:nth-child(3)').all_inner_texts()]; assert sum(rows) == 24_146_562, rows
+def t_token_lists(p): # every burn and what the wallet did, read live: newest first, no double, no hole, and what happens now lights up
+    pool = '0x2f145f6d38016d762b1f9b50325905330fa83e44'; burns = [(79_930_000 + i * 3000, FEES, DEAD, 1000 + i) for i in range(9)]; total = 24_146_562 + sum(b[3] for b in burns)
+    c = chain(p, burned=total, moves=[*burns, (79_970_000, pool, WALLET, 10_000_000), (79_925_505, FEES, DEAD, 2_021_994)], sent=[(79_940_000, '0x2f9d654c82d59c041d2d51049933100b12747b1c', 0, '0xabcd'), (79_970_000, pool, 1, '0x12'), (79_980_000, '0x' + '77' * 20, 1.5, '0x')])
+    p.goto(URL + '/token.html'); b, w = p.locator('[data-list=burns]'), p.locator('[data-list=wallet]'); expect(b).to_contain_text('All 14 burns, newest first. Together they are the number above.', timeout=60_000); assert c['posts'] < 160 and c['most'] == 10, c; rows = b.locator('tbody tr:visible'); expect(rows).to_have_count(7); expect(rows.first).to_contain_text('1,008'); expect(rows.first).to_contain_text('From the fees')
+    assert rows.first.locator('time').get_attribute('datetime') == '2026-12-31T13:17:16.000Z', rows.first.locator('time').get_attribute('datetime')
+    expect(w).to_contain_text('has sent 8 transactions in all.'); said = w.locator('tbody tr:visible').all_inner_texts(); assert 'Sent 1.5 OKB to 0x7777' in said[0] and 'Bought\t' in said[1] and '+10,000,000' in said[1] and 'Recorded a seal' in said[2] and 'Recorded the first seal' in said[3], said
+    p.locator('.token-lists').scroll_into_view_if_needed(); p.wait_for_timeout(200); p.locator('.token-now').screenshot(path=str(SHOTS / 'site-token-lists.png')); b.get_by_role('button', name='Show all 14').click(); expect(b.locator('tbody tr:visible')).to_have_count(14); assert p.evaluate("document.activeElement.textContent") == 'See it'; expect(b.locator('tbody')).not_to_contain_text('Not read')
+    for v in (1280, 768, 360): p.set_viewport_size({'width': v, 'height': 800}); p.wait_for_timeout(100); assert wide(p) <= v, v
+    c['asked'].clear(); c['moves'].append((80_000_010, '0x' + '99' * 20, DEAD, 500)); c['burned'] += 500; c['head'] += 20; expect(b.locator('tbody tr').first).to_contain_text('By 0x9999', timeout=25_000); assert b.locator('tr.is-new').count() == 1; assert c['asked'].count('eth_getLogs') <= 6, c['asked']
+    p.reload(); expect(b).to_contain_text('All 15 burns'); assert c['asked'].count('eth_getLogs') <= 10, 'a second visit reads everything again'
+def t_token_lists_wrong(p): # small steps, a server without old blocks, a number that does not fit, and silence
+    c = chain(p, burned=24_146_562 + 5_000, moves=[(79_990_000, FEES, DEAD, 1_000)], sent=[(79_980_000, WALLET, 0, '0x')], old=False, most=2000); p.goto(URL + '/token.html'); b, w = p.locator('[data-list=burns]'), p.locator('[data-list=wallet]')
+    expect(b).to_contain_text('The number above differs by 4,000 from this list.', timeout=60_000); expect(w).to_contain_text('could not be read here'); p.evaluate("localStorage.setItem('kabto.token.moves','{\"token\":1}')"); c['down'] = True; p.reload(); p.wait_for_timeout(600); expect(b.locator('tbody tr')).to_have_count(5); assert 'NaN' not in p.locator('.token-now').inner_text()
 def t_rules(p): # no page asks for something that the security rules refuse
     chain(p)
     p.route('https://api.github.com/**', lambda r: r.fulfill(json={'tag_name': 'v0.0.0', 'assets': []}, headers={'access-control-allow-origin': '*'}))
@@ -85,9 +113,9 @@ def t_rules(p): # no page asks for something that the security rules refuse
     p.goto(URL + '/token.html'); w = p.evaluate("[...document.querySelectorAll('.token-bar i')].map(x=>x.getBoundingClientRect().width)"); assert abs(w[0] - 2 * w[1]) < 12 and abs(w[1] - w[2]) < 1, w
 def t_download(p): # a file for each system once there is a release, and before it the way that works today
     out = {}; p.route('https://api.github.com/**', lambda r: r.fulfill(json=out.get('v', {}), status=200 if out else 404, headers={'access-control-allow-origin': '*'}))
-    p.goto(URL); expect(p.locator('.top-get')).to_have_attribute('href', 'https://github.com/KabtoNet/KabtoApp/releases/latest'); p.goto(URL + '/download.html'); expect(p.locator('#systems li')).to_have_count(3); expect(p.locator('#systems')).to_contain_text('The file is being made'); expect(p.locator('#terminal')).to_be_hidden()
+    p.goto(URL); expect(p.locator('.top-get')).to_have_attribute('href', 'https://github.com/KabtoNet/KabtoApp/releases/latest'); p.goto(URL + '/download.html'); expect(p.locator('#systems li')).to_have_count(3); expect(p.locator('#systems')).to_contain_text('The link to the file did not load'); expect(p.locator('#terminal')).to_be_hidden()
     out['v'] = {'tag_name': 'v9.9.9', 'assets': [{'name': n, 'size': 5e7} for n in ('Kabto-windows-x64-setup.exe', 'Kabto-macos-universal.dmg', 'Kabto-linux-x64.AppImage', 'Kabto-linux-x64.deb', 'Kabto-command-linux-x64.tar.gz')]}
-    p.reload(); expect(p.locator('#systems .files a')).to_have_count(4); expect(p.locator('#systems a').first).to_have_attribute('href', re.compile('/releases/latest/download/Kabto-windows-x64-setup.exe$')); expect(p.locator('#terminal')).to_be_visible(); expect(p.locator('#systems')).not_to_contain_text('being made')
+    p.reload(); expect(p.locator('#systems .files a')).to_have_count(4); expect(p.locator('#systems a').first).to_have_attribute('href', re.compile('/releases/latest/download/Kabto-windows-x64-setup.exe$')); expect(p.locator('#terminal')).to_be_visible(); expect(p.locator('#systems')).not_to_contain_text('did not load')
     expect(p.locator('#get-github')).to_have_attribute('href', re.compile('/releases/latest$'))
     for w in (1280, 1181, 1100, 1000, 920, 390, 320): p.set_viewport_size({'width': w, 'height': 800}); p.wait_for_timeout(150); assert wide(p) <= w and p.locator('.top-row').evaluate('o=>o.scrollWidth<=o.clientWidth'), w
 LIVE = '0x' + 'ab' * 20

@@ -37,13 +37,19 @@ export function setOn(on) { try { if (on) localStorage.removeItem(ON_KEY); else 
 // A private key, an API key, a password or a list of twelve or more short lowercase words (a recovery phrase).
 const SECRET = [
   /\b(?:0x)?[0-9a-f]{64}\b/i,
+  /(?<![0-9A-Za-z])[1-9A-HJ-NP-Za-km-z]{86,88}(?![0-9A-Za-z])/, /\[\s*(?:\d{1,3}\s*,\s*){63}\d{1,3}\s*\]/, // a key of Solana, as letters and as numbers
+  /\bA(?:KIA|SIA)[0-9A-Z]{16}\b/,
   /\b(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}|\bhf_[A-Za-z0-9]{16,}|\bgh[pousr]_[A-Za-z0-9]{20,}|\bAIza[0-9A-Za-z_-]{30,}|\bxox[abprs]-[A-Za-z0-9-]{10,}/,
   /\b(?:password|passwd|passcode|mot de passe|contraseña|senha|passwort|seed phrase|recovery phrase|secret phrase|private key|clé privée)\b/i,
 ];
+const PLAIN = new Set(['the', 'and', 'for', 'from', 'with', 'your', 'their', 'are', 'was', 'not', 'but', 'our', 'its', 'has', 'who', 'une', 'des', 'les', 'pour', 'qui', 'que', 'con', 'para', 'los', 'las']);
 export function looksSecret(text) {
-  const t = String(text ?? '');
+  const t = String(text ?? '').normalize('NFKC');
   if (SECRET.some((r) => r.test(t))) return true;
-  return /(?:\b[a-z]{3,8}\b[\s,]+){11,}\b[a-z]{3,8}\b/.test(t) && !/[.!?]/.test(t.match(/(?:\b[a-z]{3,8}\b[\s,]+){11,}\b[a-z]{3,8}\b/)[0]);
+  // Twelve words of a phrase or more, also numbered or with capitals. With a common word among them it is a sentence. launch.js asks the same.
+  let run = 0;
+  for (const w of t.toLowerCase().replace(/\d+\s*[.):]?/g, ' ').split(/[\s,;:]+/)) { if (!w) continue; run = /^[a-z]{3,8}$/.test(w) && !PLAIN.has(w) ? run + 1 : 0; if (run >= 12) return true; }
+  return false;
 }
 
 /**

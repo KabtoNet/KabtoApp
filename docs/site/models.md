@@ -6,7 +6,7 @@ The model is the AI that answers. You choose where it runs, and that decides whe
 
 | Runs on | You need | Your messages go |
 | --- | --- | --- |
-| In this browser | One download, from about 370 MB to 1.6 GB | Nowhere. They stay on your device. |
+| In this browser | One download, from about 300 MB to 1.6 GB | Nowhere. They stay on your device. |
 | Jan, Ollama or LM Studio | One of these free apps, with a model | To that app, on your computer. If you choose a cloud model there, it sends them out. |
 | OpenRouter | An account. Some models are free. | To OpenRouter, then to the company that runs the model |
 | Hugging Face | An account and a token. Use can cost money. | To Hugging Face, then to the company that runs the model |
@@ -67,7 +67,7 @@ In Models, **Pick for me** asks three questions and gives at most three open mod
 | SmolLM2 360M, new | 367 MB | A computer with a recent browser. No graphics chip needed. | The smallest download without a graphics chip. Very simple answers, in English only. |
 | Granite 4.0 1B, new | 1.3 GB | WebGPU, 8 GB of memory, a good graphics chip | Summaries and questions about a text |
 | Qwen 2.5 Coder 1.5B, new | 1.4 GB | WebGPU, 8 GB of memory, a good graphics chip | Code: short functions and explanations |
-| Bonsai 1.7B, new | 301 MB | WebGPU, about 3 GB of free memory | The smallest download: 1.7 billion weights with one bit each. Expect mistakes. |
+| Bonsai 1.7B, new | 301 MB | WebGPU, about 3 GB of free memory | The smallest download: 1.7 billion weights with one bit each. Not tried on a real graphics chip. Expect mistakes. |
 
 The new ones have not been tried on many computers yet. If one fails, take another and tell us.
 
@@ -87,7 +87,7 @@ On a phone this does not work: the phone cannot see your computer this way.
 
 ## Models, by maker
 
-One list in Models. First the open ones: Qwen, DeepSeek, GLM, Kimi, MiniMax, MiMo, Hy, ERNIE and Step from China, Gemma, gpt-oss, Llama, Nemotron, Granite and OLMo from the United States, and Mistral from Europe. Then closed ones: GPT, Claude, Gemini and Grok, which run only online.
+One list in Models. First the open ones: Qwen, DeepSeek, GLM, Kimi, MiniMax, MiMo, Hy, ERNIE and Step from China, Gemma, gpt-oss, Llama, Nemotron, Granite, OLMo and River from the United States, and Mistral from Europe. Then closed ones: GPT, Claude, Gemini and Grok, which run only online.
 
 Press **Show**, and Kabto asks openrouter.ai for the models of that maker, with their prices. **Use it** makes one the model that answers. The first time you sign in at OpenRouter. For an open maker the row also shows the models that fit a home computer, the memory they need, the license, and the line to paste in a terminal.
 
@@ -145,7 +145,7 @@ Each key belongs to one service and one address, and goes nowhere else. If you c
 
 ## What is kept, and where
 
-- **Chats, skills and extension addresses** are saved in this browser, on this device. The app does not encrypt them.
+- **Chats, notes in Memory, skills and extension addresses** are saved in this browser, on this device. The app does not encrypt them.
 - **Connections** (service, address, model) are saved in this browser too, without their keys.
 - **Keys and tokens** stay in one tab, one for each connection. They are never put in an export.
 

@@ -69,6 +69,14 @@ export async function lookNow() {
 import('./main.js').then(() => {
   look();
   if (/(^|\.)kabto\.(cloud|fun)$|^localhost$/.test(location.hostname)) import('../../live.js').catch(() => {}); // the note about $KABTO, only on our own site
+  // The desktop window: only for a person who turned it on in Settings.
+  let ask = ''; try { ask = localStorage.getItem('kabto.lookAtStart'); } catch { /* blocked */ }
+  if (window.kabtoUpdates === true && ask === '1') setTimeout(async () => {
+    try {
+      const { latest, newer } = await import('./updates.js'), v = await latest();
+      if (newer(v, released)) box(`Kabto ${v} is out.`, 'See it in Settings', () => { document.getElementById('update')?.remove(); document.querySelector('[data-go=settings]').click(); setTimeout(() => document.getElementById('look-update')?.click(), 400); }, 'update');
+    } catch { /* no network */ }
+  }, 5000);
   setInterval(look, EVERY);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
 }, (e) => {

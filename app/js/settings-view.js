@@ -125,26 +125,38 @@ const apple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(
 function updateButton() {
   const U = W.window, said = el('p', { className: 'help', id: 'update-said' });
   said.setAttribute('role', 'status');
+  const now = button(U.now, async () => { // only in a desktop window that can put a new version in place itself
+    const { update } = await import('./updates.js'); let shown = -1;
+    go.disabled = now.disabled = true; said.textContent = U.getting(0);
+    try {
+      const how = await update((share) => { if (share === 'install') said.textContent = U.installing; else if (share >= shown + 5) { shown = share; said.textContent = U.getting(share); } });
+      if (how === 'same') { said.textContent = U.same; now.hidden = true; }
+    } catch (e) { console.warn(e); said.textContent = U.failed; }
+    go.disabled = now.disabled = false; catchFocus(go);
+  }, 'btn btn-main');
+  now.id = 'update-now'; now.hidden = true;
   const go = button(U.look, async () => {
     go.disabled = true; said.textContent = U.looking;
     try {
       if (inTauri) {
-        const { latest, newer } = await import('./updates.js'), v = await latest();
-        said.textContent = newer(v, version()) ? U.out(v) : U.same;
+        const { canUpdate, latest, newer } = await import('./updates.js'), v = await latest(), is = newer(v, version()), can = canUpdate();
+        now.hidden = !(is && can);
+        said.textContent = !is ? U.same : can ? U.ready(v) : U.out(v);
       } else { const found = await lookNow(); said.textContent = found === 'new' ? '' : U[found]; } // new: the note with Reload is there
     } catch (e) { console.warn(e); said.textContent = U.none; }
     go.disabled = false; catchFocus(go);
   }, 'btn');
   go.id = 'look-update';
-  return [go, said];
+  return [go, said, now];
 }
 
 function speechPart() { const p = voicePart(); return p && section(W.voice.settings, p); }
 
 function installPart() {
-  const [look, said] = updateButton();
-  if (inTauri) return section(W.window.title, el('p', { className: 'where', textContent: W.window.line(version()) }),
-    el('div', { className: 'get-row' }, look, el('a', { className: 'btn', id: 'set-download', href: PUBLIC_DOWNLOAD, target: '_blank', rel: 'noopener noreferrer', textContent: W.window.page })), said,
+  const [look, said, now] = updateButton(), U = W.window, can = globalThis.kabtoUpdates === true;
+  if (inTauri) return section(U.title, el('p', { className: 'where', textContent: (can ? U.lineNow : U.line)(version()) }),
+    can && el('div', { className: 'about-row' }, el('span', { textContent: U.open }), toggle(U.open, local.get('kabto.lookAtStart') === '1', (on) => local.set('kabto.lookAtStart', on ? '1' : null))),
+    el('div', { className: 'get-row' }, now, look, el('a', { className: 'btn', id: 'set-download', href: PUBLIC_DOWNLOAD, target: '_blank', rel: 'noopener noreferrer', textContent: W.window.page })), said,
     el('p', { className: 'help', textContent: W.window.remove }));
   const I = W.install;
   const box = el('div');

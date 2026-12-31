@@ -73,6 +73,8 @@ token.html
 download.html
 token.js
 token-now.js
+token-log.js
+burns.json
 assets/token.webp
 404.html
 assets/og.png

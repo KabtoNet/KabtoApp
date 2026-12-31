@@ -1869,6 +1869,11 @@ export default {
     title: "Actualizaciones",
     line: (version) => `${version ? `Esta es la versión ${version}. ` : ""}Esta app no se actualiza sola. Solo pregunta a GitHub por la última versión cuando pulsas el botón. Instala la versión nueva encima de esta: tus chats se quedan.`,
     look: "Buscar actualización", looking: "Buscando", out: (v) => `Ya está la versión ${v}. Abre la página de descarga e instálala encima de esta.`, same: "Tienes la última versión.", none: "Sin respuesta. Comprueba tu conexión e inténtalo de nuevo.",
+    // When the window can put a new version in place itself.
+    lineNow: (version) => `${version ? `Esta es la versión ${version}. ` : ""}Un clic en «Actualizar ahora» trae la nueva versión de GitHub, comprueba la firma de Kabto y la instala. Tus chats se quedan.`,
+    open: "Avisarme de una nueva versión al abrir Kabto. Entonces pregunta a GitHub, que ve tu dirección IP.",
+    now: "Actualizar ahora", ready: (v) => `Ha salido la versión ${v}. Kabto se cierra un momento y se abre de nuevo. Tus chats se quedan.`, getting: (n) => `Descargando la nueva versión: ${n} %`, installing: "Instalando. Kabto se abre de nuevo solo.",
+    failed: "La actualización no funcionó y nada cambió. Inténtalo de nuevo o abre la página de descarga.",
     page: "Abrir página de descarga",
     first: "La primera respuesta necesita un modelo. Esta ventana no puede guardar uno: haz tu pregunta y Kabto busca contigo Ollama, Jan o LM Studio, o usa un servicio en línea.",
     models: "Solo necesitas uno. Empieza con una app en tu computadora o un servicio en línea.",

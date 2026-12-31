@@ -96,4 +96,14 @@ const tests = {
 };
 let bad = 0;
 for (const [name, run] of Object.entries(tests)) { try { run(); console.log('ok   ', name); } catch (e) { bad++; console.log('FAIL ', name, '\n', e.message); } }
+// Two parts of the app never keep different things under one name, and the usual forms of a key are refused.
+{
+  const { readFileSync, readdirSync } = await import('node:fs'), dir = new URL('../app/js/', import.meta.url), where = {};
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.js'))) for (const [, k] of readFileSync(new URL(f, dir), 'utf8').matchAll(/=\s*'(kabto\.[A-Za-z.]+)'/g)) (where[k] ??= new Set()).add(f);
+  const twice = Object.entries(where).filter(([k, v]) => k === 'kabto.memory' && v.size > 1); assert.deepEqual(twice, []);
+  const M = await import('../app/js/memory.js'), words12 = 'legal winner thank year wave sausage worth useful legal winner thank yellow';
+  for (const t of ['5'.repeat(87), `[${Array(64).fill(17).join(', ')}]`, words12.replace(/\b[a-z]/g, (c) => c.toUpperCase()), words12.split(' ').map((w, i) => `${i + 1}. ${w}`).join(' '), 'AKIAIOSFODNN7EXAMPLE']) assert.equal(M.looksSecret(t), true, t.slice(0, 30));
+  for (const t of ['I am vegetarian and live near the station with two cats and one very old dog', 'My meeting is every Monday at 9']) assert.equal(M.looksSecret(t), false, t);
+  console.log('ok    Memory has its own place, and refuses the usual forms of a key');
+}
 process.exit(bad ? 1 : 0);

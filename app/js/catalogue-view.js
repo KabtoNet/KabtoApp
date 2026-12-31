@@ -12,7 +12,8 @@ import { W } from './words.js';
 import { app, button, copy, el, field, inTauri, local, onPhone, openSheet, say, toast } from './ui.js';
 
 const C = W.catalogue;
-const KEPT = 'kabto.catalogue', ROOM = 'kabto.memory';
+const KEPT = 'kabto.catalogue', ROOM = 'kabto.computerMemory'; // not kabto.memory: the notes of Memory lie there
+
 const STEP = 30, MOST = 3;
 
 /* ---------- the list: in this tab, then the copy on this device, then the site ---------- */
