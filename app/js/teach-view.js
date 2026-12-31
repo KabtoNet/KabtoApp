@@ -4,7 +4,8 @@ import { ACCEPT, readFile } from './files.js';
 import { corrections, forgetOne } from './learned.js';
 import { STORIES } from './stories.js';
 import { look, sentences } from './teach-text.js';
-import { DATES, W } from './words.js';
+import { W } from './words.js';
+import { DATES } from './words.js'; // alone: the line above is what the test of a new version changes
 import { $, app, button, catchFocus, confirmIt, download, el, field, isAbort, say, toast } from './ui.js';
 
 const T = W.teach;

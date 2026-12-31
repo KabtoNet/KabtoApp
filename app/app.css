@@ -649,6 +649,7 @@ body[data-view="home"] #main { overflow-y: auto; }
 /* No room for all without a model: the message box stays, and stands for the ideas that need one */
 @media (max-height: 600px), (max-width: 480px) and (max-height: 750px) { #first:not([hidden]) + #ideas { display: none; } }
 @media (max-height: 760px) { body:has(#library-chip:not([hidden]), #file-chips .chip) #suggestions > :not(#first) { display: none; } }
+@media (max-width: 480px) and (max-height: 800px) { :root[data-size="larger"] #now .btn:nth-child(n + 3) { display: none; } } /* the largest letters: the message box is in sight */
 @media (max-height: 520px) { #home img, #suggestions > :not(#first) { display: none; } }
 [data-keyboard] :is(#home img, #suggestions > :not(#first), .composer-note) { display: none; }
 [data-keyboard] #composer { margin-block-end: var(--sp-2); }
@@ -1057,3 +1058,4 @@ label.cat-chip:has(input:focus-visible) { outline: 2px solid var(--inverse); out
   .get-card dl > div { gap: var(--sp-2); }
   html[lang="en"] .get-card dl > div { grid-template-columns: 4.9rem minmax(0, 1fr); } /* other languages have longer words */
 }
+@media (max-height: 520px) { #file-chips { display: contents; } } /* no height to spare */
