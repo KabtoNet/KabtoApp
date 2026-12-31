@@ -57,16 +57,18 @@ export function dropZone(node, take, failed) {
   node.ondrop = (e) => { e.preventDefault(); e.stopPropagation(); node.classList.remove('is-over'); if (e.dataTransfer.items.length) fromDrop(e.dataTransfer).then(([items, folder]) => take(items, folder)).catch(failed); };
 }
 
-/** A file and a seal of ours, for somebody who wants to see a check and has nothing to check: as it was sealed, or with one letter changed. */
+/** A file and a seal of ours, for somebody who wants to see a check and has nothing to check: as it was sealed, or with one letter changed.
+ *  The word that differs is marked, and the two buttons stay in sight above the answer: the second one is pressed next. */
 export function example(take, fail) {
-  const said = el('p', { className: 'where' }), row = el('div', { className: 'get-row' });
+  const said = el('p', { className: 'where' }), row = el('div', { className: 'get-row' }), node = el('div', { className: 'seal-example' }, el('p', { className: 'where', textContent: T.exampleLine }), row, said);
   const show = (changed) => import('./seal-example.js').then((X) => {
     const text = changed ? X.CHANGED : X.TEXT, name = `${X.NAME}.seal.json`;
-    said.textContent = T.exampleSays(text.trim().replace(/\s+/g, ' '));
-    take([{ file: new File([text], X.NAME), path: X.NAME }, { file: new File([X.SEAL], name), path: name }]);
+    const line = T.exampleSays(text.trim().replace(/\s+/g, ' ')), word = changed ? 'now' : 'not', at = line.indexOf(`${word} send`);
+    said.replaceChildren(line.slice(0, at), el('strong', { textContent: word }), line.slice(at + word.length));
+    take([{ file: new File([text], X.NAME), path: X.NAME }, { file: new File([X.SEAL], name), path: name }], '', node);
   }).catch(fail);
   row.append(button(T.exampleGood, () => show(false), 'btn'), button(T.exampleBad, () => show(true), 'btn'));
-  return { node: el('div', { className: 'seal-example' }, el('p', { className: 'where', textContent: T.exampleLine }), row, said), clear: () => { said.textContent = ''; } };
+  return { node, clear: () => { said.textContent = ''; } };
 }
 
 /** The fingerprints of many files, one after the other. onPart(0…1) */
@@ -116,7 +118,8 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
     return items;
   }
 
-  async function take(items, folder = '') {
+  /** sample: the part of the page with our example, when the file is ours. */
+  async function take(items, folder = '', sample = null) {
     const now = ++turn; stop();
     try {
       if (!items.length) return;
@@ -130,11 +133,11 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
       if (!seal && !link) { say(folder ? T.noSealFolder : T.noSeal); return; }
       if (!held) { say(seal?.count ? T.noFiles(seal.count) : T.noFile); return; }
       const mine = seal ?? link, files = held; held = seal = null;
-      await check(mine, files, now);
+      await check(mine, files, now, sample);
     } catch (e) { if (now === turn) { if (e?.message === 'many-seals') say(T.manySeals); else fail(e); } }
   }
 
-  async function check(given, { items, folder }, now) {
+  async function check(given, { items, folder }, now, sample) {
     const said = el('p', { className: 'part-line', textContent: T.reading }), row = el('div', { className: 'get-row' }, button(T.stop, () => { turn++; stop(); say(T.stopped); }, 'btn'));
     say(said); if (items.reduce((n, i) => n + i.file.size, 0) > 64 << 20) out.append(row);
     let s = given;
@@ -151,10 +154,10 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
     const left = s.files && folder ? items.filter((i) => leftOut(i.path)) : [], look = left.length ? items.filter((i) => !leftOut(i.path)) : items;
     const [hashes, { ok }, my] = await Promise.all([hashAll(work, look, (n) => { said.textContent = T.readingPart(Math.min(100, Math.round(n * 100))); }), work('verify', { key: s.key, message: s.message, signature: s.signature }), me()]);
     if (now !== turn) return;
-    draw(s, hashes, folder, ok && !s.badList, my, now, left.map((i) => i.path));
+    draw(s, hashes, folder, ok && !s.badList, my, now, left.map((i) => i.path), sample);
   }
 
-  function draw(s, hashes, folder, ok, my, now, left) {
+  function draw(s, hashes, folder, ok, my, now, left, sample) {
     const id = S.hex(s.maker), code = S.codeOf(s.maker), you = my && same(my.id, s.maker), called = known()[id];
     const head = el('h3'), card = cardOf(head), rows = el('dl', { className: 'seal-facts' }), after = [];
     const wrongMaker = expected && !same(expected, s.maker);
@@ -182,21 +185,21 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
     card.append(rows, ...after.filter(Boolean));
     const lines = saying(s.says);
     if (ok && lines.length) card.append(el('h4', { textContent: T.says }), el('ul', { className: 'says' }, ...lines));
-    if (good && !you && !called) {
+    if (good && !you && !called && !sample) { // nobody meets the maker of our example again
       const input = el('input', { type: 'text', maxLength: 80, autocomplete: 'off' }), form = el('form', {}, field(T.call, input, T.callHint), el('div', { className: 'get-row' }, el('button', { type: 'submit', className: 'btn', textContent: T.keep })));
       form.onsubmit = (e) => { e.preventDefault(); const as = input.value.trim(); if (!as) return; nameMaker(id, as); named(); maker.querySelector('span').textContent = ` ${T.makerKnown(as)}`; form.remove(); };
       card.append(form);
     }
     card.append(el('p', { className: 'help', textContent: T.limit }));
-    out.replaceChildren(card); card.focus({ preventScroll: true }); card.scrollIntoView({ block: 'nearest' });
-    askChain(s, { card, head, chain, time, maker, good }, () => now === turn);
+    out.replaceChildren(card); card.focus({ preventScroll: true }); if (sample) sample.scrollIntoView({ block: 'start' }); else card.scrollIntoView({ block: 'nearest' });
+    askChain(s, { card, head, chain, time, maker, good, fits }, () => now === turn);
   }
 
   /** X Layer comes last: the answer of this device does not wait for a server. */
-  async function askChain(s, { card, head, chain, time, maker, good }, still) {
+  async function askChain(s, { card, head, chain, time, maker, good, fits }, still) {
     const put = (row, text, state) => { if (!still()) return; row.querySelector('dd').textContent = text; row.querySelector('i').className = `state ${state}`; };
     const spoil = (text) => { if (still() && good) { card.dataset.state = 'bad'; head.textContent = text; aloud(text); } };
-    S.chainSays(s, urls()).then((yes) => { put(chain, yes ? T.chainGood : T.chainBad, yes ? 'ok' : 'bad'); if (!yes) spoil(T.forged); }).catch((e) => put(chain, e.kind === 'missing' ? T.chainMissing : T.chainOffline, 'none'));
+    S.chainSays(s, urls()).then((yes) => { put(chain, yes ? (fits ? T.chainGood : T.chainGoodSeal) : T.chainBad, yes ? 'ok' : 'bad'); if (!yes) spoil(T.forged); }).catch((e) => put(chain, e.kind === 'missing' ? T.chainMissing : T.chainOffline, 'none'));
     try {
       if (!await S.contractIsThere(urls())) { put(time, T.timeNone, 'none'); return; }
       const r = await S.look(s.maker, s.file, s.noteHash, urls()), late = r.since && r.time >= r.since;

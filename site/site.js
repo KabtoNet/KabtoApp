@@ -249,7 +249,7 @@ async function drawInstall() {
   if ($('get-github')) { $('get-github').href = `${settings.GITHUB}/releases/latest`; $('get-github').textContent = 'Release on GitHub'; }
   const best = release.files[mine]?.[0]; // the right file, one click from the top
   if (best && $('get-line')) {
-    $('get-line').replaceChildren(el('a', { href: best.url }, `Download for ${NAMES[mine]}`), `, ${release.version}, ${best.mb} MB. Not signed yet: `, el('a', { href: 'docs/download.html' }, 'read this first'), '.');
+    $('get-line').replaceChildren(el('a', { href: best.url }, `Download for ${NAMES[mine]}`), `, ${release.version}, ${best.mb} MB. `, el('a', { href: 'docs/download.html' }, 'How to install'), '.');
     $('get-line').hidden = false;
   }
 }

@@ -243,7 +243,7 @@ async function startModel(m) {
   const options = { revision: m.revision };
   tokenizer = await AutoTokenizer.from_pretrained(m.repo, options);
   processor = m.sees ? await AutoProcessor.from_pretrained(m.repo, options) : null;
-  model = await (m.sees ? AutoModelForImageTextToText : AutoModelForCausalLM).from_pretrained(m.repo, { ...options, device: m.gpu ? 'webgpu' : 'wasm', dtype: m.sees ? { embed_tokens: m.dtype, vision_encoder: m.dtype, decoder_model_merged: m.dtype } : m.dtype });
+  model = await (m.sees ? AutoModelForImageTextToText : AutoModelForCausalLM).from_pretrained(m.repo, { ...options, device: m.gpu ? 'webgpu' : 'wasm', ...(m.data === undefined ? {} : { use_external_data_format: m.data }), dtype: m.sees ? { embed_tokens: m.dtype, vision_encoder: m.dtype, decoder_model_merged: m.dtype } : m.dtype });
   spec = m;
 
   // On the processor a whole answer would run without a pause, and a stop message would wait for its end.

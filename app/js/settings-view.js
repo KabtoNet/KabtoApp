@@ -2,7 +2,7 @@
 import * as store from './store.js';
 import { BROWSER_MODELS, downloaded } from './browser.js';
 import { wordsFor } from './models.js';
-import { build } from './start.js';
+import { build, lookNow, version } from './start.js';
 import { LANG, LANGS, LANG_KEY, PUBLIC_DOWNLOAD, W, english } from './words.js';
 import { $, answerLanguage, button, catchFocus, copy, el, field, inTauri, local, onPhone, toast, toggle } from './ui.js';
 
@@ -72,9 +72,28 @@ function followRow() {
 
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const apple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+/** One button in both: the web app compares itself with the site, the desktop app asks GitHub for the newest release. */
+function updateButton() {
+  const U = W.window, said = el('p', { className: 'help', id: 'update-said' });
+  said.setAttribute('role', 'status');
+  const go = button(U.look, async () => {
+    go.disabled = true; said.textContent = U.looking;
+    try {
+      if (inTauri) {
+        const { latest, newer } = await import('./updates.js'), v = await latest();
+        said.textContent = newer(v, version()) ? U.out(v) : U.same;
+      } else { const found = await lookNow(); said.textContent = found === 'new' ? '' : U[found]; } // new: the note with Reload is there
+    } catch (e) { console.warn(e); said.textContent = U.none; }
+    go.disabled = false; catchFocus(go);
+  }, 'btn');
+  go.id = 'look-update';
+  return [go, said];
+}
+
 function installPart() {
-  if (inTauri) return section(W.window.title, el('p', { className: 'where', textContent: W.window.line(build()) }),
-    el('div', { className: 'get-row' }, el('a', { className: 'btn', id: 'set-download', href: PUBLIC_DOWNLOAD, target: '_blank', rel: 'noopener noreferrer', textContent: W.window.page })),
+  const [look, said] = updateButton();
+  if (inTauri) return section(W.window.title, el('p', { className: 'where', textContent: W.window.line(version()) }),
+    el('div', { className: 'get-row' }, look, el('a', { className: 'btn', id: 'set-download', href: PUBLIC_DOWNLOAD, target: '_blank', rel: 'noopener noreferrer', textContent: W.window.page })), said,
     el('p', { className: 'help', textContent: W.window.remove }));
   const I = W.install;
   const box = el('div');
@@ -88,7 +107,7 @@ function installPart() {
   };
   addEventListener('kabto-install', draw);
   draw();
-  return section(I.title, box);
+  return section(I.title, box, el('div', { className: 'get-row' }, look), said);
 }
 
 /* ---------- data ---------- */
@@ -181,7 +200,7 @@ function healthPart() {
 
 function kabtoPart() {
   const A = S.kabto;
-  return section(A.title, table([[A.version, el('span', { id: 'set-version', textContent: build() || A.unknown })], [A.license, A.licenseText]]),
+  return section(A.title, table([[A.version, el('span', { id: 'set-version', textContent: [...new Set([version(), build()])].filter(Boolean).join(', ') || A.unknown })], [A.license, A.licenseText]]),
     el('h3', { className: 'about-new', textContent: A.newTitle }), el('ul', { className: 'news' }, ...A.news.map((t) => el('li', { textContent: t }))),
     inTauri ? null : el('p', { className: 'help' }, el('a', { href: '../privacy.html', target: '_blank', rel: 'noopener', textContent: A.privacy })));
 }

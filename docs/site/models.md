@@ -6,7 +6,7 @@ The model is the AI that answers. You choose where it runs, and that decides whe
 
 | Runs on | You need | Your messages go |
 | --- | --- | --- |
-| In this browser | One download, from about 520 MB to 1.6 GB | Nowhere. They stay on your device. |
+| In this browser | One download, from about 370 MB to 1.6 GB | Nowhere. They stay on your device. |
 | Jan, Ollama or LM Studio | One of these free apps, with a model | To that app, on your computer. If you choose a cloud model there, it sends them out. |
 | OpenRouter | An account. Some models are free. | To OpenRouter, then to the company that runs the model |
 | Hugging Face | An account and a token. Use can cost money. | To Hugging Face, then to the company that runs the model |
@@ -16,9 +16,21 @@ Some companies behind online models keep messages or train on them. Your setting
 
 [Extensions](extensions.md) are separate. When the model uses one, the data for that call goes to its server, whichever model you use.
 
+## Any model from Hugging Face
+
+At the top of Models, search the public models by name, or paste a link such as `huggingface.co/Qwen/Qwen3-0.6B`. Open a result, and Kabto says how that model can answer:
+
+- **In this browser**, when it has files for a browser that fit your device. You see the size first. After the download your messages stay on your device.
+- **Online**, when a service runs it for Hugging Face. It needs your access token, and use can cost money.
+- **On your computer**, with one line for Ollama to copy.
+
+A browser holds about 2.6 GB of files at most, or 900 MB without a good graphics chip. A model that asks you to accept its terms cannot be downloaded by Kabto. We have not tried most of them: if one does not start, tell us its name.
+
+The search asks huggingface.co, which sees your IP address and what you search, not your messages. Nothing is asked before you press a button.
+
 ## Find a model
 
-At the top of Models, **Pick for me** asks three questions and gives at most three open models, each with its reason. **See all models** shows the public list of OpenRouter, with search, filters, prices and room for text in words, and up to three models side by side. "Use it" makes a model the one that answers. The first time, you sign in at OpenRouter, and Kabto remembers your choice. When Ollama has the same model and it fits your memory, you can also run it on your computer.
+In Models, **Pick for me** asks three questions and gives at most three open models, each with its reason. **See all models** shows the public list of OpenRouter, with search, filters, prices and room for text in words, and up to three models side by side. "Use it" makes a model the one that answers. The first time, you sign in at OpenRouter, and Kabto remembers your choice. When Ollama has the same model and it fits your memory, you can also run it on your computer.
 
 "Open" means that the maker is one of those below and the list names the published files. When Kabto is not sure, it does not say open. Words are worked out from tokens as in English, so prices and room are about right, not exact. The list comes from openrouter.ai when you ask for it, which sees your IP address, and stays on this device for a day. It was tested with made-up lists in the documented format, not with the live one.
 
@@ -31,14 +43,17 @@ At the top of Models, **Pick for me** asks three questions and gives at most thr
 | Qwen3 1.7B | 1.4 GB | WebGPU, 8 GB of memory, a good graphics chip | Longer, more careful answers |
 | Qwen3.5 0.8B, new | 665 MB | WebGPU, about 3 GB of free memory | Quick answers, pictures, extensions |
 | Qwen3.5 2B, new | 1.6 GB | WebGPU, 8 GB of memory, a good graphics chip | More careful answers, pictures, extensions |
+| SmolLM2 360M, new | 367 MB | A computer with a recent browser. No graphics chip needed. | The smallest download. Very simple answers, in English only. |
+| Granite 4.0 1B, new | 1.3 GB | WebGPU, 8 GB of memory, a good graphics chip | Summaries and questions about a text |
+| Qwen 2.5 Coder 1.5B, new | 1.4 GB | WebGPU, 8 GB of memory, a good graphics chip | Code: short functions and explanations |
 
-The two new ones have not been tried on many computers yet. If one fails, take another and tell us.
+The new ones have not been tried on many computers yet. If one fails, take another and tell us.
 
-All five have the Apache-2.0 license. WebGPU lets a page use your graphics chip. The app checks what your device can run.
+All eight have the Apache-2.0 license. WebGPU lets a page use your graphics chip. The app checks what your device can run.
 
 The files come from huggingface.co. It sees your IP address and which model you take, not your messages. A paused download goes on from where it was, also after you closed the tab.
 
-The two new ones can use [extensions](extensions.md) and look at a picture. The others only read text.
+The two Qwen3.5 models can use [extensions](extensions.md) and look at a picture. The others only read text.
 
 ## On your computer
 

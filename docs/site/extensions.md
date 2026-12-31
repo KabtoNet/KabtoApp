@@ -1,6 +1,6 @@
 # Extensions
 
-An extension gives the model tools, such as a calculator or a search. Eight are built in, and you can add others.
+An extension gives the model tools, such as a calculator or a search. Nine are built in, and you can add others.
 
 ## What you need
 
@@ -23,8 +23,9 @@ And two that read a source:
 - **Open-source AI index.** Searches the list of projects on this site. The search happens on your device.
 - **X Layer token reader.** Reads what a token on the X Layer blockchain says and can do. It never connects a wallet, signs or sends anything. The address goes to a public X Layer server, which also sees your IP address.
 
-And one that is off until you turn it on:
+And two that are off until you turn them on:
 
+- **Pump.fun and Solana coins.** Reads the market of a coin on Solana. See [Read a coin from Pump.fun](#read-a-coin-from-pump-fun). The address goes to DEX Screener.
 - **[Web](web.md).** Reads pages of the web, looks things up on Wikipedia and tells the weather. It asks before each new site.
 
 Each has a switch. Every tool that is on is described to the model with every question, so a small model does better with few.
@@ -42,7 +43,7 @@ The program runs with your own rights, and npx fetches its newest version from n
 
 What we checked, on 30 December 2026 on Linux: seven of them did what we asked (files, memory, MCPVault, Playwright, Chrome developer tools, ESLint, the test server). The other six start and list their tools, but we did not try the service behind them: Context7, AntV charts, Brave Search, Tavily, Notion, MongoDB. Four of these need a key of your own, which you give to the terminal and never to Kabto.
 
-The `kabto` command is not published yet: it comes with version 0.2. See [Install](../index.html#install).
+The `kabto` command: see [how to get it](command.md).
 
 ## Add any other server
 
@@ -79,6 +80,14 @@ When a server changes the name, the description or the data of a tool, that tool
 
 Add only servers you trust. A server sees what is sent to it and can send back anything, including text that tries to give the model orders. Kabto treats it as data, shows it as plain text, and takes out the marks that could pass for a message from you. A model can still be fooled by ordinary words.
 
+## Read a coin from Pump.fun
+
+Paste the address of a coin on Solana, or its link on pump.fun, alone, and send it. This works without a model and without an account. Kabto shows the price, the market value, the money in the pools, the age, whether it is still on the price curve of Pump.fun, and the buys and sales of the last hour and day.
+
+The data comes from the public service DEX Screener. It gets the address and sees your IP address. One wrong pool can show a wild price, so pools far from the others are left out, and the report says so.
+
+It never says buy or sell. It does not show who made the coin, who holds it, the best traders or the callouts. Kabto is not a partner of Pump.fun or DEX Screener.
+
 ## Read a token
 
 Paste the address of a token on X Layer, alone, and send it. This works without any model. Each check has one of four answers:
@@ -87,6 +96,8 @@ Paste the address of a token on X Layer, alone, and send it. This works without 
 - **Look closer.** This can hurt holders. Read why.
 - **Note.** A fact worth knowing.
 - **Unknown.** We could not tell, so we do not guess.
+
+**Who holds it**, under the report, adds up every transfer of a young token on X Layer and shows the largest holders, how much they have, and how many addresses sold or moved everything. For an old token it gives no list, because half a list would be wrong.
 
 | Check | What it tells you | What it does not prove |
 | --- | --- | --- |
@@ -102,7 +113,7 @@ Paste the address of a token on X Layer, alone, and send it. This works without 
 | Tax or fee changes | Signs that the fee can be changed | Same limit |
 | Burn addresses | Tokens sent to two addresses nobody is known to control | Every way of burning tokens |
 | Recent transfers | Transfers seen in the last blocks read | Holders or real people. A contract can write fake transfers. |
-| Holders | Always "Unknown" for now | Whether a few wallets hold most of it |
+| Holders | "Unknown" until you press Who holds it | Who the people behind the addresses are |
 | Liquidity | What some pools hold | The price, or that you could sell |
 | Liquidity lock | Pool shares sent to burn addresses | That liquidity is locked. Locker contracts are not recognised. |
 

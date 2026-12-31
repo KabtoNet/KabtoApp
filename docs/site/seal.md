@@ -58,9 +58,9 @@ Under Your maker key there is a small block of HTML, or text, with your code and
 
 ## Put the time on record
 
-The date in a seal is only what the maker says. To prove the time, record the seal on X Layer. Your own wallet asks you, and you pay a small network fee in OKB. Kabto never sees the key of your wallet, and the transaction carries no money.
+The date in a seal is only what the maker says. To prove that it existed no later than a moment, by the clock of X Layer, record the seal there. Your own wallet asks you, and you pay a small network fee in OKB. Kabto never sees the key of your wallet, and the transaction carries no money.
 
-Recording works as soon as our contract is on X Layer. [This page](../app/xlayer.html) says whether it is there, and the app says so too. Everything else on this page works without it, except ending a key and the short links.
+Our contract is on X Layer since 31 December 2026, at `0x2f9D654C82d59C041d2d51049933100b12747b1C`. [This page](../app/xlayer.html) asks X Layer and compares it with its source while you look. Everything else on this page works without it, except ending a key and the short links.
 
 Before your wallet is asked, the app says about how much the fee is, and stops when your wallet has too little OKB. It says "on record" only when the contract itself has the seal, not when a wallet says so.
 
@@ -86,13 +86,13 @@ The app keeps a list of what you sealed, only in this browser. There you can sav
 Open your backup once after you made the key. The app reminds you until you did. Then you know that the file and the password are right.
 
 - **New device:** Use a backup, in Seal.
-- **Stolen key:** End this key. It needs the backup file, because the second key is only there. On X Layer new seals of that key are then refused. Those already on record stay. You can also say since when it was stolen: everyone who checks a record from after that moment gets a warning.
+- **Stolen key:** End this key. It needs the backup file, because the second key is only there. On X Layer new seals of that maker are then refused, also honest ones that were never recorded. Those already on record stay. You can also say since when it was stolen: everyone who checks a record from after that moment gets a warning.
 - **A new key instead of an old one:** make the new one, then choose End this key with the backup of the old one. The old one then names the new one.
 - **No backup:** nobody can bring the key back, we neither.
 
 ## What we tried against it
 
-Each of these is a test that runs again when the code changes. On 30 December 2026 all of them passed, on a test chain with the real contract.
+Each of these is a test. On 30 December 2026 all of them passed, on a test chain with the real contract. The two checks built into X Layer were stand-ins there.
 
 - **The file:** one letter changed, another file, two files of a folder that changed places, a file added or taken away. The check says so and names the files.
 - **The seal:** one bit of the signature changed, other words in the note, the seal of one file put on another, the list of a folder changed or taken out. Refused.
@@ -108,4 +108,4 @@ What a seal cannot stop: a thief who has your key can sign until you end it. And
 
 [This page](../app/xlayer.html) makes two keys in your browser and asks X Layer about them, and compares the contract with its source. Below that it lists every seal on record, newest first, read from the contract while you look. A record is one seal and a maker is one key, so the list does not count people. The contract has no owner, takes no money and cannot be changed.
 
-The signatures come from the kit of X Layer and the library `@noble/post-quantum`. Our contract was tested in a real virtual machine and reviewed by an AI model that did not write it, but not by an outside firm.  X Layer can switch its built-in checks off. Then nothing new can be recorded for that time, but a seal can still be checked on your device.
+The signatures come from the kit of X Layer and the library `@noble/post-quantum`. Our contract was tested in a real virtual machine and reviewed by an AI model that did not write it, but not by an outside firm. X Layer can switch its built-in checks off. Then nothing new can be recorded for that time, but a seal can still be checked on your device.

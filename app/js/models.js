@@ -41,7 +41,8 @@ export const budget = () => {
   const { provider, model } = store.getSettings();
   return provider === 'browser' ? find(model)?.budgetChars : undefined;
 };
-tellLocal(BROWSER_MODELS.map(({ id, tools, sees }) => ({ id, tools: !!tools, sees: !!sees })));
+const tellAll = () => tellLocal(BROWSER_MODELS.map(({ id, tools, sees }) => ({ id, tools: !!tools, sees: !!sees })));
+tellAll();
 export const canSee = () => supportsImages(store.getSettings()); // true, false, or null: nobody knows yet
 export const canUseTools = () => supportsTools(store.getSettings());
 
@@ -235,7 +236,7 @@ export function useLocal(provider, model, then) {
 
 // The same panel under a question (then: what to do when ready) and in Models. Under a question there is one clear proposal
 // first, and the list is behind a line that opens.
-export function modelPanel({ then } = {}) {
+export function modelPanel({ then, focus } = {}) {
   const answer = !!then;
   const place = answer ? 'thread' : 'models';
   const status = el('p', { className: 'get-status' });
@@ -363,6 +364,7 @@ export function modelPanel({ then } = {}) {
       local.set(UNFINISHED, '');
       if (started === id) started = '';
       if (inUse(id)) { store.saveSettings({ model: '' }); setConnection('none'); drawInUse(); app.modelChanged(); }
+      if (!find(id)) { rows.get(id).parentElement.remove(); rows.delete(id); } // it was added, and has left the list
       toast(B.removed);
     } catch (e) { toast(downloadError(e), true); }
     await panel.refresh();
@@ -386,7 +388,7 @@ export function modelPanel({ then } = {}) {
   panels[place] = panel;
   panel.progress();
   if (!getting) status.textContent = W.app.loading;
-  panel.refresh();
+  panel.refresh().then(() => { if (focus) go.focus({ preventScroll: true }); });
   return node;
 }
 const isBad = (note) => note !== B.stopped;
@@ -720,6 +722,39 @@ function findPart() {
   return s;
 }
 
+/* ---------- any model from Hugging Face: the shell. hub-view.js comes with the first click ---------- */
+
+function hubPart() {
+  const H = W.hub, h = el('h2', { id: 'models-hub', textContent: H.title });
+  const input = el('input', { id: 'hub-words', type: 'search', placeholder: H.example, spellcheck: false, autocapitalize: 'off', autocomplete: 'off', enterKeyHint: 'search', maxLength: 200 });
+  input.setAttribute('aria-label', H.label);
+  const box = el('div', { id: 'hub-list', className: 'more-list' });
+  const run = async (text, where = '') => { try { await (await import('./hub-view.js')).find(box, text, where); } catch (e) { console.error(e); toast(W.app.partFailed, true); } };
+  const form = el('form', { className: 'scene-form' }, input, el('button', { type: 'submit', className: 'btn btn-main', textContent: H.search }));
+  form.onsubmit = (e) => { e.preventDefault(); run(input.value); };
+  const s = el('section', { className: 'part' }, h, el('p', { className: 'part-line', textContent: H.line }), form,
+    el('div', { className: 'get-row' }, button(H.popular, () => { input.value = ''; run(''); }, 'btn'), button(H.browser, () => run(input.value, 'browser'), 'btn')), el('p', { className: 'help', textContent: H.privacy }), box);
+  s.setAttribute('aria-labelledby', h.id);
+  return s;
+}
+/** A model that was just added: it stands chosen in the list of this browser, with its size, ready to download. */
+export function offerModel(id) {
+  tellAll();
+  wanted = id;
+  $('models-panel').replaceChildren(modelPanel({ focus: true }));
+  $('models-browser').scrollIntoView({ block: 'start' });
+}
+/** A model that a service runs for Hugging Face. Without a token the form opens, with the model filled in. */
+export function useHub(model) {
+  const c = { provider: 'huggingface', baseUrl: entry('huggingface').base };
+  if (!store.getKey(c)) { openModels('huggingface'); const form = forms.get('huggingface'); form.want(model); form.askKey(); return; }
+  store.saveSettings({ ...c, model, keyed: true });
+  drawInUse();
+  app.modelChanged();
+  app.go('chat');
+  probe();
+}
+
 /* ---------- the view ---------- */
 
 function drawInUse() {
@@ -783,6 +818,7 @@ export function drawModels() {
     };
     page.replaceChildren(el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: M.title }), el('p', { className: 'page-line', textContent: M.line }),
       el('section', { className: 'part', id: 'models-ready', hidden: true }),
+      hubPart(),
       findPart(),
       section('browser', el('div', { id: 'models-panel' })),
       section('computer', ...GROUPS.computer.map((p) => forms.get(p).node), moreRow('computer')),
@@ -811,22 +847,28 @@ export async function chooseModel(anchor, then = null) {
   const G = W.models.groups;
   const set = store.connections();
   const ready = set.map((c) => ({ name: nameOf(c), line: c.model, on: isUsed(c), state: noKey(c) ? W.models.needsKey : isUsed(c) ? W.models.inUse : '', act() { if (then && isUsed(c) && !noKey(c)) then(); else if (isUsed(c)) openModels(c.provider, c); else if (useConnection(c)) { if (then) then(); else $('input').focus(); } } }));
+  const E = W.models.easy, mine = BROWSER_MODELS.filter((m) => can.ok && can.models.includes(m.id));
+  const here = (m) => have[BROWSER_MODELS.indexOf(m)];
+  const best = s.model ? null : mine.find((m) => m.id === can.recommended); // nothing chosen yet: say which one to take
+  const entry = (m) => ({
+    name: E.uses[m.use] ?? m.name, line: m.use ? `${m.name}. ${m.good}` : m.good, on: inUse(m.id), state: inUse(m.id) ? W.models.inUse : here(m) ? W.models.downloaded : B.size(m.sizeMB),
+    act() {
+      if (here(m) && !getting) {
+        if (started && started !== m.id) { unload(); started = ''; }
+        store.saveSettings({ provider: 'browser', model: m.id });
+        setConnection('ok');
+        drawInUse();
+        app.modelChanged();
+        if (then) then(); else $('input').focus();
+      } else wantModel(m.id);
+    },
+  });
   openMenu(anchor, W.connection.choose, [
     ...(then ? [{ title: W.thread.otherModel, items: [], note: W.thread.otherNote }] : []),
     ...(ready.length ? [{ title: W.models.ready.title, items: ready }] : []),
-    { title: G.browser.title, note: can.ok ? '' : inTauri ? B.desktop : can.reason || B.unsupported, items: BROWSER_MODELS.filter((m) => can.ok && can.models.includes(m.id)).map((m) => ({
-      name: m.name, line: m.good, on: inUse(m.id), state: inUse(m.id) ? W.models.inUse : have[BROWSER_MODELS.indexOf(m)] ? W.models.downloaded : B.size(m.sizeMB),
-      act() {
-        if (have[BROWSER_MODELS.indexOf(m)] && !getting) {
-          if (started && started !== m.id) { unload(); started = ''; }
-          store.saveSettings({ provider: 'browser', model: m.id });
-          setConnection('ok');
-          drawInUse();
-          app.modelChanged();
-          if (then) then(); else $('input').focus();
-        } else wantModel(m.id);
-      },
-    })) },
+    ...(best ? [{ title: E.best, items: [entry(best)] }] : []),
+    { title: best ? E.more : G.browser.title, note: can.ok ? '' : inTauri ? B.desktop : can.reason || B.unsupported, items: mine.filter((m) => m !== best).map(entry) },
+    { title: E.online, items: [{ name: E.big, line: E.bigLine, act: () => { app.go('models'); import('./catalogue-view.js').then((x) => x.pickForMe({ place: 'online', free: 'free' })).catch((e) => { console.error(e); toast(W.app.partFailed, true); }); } }] },
     // The other ways to connect have their place in Models: this list stays short.
     { title: '', items: [{ name: W.composer.allModels, act: () => app.go('models') }] },
   ]);

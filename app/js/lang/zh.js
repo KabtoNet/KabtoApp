@@ -15,6 +15,52 @@ const num = (n) => n.toLocaleString("en-US");
 const clock = (ms, whole) => { const s = ms / 1000; return s < 10 && !whole ? `${Math.max(0.1, s).toFixed(1)} 秒` : s < 60 ? `${Math.floor(s)} 秒` : `${Math.floor(s / 60)} 分 ${Math.floor(s % 60)} 秒`; };
 
 export default {
+  hub: {
+    title: "Hugging Face 上的任何模型",
+    line: "搜索公开模型，或粘贴链接。Kabto 会说明每个模型在这里能怎样回答。",
+    label: "模型的名称或链接",
+    example: "Llama、Qwen 或链接",
+    search: "搜索",
+    popular: "当前热门",
+    browser: "可在浏览器运行",
+    privacy: "Kabto 会访问 huggingface.co。它能看到你的 IP 地址和搜索内容，看不到你的消息。",
+    asking: "正在询问 huggingface.co",
+    looking: "正在查看它的文件",
+    found: (n, words) => `${n === 1 ? "1 个模型" : `${n} 个模型`}${words ? `（${words}）` : ""}。`,
+    nothing: "没有符合这些词的公开聊天模型。",
+    by: (who) => `作者：${who}。`,
+    size: (n) => `参数：${n}。`,
+    downloads: (n) => `每月下载：${n}。`,
+    here: "在浏览器中",
+    online: "在线",
+    computer: "在电脑上",
+    run: "在这个浏览器中运行",
+    runLine: "下载之前会显示大小。",
+    runOther: (id) => `使用适合浏览器的版本：${id}。`,
+    use: "在线使用",
+    useLine: "由一家服务商为 Hugging Face 运行。需要你的访问令牌，使用可能收费。",
+    ownLine: "在你自己的电脑上使用 Ollama：把这一行粘贴到终端，然后在“模型”中连接 Ollama。",
+    noWay: "没有人提供 Kabto 能用的版本。请查找名称中带 GGUF 或 ONNX 的版本。",
+    page: "它在 Hugging Face 的页面",
+    license: (name) => `许可证：${name}。`,
+    asks: "需要先在该页面接受它的条款。",
+    good: "由你从 Hugging Face 添加。我们没有试过。",
+    needs: "它的要求超出了这台设备。",
+    no: {
+      kind: () => "这类模型还不能在浏览器中运行。",
+      talk: () => "这个模型只会续写文本。请找名称中带 Instruct 或 Chat 的模型。",
+      files: () => "缺少适合浏览器的文件。",
+      big: (mb) => `它对浏览器来说太大（${(mb / 1000).toFixed(1)} GB）。请在线使用或在电脑上使用。`,
+      asks: () => "它要求在 Hugging Face 接受条款，所以 Kabto 无法下载。请在线使用。",
+      device: () => "它需要比这台设备更强的显卡或更多内存。请选择更小的模型。",
+    },
+    errors: {
+      offline: "huggingface.co 没有响应。请检查网络后重试。",
+      limit: "huggingface.co 要求等待。请几分钟后重试。",
+      none: "没有这个名称的公开模型。",
+      server: "huggingface.co 发来了 Kabto 无法读取的内容。请稍后再试。",
+    },
+  },
   app: {
     line: "开放模型。你的技能。一个应用。",
     description: "免费使用开放 AI 模型的应用。选择模型，给它技能，连接扩展。",
@@ -39,6 +85,14 @@ export default {
 
   first: {
     home: (low, high) => `第一次回答前需要下载一次：${low} 到 ${high} MB。不需要账号。`,
+    now: "这些现在就能用，不需要下载：",
+    tokenHint: "粘贴 X Layer 上代币的地址：0x…",
+    nowIdeas: [
+      { text: "做一个 3D 场景" },
+      { text: "检查 X Layer 上的代币" },
+      { text: "检查带印章的文件" },
+      { text: "搜索我的文档" },
+    ],
     lead: "你的问题已经保留。要回答它，Kabto 需要在这台设备上有一个模型。只需下载一次，之后没有网络也能用。",
     leadNone: "你的问题已经保留。这个浏览器无法运行模型，所以需要在别处运行。",
     size: "下载",
@@ -168,7 +222,7 @@ export default {
 
   connection: {
     label: "模型连接",
-    none: "选择模型",
+    none: "自动",
     choose: "选择回答的模型",
     checking: "正在检查模型",
     offline: "无法连接模型",
@@ -457,6 +511,8 @@ export default {
   models: {
     title: "模型",
     line: "只需要一个。第一种方式就足够开始：无需安装，无需账号。",
+    easy: { best: "最适合此设备", more: "此浏览器中的更多模型", online: "在线", big: "更大的模型，免费", bigLine: "免费，但有每日限额。您需登录 OpenRouter，消息会发送到那里。",
+      uses: { anywhere: "到处可用", everyday: "日常问题", careful: "更仔细的回答", pictures: "能看图片", strongest: "这里最强", smallest: "下载最小", texts: "文本摘要", code: "代码" } },
     groups: {
       browser: { title: "在这个浏览器里", line: "从这里开始。点击下载，稍等，然后对话。你的消息留在这台设备上。" },
       computer: { title: "在你的电脑上", line: "可选，用于更大的模型。安装其中一个应用，Kabto 就能和它通信。" },
@@ -1108,6 +1164,7 @@ export default {
     signatureBad: "错误。这不是创建者的签名。",
     chainAsking: "正在询问",
     chainGood: "也验证了签名，结果为通过。",
+    chainGoodSeal: "也验证了签名，结果为通过：这是指印章，不是指您在这里选择的内容。",
     chainBad: "验证了签名，结果为不通过。",
     chainOffline: "没有响应。以本机验证结果为准。",
     chainMissing: "目前不验证这类签名。以本机验证结果为准。",
@@ -1623,6 +1680,7 @@ export default {
       line: "读取 X Layer 上某个代币的自述信息和功能。只读：不用钱包、不签名、不发交易。",
       goes: "代币地址会发给公共 X Layer 服务器，该服务器也能看到你的 IP 地址。",
     },
+    coin: { name: "Pump.fun 与 Solana 代币", line: "读取 Solana 上代币的市场数据:价格、资金池、存在时间、买入和卖出。粘贴地址或 pump.fun 链接。从不建议买入或卖出。", goes: "地址会发送到 DEX Screener,它也会看到您的 IP 地址。Kabto 不是 Pump.fun 的合作伙伴。" },
     index: {
       name: "开源 AI 索引",
       line: "搜索本站的开放 AI 项目列表。",
@@ -1910,7 +1968,8 @@ export default {
 
   window: {
     title: "更新",
-    line: (version) => `${version ? `当前版本是 ${version}。` : ""}这个应用不会自动更新，也不会检查新版本。请不时查看下载页面。在现有版本上安装新版本即可：对话保留。`,
+    line: (version) => `${version ? `当前版本是 ${version}。` : ""}这个应用不会自动更新。只有按下按钮时，它才会向 GitHub 查询最新版本。在现有版本上安装新版本即可：对话保留。`,
+    look: "检查更新", looking: "正在检查", out: (v) => `版本 ${v} 已发布。请打开下载页面，在现有版本上安装。`, same: "您用的是最新版本。", none: "没有回应。请检查网络后重试。",
     page: "打开下载页面",
     first: "第一次回答需要一个模型。这个窗口无法自己存放模型：提出你的问题，Kabto 会和你一起查找 Ollama、Jan 或 LM Studio，或使用在线服务。",
     models: "只需要一个。从电脑上的应用或在线服务开始。",
@@ -2092,6 +2151,8 @@ export default {
     advice: "这不是建议。这些检查会有遗漏，报告没问题不代表代币安全。",
     ask: () => "就这份报告提问",
     copyAddress: "复制地址",
+    who: "谁持有它",
+    counting: (n) => `停止。已读取 ${n.toLocaleString("zh")} 个区块`,
   },
 
   confirm: {

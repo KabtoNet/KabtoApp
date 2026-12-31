@@ -8,7 +8,7 @@ import { button, el } from './ui.js';
 
 const T = W.records;
 const SEALED = '0xb98cd4d66af8fd85689ad34a0871710394a6ab850a701ea6bea5afe77b3c45fe'; // Sealed(bytes32,bytes32,bytes32,address)
-const START = Date.UTC(2026, 11, 30) / 1000; // the day the contract was written: there is nothing from before. The time it came on the chain can go here later: fewer blocks to read
+const START = Date.UTC(2026, 11, 31, 3) / 1000; // the contract came on X Layer in the hour after this: there is nothing from before
 const ROWS = 10, ASK = 60, WORD = /^0x[0-9a-f]{64}$/i;
 const number = (h) => `0x${h.toString(16)}`;
 

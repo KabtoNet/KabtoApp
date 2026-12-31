@@ -87,7 +87,6 @@ for name, page in site.items():
     for tag, a, to in page.links:
         if a is None: wrong(name, to); continue
         if to.startswith(DOMAIN + '/') or not re.match(r'[a-z][a-z0-9+.-]*:|//', to): own(name, to, address(name)); continue
-        if tag == 'link' and name.startswith('soon/'): continue # its own address
         if not to.startswith('https://'): wrong(name, f'"{to}" is not https')
         if tag == 'a' and a.get('target') == '_blank' and 'noopener' not in (a.get('rel') or ''): wrong(name, f'"{to}" needs rel="noopener"')
     for a in page.pictures:
@@ -99,7 +98,6 @@ for name, page in site.items():
     for text in page.data:
         for key, value in json.loads(text).items():
             if key in ('url', 'image'): own(name, value, address(name))
-    if name.startswith('soon/'): continue
     m = page.meta
     if not 10 <= len(page.title) <= 70: wrong(name, f'the title has {len(page.title)} letters')
     if not 40 <= len(m.get('description') or '') <= 170: wrong(name, f'the description has {len(m.get("description") or "")} letters')
@@ -132,7 +130,7 @@ for said in re.findall(r'data-count>([\d,]+)<', (DIST / 'index.html').read_text(
     if int(said.replace(',', '')) != projects: wrong('index.html', f'says {said} projects, there are {projects}')
 
 listed = re.findall(r'<loc>(.*?)</loc>', (DIST / 'sitemap.xml').read_text(encoding='utf-8'))
-wanted = [address(n) for n in site if n != '404.html' and not n.startswith('soon/')] + [f'{DOMAIN}/app/', f'{DOMAIN}/app/check.html']
+wanted = [address(n) for n in site if n != '404.html'] + [f'{DOMAIN}/app/', f'{DOMAIN}/app/check.html']
 if sorted(listed) != sorted(wanted): bad.append(f'sitemap.xml: {sorted(set(listed) ^ set(wanted))}')
 if f'Sitemap: {DOMAIN}/sitemap.xml' not in (DIST / 'robots.txt').read_text(encoding='utf-8'): bad.append('robots.txt does not name the sitemap')
 for name in site:

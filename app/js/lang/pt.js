@@ -31,6 +31,52 @@ const where = (at) => (at ? String(at).replace(/^(page|slide|sheet|part) /, (all
 const clock = (ms, whole) => { const s = ms / 1000; return s < 10 && !whole ? `${dec(Math.max(0.1, s))} s` : s < 60 ? `${Math.floor(s)} s` : `${Math.floor(s / 60)} min ${Math.floor(s % 60)} s`; };
 
 export default {
+  hub: {
+    title: "Qualquer modelo do Hugging Face",
+    line: "Procure nos modelos públicos ou cole um link. O Kabto diz como cada um pode responder aqui.",
+    label: "Nome ou link de um modelo",
+    example: "Llama, Qwen ou um link",
+    search: "Procurar",
+    popular: "Populares",
+    browser: "Para navegador",
+    privacy: "O Kabto consulta huggingface.co, que vê seu endereço IP e o que você procura, não suas mensagens.",
+    asking: "Consultando huggingface.co",
+    looking: "Lendo os arquivos",
+    found: (n, words) => `${n === 1 ? "1 modelo" : `${n} modelos`}${words ? ` para ${words}` : ""}.`,
+    nothing: "Nenhum modelo de chat público com essas palavras.",
+    by: (who) => `Por ${who}.`,
+    size: (n) => `${n} de parâmetros.`,
+    downloads: (n) => `${n} downloads por mês.`,
+    here: "Em um navegador",
+    online: "Online",
+    computer: "Em um computador",
+    run: "Rodar neste navegador",
+    runLine: "Você vê o tamanho antes de baixar qualquer coisa.",
+    runOther: (id) => `Com a versão para navegadores: ${id}.`,
+    use: "Usar online",
+    useLine: "Um serviço o executa para o Hugging Face. Precisa do seu token de acesso, e o uso pode custar dinheiro.",
+    ownLine: "No seu computador, com o Ollama: cole esta linha em um terminal e conecte o Ollama em Modelos.",
+    noWay: "Ninguém oferece este modelo em uma forma que o Kabto possa usar. Procure uma versão com GGUF ou ONNX no nome.",
+    page: "A página dele no Hugging Face",
+    license: (name) => `Licença: ${name}.`,
+    asks: "Antes, ele pede que você aceite os termos nessa página.",
+    good: "Adicionado por você do Hugging Face. Não o testamos.",
+    needs: "Ele precisa de mais do que este aparelho oferece.",
+    no: {
+      kind: () => "Este tipo de modelo ainda não roda em um navegador.",
+      talk: () => "Este modelo só completa texto. Procure um com Instruct ou Chat no nome.",
+      files: () => "Faltam nele os arquivos para um navegador.",
+      big: (mb) => `É grande demais para um navegador (${(mb / 1000).toFixed(1)} GB). Use online ou no seu computador.`,
+      asks: () => "Ele pede que você aceite os termos no Hugging Face, então o Kabto não pode baixá-lo. Use online.",
+      device: () => "Ele precisa de uma placa de vídeo mais forte ou de mais memória do que este aparelho tem. Escolha um menor.",
+    },
+    errors: {
+      offline: "huggingface.co não responde. Verifique sua conexão e tente de novo.",
+      limit: "huggingface.co pede para esperar. Tente de novo em alguns minutos.",
+      none: "Não há modelo público com esse nome.",
+      server: "huggingface.co enviou algo que o Kabto não consegue ler. Tente mais tarde.",
+    },
+  },
   app: {
     line: "Modelos abertos. Suas skills. Um só app.",
     description: "Um app grátis para modelos de IA abertos. Escolha um modelo, dê skills a ele, conecte extensões.",
@@ -55,6 +101,14 @@ export default {
 
   first: {
     home: (low, high) => `A primeira resposta precisa de um download, uma vez só: de ${low} a ${high} MB. Sem conta.`,
+    now: "Isto já funciona, sem download:",
+    tokenHint: "Cole o endereço de um token na X Layer: 0x…",
+    nowIdeas: [
+      { text: "Criar uma cena 3D" },
+      { text: "Verificar token da X Layer" },
+      { text: "Conferir um selo" },
+      { text: "Buscar em documentos" },
+    ],
     lead: "Sua pergunta está guardada. Para responder, o Kabto precisa de um modelo neste aparelho. Você baixa uma vez, e depois também funciona sem conexão.",
     leadNone: "Sua pergunta está guardada. Este navegador não consegue rodar um modelo, então ele precisa de outro lugar.",
     size: "Download",
@@ -185,7 +239,7 @@ export default {
 
   connection: {
     label: "Conexão com o modelo",
-    none: "Escolher um modelo",
+    none: "Automático",
     choose: "Escolher o modelo que responde",
     checking: "Verificando o modelo",
     ok: (model) => model,
@@ -477,6 +531,8 @@ export default {
   models: {
     title: "Modelos",
     line: "Você só precisa de um. A primeira opção basta para começar: nada para instalar, sem conta.",
+    easy: { best: "O melhor para este dispositivo", more: "Mais modelos neste navegador", online: "Online", big: "Modelos maiores, grátis", bigLine: "Grátis com limites diários. Você entra no OpenRouter, e suas mensagens vão para lá.",
+      uses: { anywhere: "Funciona em qualquer lugar", everyday: "Perguntas do dia a dia", careful: "Respostas mais cuidadosas", pictures: "Vê imagens", strongest: "O mais forte aqui", smallest: "O menor download", texts: "Resumos de um texto", code: "Código" } },
     groups: {
       browser: { title: "Neste navegador", line: "Comece aqui. Aperte Baixar, espere e converse. Suas mensagens ficam neste aparelho." },
       computer: { title: "No seu computador", line: "Opcional, para modelos maiores. Você instala um destes apps, e o Kabto fala com ele." },
@@ -1134,6 +1190,7 @@ export default {
     chain: "X Layer",
     chainAsking: "Perguntando",
     chainGood: "Também conferiu a assinatura, e diz que sim.",
+    chainGoodSeal: "Também conferiu a assinatura, e diz que sim: ao selo, não ao que você escolheu aqui.",
     chainBad: "Conferiu a assinatura, e diz que não.",
     chainOffline: "Não respondeu. A conferência neste aparelho vale.",
     chainMissing: "No momento não confere estas assinaturas. A conferência neste aparelho vale.",
@@ -1651,6 +1708,7 @@ export default {
       line: "Lê o que um token na X Layer diz e pode fazer. Só lê: sem carteira, sem assinatura, sem transação.",
       goes: "O endereço do token vai para um servidor público da X Layer, que também vê seu endereço IP.",
     },
+    coin: { name: "Pump.fun e moedas da Solana", line: "Lê o mercado de uma moeda na Solana: preço, pools, idade, compras e vendas. Cole um endereço ou um link do pump.fun. Nunca diz para comprar ou vender.", goes: "O endereço vai para o DEX Screener, que também vê o seu endereço IP. O Kabto não é parceiro do Pump.fun." },
     index: {
       name: "Índice de IA de código aberto",
       line: "Busca na lista de projetos abertos de IA deste site.",
@@ -1940,7 +1998,8 @@ export default {
 
   window: {
     title: "Atualizações",
-    line: (version) => `${version ? `Esta é a versão ${version}. ` : ""}Este app não se atualiza sozinho e não procura versão nova. Veja a página de download de vez em quando. Instale a versão nova por cima desta: suas conversas ficam.`,
+    line: (version) => `${version ? `Esta é a versão ${version}. ` : ""}Este app não se atualiza sozinho. Ele só pergunta ao GitHub pela versão mais nova quando você aperta o botão. Instale a versão nova por cima desta: suas conversas ficam.`,
+    look: "Procurar atualização", looking: "Procurando", out: (v) => `A versão ${v} saiu. Abra a página de download e instale por cima desta.`, same: "Você tem a versão mais nova.", none: "Sem resposta. Verifique sua conexão e tente de novo.",
     page: "Abrir a página de download",
     first: "A primeira resposta precisa de um modelo. Esta janela não consegue guardar um: faça sua pergunta, e o Kabto procura Ollama, Jan ou LM Studio com você, ou usa um serviço online.",
     models: "Você só precisa de um. Comece com um app no seu computador, ou um serviço online.",
@@ -2114,6 +2173,8 @@ export default {
     advice: "Não é um conselho. Estas verificações deixam passar coisas, e um relatório limpo não torna um token seguro.",
     ask: () => "Perguntar sobre este relatório",
     copyAddress: "Copiar endereço",
+    who: "Quem o tem",
+    counting: (n) => `Parar. ${n.toLocaleString("pt")} blocos lidos`,
   },
 
   confirm: {

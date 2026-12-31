@@ -4,7 +4,7 @@ import { LlmError, converse, fitMessages, wayOf } from './llm.js';
 import { another, cutAt, languageFor, longest, loopAt, summaryRules, tidy } from './answers.js';
 import { BROWSER_MODELS, remove as removeModel, support } from './browser.js';
 import { OpenRouterError, finishLogin } from './openrouter.js';
-import { CHAIN, findAddress } from './address.js';
+import { CHAIN, findAddress, findToken } from './address.js';
 import { clean, patch, render, write } from './markdown.js';
 import { clearSkills, getSkill, listSkills, pick, saveSkill, setEnabled as setSkillOn } from './skills.js';
 import * as ext from './extensions.js';
@@ -79,6 +79,7 @@ function drawPart() {
   scene?.showScene(part === 'scene');
   games?.showGames(part === 'game');
   body.dataset.view = part !== 'chat' ? part : chat ? 'thread' : 'home';
+  input.placeholder = W.home.placeholder;
   if (body.dataset.view === 'home') drawFirst();
   const title = part !== 'chat' ? W.sidebar[part] : chat ? (chat.temporary ? W.temporary.title : chat.title || W.sidebar.untitled) : ''; // the browser keeps page titles
   $('rename').textContent = title;
@@ -371,7 +372,7 @@ function drawThread() {
 // The page was closed before the answer came: the question is still there, so offer it again.
 function offerAgain() {
   const last = chat.messages.at(-1);
-  if (last?.role === 'user') chat.messages.push(ghost(findAddress(last.content) ? 'token' : 'assistant', { skill: last.skill }));
+  if (last?.role === 'user') chat.messages.push(ghost(findToken(last.content) ? 'token' : 'assistant', { skill: last.skill }));
 }
 
 /* ---------- the skill of the next question ---------- */
@@ -407,7 +408,7 @@ function drawChip() {
 }
 
 const suggest = (text) => {
-  const hit = !skill && text.trim() && !findAddress(text) ? pick(text, skills) : null;
+  const hit = !skill && text.trim() && !findToken(text) ? pick(text, skills) : null;
   suggested = hit && hit.id !== refused ? hit : null;
 };
 
@@ -544,7 +545,7 @@ function paint(m) {
       actions.push(button(m.role === 'token' ? W.thread.retry : W.first.answerNow, () => retry(m)));
     }
   } else {
-    if (m.role === 'token') { if (m.report) kids.push(reportCard(m.report)); }
+    if (m.role === 'token') { if (m.report) kids.push(reportCard(m.report), ...(m.holders ? [holdersCard(m.holders)] : [])); }
     else { // the text that is there already stays: a selection, a scrolled table
       body = node.querySelector(':scope > .msg-body') ?? el('div', { className: 'msg-body' });
       if ((m.library || m.web) && !busy) patch(body, libraryBody(m, markdown)); else writeIn(body, m.content);
@@ -563,6 +564,7 @@ function paint(m) {
       if (failed && isLast(m)) actions.push(...libraryWays(m, chat.messages.findLast((o) => o.role === 'user'), () => { chat.library = library(); retry(m); }), button(W.thread.retry, () => retry(m)));
       if (m.error && !['limit', 'rounds', 'library'].includes(m.error.kind)) actions.push(m.role === 'token' ? button(W.errors.openSettings, () => go('settings')) : button(W.sidebar.models, openModels));
       if (m.role === 'token' && m.report) {
+        if (!m.holders && m.report.supply) actions.push(button(W.token.who, (e) => whoHolds(m, e.target)));
         actions.push(button(W.token.copyAddress, (e) => copy(m.report.address, e.target)), button(W.token.ask(), () => input.focus()));
       }
       if (m.role === 'assistant' && m.content && !m.calls) {
@@ -620,8 +622,7 @@ function reportCard(r) {
   return el('div', { className: 'report' },
     el('div', { className: 'report-head' }, el('h3', { textContent: r.name || W.token.unnamed }), r.symbol ? el('span', { className: 'report-symbol', textContent: r.symbol }) : null),
     el('dl', { className: 'report-facts' },
-      fact(F.address, r.address), fact(F.chain, chain), fact(F.supply, r.supply), fact(F.decimals, r.decimals),
-      fact(F.block, r.block?.toLocaleString('en-US')),
+      fact(F.address, r.address), fact(F.chain, chain), ...(r.facts ?? [[F.supply, r.supply], [F.decimals, r.decimals], [F.block, r.block?.toLocaleString('en-US')]]).map(([name, value]) => fact(name, value)),
       fact(F.readAt, r.readAt ? new Date(r.readAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'medium' }) : null)),
     r.summary ? el('p', { className: 'report-summary', textContent: r.summary }) : null,
     el('ul', { className: 'checks' }, ...r.checks.map((c) => {
@@ -631,6 +632,30 @@ function reportCard(r) {
       return li;
     })),
     el('p', { className: 'report-foot', textContent: W.token.advice }));
+}
+
+let tellHolders = null; // holders.js, loaded when it is needed
+/** The largest holders, under the report. The box is filled when the words are there. */
+function holdersCard(h) {
+  const box = el('div', { className: 'report holders' });
+  const fill = () => {
+    const t = tellHolders(h), row = ([address, kind, share]) => el('li', { className: 'check' }, el('span', { className: 'check-title', textContent: address }), el('span', { className: 'check-state', textContent: share }), el('p', { className: 'check-text', textContent: kind }));
+    box.replaceChildren(el('p', { className: 'report-summary', textContent: t.line }), ...(t.facts.length ? [el('ul', { className: 'holders-facts' }, ...t.facts.map((x) => el('li', { textContent: x })))] : []),
+      ...(t.rows.length ? [el('ol', { className: 'checks' }, ...t.rows.map(row))] : []), ...(t.foot ? [el('p', { className: 'report-foot', textContent: t.foot })] : []));
+  };
+  if (tellHolders) fill(); else import('./holders.js').then((x) => { tellHolders = x.tell; fill(); }).catch(() => box.remove());
+  return box;
+}
+let counting = null; // one at a time; a second press stops it
+async function whoHolds(m, from) {
+  if (counting) { counting.abort(); return; }
+  const c = chat, ctl = counting = new AbortController(), say = (t) => { from.textContent = t; };
+  say(W.token.counting(0));
+  try {
+    const x = await import('./holders.js'); tellHolders = x.tell;
+    m.holders = await x.readHolders(m.report.address, { rpcUrl: store.getSettings().rpcUrl, signal: ctl.signal, told: (blocks) => say(W.token.counting(blocks)) });
+    await save(c); if (chat === c) paint(m);
+  } catch (e) { say(W.token.who); if (!ctl.signal.aborted) { console.error(e); toast(W.token.rpcFailed, true); } } finally { counting = null; }
 }
 
 /* ---------- scrolling: follow the answer until the reader scrolls up ---------- */
@@ -755,7 +780,7 @@ async function submit() {
       (await import('./launch-view.js')).begin(text); go('launch'); return;
     }
   }
-  const token = findAddress(text);
+  const token = findToken(text);
   const waits = !token && needsDownload(); // the question goes in the chat, the model comes next
   if (!token && !waits && !ready()) return;
   if (!token && linksIn(text).length && !saidOff && !ext.isOn('web')) { saidOff = true; toast(W.web.off); }
@@ -832,7 +857,7 @@ function next(c, good) {
   const last = first.c.messages.at(-1), question = first.c.messages.findLast((o) => o.role === 'user');
   if (!last?.ghost || !question) { next(first.c, true); return; }
   dropGhost(first.c);
-  begin(first.c, null, question.skill ? { skill: question.skill } : {}, findAddress(question.content));
+  begin(first.c, null, question.skill ? { skill: question.skill } : {}, findToken(question.content));
 }
 
 // The Agent uses the same model, so one of them works at a time. free resolves with the function that gives the turn back;
@@ -884,7 +909,7 @@ const answerIn = (id) => Object.assign(() => {
 }, { chat: id });
 
 async function readAddress(m, token, signal, chatOf = chat) {
-  m.report = await (await import('./chain.js')).readToken(token, { rpcUrl: store.getSettings().rpcUrl, signal });
+  m.report = findAddress(token) ? await (await import('./chain.js')).readToken(token, { rpcUrl: store.getSettings().rpcUrl, signal }) : await (await import('./coin.js')).readCoin(token, { signal });
   const c = chatOf;
   if (c.messages.length === 2) c.title = titleOf(W.token.titleFor(m.report.name || `${token.slice(0, 6)}…${token.slice(-4)}`));
 }
@@ -1275,7 +1300,7 @@ function retry(m, { how = '' } = {}) {
   const question = chat.messages.findLast((o) => o.role === 'user');
   const asked = { ...(question?.skill ? { skill: question.skill } : {}), ...(how ? { how } : {}) };
   if (waits) add(ghost('assistant', m.reviewOf ? { reviewOf: m.reviewOf } : asked));
-  else if (m.role === 'token') work(message('token', alts), null, (n, signal) => readAddress(n, findAddress(question?.content), signal, c));
+  else if (m.role === 'token') work(message('token', alts), null, (n, signal) => readAddress(n, findToken(question?.content), signal, c));
   else if (m.reviewOf) review(m.reviewOf, alts);
   else answer(null, asked, c, alts, another(how, before));
 }
@@ -1654,7 +1679,9 @@ Object.assign(app, {
 
 menu.onclick = () => {
   setSidebar(!sidebarOpen());
-  if (sidebarOpen() && !wide.matches) $('new-chat').focus();
+  // While the drawer starts to slide in, the browser can still take it for hidden and refuse the focus. So it is asked again for a few pictures.
+  const reach = (n) => { if (!sidebarOpen() || wide.matches) return; $('new-chat').focus(); if (n && document.activeElement !== $('new-chat')) requestAnimationFrame(() => reach(n - 1)); };
+  reach(30);
 };
 wide.onchange = () => setSidebar(undefined);
 addEventListener('keydown', (e) => {
@@ -1786,15 +1813,29 @@ function drawWords() {
   $('attach').textContent = W.files.add;
   $('attach').title = W.files.addHint;
   document.querySelector('.composer-note').textContent = W.composer.note;
-  $('suggestions').replaceChildren(...W.suggestions.map(({ text: t, do: what }) => button(t, what === 'file' ? () => $('attach').click() : what === 'scene' || what === 'game' ? () => go(what) : () => { input.value = `${t}: `; keepDraft(); suggest(t); drawChip(); input.focus(); }, 'btn')));
+  $('now-line').textContent = W.first.now;
 }
 
 /* ---------- the first visit, and the one after a download that did not end ---------- */
 
+// The ideas of an empty chat. Without a model, the ones that need none stand first, under their own line.
+const DO = {
+  file: () => $('attach').click(),
+  token: () => { input.placeholder = W.first.tokenHint; if (input.value) toast(W.first.tokenHint); input.focus(); }, // an address in the message box is checked without a model
+};
+function drawIdeas(waits) {
+  const idea = ({ text: t, do: what }) => button(t, DO[what] ?? (what ? () => go(what) : () => { input.value = `${t}: `; keepDraft(); suggest(t); drawChip(); input.focus(); }), 'btn');
+  const free = waits ? W.suggestions.filter((s) => s.do === 'game') : [];
+  $('now-line').hidden = $('now').hidden = !waits;
+  $('now').replaceChildren(...(waits ? [...free, ...W.first.nowIdeas] : []).map(idea));
+  $('ideas').replaceChildren(...W.suggestions.filter((s) => !free.includes(s)).map(idea));
+}
+
 // Says before the first question that a download comes, or offers to go on with the one that is half here.
 async function drawFirst() {
-  const box = $('first'), sizes = BROWSER_MODELS.map((m) => m.sizeMB).sort((a, b) => a - b);
+  const box = $('first'), sizes = BROWSER_MODELS.filter((m) => !m.added).map((m) => m.sizeMB).sort((a, b) => a - b);
   box.hidden = !needsDownload();
+  drawIdeas(!box.hidden);
   if (box.hidden) return;
   const plain = () => box.replaceChildren(el('p', { textContent: W.first.home(Math.floor(sizes[0] / 50) * 50, Math.ceil(sizes[1] / 50) * 50) }));
   if (!box.firstChild) plain(); // at once, so that nothing jumps

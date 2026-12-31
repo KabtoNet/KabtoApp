@@ -10,7 +10,15 @@ exec((ROOT / 'tests/app_test.py').read_text().split('\ndef t_chat(')[0]) # the s
 
 SIZE, hub = 9_000_000, {'speed': 1_800_000, 'log': [], 'down': False}
 names = {'qwen': ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'chat_template.jinja', 'onnx/model_q4f16.onnx', 'onnx/model_quantized.onnx']}['qwen']
-data = {n: (b'KABTO test ' * (SIZE // 11 + 1))[:SIZE] if n.startswith('onnx') else b'{"test": true}' for n in names}
+data = {n: (b'KABTO test ' * (SIZE // 11 + 1))[:SIZE] if n.startswith('onnx') else b'{"model_type": "llama", "vocab_size": 1000, "hidden_size": 64, "max_position_embeddings": 8192}' if n == 'config.json' else b'{"test": true}' for n in names}
+SHA = 'ab' * 20
+def public(path): # what huggingface.co says about three models
+    q = path.split('?')[1] if '?' in path else ''
+    m = lambda id, *tags, **more: {'id': id, 'downloads': 1234567, 'gated': False, 'sha': SHA, 'tags': [*tags, 'license:apache-2.0'], 'inferenceProviderMapping': {}, 'safetensors': {'total': 3.2e9}, **more}
+    big = m('Maker/Strong-70B-Instruct', 'conversational', safetensors={'total': 7e10}, inferenceProviderMapping={'fast': {'status': 'live', 'task': 'conversational'}}); small = m('some/Small-1B-ONNX', 'transformers.js', 'onnx', config={'chat_template_jinja': 'x'})
+    if '/some/Small-1B-ONNX' in path: return small
+    if 'gguf' in q: return [m('Quant/Strong-70B-Instruct-GGUF', 'gguf', 'base_model:quantized:Maker/Strong-70B-Instruct')]
+    return [small] if 'transformers.js' in q else [big, m('<img src=x>', 'conversational'), small]
 class Hub(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     def log_message(s, *a): pass
@@ -22,8 +30,9 @@ class Hub(BaseHTTPRequestHandler):
     def do_GET(s):
         if hub['down']: s.close_connection = True; s.connection.close(); return
         hub['log'].append((s.path, s.headers.get('range')))
+        if s.path.startswith('/api/models?') or 'expand' in s.path: b = json.dumps(public(s.path)).encode(); s.head(200, len(b), Content_Type='application/json'); s.wfile.write(b); return
         if '/api/models/' in s.path:
-            b = json.dumps([{'path': n, 'size': len(d), 'oid': '', 'lfs': {'size': len(d), 'oid': hashlib.sha256(d).hexdigest()}} for n, d in data.items()]).encode(); s.head(200, len(b), Content_Type='application/json'); s.wfile.write(b); return
+            b = json.dumps([{'type': 'file', 'path': n, 'size': len(d), 'oid': '', 'lfs': {'size': len(d), 'oid': hashlib.sha256(d).hexdigest()}} for n, d in data.items()]).encode(); s.head(200, len(b), Content_Type='application/json'); s.wfile.write(b); return
         d = data[next(n for n in names if s.path.endswith('/' + n))]; at = int(s.headers['range'][6:-1]) if s.headers.get('range') else 0
         s.head(206 if at else 200, len(d) - at)
         try:
@@ -64,11 +73,20 @@ def t_line_gone(p):
 def t_other_choice(p): # a service chosen during the download stays chosen
     ask(p, 'Hi'); go_on(p).click(); expect(p.locator('.get-count')).to_contain_text(' of '); connect(p); expect(p.locator('#getting')).to_be_hidden(timeout=20000); p.wait_for_timeout(300); expect(p.locator('#connection')).to_contain_text('test-model')
     mode['v'] = 'text'; p.get_by_role('button', name='Answer now').click(); expect(answer(p)).to_contain_text('Hello there')
-def t_slow_computer(p): ask(p, 'Hi'); expect(p.locator('.get-card')).to_contain_text('Qwen 2.5 0.5B'); expect(p.locator('.get')).to_contain_text('slowly'); expect(p.locator('.get-more')).to_be_hidden(); seen_whole(p, '#download-model'); shot(p, 'no_gpu')
+def t_slow_computer(p): ask(p, 'Hi'); expect(p.locator('.get-card')).to_contain_text('Qwen 2.5 0.5B'); expect(p.locator('.get')).to_contain_text('slowly'); p.locator('.get-more summary').click(); expect(p.locator('.get-more')).to_contain_text('SmolLM2 360M'); p.locator('.get-more summary').click(); seen_whole(p, '#download-model'); shot(p, 'no_gpu')
 def t_phone_first(p):
     ask(p, 'What is the capital of Italy?'); seen_whole(p, '#download-model'); expect(p.locator('#look-near')).to_have_count(0); assert p.evaluate('document.documentElement.scrollWidth') <= 390; shot(p, 'phone')
 def t_private(p): ask(p, 'Hi'); expect(p.locator('.get-status')).to_contain_text('private window'); expect(go_on(p)).to_be_hidden(); expect(p.locator('.get-lead')).to_contain_text('another place'); expect(p.locator('.get-free')).to_be_visible(); shot(p, 'private')
 def t_full(p): p.evaluate("navigator.storage.estimate=async()=>({quota:2e8,usage:1e8})"); ask(p, 'Hi'); expect(p.locator('.get-status')).to_contain_text('room for 100 MB'); expect(go_on(p)).to_be_disabled(); shot(p, 'full')
+def t_hub(p): # any model from Hugging Face: found, added, downloaded, it answers, and it is still there after a reload
+    hub['log'].clear(); p.click('[data-go=models]'); expect(p.locator('#models-hub')).to_be_visible(); assert not hub['log'], hub['log']
+    p.fill('#hub-words', 'strong'); p.keyboard.press('Enter'); rows = p.locator('#hub-list .row'); expect(rows).to_have_count(2); expect(rows.first).to_contain_text('70 B parameters'); expect(rows.first).to_contain_text('Online'); assert 'search=strong' in hub['log'][0][0]
+    rows.first.locator('summary').click(); expect(rows.first).to_contain_text('ollama run hf.co/Quant/Strong-70B-Instruct-GGUF'); shot(p, 'hub'); p.get_by_role('button', name='Use it online').click(); expect(p.locator('#huggingface-model')).to_have_value('Maker/Strong-70B-Instruct'); expect(p.locator('#huggingface-key')).to_be_focused()
+    p.click('#sidebar [data-go=models]'); p.fill('#hub-words', 'https://huggingface.co/some/Small-1B-ONNX'); p.keyboard.press('Enter'); expect(rows).to_have_count(1); p.get_by_role('button', name='Run it in this browser').click()
+    chosen = p.locator('#models-panel input:checked'); expect(chosen).to_have_value('some--small-1b-onnx'); expect(p.locator('#models-panel')).to_contain_text('Small-1B'); expect(p.locator('#get-model')).to_be_focused(); shot(p, 'hub_added'); p.click('#get-model'); expect(p.locator('#connection')).to_contain_text('Small-1B', timeout=20000)
+    p.click('[data-go=chat]'); ask(p, 'What is the capital of Italy?'); expect(answer(p)).to_contain_text('Rome is the answer.', timeout=20000); idle(p); p.reload(); expect(p.locator('#connection')).to_contain_text('Small-1B')
+    p.click('[data-go=models]'); expect(chosen).to_have_value('some--small-1b-onnx'); p.locator('#models-panel').get_by_role('button', name='Delete').click(); expect(p.locator('#models-panel input[value="some--small-1b-onnx"]')).to_have_count(0); assert p.evaluate("localStorage['kabto.added']") == '[]'
+    p.evaluate("localStorage['kabto.added']=JSON.stringify([{id:'a--b',repo:'a/b',files:['../x']},7])"); p.reload(); expect(p.locator('#connection')).to_contain_text('Choose a model')
 def t_near(p):
     asked = []
     def reply(r): asked.append(r.request.url); r.fulfill(json={'data': [{'id': 'nomic-embed-text'}, {'id': 'qwen3.5:4b'}, {'id': 'gemma'}]}, headers={'Access-Control-Allow-Origin': '*'}) if ':11434/v1/models' in r.request.url else r.fulfill(body='data: {"choices":[{"index":0,"delta":{"content":"From Ollama"}}]}\n\ndata: [DONE]\n\n', content_type='text/event-stream', headers={'Access-Control-Allow-Origin': '*'}) if ':11434' in r.request.url else r.abort()

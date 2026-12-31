@@ -12,34 +12,36 @@ const T = W.xlayer;
 const CHAINS = { 196: CHAIN, 1952: { id: 1952, name: 'X Layer testnet', rpcUrls: ['https://testrpc.xlayer.tech/terigon', 'https://xlayertestrpc.okx.com/terigon'], explorer: 'https://www.okx.com/web3/explorer/xlayer-test' } };
 const chain = CHAINS[new URLSearchParams(location.search).get('chain')] ?? CHAIN;
 const page = $('xlayer'), list = el('dl', { className: 'seal-facts' });
-const row = (label) => { const dd = el('dd', { textContent: T.asking }), i = el('i', { className: 'state wait', ariaHidden: 'true' }); list.append(el('div', { className: 'fact' }, el('dt', { textContent: label }), dd, i)); return (text, state) => { dd.textContent = text; i.className = `state ${state}`; }; };
+const row = (label) => { const dd = el('dd', { textContent: T.asking }), i = el('i', { className: 'state wait', ariaHidden: 'true' }); list.append(el('div', { className: 'fact' }, el('dt', { textContent: label }), dd, i)); return (said, state) => { dd.replaceChildren(said); i.className = `state ${state}`; }; };
 const why = (e) => (e?.kind === 'missing' ? T.missing : e?.kind === 'offline' ? T.offline : `${T.other} ${e?.detail ?? e?.message ?? ''}`);
+
+const mark = (e) => (e?.kind === 'offline' ? 'none' : 'bad'); // no answer is not a no
 
 const records = recordList(chain), deploy = el('section', { className: 'part', hidden: true });
 page.append(el('section', { className: 'part' }, el('h2', { textContent: chain.name }), el('p', { className: 'part-line', textContent: T.kinds }), el('p', { className: 'part-line', textContent: T.line }), list, el('div', { className: 'get-row' }, button(T.again, () => ask(), 'btn'))), deploy, records.box,
   el('section', { className: 'part' }, el('h2', { textContent: T.selfTitle }), el('p', { className: 'part-line', textContent: T.self }), el('pre', { className: 'text code', tabIndex: 0, textContent: T.steps(S.CONTRACT, S.ML_DSA, S.SLH_DSA) })),
-  el('section', { className: 'part' }, el('h2', { textContent: T.links }), el('p', { className: 'part-line', textContent: W.seal.why }), el('div', { className: 'get-row' }, el('a', { href: './#v=seal', textContent: T.seal }), el('a', { href: '../docs/seal.html', textContent: T.docs }))));
+  el('section', { className: 'part' }, el('h2', { textContent: T.links }), el('p', { className: 'part-line', textContent: W.seal.why }), el('div', { className: 'get-row' }, el('a', { href: 'check.html', textContent: W.seal.checkTitle }), el('a', { href: './#v=seal', textContent: T.seal }), el('a', { href: '../docs/seal.html', textContent: T.docs }))));
 
 let code = null;
 async function ask() {
   list.replaceChildren(); deploy.hidden = true;
   const block = row(T.block), one = row('ML-DSA-65'), oneBad = row(T.bad), two = row('SLH-DSA-SHA2-128s'), there = row(T.contract), count = row(T.address);
-  count(S.CONTRACT, 'none'); for (const r of [one, oneBad, two]) r(T.signing, 'wait');
-  S.ask('eth_blockNumber', [], chain.rpcUrls).then((n) => block(`${Number(n).toLocaleString('en')}`, 'ok')).catch((e) => block(why(e), 'bad'));
+  count(el('a', { href: `${chain.explorer}/address/${S.CONTRACT}`, target: '_blank', rel: 'noopener noreferrer', textContent: S.CONTRACT }), 'none'); for (const r of [one, oneBad, two]) r(T.signing, 'wait');
+  S.ask('eth_blockNumber', [], chain.rpcUrls).then((n) => block(`${Number(n).toLocaleString('en')}`, 'ok')).catch((e) => block(why(e), mark(e)));
   const message = crypto.getRandomValues(new Uint8Array(32)), k = await work('make');
   const [a, b] = await Promise.all([work('sign', { one: k.one, message }), work('end', { two: k.two, message })]);
   const good = S.join(k.key, a.signature, message), changed = good.slice(); changed[changed.length - 1] ^= 1;
   for (const r of [one, oneBad, two]) r(T.asking, 'wait');
   await Promise.all([
-    S.builtIn(S.ML_DSA, good, chain.rpcUrls).then((y) => one(y ? T.yes : T.no, y ? 'ok' : 'bad')).catch((e) => one(why(e), 'bad')),
-    S.builtIn(S.ML_DSA, changed, chain.rpcUrls).then((y) => oneBad(y ? T.badTaken : T.badFound, y ? 'bad' : 'ok')).catch((e) => oneBad(why(e), 'bad')),
-    S.builtIn(S.SLH_DSA, S.join(k.backup, message, b.signature), chain.rpcUrls).then((y) => two(y ? T.yes : T.no, y ? 'ok' : 'bad')).catch((e) => two(why(e), 'bad')),
+    S.builtIn(S.ML_DSA, good, chain.rpcUrls).then((y) => one(y ? T.yes : T.no, y ? 'ok' : 'bad')).catch((e) => one(why(e), mark(e))),
+    S.builtIn(S.ML_DSA, changed, chain.rpcUrls).then((y) => oneBad(y ? T.badTaken : T.badFound, y ? 'bad' : 'ok')).catch((e) => oneBad(why(e), mark(e))),
+    S.builtIn(S.SLH_DSA, S.join(k.backup, message, b.signature), chain.rpcUrls).then((y) => two(y ? T.yes : T.no, y ? 'ok' : 'bad')).catch((e) => two(why(e), mark(e))),
     (async () => {
       code ??= await (await fetch('seal-contract.json')).json();
       const now = await S.ask('eth_getCode', [S.CONTRACT, 'latest'], chain.rpcUrls);
       records.ask(now === code.deployed);
       if (now === code.deployed) there(T.same, 'ok'); else if (now === '0x') { there(T.notThere, 'none'); drawDeploy(); } else there(T.different, 'bad');
-    })().catch((e) => { there(why(e), 'bad'); records.failed(); }),
+    })().catch((e) => { there(why(e), mark(e)); records.failed(); }),
   ]);
 }
 

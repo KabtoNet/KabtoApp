@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0
+
+- **Any model from Hugging Face.** In Models, search the public models or paste a link. Kabto says whether a model can run in the browser, online or on your computer, and adds it to your list. Tested with a stand-in for the site, not with real downloads.
+- **Eight models in the browser.** Three are new: SmolLM2 360M, the smallest download, Granite 4.0 1B and Qwen 2.5 Coder 1.5B. We have not run them on a real device yet.
+- **A model to start with.** Nothing to choose: the button says *Automatic*, and the menu names the best model for your device first, then the others by what they are for. Larger models online, free with daily limits and a sign-in, are one click away.
+- **Kabto Seal is on X Layer.** The contract is on the chain, with exactly the code that its source gives, and [this page](https://www.kabto.cloud/app/xlayer) lets everybody check it. No outside audit.
+- **Who holds it.** Under the report of an X Layer token: the largest holders, the early buyers and those who moved everything out, added up from the transfers. It shows a list only when the sums match the supply.
+- **Coin report**, an extension that is off until you turn it on: price, liquidity and age of a coin from DEX Screener. No advice.
+- **Look for an update** in Settings, in the browser and in the desktop app. It asks only when you press it.
+- The start page shows first what works without a download.
+- *Get the app* in the sidebar.
+- The coming soon page and its two films are gone. They were 11 MB.
+- The macOS files are made on another kind of machine at GitHub: the one before was never free.
+
 ## 0.2.0
 
 Kabto is a free app for open AI models, in your browser or on your computer, without an account. This version adds the library, the Agent, games, 3D, Teach, Seal, Launch and seven more languages. What is not tested yet is in the [roadmap](site/roadmap.md).

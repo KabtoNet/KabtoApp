@@ -12,7 +12,7 @@ on:
       version:
         description: Version, the same as in desktop/tauri.conf.json, with a v in front
         required: true
-        default: v0.2.0
+        default: v0.3.0
       only:
         description: Build one system or all
         type: choice
@@ -48,7 +48,7 @@ jobs:
       - id: matrix
         name: Systems to build
         run: |
-          all='[{"system":"windows","os":"windows-latest"},{"system":"macos","os":"macos-15-intel"},{"system":"linux","os":"ubuntu-22.04"}]'
+          all='[{"system":"windows","os":"windows-latest"},{"system":"macos","os":"macos-15"},{"system":"linux","os":"ubuntu-22.04"}]'
           echo "matrix=$(jq -c --arg o "$ONLY" '[.[] | select($o == "all" or .system == $o)]' <<< "$all")" >> "$GITHUB_OUTPUT"
 
   build:

@@ -104,7 +104,9 @@ html:not([lang="en"]) #private > span { position: absolute; width: 1px; height: 
 #more .icon { transition: transform .15s; }
 #more[aria-expanded="true"] .icon { transform: rotate(180deg); }
 #more-list { flex: none; margin-block-start: var(--sp-2); padding-block-start: var(--sp-2); border-block-start: 1px solid var(--line); }
-#more { flex: none; }
+/* More and Download share a row, so that the chats keep their room; a long language gets two */
+.side-two { flex: none; display: flex; flex-wrap: wrap; }
+.side-two .side-btn { flex: 1 0 auto; width: auto; }
 #sidebar[data-more] #more-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); }
 .side-label { flex: none; margin-block-start: var(--sp-3); border-block-start: 1px solid var(--line); padding: var(--sp-3) 10px var(--sp-1); font-size: var(--fs-xs); font-weight: 500; color: var(--text-3); }
 #chat-list { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
@@ -166,7 +168,10 @@ body[data-view="library"] #view-library, body[data-view="projects"] #view-projec
 /* Empty chat: the mark, one line, three ways to start */
 #home { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--sp-5); padding: var(--sp-5) var(--sp-4); text-align: center; }
 #home-title { font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem); font-weight: 600; letter-spacing: -.035em; }
-#suggestions { order: 0; flex: 1.15 0 auto; padding-block-end: var(--sp-4); display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: var(--sp-2); width: min(100% - 2 * var(--sp-4), 640px); margin-inline: auto; }
+#suggestions { order: 0; flex: 1.15 0 auto; padding-block-end: var(--sp-4); display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(100% - 2 * var(--sp-4), 640px); margin-inline: auto; text-align: center; }
+#now:not([hidden]), #ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
+#now-line { font-size: var(--fs-sm); color: var(--text); }
+#now:not([hidden]) + #first { margin-block-start: var(--sp-4); }
 #main > .topbar, #home { order: 0; }
 #suggestions { order: 1; }
 #thread { order: 1; }
@@ -371,6 +376,9 @@ kbd { min-width: 24px; padding: 1px 7px; border: 1px solid var(--line-strong); b
 .report-summary { padding: var(--sp-4) var(--sp-5); border-block-start: 1px solid var(--line); overflow-wrap: anywhere; }
 .checks { border-block-start: 1px solid var(--line); }
 .check { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-1) var(--sp-4); padding: var(--sp-4) var(--sp-5); }
+.holders { margin-block-start: var(--sp-3); }
+.holders > .report-summary { border-block-start: 0; }
+.holders-facts { display: grid; gap: var(--sp-2); padding: 0 var(--sp-5) var(--sp-4) calc(var(--sp-5) + 1.1em); color: var(--text-2); list-style: disc; }
 .check + .check { border-block-start: 1px solid var(--line); }
 .check[data-state="flag"]::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--danger); }
 .check-title { font-weight: 500; overflow-wrap: anywhere; }
@@ -584,10 +592,13 @@ dialog { inset-block-end: calc(100dvh - var(--room, 100dvh)); } /* above the key
 body[data-view="home"] #main { overflow-y: auto; }
 #home { flex: 1 0 auto; }
 #home img { width: auto; height: clamp(0px, var(--room, 100dvh) - 36rem, 168px); }
-@media (max-width: 480px) { #home:has(#first:not([hidden])) img { height: clamp(0px, var(--room, 100dvh) - 41rem, 168px); } }
-@media (max-height: 760px) { body:has(#library-chip:not([hidden]), #file-chips .chip) #suggestions { display: none; } }
-@media (max-height: 520px) { #home img, #suggestions { display: none; } }
-[data-keyboard] :is(#home img, #suggestions, .composer-note) { display: none; }
+#main:has(#first:not([hidden])) #home img { height: clamp(0px, var(--room, 100dvh) - 38rem, 168px); }
+@media (max-width: 480px) { #main:has(#first:not([hidden])) #home img { flex: 1 1 0; height: auto; max-height: 168px; } } /* the mark takes what is left */
+/* No room for all without a model: the message box stays, and stands for the ideas that need one */
+@media (max-height: 600px), (max-width: 480px) and (max-height: 750px) { #first:not([hidden]) + #ideas { display: none; } }
+@media (max-height: 760px) { body:has(#library-chip:not([hidden]), #file-chips .chip) #suggestions > :not(#first) { display: none; } }
+@media (max-height: 520px) { #home img, #suggestions > :not(#first) { display: none; } }
+[data-keyboard] :is(#home img, #suggestions > :not(#first), .composer-note) { display: none; }
 [data-keyboard] #composer { margin-block-end: var(--sp-2); }
 @media (forced-colors: active) {
   #connection::before, .check::before { forced-color-adjust: none; }
@@ -951,3 +962,14 @@ label.cat-chip:has(input:focus-visible) { outline: 2px solid var(--inverse); out
 }
 @media (pointer: coarse) { .cat-chip { min-height: 44px; } }
 @media (forced-colors: active) { .cat-chip[aria-pressed="true"], .cat-chip:has(input:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+
+/* ---------- Seal: more in make.css ---------- */
+.fact a { color: inherit; text-underline-offset: 3px; }
+@media (max-width: 480px) { .seal-facts .fact { row-gap: 2px; } }
+
+/* any model from Hugging Face */
+#hub-list .get-status { margin-block: var(--sp-4) var(--sp-3); }
+#hub-list .get-status:empty { display: none; }
+#hub-list > .get-status + .row { border-start-start-radius: var(--r-lg); border-start-end-radius: var(--r-lg); }
+#hub-list .row-body .get-row { margin-block-start: 0; }
+#hub-list .row-body .help { margin-block-start: var(--sp-2); }

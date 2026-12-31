@@ -136,7 +136,9 @@ export function openSheet({ title, line = '', className = 'sheet', body, focus }
   box.addEventListener('pointerdown', (e) => { outside = e.target === box; });
   box.addEventListener('click', (e) => { if (e.target === box && outside) box.close(); });
   return new Promise((resolve) => {
-    box.addEventListener('close', () => { box.remove(); resolve(box.returnValue); catchFocus(null, 200); });
+    let over = false; const done = () => { if (over) return; over = true; box.remove(); resolve(box.returnValue); catchFocus(null, 200); };
+    const shut = box.close.bind(box); box.close = (v) => { shut(v); queueMicrotask(done); }; // the event can come late on a busy computer: the next dialog must not find this one
+    box.addEventListener('close', done);
     document.body.append(box);
     box.showModal();
     (focus?.() || h).focus?.();

@@ -1,6 +1,6 @@
 # Roadmap
 
-What works, what needs more testing, and what does not exist. State on 30 December 2026.
+What works, what needs more testing, and what does not exist. State on 31 December 2026.
 
 ## Works in our own tests
 
@@ -31,14 +31,15 @@ What works, what needs more testing, and what does not exist. State on 30 Decemb
 - Teach, on many kinds of computers and phones
 - Corrections: a wrong answer you corrected goes to the model with the next similar question
 - The tiny browser, in the desktop app
-- Recording a seal on X Layer itself: the contract is written and tested, and not on the chain yet. Short links, the fee and the list of records are untried there too
-- Two newer models in the browser, Qwen3.5 0.8B and 2B, that see pictures and use extensions
+- Recording a seal on X Layer itself: the contract is on the chain since 31 December 2026, and no seal was recorded with it yet. Short links and the fee are untried there too
+- Five newer models in the browser: Qwen3.5 0.8B and 2B, that see pictures and use extensions, SmolLM2 360M, Granite 4.0 1B and Qwen 2.5 Coder 1.5B
+- [Any model from Hugging Face](models.md): tested with a stand-in for the site, not with real downloads
 - The larger models in the browser, on many kinds of computers and phones
 - OpenRouter and Hugging Face, with many real accounts
 - More online services by name. First we have to see that each one answers a web page. Until then, type the address in **Other service**
 - Skills: what small models make of the 31 built-in ones. Only their text and the automatic choice are tested
 - Extensions: MCP servers from many different makers
-- Token reports on many real tokens
+- Token reports on many real tokens, and Who holds it, which adds up every transfer of a young token
 - [Launch](launch.md): tested with a stand-in for the wallet and the chain. Not tried with a real token yet
 - [Web](web.md): tested with stand-ins. Wikipedia, the weather service and real sites were not reached yet
 - The app in Chinese, Spanish, Portuguese, French, Japanese, Russian and German: translated by a machine, with some sentences still in English
@@ -59,7 +60,7 @@ If one of these fails for you, that is useful to know.
 - Library questions in another language than the documents
 - Scripts and extra files that come with a skill
 - Accounts, or chats that follow you to another device
-- A list of a token's holders, or a report on a token of another chain than X Layer
+- A list of the holders of an old token, or a report on a token of another chain than X Layer
 - Signed files, and automatic updates for them
 - Reading a scanned PDF. A picture of a page works with a model that sees
 - An outside security review

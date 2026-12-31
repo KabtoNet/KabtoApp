@@ -85,8 +85,10 @@
     <button class="side-btn" type="button" data-go="seal" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6 2.2v4.6c0 3.7-2.5 6.6-6 8.2-3.5-1.6-6-4.5-6-8.2V4.7zM7.3 9.8l2 2 3.6-3.8"/></svg><span>Seal</span></button>
     <button class="side-btn" type="button" data-go="web" hidden><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 4h15v12h-15zM2.5 7.5h15M5 5.8h.01M7 5.8h.01"/></svg><span>Web</span></button>
   </div>
-  <button id="more" class="side-btn" type="button" aria-expanded="false" aria-controls="more-list"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 12l4-4 4 4"/></svg><span>More</span></button>
-  <a id="get-app" class="side-btn" href="https://github.com/KabtoNet/KabtoApp/releases/latest" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.500 8.800L10 12.200l3.500-3.400M4 16.500h12"/></svg><span>Download the app</span></a>
+  <div class="side-two">
+    <button id="more" class="side-btn" type="button" aria-expanded="false" aria-controls="more-list"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 12l4-4 4 4"/></svg><span>More</span></button>
+    <a id="get-app" class="side-btn" href="https://github.com/KabtoNet/KabtoApp/releases/latest" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.500 8.800L10 12.200l3.500-3.400M4 16.500h12"/></svg><span>Download the app</span></a>
+  </div>
   <div class="side-foot">
     <button class="side-btn" type="button" data-go="settings"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h7M14 6h3M10 4h4v4h-4zM3 14h3M10 14h7M6 12h4v4H6z"/></svg><span>Settings</span></button>
     <select id="speaks" class="side-speaks" aria-label="Language of Kabto"></select>
@@ -109,7 +111,6 @@
   <section id="home" aria-labelledby="home-title">
     <img src="helmet.webp" alt="" width="198" height="168">
     <h1 id="home-title">What do you want to do?</h1>
-    <div id="first" hidden></div>
     <p id="home-note"></p>
   </section>
 
@@ -117,7 +118,13 @@
 
   <ul id="queue" hidden></ul>
 
-  <div id="suggestions" aria-label="Ideas to start with" role="group"></div>
+  <!-- Without a model: first what works now, then the line about the download and what needs it. With one: only #ideas. -->
+  <div id="suggestions" aria-label="Ideas to start with" role="group">
+    <p id="now-line" hidden></p>
+    <div id="now" role="group" aria-labelledby="now-line" hidden></div>
+    <div id="first" hidden></div>
+    <div id="ideas"></div>
+  </div>
 
   <form id="composer" autocomplete="off">
     <label class="sr-only" for="input">Message</label>

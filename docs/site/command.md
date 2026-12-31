@@ -4,7 +4,7 @@ One small program for a terminal. It opens the app from your own computer, finds
 
 ## Get it
 
-The command is not published yet: it comes with version 0.2. When it is there, one line installs it for you alone, without an administrator:
+One line installs it for you alone, without an administrator:
 
 - **Windows, in PowerShell:** `irm https://raw.githubusercontent.com/KabtoNet/KabtoApp/main/install.ps1 | iex`
 - **Linux and macOS:** `curl -fsSL https://raw.githubusercontent.com/KabtoNet/KabtoApp/main/install.sh | sh`

@@ -250,7 +250,9 @@ function compareThem() {
 
 const answers = { purpose: 'everyday', place: 'online', free: 'free' };
 
-export function pickForMe() {
+/** preset: answers that are given already, such as { place: 'online', free: 'free' }. */
+export function pickForMe(preset = null) {
+  if (preset && !(preset instanceof Node)) Object.assign(answers, preset);
   const Z = C.wizard;
   openSheet({ title: Z.title, line: Z.line, body(box) {
     const out = el('div', { className: 'cat-picks' });

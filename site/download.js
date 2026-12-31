@@ -1,4 +1,4 @@
-// download.js: which files of the latest release exist, and which one fits this computer. Used by the site and by soon/.
+// download.js: which files of the latest release exist, and which one fits this computer. Used by the site.
 import * as settings from './settings.js';
 
 export const NAMES = { windows: 'Windows', mac: 'macOS', linux: 'Linux' };

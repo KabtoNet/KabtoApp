@@ -226,7 +226,7 @@ async function makeKey() {
 function saveBackup(text, code) {
   return openSheet({ title: T.backupTitle, line: T.backupLine, body: (box) => {
     const have = button(T.backupHave, () => box.close('yes'), 'btn'); have.disabled = true;
-    return el('div', { className: 'get-row' }, button(T.backupSave, () => { download(`kabto-maker-${code}.json`, text, 'application/json'); have.disabled = false; }, 'btn btn-main'), have);
+    return el('div', {}, el('div', { className: 'get-row' }, button(T.backupSave, () => { download(`kabto-maker-${code}.json`, text, 'application/json'); have.disabled = false; }, 'btn btn-main'), have));
   } }).then((v) => v === 'yes');
 }
 const backupFields = () => { const f = el('input', { type: 'file', id: 'backup-file', accept: '.json' }), p = secret('backup-pass', 'current-password'); return { f, p, kids: [field(T.restoreFile, f), field(T.pass, p)] }; };

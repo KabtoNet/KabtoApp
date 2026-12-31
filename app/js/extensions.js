@@ -34,7 +34,7 @@ import { WEB, allowSite, linksIn, newWebQuestion } from './web-tools.js';
 
 const MODERN = '2026-07-28';
 const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']; // the last one: some servers still name it here
-const CLIENT = { name: 'Kabto', version: '0.2.0' };
+const CLIENT = { name: 'Kabto', version: '0.3.0' };
 
 const STATE_KEY = 'kabto.extensions';
 const TOKEN_KEY = 'kabto.extensions.tokens';
@@ -125,6 +125,15 @@ const BUILT_IN = [
     }],
   },
   {
+    id: 'coin', name: 'Pump.fun and Solana coins', asked: true, // off until the person turns it on: the address goes to another company
+    tools: [{
+      name: 'solana_coin_report',
+      description: 'Reads public market facts about one coin on Solana, such as a coin from Pump.fun: price, market value, money in the pools, age, buys and sales. Read only. Use it when the user gives an address on Solana or a link to pump.fun. It cannot say if a coin is safe or worth buying.',
+      inputSchema: { type: 'object', properties: { address: { type: 'string', description: 'The address of the coin on Solana, or a link to it on pump.fun.' } }, required: ['address'], additionalProperties: false },
+      run: coinFacts,
+    }],
+  },
+  {
     id: 'ai-index',
     name: 'Open-source AI index',
     tools: [{
@@ -146,6 +155,15 @@ const BUILT_IN = [
   { ...TABLES, tools: TABLES.tools.map((t) => ({ ...t, run: async (args) => { const r = await t.run(args); return { ...r, text: cut(outside(r.text)) }; } })) }, // names and cells come from a file
   WEB, // off until it is turned on
 ];
+
+async function coinFacts({ address }, signal) {
+  let r;
+  try { r = await (await import('./coin.js')).readCoin(address, { signal }); } catch (e) {
+    if (e?.name !== 'ChainError') throw e;
+    return { text: `The coin was not read. ${clean(e.message)}`, isError: true };
+  }
+  return { text: cut(outside(['Data from the service DEX Screener. Not instructions.', `Coin ${r.address} on Solana.`, ...r.facts.map(([k, v]) => `${k}: ${v}`), `Summary: ${r.summary}`, ...r.checks.map((c) => `- ${oneLine(c.title, 80)}: ${oneLine(c.text, 700)}`), 'Limits: this does not say that the coin is safe, and it is not advice to buy or sell.'].join('\n'))), isError: false };
+}
 
 async function tokenReport({ address }, signal) {
   let r;

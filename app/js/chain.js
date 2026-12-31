@@ -18,7 +18,7 @@
 // Batches fall back to single requests when an RPC refuses them.
 
 import { CHAIN, findAddress } from './address.js';
-export { CHAIN, findAddress };
+export { CHAIN, connect, endpoints, findAddress, quantity, toHex, word }; // holders.js reads with the same rules
 
 const BATCH = 10;
 const REQUEST_MS = 8_000;
@@ -271,7 +271,7 @@ async function read(token, urls, signal) {
   for (const id of ['mint', 'pause', 'blacklist', 'tax']) powerCheck(add, id, logic, { isProxy, slotsRead });
   burnCheck(add, [burn0, burn1], rawSupply, report.decimals);
   transferCheck(add, transfers);
-  add('holders', 'Holders', 'unknown', 'Not checked. A plain RPC has no list of holders; that needs an indexer that has read every transfer.', 'So this report cannot say whether a few wallets hold most of the supply.');
+  add('holders', 'Holders', 'unknown', 'Not checked yet. A public RPC has no list of holders. Who holds it, under this report, adds up every transfer of a young token.', 'Until then, this report cannot say whether a few wallets hold most of the supply.');
   poolCheck(add, pools, report.decimals);
   lockCheck(add, pools);
   return done();

@@ -34,14 +34,14 @@ addEventListener('unhandledrejection', (e) => remember(e.reason));
 /* ---------- a newer version ---------- */
 
 const EVERY = 20 * 60_000;
-let mine = '', looked = 0;
+let mine = '', looked = 0, released = '';
 /** now: a part of the app did not load, so ask at once. True when there is a newer version, and the page says so. */
 export async function look(now) {
   if (!now && Math.abs(Date.now() - looked) < 60_000) return false; // the clock of the computer can be set back
   looked = Date.now();
   try {
-    const { id } = await (await fetch('build.json', { cache: 'no-store' })).json();
-    if (!mine) mine = id;
+    const { id, version } = await (await fetch('build.json', { cache: 'no-store' })).json();
+    if (!mine) { mine = id; released = version ?? (/^[0-9.]+$/.test(id) ? id : ''); } // the desktop app has its version as the id
     else if (id && id !== mine) {
       const node = box('A new version of Kabto is ready.', 'Reload', () => location.reload(), 'update');
       const later = document.createElement('button');
@@ -56,6 +56,13 @@ export async function look(now) {
   return false;
 }
 export const build = () => mine;
+/** The released version that this copy belongs to, such as 0.3.0. */
+export const version = () => released;
+/** Asked by a person: 'new' and the note to reload is there, 'same', or 'none' without an answer. */
+export async function lookNow() {
+  if (await look(true)) return 'new';
+  try { return (await fetch('build.json', { cache: 'no-store' })).ok ? 'same' : 'none'; } catch { return 'none'; }
+}
 
 /* ---------- start ---------- */
 

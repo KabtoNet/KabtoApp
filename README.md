@@ -114,7 +114,7 @@ Most of these run on every push. Models, wallets and outside services are replac
 | Model files | A model trained here and opened in llama.cpp writes the same text (checked by hand for 0.2) |
 | The command | 48 checks of open, doctor, serve, training and damaged files, on Linux |
 | The bridge | 30 checks with a real MCP conversation and a model server, wrong pages and wrong tokens included |
-| Seal | [34 checks](contracts) of the contract in a real EVM with real keys, run by hand. No outside audit |
+| Seal | [66 checks](contracts) of the contract in a real EVM with real keys, run by hand. The two checks built into X Layer were stand-ins there. No outside audit |
 | Examples | Each one is connected to the app and used |
 | Other browsers | Chat, files, 3D and training in Firefox on every push, in WebKit by hand (Linux) |
 | The live site | [A robot](.github/workflows/live.yml) opens it when started by hand: pages, security headers, start, engine |

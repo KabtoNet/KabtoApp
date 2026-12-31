@@ -51,7 +51,7 @@ Linux shows no warning. That proves nothing about the file, so compare the sum.
 
 ## In your browser, from your own computer
 
-The [kabto command](command.md) opens the app from a folder on your computer, without any website: `kabto open`. It is not published yet.
+The [kabto command](command.md) opens the app from a folder on your computer, without any website: `kabto open`.
 
 ## Check a file
 
@@ -75,7 +75,7 @@ Small and capital letters do not matter.
 
 ## Updates
 
-The window does not update by itself and does not look for a new version. Settings shows the version you have. Come back to this page now and then, and install a new file over the old one. Your chats stay.
+The window does not update by itself. Settings shows the version you have, and *Look for an update* asks GitHub whether there is a newer one. Install the new file over the old one. Your chats stay.
 
 ## Remove it
 

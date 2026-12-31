@@ -22,7 +22,7 @@ Most programs on your computer do not answer web pages, for good reason. The `ka
 kabto bridge http://localhost:20128/v1
 ```
 
-It prints an address. In the app, open Models, then Other service, and paste it. For 9router there is a place under More programs. The command is not published yet: it comes with version 0.2. [The kabto command](command.md) says how to get it and what else it does.
+It prints an address. In the app, open Models, then Other service, and paste it. For 9router there is a place under More programs. [The kabto command](command.md) says how to get it and what else it does.
 
 Not sure what blocks what? `kabto doctor` looks at Ollama, LM Studio, Jan and llama.cpp on your computer and gives the line to type for each problem. Often the short way is `kabto open`: the app then comes from your own computer, and Ollama and Jan accept that without any setting.
 

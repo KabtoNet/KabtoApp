@@ -59,6 +59,15 @@ export const W = {
   // The first five minutes: a question is asked and there is no model yet.
   first: {
     home: (low, high) => `The first answer needs a download, once: ${low} to ${high} MB. No account.`,
+    now: "These work now, without a download:",
+    tokenHint: "Paste the address of a token on X Layer: 0x…",
+    // Beside "Make a game", while there is no model. do: the page that opens; 'token' asks for an address in the message box.
+    nowIdeas: [
+      { text: "Make a 3D scene", do: "scene" },
+      { text: "Check an X Layer token", do: "token" },
+      { text: "Check a sealed file", do: "seal" },
+      { text: "Search my documents", do: "library" },
+    ],
     lead: "Your question is kept. To answer it, Kabto needs a model on this device. You download it once, then it also works without a connection.",
     leadNone: "Your question is kept. A model cannot run in this browser, so it needs another place.",
     size: "Download",
@@ -118,7 +127,7 @@ export const W = {
     search: "Search chats",
     projects: "Projects",
     more: "More",
-    getApp: "Download the app",
+    getApp: "Get the app",
     temporary: "Temporary",
     back: "Back to chat",
     rename: "Rename or save this chat",
@@ -192,7 +201,7 @@ export const W = {
 
   connection: {
     label: "Model connection",
-    none: "Choose a model",
+    none: "Automatic",
     choose: "Choose the model that answers",
     checking: "Checking the model",
     ok: (model) => model,
@@ -504,6 +513,8 @@ export const W = {
   models: {
     title: "Models",
     line: "You need only one. The first way is enough to start: nothing to install, no account.",
+    easy: { best: "Best for this device", more: "More models in this browser", online: "Online", big: "Larger models, free", bigLine: "Free with daily limits. You sign in at OpenRouter, and your messages go there.",
+      uses: { anywhere: "Works anywhere", everyday: "Everyday questions", careful: "More careful answers", pictures: "Looks at pictures", strongest: "The strongest here", smallest: "The smallest download", texts: "Summaries of a text", code: "Code" } },
     groups: {
       browser: { title: "In this browser", line: "Start here. Press Download, wait, then chat. Your messages stay on this device." },
       computer: { title: "On your computer", line: "Optional, for larger models. You install one of these apps, and Kabto talks to it." },
@@ -551,6 +562,52 @@ export const W = {
   },
 
   // All models: the public list of OpenRouter, in Models. "List" always means that one.
+  hub: {
+    title: "Any model from Hugging Face",
+    line: "Search the public models, or paste a link. Kabto says how each one can answer here.",
+    label: "Name or link of a model",
+    example: "Llama, Qwen, or a link",
+    search: "Search",
+    popular: "Popular now",
+    browser: "Runs in a browser",
+    privacy: "Kabto asks huggingface.co, which sees your IP address and what you search, not your messages.",
+    asking: "Asking huggingface.co",
+    looking: "Looking at its files",
+    found: (n, words) => `${n === 1 ? "1 model" : `${n} models`}${words ? ` for ${words}` : ""}.`,
+    nothing: "No public chat model with these words.",
+    by: (who) => `By ${who}.`,
+    size: (n) => `${n} parameters.`,
+    downloads: (n) => `${n} downloads in a month.`,
+    here: "In a browser",
+    online: "Online",
+    computer: "On a computer",
+    run: "Run it in this browser",
+    runLine: "You see the size before anything is downloaded.",
+    runOther: (id) => `With the version for browsers: ${id}.`,
+    use: "Use it online",
+    useLine: "A service runs it for Hugging Face. It needs your access token, and use can cost money.",
+    ownLine: "On your own computer, with Ollama: paste this line in a terminal, then connect Ollama in Models.",
+    noWay: "Nobody offers this model in a form that Kabto can use. Look for a version with GGUF or ONNX in its name.",
+    page: "Its page on Hugging Face",
+    license: (name) => `License: ${name}.`,
+    asks: "It asks you to accept its terms on that page first.",
+    good: "Added by you from Hugging Face. We have not tried it.",
+    needs: "It needs more than this device offers.",
+    no: {
+      kind: () => "This kind of model does not run in a browser yet.",
+      talk: () => "This model only completes text. Look for one with Instruct or Chat in its name.",
+      files: () => "The files for a browser are missing in it.",
+      big: (mb) => `It is too large for a browser (${(mb / 1000).toFixed(1)} GB). Use it online or on your computer.`,
+      asks: () => "It asks you to accept its terms on Hugging Face, so Kabto cannot download it. Use it online.",
+      device: () => "It needs a stronger graphics chip or more memory than this device offers. Choose a smaller one.",
+    },
+    errors: {
+      offline: "huggingface.co does not answer. Check your connection and try again.",
+      limit: "huggingface.co asks us to wait. Try again in a few minutes.",
+      none: "There is no public model with this name.",
+      server: "huggingface.co sent something that Kabto cannot read. Try again later.",
+    },
+  },
   catalogue: {
     title: "Find a model",
     line: "Three questions, or the whole list. Open models are marked.",
@@ -1294,6 +1351,7 @@ export const W = {
     chain: "X Layer",
     chainAsking: "Asking",
     chainGood: "Checked the signature too, and says yes.",
+    chainGoodSeal: "Checked the signature too, and says yes: to the seal, not to what you chose here.",
     chainBad: "Checked the signature, and says no.",
     chainOffline: "Did not answer. The check on this device stands.",
     chainMissing: "Does not check these signatures at the moment. The check on this device stands.",
@@ -1869,6 +1927,7 @@ export const W = {
       line: "Reads what a token on X Layer says and can do. It only reads: no wallet, no signature, no transaction.",
       goes: "The token address goes to a public X Layer server, which also sees your IP address.",
     },
+    coin: { name: "Pump.fun and Solana coins", line: "Reads the market of a coin on Solana: price, pools, age, buys and sales. Paste an address or a link to pump.fun. It never says buy or sell.", goes: "The address goes to DEX Screener, which also sees your IP address. Kabto is not a partner of Pump.fun." },
     index: {
       name: "Open-source AI index",
       line: "Searches the list of open AI projects on this site.",
@@ -2172,7 +2231,8 @@ export const W = {
   // Only in the desktop window (desktop/).
   window: {
     title: "Updates",
-    line: (version) => `${version ? `This is version ${version}. ` : ""}This app does not update by itself, and it does not look for a new version. Look at the download page now and then. Install a new version over this one: your chats stay.`,
+    line: (version) => `${version ? `This is version ${version}. ` : ""}This app does not update by itself. It asks GitHub for the newest version only when you press the button. Install a new version over this one: your chats stay.`,
+    look: "Look for an update", looking: "Looking for an update", out: (v) => `Version ${v} is out. Open the download page and install it over this one.`, same: "You have the newest version.", none: "No answer. Check your connection and try again.",
     page: "Open the download page",
     // When a model cannot run in the window itself.
     first: "The first answer needs a model. This window cannot keep one itself: ask your question, and Kabto looks for Ollama, Jan or LM Studio with you, or uses a service online.",
@@ -2362,6 +2422,8 @@ export const W = {
     advice: "Not advice. These checks miss things, and a clean report does not make a token safe.",
     ask: () => "Ask about this report",
     copyAddress: "Copy address",
+    who: "Who holds it",
+    counting: (n) => `Stop. ${n.toLocaleString("en-US")} blocks read`,
   },
 
   confirm: {

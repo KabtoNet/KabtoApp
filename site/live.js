@@ -25,6 +25,8 @@ function note() {
     #token-note button { position: absolute; inset: 4px 4px auto auto; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 9px; background: none; color: inherit; font: 400 22px/1 system-ui, sans-serif; cursor: pointer; }
     #token-note :focus-visible { outline: 2px solid #f3f0ec; outline-offset: -4px; }
     @media (prefers-reduced-motion: no-preference) { #token-note { animation: token-note .35s cubic-bezier(.2, .7, .2, 1) backwards; } @keyframes token-note { from { opacity: 0; transform: translateX(24px); } } }
+    @media (max-width: 999px), (max-height: 599px) { body[data-view] #token-note { display: none; } }
+    body[data-view]:not([data-view="home"]) #token-note { display: none; } /* in the app only on the first page: elsewhere it would lie on buttons */
     @media print { #token-note { display: none; } }`);
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, css];
   const close = make('button', { type: 'button', textContent: '\u00d7', onclick: () => { try { localStorage.setItem(KEY, TOKEN.address); } catch { /* it comes back on the next page */ } box.remove(); } });

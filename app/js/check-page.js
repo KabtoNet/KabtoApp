@@ -13,7 +13,7 @@ const me = async () => { try { if (indexedDB.databases && !(await indexedDB.data
 const c = checker({ out, me }), slot = el('div'), ours = example(c.take, c.fail), take = (...a) => { ours.clear(); c.take(...a); };
 page.append(el('section', { className: 'part', id: 'seal-look' }, el('h2', { className: 'sr-only', textContent: W.seal.choose }), about, slot, ours.node, out),
   el('section', { className: 'part' }, el('h2', { textContent: T.meansTitle }), el('p', { className: 'part-line', textContent: T.means }), el('p', { className: 'part-line', textContent: T.goes }),
-    el('p', { className: 'part-line' }, el('a', { href: '../docs/seal.html', textContent: T.more }), ' ', el('a', { href: './#v=seal', textContent: T.own }))));
+    el('p', { className: 'part-line' }, el('a', { href: '../docs/seal.html', textContent: T.more }), ' ', el('a', { href: 'xlayer.html', textContent: W.seal.whyMore }), ' ', el('a', { href: './#v=seal', textContent: T.own }))));
 dropZone(document.body, take, c.fail);
 
 async function start() {

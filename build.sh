@@ -45,8 +45,8 @@ done
 {
   echo '<?xml version="1.0" encoding="UTF-8"?>'
   echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-  # Not soon/, which belongs to another address, and not 404.html.
-  (cd "$new" && echo app/index.html && echo app/check.html && find . -type f -name '*.html' ! -path './app/*' ! -path './soon/*' ! -name 404.html) | sed "s|^\./||; s|^index\.html\$||; s|/index\.html\$|/|; s|.*|  <url><loc>$domain/&</loc></url>|" | sort
+  # Not 404.html, which is no page to look for.
+  (cd "$new" && echo app/index.html && echo app/check.html && find . -type f -name '*.html' ! -path './app/*' ! -name 404.html) | sed "s|^\./||; s|^index\.html\$||; s|/index\.html\$|/|; s|.*|  <url><loc>$domain/&</loc></url>|" | sort
   echo '</urlset>'
 } > "$new/sitemap.xml"
 printf 'User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n' "$domain" > "$new/robots.txt"
@@ -62,8 +62,6 @@ site.js
 settings.js
 download.js
 live.js
-soon/index.html
-soon/own-yours.mp4
 assets/logo/kabto.webp
 licenses.js
 app/skills.json
@@ -101,6 +99,9 @@ app/js/markdown.js
 app/js/math.js
 app/js/import-chats.js
 app/js/chain.js
+app/js/holders.js
+app/js/updates.js
+app/js/coin.js
 app/js/ui.js
 app/js/models.js
 app/js/providers.js
@@ -125,6 +126,8 @@ app/js/browser.js
 app/js/open-models.js
 app/js/catalogue.js
 app/js/catalogue-view.js
+app/js/hub.js
+app/js/hub-view.js
 app/js/browser-worker.js
 app/js/openrouter.js
 app/js/games-view.js
@@ -249,7 +252,9 @@ content=$(cd "$new" && find . -type f -exec $sum {} + | sort -k 2 | $sum | cut -
 commit=${VERCEL_GIT_COMMIT_SHA:-$(git rev-parse HEAD 2> /dev/null || true)}
 commit=$(printf %s "$commit" | tr -cd '0-9a-f' | cut -c 1-7)
 id=${commit:+$commit-}$content
-printf '{"id":"%s"}\n' "$id" > "$new/build.json"
+version=$(sed -n 's/^ *"version": "\([0-9.]*\)".*/\1/p' desktop/tauri.conf.json | head -1)
+[ -n "$version" ] || stop "no version in desktop/tauri.conf.json"
+printf '{"id":"%s","version":"%s"}\n' "$id" "$version" > "$new/build.json"
 cp "$new/build.json" "$new/app/build.json"
 
 rm -rf "$root/dist"

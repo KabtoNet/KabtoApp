@@ -31,6 +31,52 @@ const where = (at) => (at ? String(at).replace(/^(page|slide|sheet|part) /, (all
 const clock = (ms, whole) => { const s = ms / 1000; return s < 10 && !whole ? `${dec(Math.max(0.1, s))} s` : s < 60 ? `${Math.floor(s)} s` : `${Math.floor(s / 60)} min ${Math.floor(s % 60)} s`; };
 
 export default {
+  hub: {
+    title: "Jedes Modell von Hugging Face",
+    line: "Suche in den öffentlichen Modellen oder füge einen Link ein. Kabto sagt, wie jedes hier antworten kann.",
+    label: "Name oder Link eines Modells",
+    example: "Llama, Qwen oder ein Link",
+    search: "Suchen",
+    popular: "Gerade beliebt",
+    browser: "Für den Browser",
+    privacy: "Kabto fragt huggingface.co. Die Seite sieht deine IP-Adresse und deine Suche, nicht deine Nachrichten.",
+    asking: "huggingface.co wird gefragt",
+    looking: "Die Dateien werden gelesen",
+    found: (n, words) => `${n === 1 ? "1 Modell" : `${n} Modelle`}${words ? ` für ${words}` : ""}.`,
+    nothing: "Kein öffentliches Chat-Modell mit diesen Wörtern.",
+    by: (who) => `Von ${who}.`,
+    size: (n) => `${n} Parameter.`,
+    downloads: (n) => `${n} Downloads im Monat.`,
+    here: "Im Browser",
+    online: "Online",
+    computer: "Auf einem Computer",
+    run: "In diesem Browser starten",
+    runLine: "Du siehst die Größe, bevor etwas geladen wird.",
+    runOther: (id) => `Mit der Version für Browser: ${id}.`,
+    use: "Online nutzen",
+    useLine: "Ein Dienst betreibt es für Hugging Face. Es braucht deinen Zugangs-Token, und die Nutzung kann Geld kosten.",
+    ownLine: "Auf deinem Computer, mit Ollama: Füge diese Zeile in ein Terminal ein und verbinde dann Ollama unter Modelle.",
+    noWay: "Niemand bietet dieses Modell in einer Form an, die Kabto nutzen kann. Suche eine Version mit GGUF oder ONNX im Namen.",
+    page: "Seine Seite auf Hugging Face",
+    license: (name) => `Lizenz: ${name}.`,
+    asks: "Zuerst musst du dort seine Bedingungen annehmen.",
+    good: "Von dir aus Hugging Face hinzugefügt. Wir haben es nicht getestet.",
+    needs: "Es braucht mehr, als dieses Gerät bietet.",
+    no: {
+      kind: () => "Diese Art von Modell läuft noch nicht im Browser.",
+      talk: () => "Dieses Modell ergänzt nur Text. Suche eines mit Instruct oder Chat im Namen.",
+      files: () => "Ihm fehlen die Dateien für einen Browser.",
+      big: (mb) => `Es ist zu groß für einen Browser (${(mb / 1000).toFixed(1)} GB). Nutze es online oder auf deinem Computer.`,
+      asks: () => "Du musst seine Bedingungen auf Hugging Face annehmen, deshalb kann Kabto es nicht laden. Nutze es online.",
+      device: () => "Es braucht eine stärkere Grafikkarte oder mehr Speicher als dieses Gerät. Wähle ein kleineres.",
+    },
+    errors: {
+      offline: "huggingface.co antwortet nicht. Prüfe deine Verbindung und versuche es noch einmal.",
+      limit: "huggingface.co bittet uns zu warten. Versuche es in ein paar Minuten noch einmal.",
+      none: "Es gibt kein öffentliches Modell mit diesem Namen.",
+      server: "huggingface.co hat etwas geschickt, das Kabto nicht lesen kann. Versuche es später noch einmal.",
+    },
+  },
   app: {
     line: "Offene Modelle. Deine Skills. Eine App.",
     description: "Eine kostenlose App für offene KI-Modelle. Wähle ein Modell, gib ihm Skills, verbinde Erweiterungen.",
@@ -55,6 +101,14 @@ export default {
 
   first: {
     home: (low, high) => `Für die erste Antwort ist einmal ein Download nötig: ${low} bis ${high} MB. Ohne Konto.`,
+    now: "Das geht sofort, ohne Download:",
+    tokenHint: "Adresse eines Tokens auf X Layer einfügen: 0x…",
+    nowIdeas: [
+      { text: "3D-Szene machen" },
+      { text: "X-Layer-Token prüfen" },
+      { text: "Siegel prüfen" },
+      { text: "Dokumente durchsuchen" },
+    ],
     lead: "Deine Frage ist gespeichert. Um sie zu beantworten, braucht Kabto ein Modell auf diesem Gerät. Du lädst es einmal, danach geht es auch ohne Verbindung.",
     leadNone: "Deine Frage ist gespeichert. In diesem Browser kann kein Modell laufen, also braucht es einen anderen Ort.",
     size: "Download",
@@ -185,7 +239,7 @@ export default {
 
   connection: {
     label: "Verbindung zum Modell",
-    none: "Modell wählen",
+    none: "Automatisch",
     choose: "Wähle das Modell, das antwortet",
     checking: "Modell wird geprüft",
     ok: (model) => model,
@@ -477,6 +531,8 @@ export default {
   models: {
     title: "Modelle",
     line: "Du brauchst nur eines. Der erste Weg reicht zum Start: nichts zu installieren, kein Konto.",
+    easy: { best: "Am besten für dieses Gerät", more: "Weitere Modelle in diesem Browser", online: "Online", big: "Größere Modelle, kostenlos", bigLine: "Kostenlos mit Tageslimits. Du meldest dich bei OpenRouter an, und deine Nachrichten gehen dorthin.",
+      uses: { anywhere: "Läuft überall", everyday: "Alltagsfragen", careful: "Sorgfältigere Antworten", pictures: "Sieht Bilder an", strongest: "Das stärkste hier", smallest: "Der kleinste Download", texts: "Zusammenfassungen", code: "Code" } },
     groups: {
       browser: { title: "In diesem Browser", line: "Beginne hier. Drücke Download, warte, dann chatte. Deine Nachrichten bleiben auf diesem Gerät." },
       computer: { title: "Auf deinem Computer", line: "Freiwillig, für größere Modelle. Du installierst eine dieser Apps, und Kabto spricht mit ihr." },
@@ -1134,6 +1190,7 @@ export default {
     chain: "X Layer",
     chainAsking: "Fragt",
     chainGood: "Hat die Signatur auch geprüft und sagt ja.",
+    chainGoodSeal: "Hat die Signatur auch geprüft und sagt ja: zum Siegel, nicht zu dem, was du hier gewählt hast.",
     chainBad: "Hat die Signatur geprüft und sagt nein.",
     chainOffline: "Hat nicht geantwortet. Die Prüfung auf diesem Gerät gilt.",
     chainMissing: "Prüft diese Signaturen im Moment nicht. Die Prüfung auf diesem Gerät gilt.",
@@ -1651,6 +1708,7 @@ export default {
       line: "Liest, was ein Token auf X Layer sagt und kann. Es liest nur: kein Wallet, keine Signatur, keine Transaktion.",
       goes: "Die Token-Adresse geht an einen öffentlichen X Layer Server, der auch deine IP-Adresse sieht.",
     },
+    coin: { name: "Pump.fun und Solana-Coins", line: "Liest den Markt eines Coins auf Solana: Preis, Pools, Alter, Käufe und Verkäufe. Füge eine Adresse oder einen Link zu pump.fun ein. Sagt nie, ob du kaufen oder verkaufen sollst.", goes: "Die Adresse geht an DEX Screener, das auch deine IP-Adresse sieht. Kabto ist kein Partner von Pump.fun." },
     index: {
       name: "Open-Source-KI-Index",
       line: "Durchsucht die Liste offener KI-Projekte auf dieser Website.",
@@ -1940,7 +1998,8 @@ export default {
 
   window: {
     title: "Updates",
-    line: (version) => `${version ? `Das ist Version ${version}. ` : ""}Diese App aktualisiert sich nicht selbst und sucht nicht nach einer neuen Version. Sieh ab und zu auf der Download-Seite nach. Installiere eine neue Version über diese: Deine Chats bleiben.`,
+    line: (version) => `${version ? `Das ist Version ${version}. ` : ""}Diese App aktualisiert sich nicht selbst. Sie fragt GitHub nur nach der neuesten Version, wenn du den Knopf drückst. Installiere eine neue Version über diese: Deine Chats bleiben.`,
+    look: "Nach Update suchen", looking: "Suche läuft", out: (v) => `Version ${v} ist da. Öffne die Download-Seite und installiere sie über diese.`, same: "Du hast die neueste Version.", none: "Keine Antwort. Prüfe deine Verbindung und versuche es noch einmal.",
     page: "Download-Seite öffnen",
     first: "Für die erste Antwort braucht es ein Modell. Dieses Fenster kann selbst keines behalten: Stelle deine Frage, und Kabto sucht mit dir nach Ollama, Jan oder LM Studio oder nutzt einen Onlinedienst.",
     models: "Du brauchst nur eines. Beginne mit einer App auf deinem Computer oder einem Onlinedienst.",
@@ -2123,6 +2182,8 @@ export default {
     advice: "Kein Rat. Diese Prüfungen übersehen Dinge, und ein sauberer Bericht macht einen Token nicht sicher.",
     ask: () => "Zum Bericht fragen",
     copyAddress: "Adresse kopieren",
+    who: "Wer hält ihn",
+    counting: (n) => `Stopp. ${n.toLocaleString("de")} Blöcke gelesen`,
   },
 
   confirm: {

@@ -14,18 +14,18 @@
 import { LlmError } from './llm.js';
 
 const MB = 1_000_000;
-const HUB = 'https://huggingface.co';
+export const HUB = 'https://huggingface.co';
 const ROOT = 'kabto-models';
 
 // sizeMB is the real download (all files, decimal megabytes), read from the file listing in December 2026.
 // The revision is pinned, so the files cannot change under us.
 // maxPrompt is in tokens. budgetChars is what to give buildMessages() for this model.
-// sees: it can look at a picture. tools: it can use extensions. tests/browser_model.py tries both for real.
+// use: what it is for, a word in W.models.easy.uses. sees: it can look at a picture. tools: it can use extensions. tests/browser_model.py tries both for real.
 const QWEN35 = (dtype) => ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'chat_template.jinja', 'preprocessor_config.json', 'processor_config.json',
   ...['embed_tokens', 'vision_encoder', 'decoder_model_merged'].flatMap((part) => [`onnx/${part}_${dtype}.onnx`, `onnx/${part}_${dtype}.onnx_data`])];
 export const BROWSER_MODELS = [
   {
-    id: 'qwen2.5-0.5b', name: 'Qwen 2.5 0.5B', sizeMB: 519, gpu: false,
+    id: 'qwen2.5-0.5b', use: 'anywhere', name: 'Qwen 2.5 0.5B', sizeMB: 519, gpu: false,
     needs: 'Any recent browser on a computer, about 2.5 GB of free memory. No graphics chip needed. Slow.',
     license: 'Apache-2.0', good: 'Short answers and rewording. It makes many mistakes.',
     repo: 'onnx-community/Qwen2.5-0.5B-Instruct', revision: '22942cb7d7ba4cc81bb4673549ca4d4614469b5e', dtype: 'q8',
@@ -33,7 +33,7 @@ export const BROWSER_MODELS = [
     minMemoryGB: 4, maxPrompt: 3000, budgetChars: 4000, maxNew: 768,
   },
   {
-    id: 'qwen3-0.6b', name: 'Qwen3 0.6B', sizeMB: 579, gpu: true, minBufferMB: 312,
+    id: 'qwen3-0.6b', use: 'everyday', name: 'Qwen3 0.6B', sizeMB: 579, gpu: true, minBufferMB: 312,
     needs: 'A browser with WebGPU and about 3 GB of free memory.',
     license: 'Apache-2.0', good: 'Quick everyday answers. It still makes mistakes.',
     repo: 'onnx-community/Qwen3-0.6B-ONNX', revision: '79346d370dfae34801d26993fda9ae2372900fd0', dtype: 'q4f16',
@@ -41,7 +41,7 @@ export const BROWSER_MODELS = [
     minMemoryGB: 4, maxPrompt: 6000, budgetChars: 10000, maxNew: 1536,
   },
   {
-    id: 'qwen3-1.7b', name: 'Qwen3 1.7B', sizeMB: 1435, gpu: true, minBufferMB: 623,
+    id: 'qwen3-1.7b', use: 'careful', name: 'Qwen3 1.7B', sizeMB: 1435, gpu: true, minBufferMB: 623,
     needs: 'A computer with WebGPU, 8 GB of memory or more, and a good graphics chip.',
     license: 'Apache-2.0', good: 'Longer, more careful answers. Text only.',
     repo: 'onnx-community/Qwen3-1.7B-ONNX', revision: '3231b522c6e703b2f9b3cd8ea27426a1289a02f2', dtype: 'q4f16',
@@ -49,20 +49,67 @@ export const BROWSER_MODELS = [
     minMemoryGB: 8, maxPrompt: 6000, budgetChars: 12000, maxNew: 1536,
   },
   {
-    id: 'qwen3.5-0.8b', name: 'Qwen3.5 0.8B', sizeMB: 665, gpu: true, minBufferMB: 160, sees: true, tools: true,
+    id: 'qwen3.5-0.8b', use: 'pictures', name: 'Qwen3.5 0.8B', sizeMB: 665, gpu: true, minBufferMB: 160, sees: true, tools: true,
     needs: 'A browser with WebGPU and about 3 GB of free memory.',
     license: 'Apache-2.0', good: 'New here, and not tried on many computers yet. It can look at a picture and use extensions.',
     repo: 'onnx-community/Qwen3.5-0.8B-ONNX-OPT', revision: 'fafab72d87a9e6be3925b38caf48286d2838f2d0', dtype: 'q4f16', files: QWEN35('q4f16'),
     minMemoryGB: 4, maxPrompt: 8000, budgetChars: 16000, maxNew: 1536,
   },
   {
-    id: 'qwen3.5-2b', name: 'Qwen3.5 2B', sizeMB: 1600, gpu: true, minBufferMB: 320, sees: true, tools: true,
+    id: 'qwen3.5-2b', use: 'strongest', name: 'Qwen3.5 2B', sizeMB: 1600, gpu: true, minBufferMB: 320, sees: true, tools: true,
     needs: 'A computer with WebGPU, 8 GB of memory or more, and a good graphics chip.',
     license: 'Apache-2.0', good: 'New here, and not tried on many computers yet. More careful answers, pictures and extensions.',
     repo: 'onnx-community/Qwen3.5-2B-ONNX-OPT', revision: 'ed446636739bf426e73c5a00714fd8e010d36c21', dtype: 'q4f16', files: QWEN35('q4f16'),
     minMemoryGB: 8, maxPrompt: 8000, budgetChars: 20000, maxNew: 2048,
   },
+  {
+    id: 'smollm2-360m', use: 'smallest', name: 'SmolLM2 360M', sizeMB: 367, gpu: false,
+    needs: 'Any recent browser on a computer, about 2 GB of free memory. No graphics chip needed.',
+    license: 'Apache-2.0', good: 'The smallest download. Very simple answers, in English only. It is often wrong.',
+    repo: 'HuggingFaceTB/SmolLM2-360M-Instruct', revision: 'a10cc1512eabd3dde888204e902eca88bddb4951', dtype: 'q8',
+    files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'onnx/model_quantized.onnx'],
+    minMemoryGB: 4, maxPrompt: 2500, budgetChars: 4000, maxNew: 768,
+  },
+  {
+    id: 'granite-4.0-1b', use: 'texts', name: 'Granite 4.0 1B', sizeMB: 1252, gpu: true, minBufferMB: 412,
+    needs: 'A computer with WebGPU, 8 GB of memory or more, and a good graphics chip.',
+    license: 'Apache-2.0', good: 'New here, and not tried on many computers yet. Made by IBM for summaries and questions about a text.',
+    repo: 'onnx-community/granite-4.0-1b-ONNX-web', revision: 'd65b1a480bfab70bc828208d7903cf9de4bdfaa1', dtype: 'q4f16',
+    files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'chat_template.jinja', 'onnx/model_q4f16.onnx', 'onnx/model_q4f16.onnx_data'],
+    minMemoryGB: 8, maxPrompt: 6000, budgetChars: 12000, maxNew: 1536,
+  },
+  {
+    id: 'qwen2.5-coder-1.5b', use: 'code', name: 'Qwen 2.5 Coder 1.5B', sizeMB: 1356, gpu: true, minBufferMB: 467,
+    needs: 'A computer with WebGPU, 8 GB of memory or more, and a good graphics chip.',
+    license: 'Apache-2.0', good: 'New here, and not tried on many computers yet. For code: short functions and explanations.',
+    repo: 'onnx-community/Qwen2.5-Coder-1.5B-Instruct', revision: '774cc908b6c2be23bc4e8d4e401e4f8b8fba7daf', dtype: 'q4f16',
+    files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'onnx/model_q4f16.onnx'],
+    minMemoryGB: 8, maxPrompt: 6000, budgetChars: 12000, maxNew: 1536,
+  },
 ];
+
+/* ---------- models that the person added from Hugging Face: see hub.js ---------- */
+
+const ADDED = 'kabto.added';
+const TEXT = ['id', 'name', 'repo', 'revision', 'dtype', 'good', 'needs', 'license'], COUNT = ['data', 'sizeMB', 'minBufferMB', 'minMemoryGB', 'maxPrompt', 'budgetChars', 'maxNew'];
+// The list can be damaged, or come with a backup of somebody else: only the exact shape is taken.
+const sound = (m) => !!m && TEXT.every((k) => typeof m[k] === 'string' && m[k].length < 300) && COUNT.every((k) => Number.isFinite(m[k]) && m[k] >= 0) && typeof m.gpu === 'boolean'
+  && /^[\w.-]+\/[\w.-]+$/.test(m.repo) && m.id === m.repo.toLowerCase().replace('/', '--') && /^[0-9a-f]{40}$/.test(m.revision) && ['q4f16', 'q4', 'q8'].includes(m.dtype)
+  && Array.isArray(m.files) && m.files.length < 20 && m.files.every((f) => /^(onnx\/)?[\w.-]+$/.test(f)) && !m.files.some((f) => f.includes('..'));
+const pickOne = (m) => ({ ...Object.fromEntries([...TEXT, ...COUNT, 'gpu', 'files'].map((k) => [k, m[k]])), added: true });
+const keepAdded = () => { try { localStorage.setItem(ADDED, JSON.stringify(BROWSER_MODELS.filter((m) => m.added))); } catch { /* full or blocked: for this visit only */ } };
+try { for (const m of JSON.parse(localStorage.getItem(ADDED) ?? '[]')) if (sound(m) && !BROWSER_MODELS.some((o) => o.id === m.id)) BROWSER_MODELS.push(pickOne(m)); } catch { /* damaged or blocked */ }
+
+/** Puts a model into the list. Returns its id, or '' when this device cannot run it. */
+export async function addModel(m) {
+  if (!sound(m)) return '';
+  const at = BROWSER_MODELS.findIndex((o) => o.id === m.id), before = BROWSER_MODELS[at];
+  if (before && !before.added) return before.id;
+  if (at < 0) BROWSER_MODELS.push(pickOne(m)); else BROWSER_MODELS[at] = pickOne(m);
+  if (!(await support()).models?.includes(m.id)) { if (at < 0) BROWSER_MODELS.splice(BROWSER_MODELS.findIndex((o) => o.id === m.id), 1); else BROWSER_MODELS[at] = before; return ''; }
+  keepAdded();
+  return m.id;
+}
 
 const find = (id) => {
   const model = BROWSER_MODELS.find((m) => m.id === id);
@@ -163,7 +210,8 @@ export async function downloaded(id) {
   return bytes;
 }
 
-// Deletes the files of one model from this browser.
+// Deletes the files of one model from this browser. One that was added leaves the list too.
+function gone(model) { if (model.added) { BROWSER_MODELS.splice(BROWSER_MODELS.indexOf(model), 1); keepAdded(); } }
 export async function remove(id) {
   const model = find(id);
   if (ready === id) unload();
@@ -172,8 +220,9 @@ export async function remove(id) {
   try {
     const root = await place.getDirectoryHandle(ROOT);
     await root.removeEntry(folder(model), { recursive: true });
+    gone(model);
   } catch (e) {
-    if (e?.name === 'NotFoundError') return;
+    if (e?.name === 'NotFoundError') { gone(model); return; }
     throw fail('bad', 'The files are in use. Close other Kabto tabs, then try again.', 'busy');
   }
 }
@@ -262,7 +311,7 @@ async function run(message, on, signal) {
 
 const spec = (m) => ({
   id: m.id, repo: m.repo, revision: m.revision, dtype: m.dtype, gpu: m.gpu, files: m.files,
-  hub: HUB, root: ROOT, folder: folder(m), maxPrompt: m.maxPrompt, maxNew: m.maxNew, sees: !!m.sees,
+  hub: HUB, root: ROOT, folder: folder(m), maxPrompt: m.maxPrompt, maxNew: m.maxNew, sees: !!m.sees, data: m.data,
 });
 
 async function ensure(model, { download, onProgress, signal }) {

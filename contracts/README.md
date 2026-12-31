@@ -9,15 +9,17 @@ A seal says who made a file and that nobody changed it. It should still count in
 | ML-DSA-65, FIPS 204 | `0x786c617965720000000000000000000000000100` | key 1952, signature 3309, message 32 | every seal |
 | SLH-DSA-SHA2-128s, FIPS 205 | `0x786c617965720000000000000000000000000101` | key 32, message 32, signature 7856 | ending a maker, naming the next |
 
-No owner, no upgrade, no fee, no way to send it money.
+No owner, no upgrade, no fee. It takes no money, and money sent to its address would be lost.
 
-**Address:** `0x2f9D654C82d59C041d2d51049933100b12747b1C`, on every chain. It follows from the code, by the usual proxy `0x4e59b44847b379578588920cA78FbF26c0B4956C` with salt 0. So anyone can put it there, and nobody can put anything else there.
+**Address:** `0x2f9D654C82d59C041d2d51049933100b12747b1C`, on every chain that has the proxy below. It follows from the code, by the usual proxy `0x4e59b44847b379578588920cA78FbF26c0B4956C` with salt 0. So anyone can put it there, and nobody can put anything else there.
 
 **What a maker is:** `sha256("Kabto Seal v1 maker\n" + sha256(ML-DSA key) + SLH-DSA key)`.
 **What is signed:** `sha256("Kabto Seal v1 seal\n" + maker + sha256(file) + sha256(note))`. No chain in it: a seal is also good without any chain.
 **What ends a maker:** `sha256("Kabto Seal v1 retire\n" + chain id + contract + maker + next maker + since)`, since as 8 bytes.
 
 ## Is it on the chain?
+
+Yes, on X Layer since 31 December 2026: [the transaction](https://www.okx.com/web3/explorer/xlayer/tx/0x9ea6363b1f14a8a425ab959bdbee4078776da4cc37ca585829794befea852a78). Do not take our word for it.
 
 Open [the page that asks X Layer](https://www.kabto.cloud/app/xlayer). It checks both signature checks with fresh keys, compares the code at the address with this source, and offers to put the contract there when it is missing. `?chain=1952` asks the testnet.
 
@@ -27,7 +29,7 @@ Open [the page that asks X Layer](https://www.kabto.cloud/app/xlayer). It checks
 npm install solc@0.8.30 @noble/post-quantum@0.7.1 @noble/hashes@2.4.0 @ethereumjs/evm @ethereumjs/common @ethereumjs/util
 git clone https://github.com/okx/xlayer-sdk && cp -r xlayer-sdk/pqc/js node_modules/xlayer-pqc
 node contracts/build.mjs                    # writes KabtoSeal.json and app/seal-contract.json
-node contracts/test.mjs                     # 34 checks in a real EVM, with real keys and signatures
+node contracts/test.mjs                     # 66 checks in a real EVM, with real keys and signatures
 node contracts/chain.mjs 8545 & node contracts/chain.mjs 8546 empty &
 sh build.sh && python3 contracts/app_test.py   # the app, a stand-in wallet and the contract together
 KABTO_PORTS=8645,8646 python3 contracts/app_test.py   # when the two chains listen on other ports
@@ -39,7 +41,7 @@ In these tests the two built-in checks are stood in for by the library that X La
 
 A change of the source changes the address. Then put the new one in `CONTRACT` in `app/js/seal.js`; `chain.mjs` says whether it fits.
 
-## What the 34 checks try
+## What the 66 checks try
 
 | Somebody tries | The contract |
 | --- | --- |
