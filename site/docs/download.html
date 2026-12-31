@@ -134,13 +134,22 @@
 <h2 id="in-your-browser-from-your-own-computer">In your browser, from your own computer</h2>
 <p>The <a href="command.html">kabto command</a> opens the app from a folder on your computer, without any website: <code>kabto open</code>.</p>
 <h2 id="check-a-file">Check a file</h2>
-<p>Compare its SHA-256 sum with the one in <code>SHA256SUMS.txt</code> on the release page. The same sum means the file was not changed after we built it. It does not prove who built it.</p>
+<p>Compare its SHA-256 sum with the one in <code>SHA256SUMS.txt</code> on the release page. The same sum means the file was not changed after we built it. It does not prove who built it: for that, see <a href="#where-a-file-was-built">below</a>.</p>
 <ul>
 <li><strong>Windows, in PowerShell:</strong> <code>Get-FileHash .\Kabto-windows-x64-setup.exe</code></li>
 <li><strong>macOS:</strong> <code>shasum -a 256 Kabto-macos-universal.dmg</code></li>
 <li><strong>Linux:</strong> <code>sha256sum Kabto-linux-x64.AppImage</code></li>
 </ul>
 <p>Small and capital letters do not matter.</p>
+<h3 id="where-a-file-was-built">Where a file was built</h3>
+<p>The sum lies beside the file, so somebody who can change one can change the other. GitHub also signs a statement for each file: which repository, which workflow and which commit it was built from. You can check it with <a href="https://cli.github.com" target="_blank" rel="noopener noreferrer">GitHub's own program, gh</a>. It may ask you to sign in to GitHub first.</p>
+<p><code>gh attestation verify Kabto-linux-x64.AppImage --repo KabtoNet/KabtoApp --signer-workflow KabtoNet/KabtoApp/.github/workflows/release.yml</code></p>
+<p>Put the name of your file in place of the AppImage.</p>
+<ul>
+<li><strong>It succeeds:</strong> the file is, to the last byte, one that our release workflow on GitHub built. The answer also names the commit.</li>
+<li><strong>No statement is found:</strong> the file is not from there, it was changed, or it is from a release made before we had these statements. Compare the sum, and if you are not sure, use the browser.</li>
+</ul>
+<p>This does not say that the program is good, or that somebody checked it. It is no certificate for Windows or macOS either: their warnings stay.</p>
 <h2 id="what-is-different-in-the-window">What is different in the window</h2>
 <ul>
 <li><strong>Its chats are its own.</strong> What you wrote in the browser is not there. In Settings, Export everything there, and Load a saved file here.</li>
