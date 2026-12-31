@@ -69,7 +69,7 @@ Everything is in the browser. Reading checks every field, because an old version
 | Settings, skills, addresses of extensions, corrections, games, launches, the language | `localStorage`, names that begin with `kabto.` |
 | Keys and tokens of services | `sessionStorage`: this tab only. Each is tied to the address it was given for, and dropped when that changes |
 
-When the browser refuses to write a chat, it stays in memory, is tried again with the next one, and the app says so. **Export everything** writes one JSON file without keys. The app does not encrypt what it keeps, except the keys of Seal.
+When the browser refuses to write a chat, it stays in memory, is tried again with the next one, and the app says so. A message of a kind that this version does not know, written by a newer one, is kept aside in the chat (`unknown`) and comes back when it is known. After the first saved chat the browser is asked not to clear the site, except Firefox, which would show a question. **Export everything** writes one JSON file without keys. Launches, models from Teach and the keys of Seal are not in it. The app does not encrypt what it keeps, except the keys of Seal.
 
 ## Providers
 

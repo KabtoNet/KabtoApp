@@ -40,7 +40,7 @@ Check that the app is running and that its server is on. The steps in the app sh
 
 ## Where did my chats go?
 
-They live in one browser on one device. Another browser, a private window or cleared site data means no chats. In Settings, press **Export everything** to keep a copy, and **Load a saved file** to bring it back. Settings also shows how much space is used, and can ask your browser to keep the data. A [temporary chat](chat.md#temporary-chat) is never saved.
+They live in one browser on one device. Another browser, a private window or cleared site data means no chats. In Settings, press **Export everything** to keep a copy, and **Load a saved file** to bring it back. Your launches, the models you taught and your Seal key are not in that file: Teach and Seal save their own. Settings also shows how much space is used, and can ask your browser to keep the data. A [temporary chat](chat.md#temporary-chat) is never saved.
 
 ## Can I bring my chats from ChatGPT or Claude?
 
