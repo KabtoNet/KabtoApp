@@ -94,6 +94,7 @@ const page = 'https://www.kabto.cloud/app/check.html', link = sealLink(s, null, 
 ok(good(back.seal) && back.seal.note === s.note && S.hex(back.seal.message) === S.hex(s.message), `a seal goes into a link and comes back, ${link.length} letters`);
 const rl = sealLink(r, null, page), rb = await openLink(new URL(rl).hash); ok(good(rb.seal) && rb.seal.list === list, `a seal with a list too, ${rl.length} letters`);
 const short = sealLink(s, `0x${'ab'.repeat(32)}`, page); ok(short.length < 400 && (await openLink(new URL(short).hash)).tx === `0x${'ab'.repeat(32)}`, `a recorded one is short, ${short.length} letters`);
+const told = 'I will ship it in March. Écrit à 100 %.', wl = sealLink(s, null, page, told), ws = sealLink(s, `0x${'ab'.repeat(32)}`, page, told); ok((await openLink(new URL(wl).hash)).said === told && (await openLink(new URL(ws).hash)).said === told && ws.length < 500, `sealed words travel in the link, ${ws.length} letters when recorded`);
 ok(S.hex((await openLink(new URL(makerLink(ana.maker, page)).hash)).maker) === S.hex(ana.maker), 'a link can name a maker');
 ok(await openLink('') === null && await openLink('#v=seal') === null, 'no seal in the address: nothing');
 for (const [t, what] of [[link.slice(0, -300), 'cut off in the note'], [link.slice(0, 3000), 'cut off in the signature'], [`${page}#s=%00%00`, 'with nonsense'], [`${page}#m=12`, 'with half a maker'], [`${page}#t=zz&n=`, 'with a wrong number'], [`${rl.slice(0, -1)}`, 'with a cut list']]) {

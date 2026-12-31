@@ -6,7 +6,7 @@ import { W } from './words.js';
 import { landed, send, wallet } from './wallet.js';
 import { cardOf, checker, dropZone, example, hashAll, kindOf, known, nameMaker, picker, problem, same, when } from './seal-check.js';
 import { leftOut, makeList } from './seal-list.js';
-import { makerLink, sealLink } from './seal-link.js';
+import { WORDS_MOST, WORDS_NAME, checkPage, makerLink, sealLink, wordsFile } from './seal-link.js';
 import { crew } from './seal-work.js';
 import * as Book from './sealed.js';
 import { $, button, catchFocus, confirmIt, copy, download, el, field, local, openMenu, openSheet, say as aloud, toast } from './ui.js';
@@ -81,6 +81,7 @@ async function recordIt(one, from, said) {
 /* ---------- seal ---------- */
 function drawMake() {
   const box = ui.make;
+  if (!mine || !ui.words.querySelector('form')) ui.words.replaceChildren(...wordsPart()); // a text that somebody is writing stays
   box.replaceChildren(el('h2', { textContent: T.makeTitle }), el('p', { className: 'part-line', textContent: T.makeLine }));
   if (!mine) { box.append(el('p', { className: 'where', textContent: T.keyNone }), el('div', { className: 'get-row' }, button(T.keyMake, makeKey, 'btn btn-main'), button(T.keyRestore, restore, 'btn'))); return; }
   const kind = el('select', { id: 'seal-kind' }, ...S.KINDS.map((k) => el('option', { value: k, textContent: T.kinds[k] }))), title = el('input', { type: 'text', id: 'seal-name', maxLength: 200, autocomplete: 'off' });
@@ -109,9 +110,24 @@ function drawMake() {
   box.append(form, out);
   if (given) { take([{ file: given.file, path: given.file.name }], '', given.kind, given.made); given = null; by.focus({ preventScroll: true }); box.scrollIntoView({ block: 'start' }); }
 }
+/** Words instead of a file: a promise, a forecast, a statement. The link shows them to everybody, with the check. */
+function wordsPart() {
+  const head = [el('h2', { textContent: T.wordsTitle }), el('p', { className: 'part-line', textContent: T.wordsLine })];
+  if (!mine) return head;
+  const text = el('textarea', { id: 'seal-words', rows: 3, maxLength: WORDS_MOST }), go = el('button', { type: 'submit', className: 'btn', textContent: T.wordsSeal }), out = el('div', { id: 'sealed-words' });
+  const form = el('form', { id: 'seal-words-form' }, field(T.wordsLabel, text, T.wordsHint), el('div', { className: 'get-row' }, go));
+  form.onsubmit = async (e) => {
+    e.preventDefault(); const said = text.value.trim();
+    if (!said) { text.focus(); return; }
+    go.disabled = true;
+    try { await seal([{ file: wordsFile(said), path: WORDS_NAME }], false, { name: WORDS_NAME, kind: 'text', by: local.get('kabto.maker-name') || '', made: '', says: '' }, out, said); } catch (err) { out.replaceChildren(el('p', { className: 'part-line is-error', textContent: problem(err) })); }
+    go.disabled = false;
+  };
+  return [...head, form, out];
+}
 const guess = (n) => (/\.(gguf|kbt|safetensors|onnx)$/i.test(n) ? 'model' : /skill\.md$/i.test(n) ? 'skill' : /\.(png|jpe?g|webp|gif|svg)$/i.test(n) ? 'picture' : /\.(js|ts|py|rs|go|c|cpp|java|sol|zip|sh)$/i.test(n) ? 'code' : /\.(md|txt|pdf|docx?)$/i.test(n) ? 'text' : 'other');
 
-async function seal(items, many, about, out) {
+async function seal(items, many, about, out, said = '') {
   const { sign } = await M, { work, stop } = crew(), reading = el('p', { className: 'part-line', textContent: T.reading }), me = mine, sealFile = `${fileName(about.name)}.seal.json`;
   // The seal of the last time lies in the folder: it is not a part of what is sealed.
   const list = many ? items.filter((i) => i.path !== sealFile) : items, size = list.reduce((n, i) => n + i.file.size, 0);
@@ -119,17 +135,17 @@ async function seal(items, many, about, out) {
   let hashes; try { hashes = await hashAll(work, list, (n) => { reading.textContent = T.readingPart(Math.min(100, Math.round(n * 100))); }); } finally { stop(); }
   const text = many ? makeList(hashes) : null, file = many ? await S.sha256(S.utf8(text)) : S.unhex(hashes[0].hash, 32);
   const note = S.makeNote({ ...about, files: many ? hashes.length : 0 }), noteHash = await S.sha256(S.utf8(note)), signature = await sign(await S.sealMessage(me.id, file, noteHash));
-  const raw = S.writeSeal({ file, size: many ? S.utf8(text).length : size, note, key: me.key, backup: me.backup, signature, maker: me.id, list: text }), s = await S.readSeal(raw), one = Book.lineOf(s, raw);
+  const raw = S.writeSeal({ file, size: many ? S.utf8(text).length : size, note, key: me.key, backup: me.backup, signature, maker: me.id, list: text }), s = await S.readSeal(raw), one = Book.lineOf(s, raw, said ? { said } : {});
   await Book.put(one).then(() => { book = [one, ...book.filter((o) => o.id !== one.id)]; drawBook(); }).catch(() => toast(T.bookFull, true));
-  const said = el('p', { className: 'where' }); said.setAttribute('role', 'status');
-  const save = button(T.save, () => saveSeal(one, many ? '' : list[0].path), 'btn btn-main'), link = button(T.link, () => linkMenu(one, link), 'btn');
+  const told = el('p', { className: 'where' }); told.setAttribute('role', 'status');
+  const save = button(T.save, () => saveSeal(one, many ? '' : list[0].path), said ? 'btn' : 'btn btn-main'), link = button(T.link, () => linkMenu(one, link), 'btn');
   const record = button(T.record, async () => {
     record.disabled = true;
-    const ok = await recordIt(one, record, said);
+    const ok = await recordIt(one, record, told);
     if (ok) record.hidden = help.hidden = true;
     record.disabled = false; drawBook(); drawTodo(); catchFocus(record.hidden ? save : record);
-  }, 'btn'), help = el('p', { className: 'help', textContent: T.recordLine });
-  const card = cardOf(el('h3', { textContent: many ? T.doneMany(s.says.name, hashes.length) : T.done(s.says.name) }), el('p', { className: 'part-line', textContent: many ? T.doneManyLine : T.doneLine }), el('div', { className: 'get-row' }, save, record, link), said, help);
+  }, said ? 'btn btn-main' : 'btn'), help = el('p', { className: 'help', textContent: T.recordLine });
+  const card = cardOf(el('h3', { textContent: said ? T.wordsDone : many ? T.doneMany(s.says.name, hashes.length) : T.done(s.says.name) }), el('p', { className: 'part-line', textContent: said ? T.wordsDoneLine : many ? T.doneManyLine : T.doneLine }), el('div', { className: 'get-row' }, ...(said ? [record, link, save] : [save, record, link])), told, help);
   card.dataset.state = 'ok';
   out.replaceChildren(card); card.focus({ preventScroll: true }); card.scrollIntoView({ block: 'nearest' });
 }
@@ -140,10 +156,11 @@ async function linkMenu(one, from) {
   const s = await S.readSeal(one.text);
   let tx = null; // short only when the transaction really holds this seal: some wallets wrap theirs
   if (one.time && one.tx) { const r = await S.recordedIn(one.tx, urls()).catch(() => null); if (r && same(r.signature, s.signature) && same(r.key, s.key)) tx = one.tx; }
-  const link = sealLink(s, tx);
+  const link = sealLink(s, tx, checkPage(), one.said || '');
   if (!link) { toast(T.linkLong, true); return; }
   openMenu(from, T.link, [{ title: T.link, items: [
     { name: T.linkCopy, line: tx ? T.linkShort : T.linkIsLong(Math.round(link.length / 1000)), act: () => copy(link, from) },
+    ...(one.said && tx ? [{ name: T.linkPost, line: T.linkPostLine, act: () => window.open(`https://x.com/intent/post?text=${encodeURIComponent(T.postText(one.said))}&url=${encodeURIComponent(link)}`, '_blank', 'noopener,noreferrer') }] : []),
     { name: T.linkHtml, line: T.linkHtmlLine, act: () => copy(`<a href="${html(link)}">${html(T.checkThis)}</a>`, from) }] }]);
 }
 
@@ -278,12 +295,12 @@ function drawMakers() {
 export async function drawSeal() {
   if (!ui) {
     const part = (id) => el('section', { className: 'part', id, hidden: true });
-    ui = { todo: part('seal-todo'), result: el('div', { id: 'seal-result' }), make: el('section', { className: 'part', id: 'seal-make' }), book: part('seal-book'), key: part('seal-key'), makers: part('seal-makers') };
+    ui = { todo: part('seal-todo'), result: el('div', { id: 'seal-result' }), make: el('section', { className: 'part', id: 'seal-make' }), words: el('section', { className: 'part', id: 'seal-words-part' }), book: part('seal-book'), key: part('seal-key'), makers: part('seal-makers') };
     const c = checker({ out: ui.result, urls, me: async () => (await M).me(), named: drawMakers });
     const ours = example(c.take, c.fail), take = (...a) => { ours.clear(); c.take(...a); };
     const first = el('section', { className: 'part', id: 'seal-look' }, el('h2', { textContent: T.checkTitle }), el('p', { className: 'part-line', textContent: T.checkLine }), picker(T.choose, 'seal-check', take, T.chooseHint), ours.node, ui.result, el('p', { className: 'help' }, `${T.checkGoes} `, el('a', { href: 'check.html', target: '_blank', rel: 'noopener', textContent: T.checkAlone })));
     dropZone(first, take, c.fail);
-    $('view-seal').replaceChildren(el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: T.title }), el('p', { className: 'page-line', textContent: T.line }), el('p', { className: 'part-line seal-why' }, `${T.why} `, el('a', { href: 'xlayer.html', target: '_blank', rel: 'noopener', textContent: T.whyMore })), ui.todo, first, ui.make, ui.book, ui.key, ui.makers));
+    $('view-seal').replaceChildren(el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: T.title }), el('p', { className: 'page-line', textContent: T.line }), el('p', { className: 'part-line seal-why' }, `${T.why} `, el('a', { href: 'xlayer.html', target: '_blank', rel: 'noopener', textContent: T.whyMore })), ui.todo, first, ui.words, ui.make, ui.book, ui.key, ui.makers));
     drawMakers();
   }
   await redraw();

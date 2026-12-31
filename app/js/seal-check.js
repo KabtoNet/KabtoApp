@@ -119,7 +119,7 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
   }
 
   /** sample: the part of the page with our example, when the file is ours. */
-  async function take(items, folder = '', sample = null) {
+  async function take(items, folder = '', sample = null, words = false) {
     const now = ++turn; stop();
     try {
       if (!items.length) return;
@@ -133,11 +133,11 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
       if (!seal && !link) { say(folder ? T.noSealFolder : T.noSeal); return; }
       if (!held) { say(seal?.count ? T.noFiles(seal.count) : T.noFile); return; }
       const mine = seal ?? link, files = held; held = seal = null;
-      await check(mine, files, now, sample);
+      await check(mine, files, now, sample, words);
     } catch (e) { if (now === turn) { if (e?.message === 'many-seals') say(T.manySeals); else fail(e); } }
   }
 
-  async function check(given, { items, folder }, now, sample) {
+  async function check(given, { items, folder }, now, sample, words) {
     const said = el('p', { className: 'part-line', textContent: T.reading }), row = el('div', { className: 'get-row' }, button(T.stop, () => { turn++; stop(); say(T.stopped); }, 'btn'));
     say(said); if (items.reduce((n, i) => n + i.file.size, 0) > 64 << 20) out.append(row);
     let s = given;
@@ -154,10 +154,10 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
     const left = s.files && folder ? items.filter((i) => leftOut(i.path)) : [], look = left.length ? items.filter((i) => !leftOut(i.path)) : items;
     const [hashes, { ok }, my] = await Promise.all([hashAll(work, look, (n) => { said.textContent = T.readingPart(Math.min(100, Math.round(n * 100))); }), work('verify', { key: s.key, message: s.message, signature: s.signature }), me()]);
     if (now !== turn) return;
-    draw(s, hashes, folder, ok && !s.badList, my, now, left.map((i) => i.path), sample);
+    draw(s, hashes, folder, ok && !s.badList, my, now, left.map((i) => i.path), sample, words);
   }
 
-  function draw(s, hashes, folder, ok, my, now, left, sample) {
+  function draw(s, hashes, folder, ok, my, now, left, sample, words) {
     const id = S.hex(s.maker), code = S.codeOf(s.maker), you = my && same(my.id, s.maker), called = known()[id];
     const head = el('h3'), card = cardOf(head), rows = el('dl', { className: 'seal-facts' }), after = [];
     const wrongMaker = expected && !same(expected, s.maker);
@@ -172,9 +172,9 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
     } else {
       const want = S.hex(s.file), hit = hashes.find((h) => h.hash === want); fits = !!hit;
       const other = hit && s.says.name && S.line(hit.path.split('/').pop(), 200) !== s.says.name;
-      rows.append(fact(T.file, !fits ? (hashes.length > 1 ? T.noneFits : T.fileOther) : other ? T.fileRenamed(s.says.name) : T.fileSame, fits ? 'ok' : 'bad'));
+      rows.append(words ? fact(T.words, fits ? T.wordsSame : T.wordsOther, fits ? 'ok' : 'bad') : fact(T.file, !fits ? (hashes.length > 1 ? T.noneFits : T.fileOther) : other ? T.fileRenamed(s.says.name) : T.fileSame, fits ? 'ok' : 'bad'));
       if (fits && hashes.length > 1) after.push(names(T.notCovered, hashes.filter((h) => h.hash !== want).map((h) => h.path)));
-      head.textContent = !ok ? T.forged : !fits ? T.changed : wrongMaker ? T.otherMaker : T.good;
+      head.textContent = !ok ? T.forged : !fits ? (words ? T.wordsChanged : T.changed) : wrongMaker ? T.otherMaker : T.good;
     }
     const good = ok && fits && !wrongMaker;
     card.dataset.state = good ? 'ok' : 'bad';

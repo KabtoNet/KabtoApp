@@ -2,6 +2,7 @@
 
 ## 0.4.0
 
+- **Seal your words.** A promise, a forecast or a statement, up to 1,000 letters. Kabto signs it on your device, your wallet puts the time on record on X Layer, and a short link shows the words with the check. Whoever changes one letter in the link sees that these are not the words that were sealed. Tried from end to end with our contract on a test chain, not yet on X Layer itself.
 - **The first message just works.** Write and send. If no model is there, Kabto proposes one in the same place, with its size and one button, and answers when it is ready. A weak device gets the smallest model first, and one that is too much is followed by a lighter one. The same proposal now comes in Agent, Games, 3D and Launch, not a trip to Models. Tried only with stand-ins for the site and the model.
 - **The desktop app takes a model that is already there.** When Ollama, LM Studio or Jan is open with a model, it answers without a download. Models that run at a service are never taken by themselves. Tried only with stand-ins for these programs.
 - **Free first.** The menu shows what is free before what costs money, and says for each if you need an account and who sees your messages. When a free model online has reached its limit, Kabto offers the next one by name and never changes it by itself. Tried only with a stand-in for OpenRouter.

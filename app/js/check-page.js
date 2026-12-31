@@ -2,7 +2,7 @@
 // The seal can come in the part of the address after #, which a browser never sends to a server.
 import * as S from './seal.js';
 import { checker, dropZone, example, picker } from './seal-check.js';
-import { openLink } from './seal-link.js';
+import { WORDS_NAME, openLink, wordsFile } from './seal-link.js';
 import { W } from './words.js';
 import { $, el } from './ui.js';
 
@@ -23,6 +23,14 @@ async function start() {
   const s = link?.seal;
   about.classList.toggle('is-error', bad || !!(s?.lost || s?.badList));
   about.textContent = bad ? T.badLink : s?.badList || s?.lost ? T.badLink : link?.maker ? T.maker(S.codeOf(link.maker)) : s ? (s.count ? T.seals(s.count) : (s.says.name ? T.seal(s.says.name.slice(0, 80)) : T.sealOne)) : link?.tx ? T.recorded : '';
+  // Words come with the link itself: nothing to choose. They are shown as they came, and the check says whether they are the ones that were sealed.
+  const said = !bad && !s?.badList && !s?.lost && link?.said;
+  if (said) {
+    about.textContent = T.words; ours.clear(); ours.node.hidden = true;
+    slot.replaceChildren(el('blockquote', { className: 'sealed-words', textContent: said }));
+    c.take([{ file: wordsFile(said), path: WORDS_NAME }], '', null, true);
+    return;
+  }
   if (bad || s?.badList || s?.lost) c.pin({});
   const ready = s || link?.tx;
   ours.clear(); ours.node.hidden = !!link || bad; // with a link, the person came for another file

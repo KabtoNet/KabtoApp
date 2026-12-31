@@ -22,6 +22,18 @@ Put the seal in the folder and give people both. Hidden files that a system make
 
 Everyone who gets the seal can read the names in the list.
 
+## Seal your words
+
+Say something now that nobody can change later, you included: a promise, a forecast, a statement.
+
+1. In Seal, write the words, up to 1,000 letters, and press Seal the words.
+2. Press Record it on X Layer. Your wallet asks you first and pays a small network fee.
+3. Send the link. It shows the words, the key that signed them and since when they are on record.
+
+The words themselves are in the part of the link after `#`, which a browser does not send to our server. X Layer keeps only their fingerprint. Whoever has the link can read them.
+
+Without a record the signature still counts, but nobody can tell when you wrote it. Sealed words can still be wrong: a seal shows who said something and when, not that it is true. And someone can seal many different forecasts and show only the right one.
+
 ## Check a file
 
 Choose the file and its seal together. The app looks at both on your device and then asks X Layer to check the signature too. That is free and needs no wallet.
