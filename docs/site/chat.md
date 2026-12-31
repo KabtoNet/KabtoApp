@@ -124,9 +124,23 @@ On a Mac, use the Command key in place of Ctrl.
 2. In Kabto, open Settings and press **Load a saved file**. Choose that `.zip`. You do not have to unpack it.
 3. The chats are in your list, with their dates.
 
-The file is read on your device. **Only the text comes over**, not the pictures and not the files. From a ChatGPT chat you get the version that was shown last. Load the same file twice, and nothing is there twice.
+The file is read on your device. From a ChatGPT chat you get the version that was shown last. Load the same file twice, and nothing is there twice.
 
-Neither format has an official description, and both can change. We tried it only with files we made in their shape, not with real exports. If yours does not load, tell us, without sending the file.
+| What | ChatGPT | Claude |
+| --- | --- | --- |
+| The text of the chats | Yes | Yes |
+| Pictures you sent, and pictures the model made | Yes, when the `.zip` holds them | No, only their names: Claude does not put them in the export |
+| Files you attached | Their name and their text, when the `.zip` holds them | The text Claude wrote down for them. Other files only by name |
+| What you said aloud | The words | - |
+| Sound, canvas pages, artifacts, projects, what the model thought to itself | No | No |
+
+Afterwards Kabto says how many pictures and files came and how many are missing. In the chat, a name with a dashed line stands where one is missing.
+
+- **Pictures are made smaller**, as when you attach one: 1,280 pixels at most. Keep the `.zip` if you want the originals.
+- **There is a limit**, because a browser keeps only so much: about 200 million characters of pictures and text from one export, which is about a thousand pictures, or half of the room that is free. The newest chats come first. Ten pictures and ten files at most stay in one message, and one can have 40 MB.
+- **Did you load your export before version 0.7?** Load it again. The pictures go into the chats that are here.
+
+Neither format has an official description, and both can change. We know them from what others wrote about their exports. We tried it only with files we made in that shape, not with real exports. If yours does not load, tell us, without sending the file.
 
 ## What we tried
 

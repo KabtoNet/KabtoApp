@@ -107,7 +107,11 @@ A program on the computer has no address. `kabto bridge` (`crates/cli/src/bridge
 
 ## Library and files
 
-`files.js` takes the text out of a file on the page. `library-worker.js` keeps it, cuts it into passages, makes an index of words and searches it, away from the page. The search is in `passages.js`: it counts words (BM25) and asks no model. It knows forms of a word, not other words for the same thing. `tests/library_test.mjs` measures it.
+`read-files.js` takes the text out of a file on the page. It is loaded with the first file. `library-worker.js` keeps it, cuts it into passages, makes an index of words and searches it, away from the page. The search is in `passages.js`: it counts words (BM25) and asks no model. It knows forms of a word, not other words for the same thing. When it finds little, or no document is in the language of the question, `search-words.js` asks the chosen model for a few search words. The model gets the question and the names of the languages. `tests/library_test.mjs` measures both, the second with words written by hand in the place of a model.
+
+A PDF without text is a scan. `scans.js` draws a few of its pages as pictures, after a yes.
+
+`import-chats.js` reads the `.zip` of ChatGPT and Claude, `import-view.js` puts its chats, pictures and files into the store and says what is missing. A picture is known by its first bytes, not by its name, and is drawn again before it is kept.
 
 Files attached to a message go through the same search and are saved with the chat.
 
@@ -143,6 +147,8 @@ A new file of the app goes in three places, and the checks tell you when one is 
 | --- | --- | --- |
 | The model you chose | In Launch, with what you write | Your message, the form and what was said before |
 | The model you chose | With every question | The messages that fit, with the skill, the passages, your corrections that match, and what you wrote about yourself |
+| The same model | When the library finds little for your question | The question and the names of the languages of the documents |
+| The model you chose | With your question, after you chose pages of a scan | Up to four pages as pictures |
 | The same model | When you press "Let the model build it" in 3D or Games | Your sentence |
 | A server you added as an extension | When it connects, and when you allow a call | Its token, and the data you were shown |
 | huggingface.co | When you download a model | Which model. No message |

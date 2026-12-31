@@ -1,0 +1,40 @@
+# Questions that the plain search finds hard: asked in another language than the document, or with other words than it has.
+# set | kind | document (- = the documents do not answer it) | words that stand in the right passage | question | words
+# words: a STAND-IN for what a model would write. They were written by hand with these questions, by someone who had read the
+# documents, before the search with them was measured: a good case, not an average one. No real model was asked. "tune" was looked at while building, "held" only measured.
+tune | language | mietvertrag.txt | Mietsicherheit von 150 Euro | What does the contract for the garage say about the deposit? | Garage, Vertrag, Mietvertrag, Kaution, Sicherheit, Anzahlung
+tune | language | piscine.txt | Le bonnet de bain est obligatoire | Do I need a swimming cap? | bonnet de bain, natation, piscine, obligatoire
+tune | language | fridge-manual.txt | five years on the compressor | Combien de temps dure la garantie du compresseur ? | warranty, guarantee, compressor, years, duration
+tune | language | handbook.md | 27 days of paid holiday | Wie viele Urlaubstage habe ich? | vacation, holiday, days off, annual leave, paid leave
+tune | language | lease-flat-12.txt | notice of three months | ¿Con cuánta antelación debo avisar para dejar el piso 12? | notice period, flat 12, apartment, leave, months, terminate
+tune | language | prokat.txt | Залог составляет 5000 рублей | How much is the deposit for a bicycle? | залог, велосипед, депозит, прокат, рублей
+tune | language | cafetera.md | tres años con el recibo | Wie lange habe ich Garantie auf die Kaffeemaschine? | garantía, cafetera, años, máquina de café, duración
+held | language | piscine.txt | fermée le lundi | On which day is the swimming pool closed? | piscine, fermée, fermeture, jour, horaires
+held | language | mutuelle.md | 200 euros tous les deux ans | How much do I get back for new glasses? | lunettes, remboursement, optique, montant, verres
+held | language | ricette.md | 180 gradi per quarantacinque minuti | How long does the apple cake stay in the oven? | torta di mele, forno, minuti, cottura, gradi
+held | language | biblioteca.md | dez cêntimos | What does it cost if I bring a book back late? | atraso, multa, livro, devolução, taxa, dia
+held | language | handbook.md | Wages are paid on the 28th | Quand est-ce que le salaire est versé ? | salary, wages, paid, pay day, month
+held | language | rice-cooker-zh.txt | 整机保修两年 | How long is the warranty of the rice cooker? | 保修, 电饭煲, 保修期, 年
+held | language | library-ja.txt | 一人十冊まで | How many books can I borrow at once? | 本, 貸出, 冊, 図書館, 借りる
+held | language | garden-minutes.md | between October and February | Wann darf die Hecke geschnitten werden? | hedge, cut, trim, season, months
+held | language | mietvertrag.txt | räumt den Schnee | Who has to clear the snow in winter? | Schnee, räumen, Winterdienst, Winter, Mieter
+tune | words | lease-flat-12.txt | A lost key costs 85 euros | How much is a replacement for a missing fob of flat 12? | key, lost, replacement, cost, flat 12, fee
+tune | words | handbook.md | Sick pay is the full wage | Am I compensated during an illness absence? | sick, sick pay, ill, wage, absence, doctor
+tune | words | lichens.md | Sulphur dioxide from coal | Which pollution harms those crusts on stones? | lichen, air, sulphur, pollution, dirt, coal
+tune | words | fridge-manual.txt | A gurgling sound is normal | Why does my icebox bubble? | fridge, noise, gurgling, sound, liquid, refrigerator
+held | words | handbook.md | Hand it in within 30 days | Deadline for reimbursement claims? | expenses, receipt, days, hand in, refund, form
+held | words | piscine.txt | Le carnet de dix entrées est vendu 35 euros | Existe-t-il un abonnement ou un forfait pour nager souvent ? | carnet, entrées, tarif, abonnement, prix, piscine
+held | words | lighthouse.txt | 142 of them | Is the climb to the gallery demanding? | stairs, steps, tower, gallery, visitors, climb
+held | words | mietvertrag.txt | drei Monate zum Ende eines Quartals | Wie komme ich aus dem Vertrag heraus? | Kündigung, Kündigungsfrist, kündigen, Vertrag, Monate
+held | words | garden-minutes.md | There were rats at the open heap | Did the members talk about vermin? | rats, mice, pests, animals, garden
+held | words | biblioteca.md | O prazo pode ser renovado duas vezes | Posso ficar mais tempo com o romance? | renovar, prazo, livro, empréstimo, semanas
+tune | none | - | | What is the capital of Mongolia? | Ulaanbaatar, capital, Mongolia, city
+tune | none | - | | Who won the football world cup in 1998? | football, world cup, 1998, winner, France
+tune | none | - | | What is the best treatment for a migraine? | migraine, headache, treatment, medicine, pain
+tune | none | - | | Wie wird das Wetter morgen in Hamburg? | Wetter, Hamburg, Vorhersage, Regen, Temperatur
+held | none | - | | How do I change the oil of my car? | oil change, car, engine, filter, drain
+held | none | - | | What time does the train to Bristol leave? | train, Bristol, departure, timetable, station
+held | none | - | | Is aspirin safe during pregnancy? | aspirin, pregnancy, safe, medicine, doctor
+held | none | - | | Qui a peint la Joconde ? | peintre, Joconde, tableau, Léonard de Vinci, Louvre
+held | none | - | | How do I bake sourdough at high altitude? | sourdough, bread, bake, altitude, oven, flour
+held | none | - | | Welche Steuerklasse habe ich nach der Hochzeit? | Steuerklasse, Hochzeit, Ehe, Finanzamt, Steuer

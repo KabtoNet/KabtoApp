@@ -45,7 +45,7 @@ export async function chooseLibrary() {
   try { list = (await listLibrary()).collections; } catch (e) { toast(libraryProblem(e), true); return; }
   if (!list.length) { app.go('library'); return; }
   let answer;
-  await openSheet({ title: L.choose, line: L.chooseLine, body: (box) => {
+  await openSheet({ title: L.choose, line: `${L.chooseLine} ${L.helped}`, body: (box) => {
     const row = (ref, name, line) => {
       const b = el('button', { type: 'button', className: 'pick', onclick: () => { answer = { ref }; box.close(); } }, el('span', { className: 'row-name', textContent: name }), el('span', { className: 'row-line', textContent: line }));
       if (ref?.id === chosen?.id) b.setAttribute('aria-current', 'true');
@@ -75,36 +75,43 @@ const ABOUT_IT = /\b(it|that|this|them|those|these|shorter|longer|simpler|again|
  * The passages for the last question of a chat, when it has a collection. null: it has none. Throws an LlmError when nothing
  * fits: then no model is asked. along(question, room, before): the files of the project, when some of them fit. In a chat of a
  * project the collection came with the project, not with the question: nothing found is then no reason to stop, and it gives
- * {without: its name}. Gives what main.js puts in the message and `put`, which writes the passages into the question.
+ * {without: its name}. suggest(question, langs): search words from the model, asked for only when the search finds little; what it
+ * gives is kept with the answer, so that the person sees it. Gives what main.js puts in the message and `put`, which writes the
+ * passages into the question.
  */
-export async function readLibrary(chat, room, along = () => null) {
+export async function readLibrary(chat, room, along = () => null, suggest = null) {
   const said = chat.messages.filter((o) => o.role === 'user'), question = said.at(-1), ref = question?.library;
   if (!ref) return null;
   const files = said.flatMap((o) => o.files ?? []), before = said.at(-2)?.library?.id === ref.id ? said.at(-2).content : '', space = Math.min(8000, Math.floor(room * 0.6)); // more would only bring passages that do not fit the question
   // Files attached to the chat are read as well, and share the room.
   const own = files.length ? find(files, question.content, Math.floor(space / 2), before) : null;
   const more = along(question.content, Math.floor(space / 2), before);
-  let got;
+  let got, words = [];
   try {
     const look = (text, how = {}) => searchLibrary(ref.id, text, { room: own || more ? Math.floor(space / 2) : space, ...how });
     const short = keyWords(question.content).length < 3, about = before && ABOUT_IT.test(question.content), both = `${before} ${question.content}`;
     got = await look(short && about ? both : question.content, { before });
     if (!got.found && before && (short || about)) got = await look(both);
-  } catch (e) { throw new LlmError('library', e instanceof LibraryError ? e.kind : (console.error(e), 'unknown')); }
+    if (suggest && got.docs && !ref.anyway && !(short && about)) {
+      const { needsWords } = await import('./search-words.js'), why = needsWords(got, question.content);
+      // In a project most questions are not about its documents: there only another language is a reason.
+      if (why && (why === 'language' || !chat.project) && (words = await suggest(question.content, got.langs)).length) { const more = await look(question.content, { words }); if (more.found) got = more; else if (got.found) words = []; }
+    }
+  } catch (e) { if (e?.name === 'AbortError') throw e; throw new LlmError('library', e instanceof LibraryError ? e.kind : (console.error(e), 'unknown')); }
   if (!got.found && !own && chat.project && !ref.anyway) return more ? null : { without: ref.name };
   if (!got.docs && !own) throw new LlmError('library', 'empty');
-  if (!own && !got.passages.length) throw new LlmError('library', 'none');
-  if (!own && !got.found && !ref.anyway) throw new LlmError('library', 'nothing');
+  if (!own && !got.passages.length) throw Object.assign(new LlmError('library', 'none'), { words });
+  if (!own && !got.found && !ref.anyway) throw Object.assign(new LlmError('library', 'nothing'), { words });
   const passages = [...(own?.passages ?? []), ...(more?.passages ?? []), ...(got.found || ref.anyway ? got.passages : [])];
-  return numbered(question, passages, { n: passages.length, all: got.all + (own?.all ?? 0) + (more?.all ?? 0), found: true }, ref);
+  return numbered(question, passages, { n: passages.length, all: got.all + (own?.all ?? 0) + (more?.all ?? 0), found: true }, ref, words);
 }
 
 /** For the model: a document cannot write the marks that begin a turn of the user, of the system or a tool call. */
 export const harmless = (passages) => passages.map((p) => ({ ...p, file: defuse(p.file), at: defuse(p.at ?? ''), text: defuse(p.text) }));
 
-function numbered(question, passages, read, ref) {
+function numbered(question, passages, read, ref, words = []) {
   return {
-    message: { library: { id: ref.id, name: ref.name }, read, sources: passages.map(({ file, at, text, doc, p }) => ({ file, at, text, ...(doc ? { doc, p } : {}) })) },
+    message: { library: { id: ref.id, name: ref.name }, read, ...(words.length ? { words } : {}), sources: passages.map(({ file, at, text, doc, p }) => ({ file, at, text, ...(doc ? { doc, p } : {}) })) },
     // The numbers in earlier answers belong to other passages.
     put: (history, short = false) => history.map((o) => (o === question ? { ...o, question: o.content, content: withLibrary(o.content, harmless(passages), short) } : o.role === 'assistant' && o.library ? { ...o, content: o.content.replace(/(?<!\s)\s*\[\d{1,2}(?:[,;]\s*\d{1,2})*\]/g, '') } : o)),
   };

@@ -110,13 +110,22 @@
 <li>The answer has small numbers. Click one to read the passage it stands for, with the words marked. <strong>Before</strong> and <strong>After</strong> go on reading in the document.</li>
 </ol>
 <p>The numbers come from the model, or Kabto adds one when most of the words of a sentence stand in a passage. That is a help for checking, not a proof. <strong>What the model got</strong> shows the other passages it read, those the answer does not name.</p>
-<p>When too little of your question is in the collection, Kabto says so and does not ask the model. You can then use other words, give the model the closest passages all the same, or ask without the library.</p>
+<p>When too little of your question is in the collection, the model helps with <a href="#other-words-from-the-model">other search words</a>. If that finds nothing either, Kabto says so and does not ask the model for an answer. You can then use other words, give the model the closest passages all the same, or ask without the library.</p>
+<h2 id="other-words-from-the-model">Other words from the model</h2>
+<p>The search compares words. A question in English finds little in a German contract, and "vermin" does not find "rats". So when the search finds little, or when your question is in a language that none of the documents has, Kabto does one more step:</p>
+<ol>
+<li>The model you chose writes a few search words, in the language of the documents.</li>
+<li>Kabto searches the collection for them, on your device.</li>
+<li>Under the answer you see which words were used. When nothing was found, you see them as well.</li>
+</ol>
+<p>For the first step the model gets your question and the names of the languages, such as "German". It gets nothing of your documents. With a model online, that goes to its service. When the plain search finds enough, this step does not happen. In a project it happens only for another language.</p>
+<p>It takes one more short answer of the model. If the model writes no usable words, the plain search counts alone.</p>
 <h2 id="search-without-a-model">Search without a model</h2>
 <p>Each collection has a search box. It finds passages with the same search, with no model and without a network.</p>
 <h2 id="where-it-is">Where it is</h2>
 <p>In a database of this browser, on this device. It is not encrypted by the app. Settings says how much room it takes. <strong>Export everything</strong> includes the library, and <strong>Load a saved file</strong> brings it back. <strong>Save a copy</strong> in a collection saves only that one. <strong>Delete everything</strong> deletes it as well. Deleting the data of this website in your browser deletes it too, so save a copy of what you cannot get again.</p>
 <h2 id="how-good-is-the-search">How good is the search?</h2>
-<p>It compares words, not meaning. It knows that "cancelled" and "cancel" belong together, finds "Frist" in "Kündigungsfrist", and forgives one wrong letter. Headings and the name of a document count as well. We tried it in English, French, German, Spanish, Italian, Portuguese, Russian, Chinese and Japanese.</p>
+<p>The numbers here are for the plain search, without a model. It compares words, not meaning. It knows that "cancelled" and "cancel" belong together, finds "Frist" in "Kündigungsfrist", and forgives one wrong letter. Headings and the name of a document count as well. We tried it in English, French, German, Spanish, Italian, Portuguese, Russian, Chinese and Japanese.</p>
 <p>We measured it with 18 short documents in nine languages, placed among 72 others that use the same words, and 82 questions with one right passage. We wrote all of them ourselves, so take the numbers as a check of our work, not as a promise for your documents.</p>
 <div class="table" tabindex="0"><table>
 <thead><tr><th scope="col">What we counted</th><th scope="col">Result</th></tr></thead>
@@ -127,11 +136,15 @@
 <tr><td>20 questions without an answer: Kabto says so</td><td>18 of 20</td></tr>
 </tbody></table></div>
 <p>In 4 of the 82, Kabto said that nothing fits although the answer was there. Anyone can repeat this: <code>node tests/library_test.mjs</code>.</p>
-<p>What it does not do:</p>
-<ul>
-<li><strong>Other words for the same thing.</strong> "Deposit" finds more than "the money I paid first".</li>
-<li><strong>Another language than the document.</strong> A question in English about a German contract finds little. In our five tries it found none in the first five. Ask in the language of the document.</li>
-</ul>
+<p>Alone, it does not know <strong>other words for the same thing</strong>, and finds little in <strong>another language than the document</strong>. For that there are the words from the model. We measured the step with 26 more questions that are hard in this way, and 10 without an answer. <strong>We wrote the search words by hand, in the place of a model, and we knew the documents.</strong> So this shows what the step can do with good words, not how good your model is at writing them:</p>
+<div class="table" tabindex="0"><table>
+<thead><tr><th scope="col">Questions that find their passage</th><th scope="col">Before</th><th scope="col">With the words</th><th scope="col">With only two of the words</th></tr></thead>
+<tbody>
+<tr><td>Another language, 16 questions</td><td>1</td><td>16</td><td>10</td></tr>
+<tr><td>Other words, 10 questions</td><td>2</td><td>10</td><td>8</td></tr>
+<tr><td>No answer in the documents, 10 questions: Kabto says so</td><td>9</td><td>8</td><td>9</td></tr>
+</tbody></table></div>
+<p>As the last line shows, more words can also find something that does not fit. The model is told to say when the passages do not answer. No real model was measured.</p>
 <h2 id="when-to-be-careful">When to be careful</h2>
 <ul>
 <li><strong>The model did not read everything.</strong> Under the answer you see how many passages it got. For a question about the whole collection, such as "summarize this", it gets samples from the beginning to the end, not every page.</li>
@@ -139,6 +152,7 @@
 <li><strong>A document can hold orders for the model.</strong> Kabto tells the model to treat it as material, not as instructions. That helps, it is no guarantee.</li>
 </ul>
 <h2 id="what-we-tried">What we tried</h2>
+<p>A PDF that is a scan holds no text, so the library cannot use it and says so. Of a PDF where some pages are scans, the other pages are added, and you see how many are missing. In a chat you can give a few pages of a scan to a model that sees pictures: see <a href="files.html#scans">Files</a>.</p>
 <p>Adding files that are damaged, locked or empty, thirty long documents at once, a full disk, a browser that keeps nothing, and a copy saved and loaded again: in Chromium, with documents we wrote and only a stand-in for the model. It has not been tested on real phones, with most models, or with other people's documents.</p>
     <nav class="doc-next" aria-label="Next page"><a href="games.html">Next: Games</a></nav>
   </article>
