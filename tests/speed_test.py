@@ -122,6 +122,7 @@ def idle(p, ms=20000): expect(p.locator('body[data-busy]')).to_have_count(0, tim
 def pauses(p, act): p.evaluate('window.__w.long = []'); act(); settle(p, 200); return p.evaluate('[Math.max(0, ...window.__w.long), window.__w.long.filter((n) => n > 200).length]')
 def give(p, chats): return p.evaluate("async (l) => (await import('/app/js/store.js')).importChats(l)", chats)
 def stored(p, id): return p.evaluate("async (id) => (await import('/app/js/store.js')).getChat(id)", id)
+def holds(p, id, n): until(p, "async ([id, n]) => (await (await import('/app/js/store.js')).getChat(id))?.messages.length === n", [id, n]) # a slow computer writes later
 def chats(p): return p.evaluate("async () => (await import('/app/js/store.js')).listChats()")
 NOW = int(time.time() * 1000)
 def chat(i, n=2, words=30): return {'id': f'chat-{i}', 'title': f'Chat number {i}', 'createdAt': NOW - i * 3_600_000, 'updatedAt': NOW - i * 3_600_000, 'messages': [{'id': f'm{i}-{k}', 'role': 'user' if k % 2 == 0 else 'assistant', 'content': f'Text {k} of chat {i}. ' + ('**Bold** and `code`. ' if k % 2 else '') + 'word ' * words, 'ts': NOW, **({'model': 'test-model-70b'} if k % 2 else {})} for k in range(n)]}
@@ -218,7 +219,7 @@ def t_tabs_retry(p): # a new answer in one tab must not bring back or lose the o
     q = both(p); p.locator('.msg').last.get_by_role('button', name=re.compile('another|again', re.I)).first.click(); idle(p); expect(answer(p)).to_contain_text('Fine, done'); expect(answer(q)).to_contain_text('Fine, done'); ask(q, 'Next'); idle(q); settle(q, 500)
     c = stored(p, 'chat-1')['messages']; assert [m['role'] for m in c] == ['user', 'assistant', 'user', 'assistant'], texts({'messages': c}); assert len(c[1]['alts']['all']) == 2, c[1]
 def t_import_old(p): # a backup that is older than the open chat changes nothing in it
-    begin(p); give(p, [chat(1)]); p.goto(URL + '#c=chat-1'); p.reload(); ask(p, 'Newer'); idle(p); settle(p); give(p, [chat(1)]); assert len(stored(p, 'chat-1')['messages']) == 4; ask(p, 'More'); idle(p); settle(p); assert len(stored(p, 'chat-1')['messages']) == 6
+    begin(p); give(p, [chat(1)]); p.goto(URL + '#c=chat-1'); p.reload(); ask(p, 'Newer'); idle(p); holds(p, 'chat-1', 4); give(p, [chat(1)]); assert len(stored(p, 'chat-1')['messages']) == 4; ask(p, 'More'); idle(p); holds(p, 'chat-1', 6)
 def t_tabs_delete(p):
     q = both(p); q.fill('#input', 'half a sentence'); p.locator('.chat-item[data-id=chat-1]').hover(); p.locator('.chat-item[data-id=chat-1] .chat-more').click(); p.get_by_role('button', name='Delete chat').click(); p.locator('dialog[open] button').last.click(); expect(p.locator('.chat-item')).to_have_count(1)
     expect(q.locator('.chat-item')).to_have_count(1); expect(q.locator('#toast')).to_contain_text('another tab'); expect(q.locator('#input')).to_have_value('half a sentence'); assert q.locator('.msg').count() == 0; ask(q, 'A new one'); idle(q); settle(q, 500)
@@ -256,7 +257,7 @@ def t_worker(p): # the service worker does not come, or one of its files does no
     Net.off = True; p.reload(); expect(p.locator('.msg').first).to_be_visible(); p.click('[data-go=scene]'); expect(p.locator('#scene-input')).to_be_visible(); Net.off = False
 t_worker.worker = True
 def t_part_offline(p): # a part that was never loaded, without a network, then with one: no reload needed
-    begin(p); Net.slow = True; p.click('[data-go=teach]'); expect(p.locator('#view-teach')).to_contain_text('Loading'); p.screenshot(path=str(ROOT / 'tests/shots/speed_loading.png')); expect(p.locator('#teach-text')).to_be_visible(); Net.slow = False; p.click('[data-go=chat]'); p.reload()
+    begin(p); Net.slow = True; p.click('[data-go=teach]'); expect(p.locator('#view-teach')).to_contain_text('Loading'); p.screenshot(path=str(ROOT / 'tests/shots/speed_loading.png')); expect(p.locator('#teach-text')).to_be_visible(); Net.slow = False; p.click('[data-go=chat]'); p.reload(); expect(p.locator('#connection')).to_contain_text('test-model-70b') # the app itself is there before the network goes
     Net.off = True; p.click('[data-go=teach]'); expect(p.locator('#toast')).to_contain_text('did not load'); p.click('[data-go=chat]'); Net.off = False; p.click('[data-go=teach]'); expect(p.locator('#teach-text')).to_be_visible()
 def t_stream(p): # what a server can do wrong
     begin(p)

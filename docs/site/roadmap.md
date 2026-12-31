@@ -31,7 +31,7 @@ What works, what needs more testing, and what does not exist. State on 31 Decemb
 - Teach, on many kinds of computers and phones
 - Corrections: a wrong answer you corrected goes to the model with the next similar question
 - The tiny browser, in the desktop app
-- Recording a seal on X Layer itself: the contract is on the chain since 31 December 2026, and no seal was recorded with it yet. Short links and the fee are untried there too
+- Recording a seal on X Layer itself: the contract is on the chain since 31 December 2026, and the first seal was recorded on that day. Short links and ending a key are untried there
 - Five newer models in the browser: Qwen3.5 0.8B and 2B, that see pictures and use extensions, SmolLM2 360M, Granite 4.0 1B and Qwen 2.5 Coder 1.5B
 - [Any model from Hugging Face](models.md): tested with a stand-in for the site, not with real downloads
 - The larger models in the browser, on many kinds of computers and phones
