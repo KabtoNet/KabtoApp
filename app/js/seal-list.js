@@ -17,6 +17,11 @@ export function goodName(path) {
 /** A name from a disk, with everything invisible in it made visible. */
 export const showName = (path) => String(path).replace(/[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/gu, (c) => `\\u{${c.codePointAt(0).toString(16)}}`).slice(0, 300);
 
+/** The words of a stranger, over several lines: what cannot be seen, or turns the text around, is written out. What languages and emoji need stays. */
+export const showText = (text) => String(text).replace(/(?![\n\t\u200c-\u200f])[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/gu, (c) => `\\u{${c.codePointAt(0).toString(16)}}`);
+/** The name of a seal file. A browser that saves a second one calls it "x.seal (1).json". */
+export const SEAL_NAME = /\.seal(?: ?\(\d{1,3}\))?\.json$/i;
+
 /** files: [{path, hash}], hash in hex. The text that is signed. */
 export function makeList(files) {
   if (!files.length) throw new ListError('list-empty');
@@ -41,9 +46,10 @@ export function readList(text) {
 }
 
 /** What is on the disk against the list. items: [{path, hash}]. With `folder` the names count and missing files are named;
- *  without it each file is looked up alone. renamed: right content under a name that is not in the list. */
+ *  without it each file is looked up alone, and `rest` holds what was not chosen. renamed: right content under a name that is not in the list.
+ *  moved: a missing file that lies there under a new name. */
 export function compare(list, items, folder) {
-  const out = { same: [], changed: [], missing: [], extra: [], renamed: [] };
+  const out = { same: [], changed: [], missing: [], extra: [], renamed: [], moved: [], rest: [] };
   if (folder) {
     const want = new Map(list.map((f) => [f.path, f.hash])), seen = new Set();
     for (const { path, hash } of items) {
@@ -51,6 +57,8 @@ export function compare(list, items, folder) {
       if (h === undefined || seen.has(p)) out.extra.push(path); else { seen.add(p); out[h === hash ? 'same' : 'changed'].push(path); }
     }
     for (const f of list) if (!seen.has(f.path)) out.missing.push(f.path);
+    const lies = new Map(items.filter((i) => out.extra.includes(i.path)).map((i) => [i.hash, i.path]));
+    for (const p of out.missing) if (lies.has(want.get(p))) out.moved.push([p, lies.get(want.get(p))]);
     return out;
   }
   const last = (p) => p.split('/').pop(), byName = new Map(), byHash = new Map();
@@ -61,5 +69,7 @@ export function compare(list, items, folder) {
     else if (named) out.changed.push(path); // also when it is another file of the list under this name
     else if (other) { out.same.push(other.path); out.renamed.push([path, other.path]); } else out.extra.push(path);
   }
+  const asked = new Set([...out.same, ...out.changed.flatMap((p) => byName.get(last(p.normalize('NFC')))?.map((f) => f.path) ?? [])]);
+  out.rest = list.filter((f) => !asked.has(f.path)).map((f) => f.path);
   return out;
 }

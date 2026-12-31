@@ -1,5 +1,6 @@
 // sealed.js: what this person has sealed. The list and the seals stay in this browser; an export is a file of the person's own.
 import * as S from './seal.js';
+import { WORDS_MOST } from './seal-link.js';
 
 const DB = 'kabto-sealed', MOST = 5000;
 export const BOOK_MOST = 40_000_000; // letters in an export
@@ -28,7 +29,7 @@ export function sealText(one) {
   if (one.time && one.tx) o.record = { chain: 196, contract: S.CONTRACT, tx: one.tx };
   return `${JSON.stringify(o, null, 1)}\n`;
 }
-export const write = (list) => `${JSON.stringify({ kabto_sealed: 1, seals: list.map((o) => ({ seal: sealText({ ...o, time: o.tx ? 1 : 0 }), at: o.at })) })}\n`;
+export const write = (list) => `${JSON.stringify({ kabto_sealed: 1, seals: list.map((o) => ({ seal: sealText({ ...o, time: o.tx ? 1 : 0 }), at: o.at, ...(o.said ? { said: o.said } : {}) })) })}\n`;
 /** Every seal in the file is read and its signature checked. A date of a record is never taken from the file: X Layer is asked. */
 export async function read(raw, work) {
   let o; try { o = JSON.parse(raw); } catch { throw new Error('book'); }
@@ -38,7 +39,9 @@ export async function read(raw, work) {
     try {
       const s = await S.readSeal(one?.seal);
       if (s.lost || s.badList || !(await work('verify', { key: s.key, message: s.message, signature: s.signature })).ok) throw new Error('seal');
-      const l = lineOf(s, one.seal, { tx: s.tx ?? null, at: Number.isFinite(one.at) && one.at > 0 && one.at < Date.now() ? one.at : Date.now() });
+      // Sealed words come with the seal, or the link could not show them any more. They have to be the ones that were sealed.
+      const said = typeof one.said === 'string' && one.said.length <= WORDS_MOST && S.hex(await S.sha256(S.utf8(one.said))) === S.hex(s.file) ? { said: one.said } : {};
+      const l = lineOf(s, one.seal, { ...said, tx: s.tx ?? null, at: Number.isFinite(one.at) && one.at > 0 && one.at < Date.now() ? one.at : Date.now() });
       if (have.has(l.id)) { out.had++; continue; }
       have.add(l.id); await put(l); out.added++;
     } catch (e) { if (e?.message === 'storage') throw e; out.bad++; }

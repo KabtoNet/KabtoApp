@@ -4,7 +4,27 @@ People pass around games, skills, models and texts made with AI. Whoever gets on
 
 A seal should still count in twenty years. So it is signed in a way that a quantum computer is not expected to break, and [X Layer](https://web3.okx.com/xlayer), a public blockchain, can check that signature itself and keep the time.
 
-**See it in a minute:** open [the check](../app/check.html) and press As it was sealed, then With one letter changed. It is a small skill that says "Do not send them to anyone". One letter turns "not" into "now". No key, no wallet and no file of yours are needed.
+## Check it yourself
+
+You need a browser and a minute. No account, no wallet, no AI model and no file of yours.
+
+1. Open [the example](../app/check.html#example). The check runs by itself: a small skill of two sentences, as it was sealed. Your browser asks X Layer about its signature.
+2. Press **With one letter changed**. It turns "not" into "now", so the skill says the opposite. The check fails.
+3. Change the text yourself and press **Check my version**.
+4. Press **Under a false name**. The file is the real one, but somebody wrote another name of the maker into the seal. Now the signature fails, on your device and on X Layer.
+5. Press **Three files, tampered**. One file was changed, one is missing and one was added. The check names each.
+
+Under every answer, **How this was checked** lists the steps with their numbers. You can do them again without us:
+
+| Step | What is compared | Without Kabto |
+| --- | --- | --- |
+| Fingerprint | The SHA-256 of the file with the one in the seal | `sha256sum` or any other tool |
+| Maker | The code, worked out from the two public keys in the seal | The rule is in [the contract](https://github.com/KabtoNet/KabtoApp/blob/main/contracts/README.md) |
+| Signature | ML-DSA-65 over fingerprint, note and maker | Any library for FIPS 204, or the command line check below |
+| X Layer | The same signature, by the check built into the chain | `eth_call` to `0x786c617965720000000000000000000000000100` |
+| Time | What our contract has on record | `eth_call` to the contract |
+
+The examples are signed with **demo keys**. They were made for these examples and not kept, they belong to nobody, and their seals are not on record. So the time says "Not recorded".
 
 ## Seal a file
 
@@ -32,7 +52,7 @@ Say something now that nobody can change later, you included: a promise, a forec
 
 You can also press **Link to check it**, then **Save as a picture**. The picture shows your words, the time and your key. Anybody can fake a picture, so it carries a code that opens the check. Very long words leave no room for the code.
 
-The words themselves are in the part of the link after `#`, which a browser does not send to our server. X Layer keeps only their fingerprint. Whoever has the link can read them.
+The words themselves are in the part of the link after `#`, which a browser does not send to our server. X Layer keeps only their fingerprint. Whoever has the link can read them. Letters that cannot be seen, or that turn the text around, are written out on the page of the check, so that nobody reads something else than what was sealed.
 
 Without a record the signature still counts, but nobody can tell when you wrote it. Sealed words can still be wrong: a seal shows who said something and when, not that it is true. And someone can seal many different forecasts and show only the right one.
 
@@ -46,7 +66,7 @@ If X Layer does not answer, the check on your device still counts. But then nobo
 
 ## Check a folder
 
-Choose the folder, with the seal in it. The app names the files that were changed, that are missing and that were added. Two files that changed places are found too. You can also check one file out of the list alone, with the same seal.
+Choose the folder, with the seal in it. The app names the files that were changed, that are missing and that were added. A file that only got another name counts as missing and added, and a line says where it went. Two files that changed places are found too. You can also check one file, or some files, out of the list with the same seal. Then the app says which ones of the list you did not choose.
 
 A file that is right but has another name than in the seal gets a line that says so.
 
@@ -89,7 +109,7 @@ Most signatures of today, those of wallets included, could be forged by a large 
 
 X Layer has both checks built in since 23 December 2026. Kabto Seal is made for that.
 
-Your wallet still signs its transaction in the old way. That is not what a seal rests on: a forged wallet could pay for a record, but it could not make your seal.
+Your wallet still signs its transaction in the old way, so the transaction itself is not post-quantum. That is not what a seal rests on: a forged wallet could pay for a record, but it could not make your seal.
 
 ## What you sealed
 

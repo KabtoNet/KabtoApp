@@ -47,6 +47,10 @@ Main parts load at the start. Agent, Library, Projects, Skills, 3D, Games, Teach
 
 The address says what is open: `#v=models` for a part, `#c=<id>` for a chat. A temporary chat has no address.
 
+## Reports that are compared
+
+`chain.js` keeps the bare numbers of a token report beside its sentences. When a token is read again, `reportsOf()` in `store.js` finds the older reports in the chats and `lastBefore()` in `token-changes.js` takes the newest from an earlier block. A small copy of it is kept as `before` on the new message, so the comparison stays when the older chat is deleted. Nothing runs in the background.
+
 ## Languages
 
 `words.js` holds the English sentences as one tree, `W`. A file in `app/js/lang/` has the same tree with the sentences it knows. At the start, `speak()` puts them over the English ones. What is missing, or has another shape, stays English. Only the file of the chosen language is loaded, and changing the language opens the page again. `tests/lang_test.mjs` checks the shape.

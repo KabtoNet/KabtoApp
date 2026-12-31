@@ -104,6 +104,7 @@ app/js/scans.js
 app/js/search-words.js
 app/js/chain.js
 app/js/holders.js
+app/js/token-changes.js
 app/js/xlayer-read.js
 app/js/flows.js
 app/js/qr.js

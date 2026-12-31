@@ -1,7 +1,7 @@
 // seal-check.js: a file, or a folder, and a seal go in, an answer comes out. Used by Seal in the app and by check.html.
 import { CHAIN } from './chain.js';
 import * as S from './seal.js';
-import { compare, leftOut, showName, FILES_MOST } from './seal-list.js';
+import { compare, leftOut, showName, FILES_MOST, SEAL_NAME } from './seal-list.js';
 import { fromParts } from './seal-link.js';
 import { crew } from './seal-work.js';
 import { W } from './words.js';
@@ -57,18 +57,24 @@ export function dropZone(node, take, failed) {
   node.ondrop = (e) => { e.preventDefault(); e.stopPropagation(); node.classList.remove('is-over'); if (e.dataTransfer.items.length) fromDrop(e.dataTransfer).then(([items, folder]) => take(items, folder)).catch(failed); };
 }
 
-/** A file and a seal of ours, for somebody who wants to see a check and has nothing to check: as it was sealed, or with one letter changed.
- *  The word that differs is marked, and the two buttons stay in sight above the answer: the second one is pressed next. */
+/** Files and seals of ours, for somebody who wants to see a check and has nothing to check: as they were sealed, or tampered with.
+ *  What differs is said, and the buttons stay in sight above the answer: the next one is pressed next. */
 export function example(take, fail) {
-  const said = el('p', { className: 'where' }), row = el('div', { className: 'get-row' }), node = el('div', { className: 'seal-example' }, el('p', { className: 'where', textContent: T.exampleLine }), row, said);
-  const show = (changed) => import('./seal-example.js').then((X) => {
-    const text = changed ? X.CHANGED : X.TEXT, name = `${X.NAME}.seal.json`;
-    const line = T.exampleSays(text.trim().replace(/\s+/g, ' ')), word = changed ? 'now' : 'not', at = line.indexOf(`${word} send`);
+  const said = el('p', { className: 'where' }), row = el('div', { className: 'get-row' }), own = el('div', { className: 'seal-own', hidden: true });
+  const node = el('div', { className: 'seal-example' }, el('p', { className: 'where', textContent: T.exampleLine }), row, own, said);
+  const text = el('textarea', { rows: 3, maxLength: 1000, id: 'seal-own' });
+  const one = (X, body, seal = X.SEAL) => { const name = `${X.NAME}.seal.json`; take([{ file: new File([body], X.NAME), path: X.NAME }, { file: new File([seal], name), path: name }], '', node); };
+  const load = (act) => () => import('./seal-example.js').then(act).catch(fail);
+  const show = (changed) => load((X) => {
+    const body = changed ? X.CHANGED : X.TEXT, line = T.exampleSays(body.trim().replace(/\s+/g, ' ')), word = changed ? 'now' : 'not', at = line.indexOf(`${word} send`);
     said.replaceChildren(line.slice(0, at), el('strong', { textContent: word }), line.slice(at + word.length));
-    take([{ file: new File([text], X.NAME), path: X.NAME }, { file: new File([X.SEAL], name), path: name }], '', node);
-  }).catch(fail);
-  row.append(button(T.exampleGood, () => show(false), 'btn'), button(T.exampleBad, () => show(true), 'btn'));
-  return { node, clear: () => { said.textContent = ''; } };
+    text.value = body; own.hidden = false; one(X, body);
+  })();
+  const lied = load((X) => { said.textContent = T.exampleLied; own.hidden = true; one(X, X.TEXT, X.FALSE_SEAL); });
+  const folder = (bad) => load((X) => { const name = `${X.FOLDER}.seal.json`; own.hidden = true; said.textContent = bad ? T.exampleFolderBad : T.exampleFolder; take([...Object.entries(bad ? X.TAMPERED : X.FILES).map(([path, t]) => ({ file: new File([t], path), path })), { file: new File([X.FOLDER_SEAL], name), path: name }], X.FOLDER, node); });
+  own.append(field(T.exampleOwn, text), el('div', { className: 'get-row' }, button(T.exampleOwnCheck, load((X) => { said.textContent = text.value === X.TEXT ? T.exampleOwnSame : T.exampleOwnOther; one(X, text.value); }), 'btn')));
+  row.append(button(T.exampleGood, () => show(false), 'btn'), button(T.exampleBad, () => show(true), 'btn'), button(T.exampleLie, lied, 'btn'), button(T.exampleMany, folder(false), 'btn'), button(T.exampleManyBad, folder(true), 'btn'));
+  return { node, run: () => show(false), clear: () => { said.textContent = ''; own.hidden = true; } };
 }
 
 /** The fingerprints of many files, one after the other. onPart(0…1) */
@@ -92,6 +98,14 @@ const fact = (label, text, state = '') => el('div', { className: 'fact' }, el('d
 export const saying = (says) => [[T.noteName, says.name], [T.noteKind, kindOf(says.kind)], [T.noteBy, says.by], [T.made, says.made], [T.noteSays, says.says], [T.noteDate, says.date]].filter(([, v]) => v).map(([label, v]) => el('li', {}, el('span', { textContent: `${label}: ` }), `“${v}”`));
 const names = (title, list) => (list.length ? el('details', { className: 'seal-names', open: list.length <= 20 }, el('summary', { textContent: `${title}: ${list.length}` }), el('ul', { className: 'says' }, ...list.slice(0, NAMES).map((n) => el('li', { textContent: showName(n) })), list.length > NAMES && el('li', { textContent: T.andMore(list.length - NAMES) }))) : null);
 
+/** What was done to come to the answer, one step after the other, with the numbers, so that somebody can do it again without us. */
+function stepsOf(s, hashes, ok, fits, open) {
+  const result = (text) => el('strong', { textContent: text }), hash = (label, h) => el('span', { className: 'step-hash' }, `${label} `, el('code', { textContent: h })), li = (text, ...more) => el('li', {}, el('p', { textContent: text }), ...more);
+  const chain = result(T.chainAsking), time = result(T.chainAsking), sealed = S.hex(s.file), hit = hashes.find((h) => h.hash === sealed) ?? hashes[0], N = T.steps;
+  const first = s.files ? li(N.list(hashes.length), result(fits ? N.listSame : N.listOther), hash(N.ofList, sealed)) : li(N.print, hash(N.here, hit?.hash ?? ''), hash(N.sealed, sealed), result(fits ? N.printSame : N.printOther));
+  return { chain, time, node: el('details', { className: 'seal-names seal-steps', open }, el('summary', { textContent: N.title }), el('ol', {}, first, li(N.maker, hash(N.key, S.hex(s.maker))), li(N.sign, result(s.badList ? T.badList : ok ? N.signGood : N.signBad)), li(N.chain(S.ML_DSA), chain), li(N.time(S.CONTRACT), time)), el('p', { className: 'help', textContent: N.quantum })) };
+}
+
 /** out: where the answer goes. urls(): the addresses of X Layer. me(): the maker of this browser. named(): called when a maker got a name. */
 export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null, named = () => {} }) {
   const { work, stop } = crew();
@@ -101,7 +115,7 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
 
   /** Which of the chosen files is the seal? In a folder only one at the top can be it, and with several the one that has a list. */
   async function split(items, folder) {
-    let maybe = items.filter((i) => /\.seal\.json$/i.test(i.path) && !(folder && i.path.includes('/')));
+    let maybe = items.filter((i) => SEAL_NAME.test(i.path) && !(folder && i.path.includes('/')));
     if (!maybe.length && !folder) maybe = items.filter((i) => /\.json$/i.test(i.path));
     else if (maybe.length === 1) return [maybe[0], items.filter((i) => i !== maybe[0])];
     const found = [];
@@ -114,7 +128,7 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
   }
   /** The file of this very seal, lying in the folder that is checked: it is not something extra. */
   async function without(items, s) {
-    for (const i of items) if (!i.path.includes('/') && /\.seal\.json$/i.test(i.path) && i.file.size < S.MOST_LIST) { const x = await i.file.text().then(S.readSeal).catch(() => null); if (x && same(x.message, s.message)) return items.filter((y) => y !== i); }
+    for (const i of items) if (!i.path.includes('/') && SEAL_NAME.test(i.path) && i.file.size < S.MOST_LIST) { const x = await i.file.text().then(S.readSeal).catch(() => null); if (x && same(x.message, s.message)) return items.filter((y) => y !== i); }
     return items;
   }
 
@@ -167,11 +181,11 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
       const text = fits ? (folder ? T.allSame(s.files.length) : hashes.length === 1 ? (c.renamed.length ? T.oneRenamed(showName(c.same[0])) : T.oneSame(showName(c.same[0]), s.files.length)) : T.someSame(c.same.length, s.files.length))
         : hashes.length === 1 && !folder ? (c.changed.length ? T.oneChanged : T.oneExtra) : T.different(c.changed.length, c.missing.length, c.extra.length);
       rows.append(fact(T.files, text, fits ? 'ok' : 'bad'));
-      after.push(names(T.namesChanged, c.changed), names(T.namesMissing, c.missing), names(T.namesExtra, c.extra), fits && hashes.length > 1 && names(T.namesRenamed, c.renamed.map(([a, b]) => T.renamed(showName(a), showName(b)))), left.length && names(T.leftOut, left));
+      after.push(names(T.namesChanged, c.changed), names(T.namesMissing, c.missing), names(T.namesExtra, c.extra), names(T.namesMoved, c.moved.map(([a, b]) => T.moved(showName(a), showName(b)))), hashes.length > 1 && names(T.namesRest, c.rest), fits && hashes.length > 1 && names(T.namesRenamed, c.renamed.map(([a, b]) => T.renamed(showName(a), showName(b)))), left.length && names(T.leftOut, left));
       head.textContent = !ok ? T.forged : !fits ? (folder ? T.changedFolder : T.changedList) : wrongMaker ? T.otherMaker : T.good;
     } else {
       const want = S.hex(s.file), hit = hashes.find((h) => h.hash === want); fits = !!hit;
-      const other = hit && s.says.name && S.line(hit.path.split('/').pop(), 200) !== s.says.name;
+      const other = hit && s.says.name && S.line(hit.path.split('/').pop(), 200).normalize('NFC') !== s.says.name.normalize('NFC'); // a Mac writes ü as two signs
       rows.append(words ? fact(T.words, fits ? T.wordsSame : T.wordsOther, fits ? 'ok' : 'bad') : fact(T.file, !fits ? (hashes.length > 1 ? T.noneFits : T.fileOther) : other ? T.fileRenamed(s.says.name) : T.fileSame, fits ? 'ok' : 'bad'));
       if (fits && hashes.length > 1) after.push(names(T.notCovered, hashes.filter((h) => h.hash !== want).map((h) => h.path)));
       head.textContent = !ok ? T.forged : !fits ? (words ? T.wordsChanged : T.changed) : wrongMaker ? T.otherMaker : T.good;
@@ -179,7 +193,7 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
     const good = ok && fits && !wrongMaker;
     card.dataset.state = good ? 'ok' : 'bad';
     const chain = fact(T.chain, T.chainAsking, 'wait'), time = fact(T.time, T.chainAsking, 'wait');
-    const who = !ok ? '' : wrongMaker ? T.makerNotLinked(S.codeOf(expected)) : you ? T.makerYou : called ? T.makerKnown(called) : expected ? T.makerLinked : T.makerNew;
+    const who = !ok ? '' : wrongMaker ? T.makerNotLinked(S.codeOf(expected)) : sample ? T.makerDemo : you ? T.makerYou : called ? T.makerKnown(called) : expected ? T.makerLinked : T.makerNew;
     const maker = el('div', { className: 'fact' }, el('dt', { textContent: T.maker }), el('dd', {}, el('code', { textContent: code }), el('span', { textContent: ` ${who}` })), wrongMaker && el('i', { className: 'state bad', ariaHidden: 'true' }));
     rows.append(fact(T.signature, s.badList ? T.badList : ok ? T.signatureGood : T.signatureBad, ok ? 'ok' : 'bad'), chain, time, maker);
     card.append(rows, ...after.filter(Boolean));
@@ -190,14 +204,14 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
       form.onsubmit = (e) => { e.preventDefault(); const as = input.value.trim(); if (!as) return; nameMaker(id, as); named(); maker.querySelector('span').textContent = ` ${T.makerKnown(as)}`; form.remove(); };
       card.append(form);
     }
-    card.append(el('p', { className: 'help', textContent: T.limit }));
+    const steps = stepsOf(s, hashes, ok, fits, !!sample); card.append(steps.node, el('p', { className: 'help', textContent: T.limit }));
     out.replaceChildren(card); card.focus({ preventScroll: true }); if (sample) sample.scrollIntoView({ block: 'start' }); else card.scrollIntoView({ block: 'nearest' });
-    askChain(s, { card, head, chain, time, maker, good, fits }, () => now === turn);
+    askChain(s, { card, head, chain, time, maker, good, fits, steps }, () => now === turn);
   }
 
   /** X Layer comes last: the answer of this device does not wait for a server. */
-  async function askChain(s, { card, head, chain, time, maker, good, fits }, still) {
-    const put = (row, text, state) => { if (!still()) return; row.querySelector('dd').textContent = text; row.querySelector('i').className = `state ${state}`; };
+  async function askChain(s, { card, head, chain, time, maker, good, fits, steps }, still) {
+    const put = (row, text, state) => { if (!still()) return; row.querySelector('dd').textContent = text; row.querySelector('i').className = `state ${state}`; steps[row === chain ? 'chain' : 'time'].textContent = text; };
     const spoil = (text) => { if (still() && good) { card.dataset.state = 'bad'; head.textContent = text; aloud(text); } };
     S.chainSays(s, urls()).then((yes) => { put(chain, yes ? (fits ? T.chainGood : T.chainGoodSeal) : T.chainBad, yes ? 'ok' : 'bad'); if (!yes) spoil(T.forged); }).catch((e) => put(chain, e.kind === 'missing' ? T.chainMissing : T.chainOffline, 'none'));
     try {

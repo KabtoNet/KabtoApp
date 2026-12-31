@@ -578,7 +578,7 @@ function paint(m) {
       actions.push(button(m.role === 'token' ? W.thread.retry : W.first.answerNow, () => retry(m)));
     }
   } else {
-    if (m.role === 'token') { if (m.report) kids.push(reportCard(m.report), ...(m.holders ? [holdersCard(m.holders)] : []), ...(m.flows ? [flowsCard(m.flows)] : [])); }
+    if (m.role === 'token') { if (m.report) kids.push(reportCard(m.report), ...(m.before ? [changesCard(m)] : []), ...(m.holders ? [holdersCard(m.holders)] : []), ...(m.flows ? [flowsCard(m.flows)] : [])); }
     else { // the text that is there already stays: a selection, a scrolled table
       body = node.querySelector(':scope > .msg-body') ?? el('div', { className: 'msg-body' });
       if ((m.library || m.web) && !busy) patch(body, libraryBody(m, markdown)); else writeIn(body, m.content);
@@ -703,6 +703,16 @@ function holdersCard(h) {
       ...(t.rows.length ? [el('ol', { className: 'checks' }, ...t.rows.map(row))] : []), ...(t.foot ? [el('p', { className: 'report-foot', textContent: t.foot })] : []));
   };
   if (tellHolders) fill(); else import('./holders.js').then((x) => { tellHolders = x.tell; fill(); }).catch(() => box.remove());
+  return box;
+}
+/** What is different since the last report of this token that is kept here. */
+function changesCard(m) {
+  const box = el('div', { className: 'report holders changes' });
+  import('./token-changes.js').then(({ tellChanges }) => {
+    const t = tellChanges(m.before, m.report, m.holders);
+    box.replaceChildren(el('h4', { className: 'flows-title', textContent: W.token.changes }), el('p', { className: 'report-summary', textContent: t.line }), ...(t.rows.length ? [el('ul', { className: 'checks' }, ...t.rows.map(([title, text]) => el('li', { className: 'check' }, el('span', { className: 'check-title', textContent: title }), el('p', { className: 'check-text', textContent: text }))))] : []),
+      ...(t.facts.length ? [el('ul', { className: 'holders-facts' }, ...t.facts.map((x) => el('li', { textContent: x })))] : []), el('p', { className: 'report-foot', textContent: t.foot }));
+  }).catch((e) => { console.error(e); box.remove(); });
   return box;
 }
 const LOAD_FLOWS = () => import('./flows.js');
@@ -1042,6 +1052,7 @@ async function readAddress(m, token, signal, chatOf = chat) {
   else {
     m.report = await (await import('./chain.js')).readToken(token, from);
     if (m.report.checks.some((x) => x.id === 'code' && x.state === 'flag') && !m.report.name) m.report = await (await import('./xlayer-read.js')).readWallet(token, from).catch((e) => { if (signal?.aborted) throw e; return null; }) ?? m.report; // no contract there: then it is a wallet
+    if (m.report.supply) try { const { lastBefore } = await import('./token-changes.js'), was = lastBefore([...await store.reportsOf(m.report.address), ...chatOf.messages.filter((o) => o !== m)], m.report); if (was) m.before = was; } catch (e) { console.error(e); } // the report counts without it
   }
   const c = chatOf;
   if (c.messages.length === 2) c.title = titleOf((m.report.kind ? (x) => `${x} ${token.slice(0, 6)}…${token.slice(-4)}` : W.token.titleFor)(m.report.name || `${token.slice(0, 6)}…${token.slice(-4)}`));
