@@ -18,7 +18,7 @@
 // Batches fall back to single requests when an RPC refuses them.
 
 import { CHAIN, findAddress } from './address.js';
-export { CHAIN, QUOTES, cleanText, connect, decodeString, decodeUint, endpoints, findAddress, formatUnits, quantity, toHex, word }; // holders.js and xlayer-read.js read with the same rules
+export { CHAIN, QUOTES, UNISWAP_V2, UNISWAP_V3, V3_FEES, cleanText, connect, decodeAddress, decodeString, decodeUint, endpoints, findAddress, formatUnits, quantity, toHex, word }; // flows.js, holders.js and xlayer-read.js read with the same rules
 
 const BATCH = 10;
 const REQUEST_MS = 8_000;

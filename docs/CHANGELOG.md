@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- **Who buys, who sells.** Under the report of an X Layer token: the money that went into its pools and out of them in the last hour, 6 hours or 24 hours, and the addresses that bought and sold the most. No list when a part of the chain could not be read.
+- **Seal a report.** One button takes what Kabto read, with its block and time, to Seal. You sign it, and a link or a picture shows it to others, who can check that nobody changed it. It proves who said it and when, not that it is right.
+- **The largest holders stay.** Who holds it is kept with the chat after a reload.
+- A report on a transaction or a wallet is called an X Layer report, no longer a token report.
+
 ## 0.5.0
 
 - **Read a transaction or a wallet on X Layer.** Paste its hash, its address or its link from the explorer into the message box. Kabto says who sent what to whom, what it cost, if it failed, and marks a permission without a limit. For a wallet it shows OKB and the usual money tokens. No model and no wallet needed. Tried with one real transaction, the rest with a stand-in for the chain.

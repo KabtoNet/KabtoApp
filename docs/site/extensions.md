@@ -109,6 +109,10 @@ Paste the address of a token on X Layer, alone, and send it. This works without 
 
 **Who holds it**, under the report, adds up every transfer of a young token on X Layer and shows the largest holders, how much they have, and how many addresses sold or moved everything. For an old token it gives no list, because half a list would be wrong.
 
+**Who buys, who sells** reads the trades of the last hour, 6 hours or 24 hours in the pools of the token, on Uniswap v2 and v3. It shows how much money went in and out, and the five addresses that sold and bought the most, with what they still hold. Purchases and sales of one address are set against each other. A contract in the list can be a bot, a smart wallet or the tax of the token itself. If one part of the chain cannot be read, there is no list, because it would be wrong.
+
+**Seal this report** takes what was read, with its block and time, to [Seal](seal.md). You sign it with your key and, if you want, your wallet records it on X Layer. Then others can check that these words are yours, since when they stand, and that nobody changed them. It does not prove that the report is right.
+
 | Check | What it tells you | What it does not prove |
 | --- | --- | --- |
 | Network | Which chain and block were read | That the server told the truth |

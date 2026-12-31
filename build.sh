@@ -102,6 +102,7 @@ app/js/import-chats.js
 app/js/chain.js
 app/js/holders.js
 app/js/xlayer-read.js
+app/js/flows.js
 app/js/qr.js
 app/js/words-card.js
 app/js/aloud.js

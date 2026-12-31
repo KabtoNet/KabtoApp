@@ -13,7 +13,7 @@ import { $, button, catchFocus, confirmIt, copy, download, el, field, local, ope
 
 const T = W.seal, STATE = 'kabto.maker-state', ROWS = 20;
 const M = import('./maker.js');
-let ui = null, mine = null, given = null, book = [], every = false;
+let ui = null, mine = null, given = null, saying = '', book = [], every = false;
 
 const urls = () => { const u = getSettings().rpcUrl; return u && !CHAIN.rpcUrls.includes(u) ? [u] : CHAIN.rpcUrls; };
 const seen = () => { try { const o = JSON.parse(local.get(STATE) || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
@@ -113,8 +113,9 @@ function drawMake() {
 /** Words instead of a file: a promise, a forecast, a statement. The link shows them to everybody, with the check. */
 function wordsPart() {
   const head = [el('h2', { textContent: T.wordsTitle }), el('p', { className: 'part-line', textContent: T.wordsLine })];
-  if (!mine) return head;
-  const text = el('textarea', { id: 'seal-words', rows: 3, maxLength: WORDS_MOST }), go = el('button', { type: 'submit', className: 'btn', textContent: T.wordsSeal }), out = el('div', { id: 'sealed-words' });
+  if (!mine) return saying ? [...head, el('p', { className: 'where', textContent: T.wordsWait }), el('div', { className: 'get-row' }, button(T.keyMake, makeKey, 'btn btn-main')), el('pre', { className: 'text', tabIndex: 0, textContent: saying })] : head;
+  const text = el('textarea', { id: 'seal-words', rows: saying ? 10 : 3, maxLength: WORDS_MOST, value: saying }); saying = '';
+  const go = el('button', { type: 'submit', className: 'btn', textContent: T.wordsSeal }), out = el('div', { id: 'sealed-words' });
   const form = el('form', { id: 'seal-words-form' }, field(T.wordsLabel, text, T.wordsHint), el('div', { className: 'get-row' }, go));
   form.onsubmit = async (e) => {
     e.preventDefault(); const said = text.value.trim();
@@ -309,7 +310,11 @@ export async function drawSeal() {
     $('view-seal').replaceChildren(el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: T.title }), el('p', { className: 'page-line', textContent: T.line }), el('p', { className: 'part-line seal-why' }, `${T.why} `, el('a', { href: 'xlayer.html', target: '_blank', rel: 'noopener', textContent: T.whyMore })), ui.todo, first, ui.words, ui.make, ui.book, ui.key, ui.makers));
     drawMakers();
   }
-  await redraw();
+  if (saying) ui.words.replaceChildren();
+  const wait = !!saying; await redraw();
+  if (wait) { ui.words.scrollIntoView({ block: 'start' }); ui.words.querySelector('textarea')?.focus({ preventScroll: true }); }
 }
 /** From another part of the app: this file, ready to be sealed. */
 export function giveSeal(file, kind, made = '') { given = { file, kind, made }; }
+/** The same for words. They wait until there is a key. */
+export function giveWords(text) { saying = text.slice(0, WORDS_MOST); }

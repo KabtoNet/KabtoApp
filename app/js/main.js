@@ -574,7 +574,7 @@ function paint(m) {
       actions.push(button(m.role === 'token' ? W.thread.retry : W.first.answerNow, () => retry(m)));
     }
   } else {
-    if (m.role === 'token') { if (m.report) kids.push(reportCard(m.report), ...(m.holders ? [holdersCard(m.holders)] : [])); }
+    if (m.role === 'token') { if (m.report) kids.push(reportCard(m.report), ...(m.holders ? [holdersCard(m.holders)] : []), ...(m.flows ? [flowsCard(m.flows)] : [])); }
     else { // the text that is there already stays: a selection, a scrolled table
       body = node.querySelector(':scope > .msg-body') ?? el('div', { className: 'msg-body' });
       if ((m.library || m.web) && !busy) patch(body, libraryBody(m, markdown)); else writeIn(body, m.content);
@@ -595,7 +595,8 @@ function paint(m) {
       if (m.error && !['limit', 'rounds', 'library'].includes(m.error.kind)) actions.push(m.role === 'token' ? button(W.errors.openSettings, () => go('settings')) : button(W.sidebar.models, openModels));
       if (m.role === 'token' && m.report) {
         if (!m.holders && m.report.supply) actions.push(button(W.token.who, (e) => whoHolds(m, e.target)));
-        actions.push(button(m.report.kind === 'tx' ? W.thread.copy : W.token.copyAddress, (e) => copy(m.report.address, e.target)), m.report.kind && el('a', { href: `${CHAIN.explorer}/${m.report.kind === 'tx' ? 'tx' : 'address'}/${m.report.address}`, target: '_blank', rel: 'noopener noreferrer', textContent: W.token.explorer }), button(W.token.ask(), () => input.focus()));
+        if (!m.report.kind && m.report.supply) actions.push(button(W.token.flows, (e) => whoTrades(m, e.target)));
+        actions.push(button(m.report.kind === 'tx' ? W.thread.copy : W.token.copyAddress, (e) => copy(m.report.address, e.target)), m.report.kind && el('a', { href: `${CHAIN.explorer}/${m.report.kind === 'tx' ? 'tx' : 'address'}/${m.report.address}`, target: '_blank', rel: 'noopener noreferrer', textContent: W.token.explorer }), m.report.chainId === CHAIN.id && button(W.token.seal, () => sealReport(m)), button(W.token.ask(), () => input.focus()));
       }
       if (m.role === 'assistant' && m.content && !m.calls) {
         actions.push(button(W.thread.copy, (e) => copy(withSources(m), e.target)));
@@ -698,6 +699,35 @@ function holdersCard(h) {
   };
   if (tellHolders) fill(); else import('./holders.js').then((x) => { tellHolders = x.tell; fill(); }).catch(() => box.remove());
   return box;
+}
+const LOAD_FLOWS = () => import('./flows.js');
+/** Who bought and who sold, under the report. */
+function flowsCard(f) {
+  const box = el('div', { className: 'report holders flows' });
+  LOAD_FLOWS().then(({ tellFlows }) => {
+    const t = tellFlows(f), row = ([address, share, text]) => el('li', { className: 'check' }, el('span', { className: 'check-title', textContent: address }), el('span', { className: 'check-state', textContent: share }), el('p', { className: 'check-text', textContent: text }));
+    box.replaceChildren(el('p', { className: 'report-summary', textContent: t.line }), ...(t.facts.length ? [el('ul', { className: 'holders-facts' }, ...t.facts.map((x) => el('li', { textContent: x })))] : []),
+      ...t.groups.flatMap(([name, rows]) => [el('h4', { className: 'flows-title', textContent: name }), el('ol', { className: 'checks' }, ...rows.map(row))]), ...(t.foot ? [el('p', { className: 'report-foot', textContent: t.foot })] : []));
+  }).catch(() => box.remove());
+  return box;
+}
+function whoTrades(m, from) {
+  if (counting) { counting.abort(); return; }
+  openMenu(from, W.token.flows, [{ title: W.token.flowsWhen, items: [1, 6, 24].map((h) => ({ name: W.token.hours(h), line: h === 24 ? W.token.slow : '', act: () => readTrades(m, h, from) })) }]);
+}
+async function readTrades(m, hours, from) {
+  const c = chat, ctl = counting = new AbortController(), say = (t) => { from.textContent = t; };
+  say(W.token.reads(0));
+  try {
+    m.flows = await (await LOAD_FLOWS()).readFlows(m.report.address, hours, { rpcUrl: store.getSettings().rpcUrl, signal: ctl.signal, told: (part) => say(W.token.reads(Math.min(99, Math.round(part * 100)))) });
+    await save(c); if (chat === c) paint(m);
+  } catch (e) { say(W.token.flows); if (!ctl.signal.aborted) { console.error(e); toast(W.token.rpcFailed, true); } } finally { counting = null; }
+}
+async function sealReport(m) {
+  try {
+    const { reportWords } = await LOAD_FLOWS(), { tell } = m.holders ? await import('./holders.js') : {};
+    app.sealWords(reportWords(m.report, { holders: m.holders, flows: m.flows, tellHolders: tell }));
+  } catch (e) { console.error(e); toast(W.app.partFailed, true); }
 }
 let counting = null; // one at a time; a second press stops it
 async function whoHolds(m, from) {
@@ -1757,6 +1787,7 @@ Object.assign(app, {
   openPage: async (m, i) => (await webPanel()).open(book(), m, i),
   async askPage({ title, text }) { if (!await leave()) return; newChat(); attached = [{ name: title, parts: [{ at: '', text }] }]; drawFiles(); input.focus(); },
   keepChat: (c) => save(c),
+  sealWords: async (text) => { (await import('./seal-view.js')).giveWords(text); go('seal'); },
   seal: async (file, kind, made) => { (await import('./seal-view.js')).giveSeal(file, kind, made); go('seal'); },
   go,
   agentTurn,

@@ -935,6 +935,23 @@ def t_providers_old(p): # what version 0.1 left behind
         p.evaluate("(d)=>localStorage.setItem('kabto.settings',d)", damaged); p.reload(); expect(p.locator('#connection')).to_contain_text('Automatic')
 def t_token_without_model(p):
     p.context.route(re.compile('xlayer'), lambda r: r.abort()); ask(p, '0x779Ded0c9e1022225f8E0630b35a9b54bE713736'); expect(p.locator('.msg.token')).to_be_visible(timeout=20000); idle(p)
+def t_token_flows(p): # who bought and who sold, kept with the chat, and the report as words for Seal
+    T, W, POOL, ANN, BOB = '0xa965a7468286dd7914bb5068f7092a973ca17777', 'e538905cf8410324e03a5a23c1c177a474d59b2b', '0x' + 'b' * 40, '0x' + '1' * 40, '0x' + '2' * 40; one = 10 ** 18; pad = lambda v: '0x' + (v[2:] if isinstance(v, str) else f'{v:x}').rjust(64, '0'); n = [0]
+    def log(at, topics, data, tx): n[0] += 1; return {'address': at, 'topics': topics, 'data': data, 'transactionHash': tx, 'logIndex': hex(n[0]), 'blockNumber': hex(9990)}
+    MOVE, SWAP = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822'
+    swap = lambda *v: '0x' + ''.join(f'{x * one:x}'.rjust(64, '0') for x in v)
+    logs = [log(T, [MOVE, pad(POOL), pad(ANN)], pad(2000 * one), '0x01'), log(POOL, [SWAP, pad(ANN), pad(ANN)], swap(0, 3, 2000, 0), '0x01'), log(T, [MOVE, pad(BOB), pad(POOL)], pad(9000 * one), '0x02'), log(POOL, [SWAP, pad(BOB), pad(BOB)], swap(9000, 0, 0, 11), '0x02')]
+    def answer(q):
+        m, a = q['method'], q['params'][0] if q['params'] else None; d = a.get('data', '') if isinstance(a, dict) else ''
+        if m == 'eth_call': r = {'0x06fdde03': '0x' + '20'.rjust(64, '0') + '5'.rjust(64, '0') + b'Kabto'.hex().ljust(64, '0'), '0x95d89b41': '0x' + '20'.rjust(64, '0') + '5'.rjust(64, '0') + b'KABTO'.hex().ljust(64, '0'), '0x313ce567': pad(18), '0x18160ddd': pad(10 ** 27), '0xe6a43905': pad(POOL if W in d else 0)}.get(d[:10], pad(0))
+        elif m == 'eth_getLogs': r = [x for x in logs if int(a['fromBlock'], 16) <= 9990 <= int(a['toBlock'], 16)]
+        else: r = {'eth_chainId': '0xc4', 'eth_blockNumber': hex(10000), 'eth_getCode': '0x6001' if a == T else '0x', 'eth_getStorageAt': pad(0)}.get(m) or {'timestamp': hex(1_798_000_000 + int(a, 16))}
+        return {'jsonrpc': '2.0', 'id': q['id'], 'result': r}
+    def rpc(r): q = r.request.post_data_json; r.fulfill(json=[answer(x) for x in q] if isinstance(q, list) else answer(q), headers={'Access-Control-Allow-Origin': '*'})
+    p.context.route(re.compile(r'https://(rpc\.xlayer\.tech|xlayerrpc\.okx\.com)'), rpc); ask(p, T); expect(p.locator('.report-head h3')).to_have_text('Kabto', timeout=20000); idle(p)
+    p.get_by_role('button', name='Who buys, who sells').click(); p.locator('.menu-item', has_text='The last hour').click(); f = p.locator('.flows'); expect(f).to_contain_text('1 purchase for 3 WOKB, and 1 sale for 11 WOKB', timeout=20000); expect(f.locator('.check').first).to_contain_text(BOB); expect(f).to_contain_text('Sold 9,000 for about 11 WOKB')
+    f.scroll_into_view_if_needed(); p.wait_for_timeout(300); p.screenshot(path=str(ROOT / 'tests/shots/flows.png')); p.set_viewport_size({'width': 360, 'height': 740}); p.wait_for_timeout(200); assert p.evaluate('document.documentElement.scrollWidth') <= 360; p.set_viewport_size({'width': 1280, 'height': 800}); p.reload(); expect(p.locator('.flows')).to_contain_text('Bought 2,000')
+    p.get_by_role('button', name='Seal this report').click(); part = p.locator('#seal-words-part'); expect(part).to_contain_text('These words wait for you'); expect(part.locator('pre')).to_contain_text('Token report by Kabto: Kabto (KABTO)'); expect(part.locator('pre')).to_contain_text('1 sale for 11 WOKB'); p.wait_for_timeout(300); p.screenshot(path=str(ROOT / 'tests/shots/seal-report.png'))
 def t_token_transaction(p): # a transaction of X Layer, pasted alone: read without a model, and kept with the chat
     h, one = '0x' + 'ab' * 32, 10 ** 18
     def rpc(r):

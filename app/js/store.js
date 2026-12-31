@@ -150,6 +150,7 @@ function cleanMessage(m, strict) {
   if (alts) out.alts = alts;
   const report = cleanReport(m.report);
   if (report) out.report = report;
+  for (const k of ['holders', 'flows']) if (report && isObject(m[k])) { const text = JSON.stringify(m[k]); if (text.length < 20_000) out[k] = JSON.parse(text); }
   return out;
 }
 

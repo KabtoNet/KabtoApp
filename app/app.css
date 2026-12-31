@@ -1026,3 +1026,5 @@ label.cat-chip:has(input:focus-visible) { outline: 2px solid var(--inverse); out
 #hub-list > .get-status + .row { border-start-start-radius: var(--r-lg); border-start-end-radius: var(--r-lg); }
 #hub-list .row-body .get-row { margin-block-start: 0; }
 #hub-list .row-body .help { margin-block-start: var(--sp-2); }
+
+.flows-title { padding: var(--sp-4) var(--sp-5) var(--sp-2); font-size: .875rem; font-weight: 500; }
