@@ -10,7 +10,7 @@ import { button, copy, el, isAbort } from './ui.js';
 const H = W.hub;
 let now = null; // the search that runs
 
-const wrong = (e) => { if (!(e instanceof HubError)) console.error(e); return H.errors[e.kind] ?? H.errors.server; };
+const wrong = (e) => { if (navigator.onLine === false) return H.errors.noNetwork; if (!(e instanceof HubError)) console.error(e); return H.errors[e.kind] ?? H.errors.server; };
 const short = (n) => (n >= 1e12 ? `${+(n / 1e12).toFixed(1)} T` : n >= 1e9 ? `${+(n / 1e9).toFixed(n < 1e10 ? 1 : 0)} B` : n >= 1e6 ? `${Math.round(n / 1e6)} M` : n >= 1e3 ? `${Math.round(n / 1e3)} K` : String(n));
 
 export async function find(box, text, where) {

@@ -211,7 +211,7 @@ export function openMenu(anchor, label, groups, closed = null) {
   for (const g of groups) {
     if (g.title) box.append(el('p', { className: 'menu-title', textContent: g.title }));
     for (const it of g.items) {
-      const kids = [it.sign && el('span', { className: 'menu-sign' }, ...it.sign), el('span', { className: 'menu-name', textContent: it.name }), it.state && el('span', { className: 'menu-state', textContent: it.state }), it.line && el('span', { className: `menu-line${it.whole ? ' is-whole' : ''}`, textContent: it.line })];
+      const kids = [it.sign && el('span', { className: 'menu-sign' }, ...it.sign), el('span', { className: 'menu-name', textContent: it.name }), it.state && el('span', { className: `menu-state${it.kept ? ' is-kept' : ''}`, textContent: it.state }), it.line && el('span', { className: `menu-line${it.whole ? ' is-whole' : ''}`, textContent: it.line })];
       if (it.box) {
         box.append(el('label', { className: 'menu-item' }, ...kids, toggle(it.name, it.on, it.act)));
         continue;

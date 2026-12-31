@@ -517,6 +517,11 @@ h3 + .row-pair { border-start-start-radius: var(--r-lg); border-start-end-radius
 .field + .more-list { margin-block-start: var(--sp-4); }
 .links { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); }
 @media (max-width: 560px) { .conn-do { grid-column: 1 / -1; grid-row: auto; margin-block-start: var(--sp-2); } }
+/* On this device: a quiet badge, and a line while there is no network */
+:is(.menu-state, .get-size, .row-state).is-kept { padding: 1px 7px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--text); }
+.downloads + .help { margin-block-start: var(--sp-3); font-variant-numeric: tabular-nums; }
+#net-line { order: 0; flex: none; margin: 0; padding: 6px var(--sp-4); font-size: var(--fs-xs); color: var(--text-2); text-align: center; border-block-end: 1px solid var(--line); }
+#net-line::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-end: 8px; vertical-align: 1px; border: 1.5px solid var(--text-2); border-radius: 50%; }
 .tools { display: grid; gap: var(--sp-3); }
 .tool-name { font-size: var(--fs-sm); font-weight: 500; overflow-wrap: anywhere; }
 .tool:has(> .switch) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: var(--sp-4); }

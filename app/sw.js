@@ -96,6 +96,7 @@ const FILES = [
   'js/catalogue-view.js',
   'js/hub.js',
   'js/hub-view.js',
+  'js/downloads-view.js',
   'js/browser-worker.js',
   'js/games-view.js',
   'js/games.js',

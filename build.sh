@@ -163,6 +163,7 @@ app/js/catalogue.js
 app/js/catalogue-view.js
 app/js/hub.js
 app/js/hub-view.js
+app/js/downloads-view.js
 app/js/browser-worker.js
 app/js/openrouter.js
 app/js/games-view.js

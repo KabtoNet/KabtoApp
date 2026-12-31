@@ -411,24 +411,23 @@ export function modelPanel({ then, focus, sheet = false } = {}) {
       }
       for (const m of BROWSER_MODELS) {
         const row = rows.get(m.id).parentElement;
-        row.querySelector('.get-size').textContent = whole[m.id] ? W.models.downloaded : B.size(m.sizeMB);
-        row.querySelector('.get-good').textContent = `${m.id === can.recommended ? `${B.proposed}. ` : ''}${can.models.includes(m.id) ? m.good : m.needs}`;
+        const size = row.querySelector('.get-size');
+        size.textContent = whole[m.id] ? W.models.downloaded : B.size(m.sizeMB);
+        size.classList.toggle('is-kept', !!whole[m.id]);
+        row.querySelector('.get-good').textContent = `${whole[m.id] ? `${W.models.downloads.offline}. ` : m.id === can.recommended ? `${B.proposed}. ` : ''}${can.models.includes(m.id) ? m.good : m.needs}`;
         row.hidden = answer && !can.models.includes(m.id); // under a question, only what works here
       }
       if (rows.has(id)) rows.get(id).checked = true;
       panel.label(note);
+      if (place === 'models') await drawDownloads();
     },
   };
   async function dropModel() {
     const id = picked();
-    try {
-      await remove(id);
-      local.set(UNFINISHED, '');
-      if (started === id) started = '';
-      if (inUse(id)) { store.saveSettings({ model: '' }); setConnection('none'); drawInUse(); app.modelChanged(); }
+    if (await removeModel(id)) {
       if (!find(id)) { rows.get(id).parentElement.remove(); rows.delete(id); } // it was added, and has left the list
       toast(B.removed);
-    } catch (e) { toast(downloadError(e), true); }
+    }
     await panel.refresh();
     go.focus();
   }
@@ -451,10 +450,31 @@ export function modelPanel({ then, focus, sheet = false } = {}) {
   panels[place] = panel;
   panel.progress();
   if (!getting) status.textContent = W.app.loading;
-  panel.refresh().then(() => { if (focus) go.focus({ preventScroll: true }); if (place === 'thread') go.scrollIntoView({ block: 'nearest' }); }); // on a small screen the one button is in sight
+  node.drawn = panel.refresh().then(() => { if (focus) go.focus({ preventScroll: true }); if (place === 'thread') go.scrollIntoView({ block: 'nearest' }); }); // on a small screen the one button is in sight
   return node;
 }
 const isBad = (note) => note !== B.stopped;
+
+/** Deletes the files of a model on this device, and forgets it where it was chosen. False, with a message, when it could not. */
+export async function removeModel(id) {
+  try { await remove(id); } catch (e) { toast(downloadError(e), true); return false; }
+  local.set(UNFINISHED, '');
+  if (started === id) started = '';
+  if (inUse(id)) { store.saveSettings({ model: '' }); setConnection('none'); drawInUse(); app.modelChanged(); }
+  return true;
+}
+/** The list of this browser in Models, drawn again with Downloads under it: after Downloads removed a model. */
+export function redrawPanel() {
+  if (!forms.size) return Promise.resolve();
+  const node = modelPanel();
+  $('models-panel').replaceChildren(node);
+  return node.drawn;
+}
+// Downloads, under the list: what is kept on this device. Loaded when Models opens.
+function drawDownloads() {
+  const box = $('models-downloads');
+  return box ? import('./downloads-view.js').then((x) => x.draw(box)).catch((e) => console.error(e)) : null;
+}
 
 // Under a question: an app that already runs on this computer, a service, and the parts that need no model.
 // The first two stand behind one line, so that the proposal above has one button.
@@ -896,6 +916,7 @@ export function drawModels() {
     page.replaceChildren(el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: M.title }), el('p', { className: 'page-line', textContent: M.line }),
       el('section', { className: 'part', id: 'models-ready', hidden: true }),
       section('browser', el('div', { id: 'models-panel' })),
+      el('section', { className: 'part', id: 'models-downloads', hidden: true }),
       section('computer', ...GROUPS.computer.map((p) => forms.get(p).node), moreRow('computer')),
       section('free', familyRow({ id: 'free', name: M.groups.free.row }, M.groups.free.by)),
       makersPart(),
@@ -930,8 +951,8 @@ export async function chooseModel(anchor, then = null) {
   const best = s.model ? null : mine.find((m) => m.id === can.recommended); // nothing chosen yet: say which one to take
   const entry = (m) => ({
     sign: [mark(m.id)],
-    name: E.uses[m.use] ?? m.name, whole: true, line: m.use ? m.name : m.good, // what to expect stands beside the download
-    on: inUse(m.id), state: inUse(m.id) ? W.models.inUse : here(m) ? W.models.downloaded : B.size(m.sizeMB),
+    name: E.uses[m.use] ?? m.name, whole: true, line: `${m.use ? m.name : m.good}${here(m) ? `. ${W.models.downloads.offline}` : ''}`, // what to expect stands beside the download
+    on: inUse(m.id), kept: here(m), state: inUse(m.id) ? W.models.inUse : here(m) ? W.models.downloaded : B.size(m.sizeMB),
     act() {
       if (here(m) && !getting) {
         if (started && started !== m.id) { unload(); started = ''; }

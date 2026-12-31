@@ -78,6 +78,7 @@ export default {
     },
   },
   app: {
+    offline: "No tienes conexión. Un modelo en este dispositivo sigue funcionando.",
     line: "Modelos abiertos. Tus skills. Una sola app.",
     description: "Una app gratis para modelos de IA abiertos. Elige un modelo, dale skills, conecta extensiones.",
     skip: "Saltar al cuadro de mensaje",
@@ -587,7 +588,6 @@ export default {
     exportedAll: "Todo exportado",
     clearedAll: "Todo borrado",
     deleteFailed: "No se pudo borrar. Cierra las otras pestañas de Kabto, recarga y prueba otra vez.",
-    offline: "No tienes conexión. Un modelo en este dispositivo sigue funcionando.",
     dismiss: "Cerrar",
   },
 

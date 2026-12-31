@@ -1737,6 +1737,25 @@ def t_offline_model(p): # downloaded once, then no line at all: the app opens an
         p.click('#new-chat'); ask(p, 'Still there?'); expect(answer(p)).to_contain_text('From the model on this device.', timeout=20000); idle(p)
         expect(p.locator('.chat-item')).to_have_count(2); p.screenshot(path=str(ROOT / 'tests/shots/offline_chat.png'))
     finally: cut(p, False); net['files'] = {}
+def t_offline_downloads(p): # what is on this device, said where models are chosen; Remove asks first; without a line, what needs one says so
+    controlled(p); put_model(p, mb=3); put_model(p, 'qwen2.5-0.5b', mb=120, whole=False); p.evaluate("localStorage['kabto.settings']=JSON.stringify({provider:'browser',model:'smollm2-360m'})"); p.reload()
+    p.click('#connection'); item = p.locator('.menu-item', has_text='SmolLM2 360M'); expect(item.locator('.menu-state.is-kept')).to_have_text('In use'); expect(item).to_contain_text('Works offline'); expect(p.locator('.menu-item', has_text='Qwen 2.5 0.5B')).not_to_contain_text('Works offline'); item.scroll_into_view_if_needed(); p.screenshot(path=str(ROOT / 'tests/shots/offline_menu.png')); p.keyboard.press('Escape')
+    p.click('[data-go=models]'); box = p.locator('#models-downloads'); rows = box.locator('.conn'); expect(rows).to_have_count(2); expect(box.locator('h2')).to_have_text('Downloads')
+    one = rows.filter(has_text='SmolLM2 360M'); expect(one.locator('.row-state')).to_have_text('Downloaded'); expect(one).to_contain_text('Works offline. 3 MB on this device.'); expect(rows.filter(has_text='Qwen 2.5 0.5B')).to_contain_text('Not complete'); expect(rows.filter(has_text='Qwen 2.5 0.5B')).to_contain_text('120 MB of 519 MB so far.')
+    expect(p.locator('#downloads-total')).to_contain_text('In all: 123 MB.'); expect(p.locator('#models-panel .get-model', has_text='SmolLM2 360M').locator('.get-size.is-kept')).to_have_text('Downloaded'); expect(p.locator('#models-panel .get-model', has_text='SmolLM2 360M')).to_contain_text('Works offline.')
+    box.scroll_into_view_if_needed(); p.wait_for_timeout(200); p.screenshot(path=str(ROOT / 'tests/shots/downloads.png')); p.set_viewport_size({'width': 390, 'height': 844}); box.scroll_into_view_if_needed(); p.wait_for_timeout(200); assert p.evaluate('document.documentElement.scrollWidth') <= 390; p.screenshot(path=str(ROOT / 'tests/shots/downloads_phone.png')); p.set_viewport_size({'width': 1280, 'height': 800})
+    gone = p.get_by_role('button', name='Remove: SmolLM2 360M'); gone.click(); d = p.locator('dialog.confirm'); expect(d).to_contain_text('Remove SmolLM2 360M?'); expect(d).to_contain_text('(3 MB) are deleted from this device'); p.wait_for_timeout(200); p.screenshot(path=str(ROOT / 'tests/shots/downloads_remove.png')); d.get_by_role('button', name='Cancel').click(); expect(rows).to_have_count(2)
+    gone.click(); d.get_by_role('button', name='Remove').click(); expect(p.locator('#toast')).to_contain_text('SmolLM2 360M is removed.'); expect(rows).to_have_count(1); expect(p.get_by_role('button', name='Remove: Qwen 2.5 0.5B')).to_be_focused()
+    assert p.evaluate("(async()=>(await import('/app/js/browser.js')).cached('smollm2-360m'))()") is False and p.evaluate("JSON.parse(localStorage['kabto.settings']).model") == ''
+    p.get_by_role('button', name='Remove: Qwen 2.5 0.5B').click(); p.locator('dialog.confirm').get_by_role('button', name='Remove').click(); expect(box).to_be_hidden(); expect(p.locator('#get-model')).to_be_focused()
+    p.context.route(re.compile('xlayer'), lambda r: r.abort()); line = p.locator('#net-line'); expect(line).to_be_hidden(); cut(p)
+    try:
+        expect(line).to_have_text('Offline. Downloaded models still work.'); p.reload(); expect(line).to_have_text('Offline. Downloaded models still work.'); p.screenshot(path=str(ROOT / 'tests/shots/offline_line.png'))
+        p.fill('#hub-words', 'qwen'); p.keyboard.press('Enter'); expect(p.locator('#hub-list')).to_contain_text('Searching Hugging Face needs the internet.')
+        p.click('[data-go=chat]'); ask(p, '0x779Ded0c9e1022225f8E0630b35a9b54bE713736'); expect(p.locator('.msg.token')).to_contain_text('Reading X Layer needs the internet.', timeout=20000); idle(p)
+        p.set_viewport_size({'width': 390, 'height': 844}); p.wait_for_timeout(200); p.screenshot(path=str(ROOT / 'tests/shots/offline_line_phone.png')); p.set_viewport_size({'width': 1280, 'height': 800})
+    finally: cut(p, False)
+    expect(line).to_be_hidden()
 SHELLS = "caches.keys().then(n=>n.filter(x=>x.startsWith('kabto-shell-')))"
 def t_offline_after_update(p): # a new version of the app comes between the download and the day without a line: the model still starts
     net['files'] = {'/app/vendor/transformers.min.js': MODEL_LIB}

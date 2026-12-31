@@ -79,6 +79,7 @@ export default {
     },
   },
   app: {
+    offline: "Du bist offline. Ein Modell auf diesem Gerät geht trotzdem.",
     line: "Offene Modelle. Deine Skills. Eine App.",
     description: "Eine kostenlose App für offene KI-Modelle. Wähle ein Modell, gib ihm Skills, verbinde Erweiterungen.",
     skip: "Zum Nachrichtenfeld springen",
@@ -2660,7 +2661,6 @@ ${data}`,
     exportedAll: "Alles exportiert",
     clearedAll: "Alles gelöscht",
     deleteFailed: "Löschen ging nicht. Schließe andere Kabto-Tabs, lade neu und versuche es noch einmal.",
-    offline: "Du bist offline. Ein Modell auf diesem Gerät geht trotzdem.",
     dismiss: "Schließen",
   },
 

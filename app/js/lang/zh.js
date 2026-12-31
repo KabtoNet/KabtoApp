@@ -64,6 +64,7 @@ export default {
     },
   },
   app: {
+    offline: "你处于离线状态。这台设备上的模型仍可使用。",
     line: "开放模型。你的技能。一个应用。",
     description: "免费使用开放 AI 模型的应用。选择模型，给它技能，连接扩展。",
     skip: "跳到输入框",
@@ -2606,7 +2607,6 @@ ${data}`,
     exportedAll: "全部内容已导出",
     clearedAll: "全部内容已删除",
     deleteFailed: "无法删除。请关闭其他 Kabto 标签页，重新加载后再试。",
-    offline: "你处于离线状态。这台设备上的模型仍可使用。",
     dismiss: "关闭",
   },
 

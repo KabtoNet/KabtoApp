@@ -79,6 +79,7 @@ export default {
     },
   },
   app: {
+    offline: "Você está sem internet. Um modelo neste aparelho ainda funciona.",
     line: "Modelos abertos. Suas skills. Um só app.",
     description: "Um app grátis para modelos de IA abertos. Escolha um modelo, dê skills a ele, conecte extensões.",
     skip: "Ir para a caixa de mensagem",
@@ -2630,7 +2631,6 @@ ${data}`,
     exportedAll: "Tudo exportado",
     clearedAll: "Tudo excluído",
     deleteFailed: "Não foi possível excluir. Feche outras abas do Kabto, recarregue e tente de novo.",
-    offline: "Você está sem internet. Um modelo neste aparelho ainda funciona.",
     dismiss: "Fechar",
   },
 

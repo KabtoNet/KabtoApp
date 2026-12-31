@@ -488,7 +488,7 @@ function answerOf(first, c = chat) {
 
 function errorText(m) {
   const { kind, message: said = '', reason, empty, cut } = m.error;
-  if (m.role === 'token') return kind === 'address' ? W.token.failed : W.token.rpcFailed;
+  if (m.role === 'token') return kind === 'address' ? W.token.failed : m.error.where === 'device' ? W.token.noNetwork : W.token.rpcFailed;
   if (kind === 'rounds') return W.tools.tooMany;
   if (kind === 'library') return libraryError(said);
   if (empty) return W.thread.empty;
@@ -769,7 +769,7 @@ async function readTrades(m, hours, from) {
   try {
     m.flows = await (await LOAD_FLOWS()).readFlows(m.report.address, hours, { rpcUrl: store.getSettings().rpcUrl, signal: ctl.signal, told: (part) => say(W.token.reads(Math.min(99, Math.round(part * 100)))) });
     await save(c); if (chat === c) paint(m);
-  } catch (e) { say(W.token.flows); if (!ctl.signal.aborted) { console.error(e); toast(W.token.rpcFailed, true); } } finally { counting = null; }
+  } catch (e) { say(W.token.flows); if (!ctl.signal.aborted) { console.error(e); toast(navigator.onLine === false ? W.token.noNetwork : W.token.rpcFailed, true); } } finally { counting = null; }
 }
 async function sealReport(m) {
   try {
@@ -786,7 +786,7 @@ async function whoHolds(m, from) {
     const x = await loadHolders();
     m.holders = await x.readHolders(m.report.address, { rpcUrl: store.getSettings().rpcUrl, signal: ctl.signal, told: (blocks) => say(W.token.counting(blocks)) });
     await save(c); if (chat === c) paint(m);
-  } catch (e) { say(W.token.who); if (!ctl.signal.aborted) { console.error(e); toast(W.token.rpcFailed, true); } } finally { counting = null; }
+  } catch (e) { say(W.token.who); if (!ctl.signal.aborted) { console.error(e); toast(navigator.onLine === false ? W.token.noNetwork : W.token.rpcFailed, true); } } finally { counting = null; }
 }
 
 /* ---------- scrolling: follow the answer until the reader scrolls up ---------- */
@@ -1494,7 +1494,7 @@ function work(first, saved, job, c = chat, place = add) {
         if (m.role === 'tool') { m.state = 'stopped'; m.isError = true; m.content = W.tools.stopped; }
       } else if (e.reason === 'length' && m.content) { m.stopped = 'length'; good = true; } // a good answer, only cut
       else if (e.reason === 'missing') { store.saveSettings({ model: '' }); setConnection('none'); toast(B.gone, true); if (!m.alts) m.ghost = true; else m.error = { kind: 'model' }; } // the browser deleted the files
-      else if (e instanceof LlmError || e?.name === 'ChainError') Object.assign(m, { error: { kind: e.kind, message: e.message, reason: e.reason, empty: !!e.empty, cut: !!m.cut, until: e.until, where: e.where, at: e.at } }, e.words?.length ? { words: e.words } : {});
+      else if (e instanceof LlmError || e?.name === 'ChainError') Object.assign(m, { error: { kind: e.kind, message: e.message, reason: e.reason, empty: !!e.empty, cut: !!m.cut, until: e.until, where: e.where ?? (e.name === 'ChainError' && navigator.onLine === false ? 'device' : undefined), at: e.at } }, e.words?.length ? { words: e.words } : {});
       else { m.error = { kind: 'unknown' }; console.error(e); }
       // Stopped at a tool call: one line under it says so and offers Retry.
       if (m.role === 'tool' && !m.ghost && e.kind !== 'rounds') turn(mine, message('assistant', { model: first.model, ...(m.stopped ? { stopped: true } : { error: m.error }) }));
@@ -2031,7 +2031,11 @@ addEventListener('popstate', async () => {
   if (!await openLink()) newChat({ keepUrl: true });
 });
 addEventListener('kabto-saved', ({ detail: d }) => toast(d.ok ? W.window.saved(d.name, d.folder) : W.window.notSaved(d.name, d.folder), !d.ok)); // from desktop/src/main.rs
-addEventListener('offline', () => toast(W.toast.offline));
+// Offline: one quiet line instead of errors one by one. What needs the internet says so where it is asked.
+function drawNet() { const line = $('net-line'); line.hidden = navigator.onLine !== false; line.textContent = line.hidden ? '' : W.app.offline; }
+addEventListener('offline', drawNet);
+addEventListener('online', drawNet);
+drawNet();
 let toldAt = 0;
 addEventListener('kabto-error', () => { const now = performance.now(); if (!toldAt || now - toldAt > 60_000) { toldAt = now; toast(W.app.unexpected, true); } });
 document.addEventListener('visibilitychange', () => {
