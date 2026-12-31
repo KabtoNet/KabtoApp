@@ -9,7 +9,7 @@ import { CHAIN, findAddress, findToken, findTx } from './address.js';
 import { clean, patch, render, write } from './markdown.js';
 import { clearSkills, getSkill, listSkills, pick, saveSkill, setEnabled as setSkillOn } from './skills.js';
 import * as ext from './extensions.js';
-import { LANG, LANGS, LANG_KEY, W, sayPage } from './words.js';
+import { DATES, LANG, LANGS, LANG_KEY, W, sayPage } from './words.js';
 import { $, answerLanguage, app, button, byFinger, confirmIt, copy, download, el, field, inTauri, isAbort, local, mark, openMenu, openSheet, say, toast, wide } from './ui.js';
 import { budget, canSee, canUseTools, drawModels, goOn, isStarted, modelName, chooseModel, explain, isFreeOnline, lookHere, modelPanel, mostPrompt, needsDownload, openModels, placeOf, probe, ready, setConnection, setStarted, showConnected, unfinished, useDevice, useOnline, waitingChat, wantModel, whenReady, wordsFor } from './models.js';
 import { isFixed } from './providers.js';
@@ -184,7 +184,7 @@ function dayOf(c) {
   if (c.updatedAt >= days(1)) return S.yesterday;
   if (c.updatedAt >= days(7)) return S.week;
   if (c.updatedAt >= days(30)) return S.month;
-  return new Date(c.updatedAt).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  return new Date(c.updatedAt).toLocaleDateString(DATES, { month: 'long', year: 'numeric' });
 }
 
 function chatRow(c) {
@@ -510,6 +510,21 @@ function freeWay(m) {
   return b;
 }
 
+/** What can be done about an answer that failed: the step that helps most stands first, and is the one that looks like a button. */
+function waysOut(m) {
+  const again = button(W.thread.retry, () => retry(m)), { kind, reason, at } = m.error ?? {};
+  if (!m.error || kind === 'rounds' || kind === 'library') return [again];
+  const models = (name) => button(name, openModels), other = button(W.thread.otherModel, () => chooseModel(other, () => retry(m)));
+  other.setAttribute('aria-expanded', 'false');
+  const list = m.role === 'token' ? [again, button(W.errors.openSettings, () => go('settings'))]
+    : kind === 'auth' ? [models(at?.bridge ? W.sidebar.models : W.settings.keyPlaceholder), again, other]
+      : reason === 'long' ? [button(W.sidebar.newChat, askNewChat), other, again]
+        : ['model', 'denied', 'credit', 'images', 'tools'].includes(kind) || ['memory', 'crash', 'unsupported'].includes(reason) ? [other, again]
+          : kind === 'offline' ? [again, models(W.sidebar.models), other] : [again, freeWay(m), other];
+  list[0].className = 'btn';
+  return list.filter(Boolean);
+}
+
 // Builds or refreshes the article of one message.
 function paint(m) {
   let node = nodes.get(m);
@@ -590,9 +605,7 @@ function paint(m) {
       const failed = m.error || (m.stopped && !['length', 'repeat'].includes(m.stopped));
       if (m.missed && isLast(m) && !m.error) kids.push(el('p', { className: 'msg-long' }, el('span', { textContent: W.long.note(m.missed) }), sumButton()));
       if (!m.calls) actions.push(...versionPicker(m));
-      if (failed && isLast(m)) actions.push(...libraryWays(m, chat.messages.findLast((o) => o.role === 'user'), () => { chat.library = library(); retry(m); }), button(W.thread.retry, () => retry(m)));
-      { const way = freeWay(m); if (way) actions.push(way); }
-      if (m.error && !['limit', 'rounds', 'library'].includes(m.error.kind)) actions.push(m.role === 'token' ? button(W.errors.openSettings, () => go('settings')) : button(W.sidebar.models, openModels));
+      if (failed && isLast(m)) actions.push(...libraryWays(m, chat.messages.findLast((o) => o.role === 'user'), () => { chat.library = library(); retry(m); }), ...waysOut(m));
       if (m.role === 'token' && m.report) {
         if (!m.holders && m.report.supply) actions.push(button(W.token.who, (e) => whoHolds(m, e.target)));
         if (!m.report.kind && m.report.supply) actions.push(button(W.token.flows, (e) => whoTrades(m, e.target)));
@@ -677,7 +690,7 @@ function reportCard(r) {
     el('div', { className: 'report-head' }, el('h3', { textContent: r.name || W.token.unnamed }), r.symbol ? el('span', { className: 'report-symbol', textContent: r.symbol }) : null),
     el('dl', { className: 'report-facts' },
       fact(r.kind === 'tx' ? F.hash : F.address, r.address), fact(F.chain, chain), ...(r.facts ?? [[F.supply, r.supply], [F.decimals, r.decimals], [F.block, r.block?.toLocaleString('en-US')]]).map(([name, value]) => fact(name, value)),
-      fact(F.readAt, r.readAt ? new Date(r.readAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'medium' }) : null)),
+      fact(F.readAt, r.readAt ? new Date(r.readAt).toLocaleString(DATES, { dateStyle: 'medium', timeStyle: 'medium' }) : null)),
     r.summary ? el('p', { className: 'report-summary', textContent: r.summary }) : null,
     el('ul', { className: 'checks' }, ...r.checks.map((c) => {
       const li = el('li', { className: 'check' }, el('span', { className: 'check-title', textContent: c.title }),
@@ -769,14 +782,14 @@ async function save(c, half = null) {
   if (c.temporary) return;
   try {
     const { persisted, news } = await store.saveChat({ ...c, messages: c.messages.filter((m) => !m.ghost).map((m) => (m === half ? { ...m, stopped: true } : m)) }, { quiet: !!half });
-    if (!persisted && !storageWarned) { storageWarned = true; toast(W.errors.storage, true); }
+    if (!persisted && !storageWarned) { storageWarned = true; toast(W.errors.storage, true, { name: W.settings.everything.export, act: exportAll }); }
     if (news.length) { // another tab wrote in this chat too
       const last = c.messages.at(-1)?.ghost ? c.messages.pop() : null;
       store.weave(c.messages, news);
       if (last) c.messages.push(last);
       if (c === chat) { drawThread(); toBottom(); }
     }
-  } catch (e) { console.error(e); toast(W.errors.storage, true); }
+  } catch (e) { console.error(e); toast(W.errors.storage, true, { name: W.settings.everything.export, act: exportAll }); }
   if (!half) await drawChats();
 }
 

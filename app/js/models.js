@@ -366,7 +366,7 @@ export function modelPanel({ then, focus, sheet = false } = {}) {
       status.textContent = note || (full ? F.noRoom(can.freeMB, Math.ceil(need)) : current ? B.ready(m.name) : '');
       status.dataset.state = full || (note && isBad(note)) ? 'error' : '';
       reason.textContent = [can.reason, line().metered && !whole[id] ? F.metered(Math.ceil(need)) : ''].filter(Boolean).join(' ');
-      if (answer) drawCard(m);
+      if (answer) { drawCard(m); (line().metered ? bar : others).before(reason); } // what a download costs stands before the button, the rest after it
       panel.progress();
       go.hidden ||= !answer && current;
       drop.hidden = answer || !have[id] || !!getting;
@@ -394,8 +394,9 @@ export function modelPanel({ then, focus, sheet = false } = {}) {
       const s = store.getSettings();
       const first = (test) => BROWSER_MODELS.find((m) => test(m.id))?.id;
       const id = getting?.id || instead || before || (can.models.includes(wanted) && wanted) || (s.provider === 'browser' && s.model) || first((x) => whole[x]) || first((x) => have[x] && can.models.includes(x)) || can.recommended;
-      if (!rows.size) {
-        for (const m of BROWSER_MODELS) {
+      if (!rows.size) { // the suggested one first, what does not run here last
+        const turn = (m) => (m.id === can.recommended ? 0 : can.models.includes(m.id) ? 1 : 2);
+        for (const m of [...BROWSER_MODELS].sort((a, b) => turn(a) - turn(b))) {
           const r = el('input', { type: 'radio', name: `model-${place}`, value: m.id });
           r.onchange = () => panel.label();
           rows.set(m.id, r);
@@ -445,7 +446,7 @@ export function modelPanel({ then, focus, sheet = false } = {}) {
   panels[place] = panel;
   panel.progress();
   if (!getting) status.textContent = W.app.loading;
-  panel.refresh().then(() => { if (focus) go.focus({ preventScroll: true }); });
+  panel.refresh().then(() => { if (focus) go.focus({ preventScroll: true }); if (place === 'thread') go.scrollIntoView({ block: 'nearest' }); }); // on a small screen the one button is in sight
   return node;
 }
 const isBad = (note) => note !== B.stopped;
@@ -921,7 +922,7 @@ export async function chooseModel(anchor, then = null) {
   const here = (m) => have[BROWSER_MODELS.indexOf(m)];
   const best = s.model ? null : mine.find((m) => m.id === can.recommended); // nothing chosen yet: say which one to take
   const entry = (m) => ({
-    name: E.uses[m.use] ?? m.name, line: m.use ? `${m.name}. ${m.good}` : m.good, on: inUse(m.id), state: inUse(m.id) ? W.models.inUse : here(m) ? W.models.downloaded : B.size(m.sizeMB),
+    name: E.uses[m.use] ?? m.name, whole: true, line: m.use ? `${m.name}. ${m.good}` : m.good, on: inUse(m.id), state: inUse(m.id) ? W.models.inUse : here(m) ? W.models.downloaded : B.size(m.sizeMB),
     act() {
       if (here(m) && !getting) {
         if (started && started !== m.id) { unload(); started = ''; }
