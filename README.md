@@ -59,10 +59,13 @@ Only take the files from this page or from [kabto.cloud](https://www.kabto.cloud
 | **Launch on X Layer, from a chat** | Three launchpads side by side, a bar that shows where every 100 of fees goes, and ideas from the model as buttons. Your own wallet signs, on the launchpad. |
 | **Sealed skills** | An imported skill shows if it was sealed, changed since, or falsely sealed. |
 | **A 1-bit model** | Bonsai 1.7B, 301 MB: about five times smaller than another model of the same size. |
+| **[The $KABTO page](https://www.kabto.cloud/token), live** | Every burn and every step of the project wallet, read from X Layer by your browser while you look, each with its proof. |
+
+**If you installed 0.7.0, take 0.7.1.** In 0.7.0, one setting could erase the notes in Memory. In the browser you already have the repair.
 
 ![Memory in Settings: every note can be read, changed or forgotten](docs/images/memory.webp)
 
-[All the notes of 0.7](docs/releases/v0.7.0.md) · [Changelog](docs/CHANGELOG.md)
+[Notes of 0.7.1](docs/releases/v0.7.1.md) · [Notes of 0.7.0](docs/releases/v0.7.0.md) · [Changelog](docs/CHANGELOG.md)
 
 ## Say it, and play it
 
