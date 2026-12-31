@@ -765,6 +765,7 @@ def t_backup(p):
     with p.expect_download() as d: p.click('#set-export')
     data = Path(d.value.path()).read_bytes(); p.evaluate("()=>indexedDB.databases().then(l=>l.forEach(x=>indexedDB.deleteDatabase(x.name)))"); p.goto('about:blank'); p.goto(URL); expect(p.locator('.chat-item')).to_have_count(0)
     p.click('[data-go=settings]'); p.set_input_files('#view-settings input[type=file]', {'name': 'k.json', 'mimeType': 'application/json', 'buffer': data}); expect(p.locator('#toast')).to_contain_text('Loaded: 1 chat'); expect(p.locator('.chat-item')).to_contain_text('blue door')
+    p.set_input_files('#view-settings input[type=file]', {'name': 'k.json', 'mimeType': 'application/json', 'buffer': data}); expect(p.locator('#toast')).to_contain_text('Loaded: 0 chats'); expect(p.locator('.chat-item')).to_have_count(1) # the same file again adds nothing
     p.set_input_files('#view-settings input[type=file]', {'name': 'k.json', 'mimeType': 'application/json', 'buffer': b'{"app":"other"}'}); expect(p.locator('#toast')).to_contain_text('not a file Kabto saved')
 def t_stop(p):
     connect(p); mode['v'] = 'slow'; ask(p, 'Long'); expect(answer(p)).to_contain_text('word3', timeout=5000); p.click('#stop'); idle(p); expect(answer(p)).to_contain_text('word3')

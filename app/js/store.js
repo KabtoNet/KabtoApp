@@ -427,12 +427,14 @@ export async function getChat(id) {
 }
 
 // retry: a flush of an old memory copy, or a chat from a file, which must not overwrite a newer one.
-// Gives what another tab wrote in the meantime. It is in `chat` then, and on disk. base null: a chat from a file, the newer one stays whole.
+// Gives {news, wrote}: what another tab wrote in the meantime, which is in `chat` then and on disk, and whether this was written at
+// all. base null: a chat from a file, the newer one stays whole.
 function put(chat, retry, base = bases.get(chat.id)) {
-  let news = [];
+  let news = [], wrote = false;
   return run('readwrite', (tx) => {
     const write = (old, raw) => {
       if (old && retry && !base && old.updatedAt >= chat.updatedAt) return;
+      wrote = true;
       if (base && old && raw) {
         news = newsOf(raw, chat.messages, base.texts);
         weave(chat.messages, news);
@@ -453,7 +455,7 @@ function put(chat, retry, base = bases.get(chat.id)) {
       if (head && base?.at === head.updatedAt && base.title === head.title) { write(head); return; } // nobody else wrote: no need to read a chat full of pictures
       read(tx.objectStore('chats').get(chat.id), (raw) => write(cleanChat(raw), raw));
     });
-  }).then(() => news);
+  }).then(() => ({ news, wrote }));
 }
 
 /** Chats from an export. The newer of two copies stays. Gives how many were added or changed. */
@@ -465,7 +467,8 @@ export async function importChats(list) {
     if (!chat?.messages.length) continue;
     chat.updatedAt ||= Date.now();
     gone.delete(chat.id);
-    if (await inOrder(async () => { try { await put(chat, true, null); return true; } catch (e) { warn(e); pending.set(chat.id, newest(pending.get(chat.id), chat)); return true; } })) n++;
+    // The same copy, or an older one, that is here already is not counted: a file loaded twice adds nothing the second time.
+    if (await inOrder(async () => { try { return (await put(chat, true, null)).wrote; } catch (e) { warn(e); pending.set(chat.id, newest(pending.get(chat.id), chat)); return pending.get(chat.id) === chat; } })) n++;
   }
   if (n) tell({ type: 'change' });
   return n;
@@ -488,7 +491,7 @@ export async function saveChat(input, { quiet = false } = {}) {
     if (before) chat.createdAt = Math.min(chat.createdAt, before.createdAt);
     let persisted = true;
     try {
-      news = await put(chat, false, base);
+      ({ news } = await put(chat, false, base));
       pending.delete(chat.id);
       hold(chat);
       if (!quiet) tell({ type: 'save', id: chat.id });
@@ -500,7 +503,7 @@ export async function saveChat(input, { quiet = false } = {}) {
     if (persisted) {
       for (const [id, c] of [...pending]) {
         try {
-          const more = await put(c, true);
+          const { news: more } = await put(c, true);
           pending.delete(id);
           if (!more.length) hold(c); // else the next save finds it again, and tells
         } catch { break; }
