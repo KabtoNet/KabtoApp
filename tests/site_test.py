@@ -64,7 +64,19 @@ def t_with_github(p): # the address is back: everything comes back
     expect(p.locator('#terminal')).to_be_visible(); expect(p.locator('#line-sh')).to_have_text('curl -fsSL https://raw.githubusercontent.com/example/kabto/main/install.sh | sh'); expect(p.locator('#line-ps')).to_contain_text('example/kabto/main/install.ps1'); expect(p.locator('#unsigned a')).to_have_attribute('href', 'https://github.com/example/kabto/releases')
     expect(p.locator('header [aria-label=GitHub]')).to_be_visible(); expect(p.locator('footer [aria-label=GitHub]')).to_be_visible(); p.locator('#install').screenshot(path=str(SHOTS / 'site-install.png'))
     p.set_viewport_size({'width': 360, 'height': 740}); assert wide(p) <= 360; p.unroute('https://api.github.com/**'); p.route('https://api.github.com/**', lambda r: r.abort()); p.goto(URL); expect(p.locator('[data-until=files]')).to_be_visible(); expect(p.locator('#terminal')).to_be_hidden()
+def chain(p, burned=30_000_000, ours=0, fees=5.5): # a stand-in for the X Layer server
+    def answer(r):
+        q = json.loads(r.request.post_data); d = q['params'][0].get('data', '') if q['params'] else ''; n = 196 if q['method'] == 'eth_chainId' else 80_000_000 if q['method'] == 'eth_blockNumber' else 10**27 if d == '0x18160ddd' else int(fees * 10**18) if d == '0x209d2b04' else burned * 10**18 if d.endswith('dead') else ours * 10**18
+        r.fulfill(json={'jsonrpc': '2.0', 'id': q['id'], 'result': hex(n)}, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'})
+    for u in ('https://rpc.xlayer.tech/**', 'https://xlayerrpc.okx.com/**'): p.route(u, answer)
+def t_token_numbers(p): # fresh from the chain, and without the chain the last check with its date
+    chain(p); p.goto(URL + '/token.html'); now = p.locator('.token-now'); expect(now).to_contain_text('at block 80,000,000'); expect(p.locator('[data-now=burned]')).to_have_text('30,000,000'); expect(p.locator('[data-now=left]')).to_have_text('970,000,000'); expect(p.locator('[data-now=share]')).to_contain_text('3.00%'); expect(p.locator('[data-now=fees]')).to_have_text('5.5 OKB'); expect(p.locator('[data-now=squares]')).to_have_text('30')
+    for w in (1280, 1000, 768, 360, 320): p.set_viewport_size({'width': w, 'height': 800}); p.wait_for_timeout(150); assert wide(p) <= w, (w, wide(p)); now.screenshot(path=str(SHOTS / f'site-token-numbers-{w}.png'))
+    for u in ('https://rpc.xlayer.tech/**', 'https://xlayerrpc.okx.com/**'): p.unroute(u); p.route(u, lambda r: r.abort())
+    p.reload(); p.wait_for_timeout(400); expect(now).to_contain_text('As they were on 31 December 2026'); expect(p.locator('[data-now=burned]')).to_have_text('24,146,562'); assert 'NaN' not in now.inner_text()
+    rows = [int(n.replace(',', '')) for n in p.locator('.token-lists > div:first-child td:nth-child(3)').all_inner_texts()]; assert sum(rows) == 24_146_562, rows
 def t_rules(p): # no page asks for something that the security rules refuse
+    chain(p)
     p.route('https://api.github.com/**', lambda r: r.fulfill(json={'tag_name': 'v0.0.0', 'assets': []}, headers={'access-control-allow-origin': '*'}))
     bad = []; p.on('console', lambda m: m.type == 'error' and bad.append((p.url, m.text[:160])))
     for f in sorted((ROOT / 'dist').glob('*.html')):
@@ -82,7 +94,7 @@ LIVE = '0x' + 'ab' * 20
 def live(p): # as on the day of the launch
     code = (ROOT / 'dist/settings.js').read_text(); assert "address: ''" in code or re.search(r"address: '0x[0-9a-fA-F]{40}'", code)
     code = re.sub(r"address: '[^']*'", f"address: '{LIVE}'", code); code = re.sub(r"page: '[^']*'", "page: 'https://flap.sh/xlayer/" + LIVE + "'", code)
-    p.route('**/settings.js', lambda r: r.fulfill(body=code, content_type='text/javascript')); p.route('https://api.github.com/**', lambda r: r.abort())
+    p.route('**/settings.js', lambda r: r.fulfill(body=code, content_type='text/javascript')); p.route('https://api.github.com/**', lambda r: r.abort()); chain(p)
 def t_token_live(p): # the address, and one note until it is closed
     live(p); p.goto(URL + '/token.html'); expect(p.locator('[data-fill=address]')).to_have_text(LIVE); expect(p.get_by_text('Not launched yet.')).to_be_hidden(); expect(p.locator('[data-fill=page]')).to_have_attribute('href', re.compile('^https://flap.sh/')); expect(p.locator('#token-note')).to_have_count(0); p.screenshot(path=str(SHOTS / 'site-token-live.png'))
     p.goto(URL); note = p.locator('#token-note'); expect(note).to_be_visible(); expect(note).to_contain_text('$KABTO is live'); p.wait_for_timeout(500); p.screenshot(path=str(SHOTS / 'site-note.png'))

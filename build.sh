@@ -71,6 +71,7 @@ privacy.html
 token.html
 download.html
 token.js
+token-now.js
 assets/token.webp
 404.html
 assets/og.png

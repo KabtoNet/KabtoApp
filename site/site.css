@@ -545,3 +545,28 @@ kbd { display: grid; place-items: center; width: 24px; height: 24px; border: 1px
 }
 @keyframes token-round { 0% { transform: scaleX(0); opacity: 1; } 25% { transform: scaleX(1); opacity: 1; } 50%, 99% { transform: scaleX(1); opacity: 0; } 100% { transform: scaleX(0); opacity: 0; } }
 @media (max-width: 860px) { .token-flow canvas { height: 300px; } }
+
+/* The numbers of $KABTO */
+.token-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-block-end: 48px; }
+.token-stats > div { padding-block-start: 20px; border-block-start: 1px solid var(--edge); }
+.token-stats dt { color: var(--t3); }
+.token-stats dd { margin: 0; }
+.token-stats strong { display: block; margin-block: 8px 6px; font-size: clamp(26px, 1rem + 1.5vw, 38px); line-height: 1.2; font-weight: 500; letter-spacing: -.03em; color: var(--head); font-variant-numeric: tabular-nums; }
+.token-stats span { font-size: 14px; line-height: 20px; color: var(--t4); }
+.token-now canvas { display: block; width: 100%; aspect-ratio: 100 / 10; margin-block-end: 16px; }
+.token-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 64px; margin-block: 64px 32px; }
+.token-lists > div { min-width: 0; }
+.token-lists h3 + p { margin-block: 8px 20px; color: var(--t3); }
+.token-lists .table { overflow-x: auto; }
+.token-lists table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 22px; font-variant-numeric: tabular-nums; }
+.token-lists th { font-weight: 500; font-size: 14px; text-align: start; color: var(--t4); }
+.token-lists th, .token-lists td { padding: 11px 16px 11px 0; border-block-end: 1px solid var(--hair); vertical-align: baseline; }
+.token-lists td { color: var(--t2); }
+.token-lists td:first-child, .token-lists td:nth-child(3) { white-space: nowrap; }
+.token-lists th:nth-child(3), .token-lists td:nth-child(3) { text-align: end; }
+.token-lists th:last-child, .token-lists td:last-child { padding-inline-end: 0; text-align: end; white-space: nowrap; }
+.token-lists a { display: inline-block; padding-block: 11px; margin-block: -11px; color: var(--t1); text-underline-offset: 4px; text-decoration-color: var(--edge); }
+@media (max-width: 1100px) { .token-lists { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .token-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; } .token-now canvas { aspect-ratio: 40 / 25; } }
+@media (max-width: 860px) and (min-width: 700px) { .token-now canvas { aspect-ratio: 100 / 10; } }
+@media (max-width: 480px) { .token-lists table { font-size: 14px; } .token-lists th, .token-lists td { padding-inline-end: 10px; } }
