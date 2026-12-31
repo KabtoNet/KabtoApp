@@ -17,7 +17,6 @@ import { asText, corrections, forgetAll, learn, recall } from './learned.js';
 import { ACCEPT, FileError, isPicture, readFile, readPicture } from './files.js';
 import { keyWords, sources } from './passages.js';
 import { drawLibraryChip, library, libraryBody, libraryError, libraryLine, libraryWays, readLibrary, sameLibrary, setLibrary, withSources } from './library-chat.js';
-import { answerFrom, forModel } from './tables-ask.js';
 import { tableCard } from './tables-view.js';
 import { askDelete, askWhere, drawProject, dropProject, filesOf, fitting, loadProjects, nextProject, projectOf, readAlong, setProject } from './projects.js';
 import { addWeb, linksIn, webQuestion, withoutNumbers } from './web-tools.js';
@@ -1155,7 +1154,7 @@ const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => wor
   webQuestion(c, { before: shelf?.message.sources, room: roomFor(!!files) });
   // A model that may not know tools gets the answer to a simple question about a table worked out.
   delete m.table;
-  const worked = canUseTools() !== true && ext.isOn('tables') ? answerFrom(until) : null;
+  const worked = canUseTools() !== true && ext.isOn('tables') && until.some((o) => o.files?.some((f) => f.tables?.length)) ? (await askTables())?.answerFrom(until) ?? null : null;
   if (worked) { m.table = worked; if (run?.msg === m) paint(m); }
   const about = store.getAbout();
   let calls = 0;
@@ -1203,10 +1202,12 @@ const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => wor
   }
 }, chatOf);
 
+let tablesAsk = null; // tables-ask.js, loaded with the first table
+const askTables = async () => { try { tablesAsk ??= await part_('./tables-ask.js'); } catch (e) { console.error(e); } return tablesAsk; };
 // Puts what Kabto worked out on a table under the last question.
 function withTable(history, R) {
-  const at = R ? history.findLastIndex((o) => o.role === 'user') : -1;
-  return at < 0 ? history : history.with(at, { ...history[at], question: history[at].question ?? history[at].content, content: `${history[at].content}\n\n${ext.outside(forModel(R))}` });
+  const at = R && tablesAsk ? history.findLastIndex((o) => o.role === 'user') : -1;
+  return at < 0 ? history : history.with(at, { ...history[at], question: history[at].question ?? history[at].content, content: `${history[at].content}\n\n${ext.outside(tablesAsk.forModel(R))}` });
 }
 
 // The run goes on with another message: the one before is finished.
@@ -1639,6 +1640,7 @@ async function review(targetId, alts = {}) {
   const at = chat.messages.findIndex((o) => o.id === targetId), c = chat;
   if (at < 0) return;
   const kept = await filesOf(c.project); // a moment: nothing else may have begun meanwhile
+  if (c === chat && versionsOf(chat.messages[at])?.table) await askTables();
   if (c !== chat || run) return;
   const files = sameLibrary(chat, at) ?? readFiles(chat, kept, at), way = wayOf(store.getSettings()), language = languageOf(chat, null, at);
   const history = [...withTable(files ? files.put(chat.messages.slice(0, at + 1), way.tier !== 'large') : chat.messages.slice(0, at + 1), versionsOf(chat.messages[at]).table), message('user', { content: W.check.prompt() })];
