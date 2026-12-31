@@ -2146,6 +2146,7 @@ export default {
     everything: {
       export: "Alles exportieren",
       exportHint: "Speichert eine Datei mit deinen Chats, Projekten, Skills, deiner Bibliothek, dem, was du über dich geschrieben hast, und den Adressen deiner Erweiterungen. Kein Schlüssel oder Token ist darin.",
+      exportNot: "Deine gespeicherten Spiele sind auch darin. Nicht darin: deine Launches, die Modelle, die du trainiert hast, heruntergeladene Modelle und dein Seal-Schlüssel mit seiner Liste. Teach und Seal können ihre selbst speichern.",
       import: "Gespeicherte Datei laden",
       importHint: "Fügt Chats, Projekte, Skills, Korrekturen und Dokumente eines Kabto-Exports zum Vorhandenen hinzu. Erweiterungen kommen ausgeschaltet zurück.",
       importOther: "Kommst du von ChatGPT oder Claude? Fordere in den Einstellungen dort deine Daten an und lade dann die .zip-Datei hier. Der Text deiner Chats kommt mit. Bilder und Dateien kommen mit, wenn sie in der .zip-Datei sind. Bei ChatGPT ist das so, bei Claude nicht. Die Datei wird auf diesem Gerät gelesen.",

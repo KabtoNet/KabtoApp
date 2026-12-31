@@ -2115,6 +2115,7 @@ export default {
     everything: {
       export: "导出全部内容",
       exportHint: "保存为一个文件，包含你的对话、项目、技能、资料库、你写的个人介绍和扩展地址。其中没有任何密钥或令牌。",
+      exportNot: "文件中也包含你保存的游戏。不包含：你的发行项目、你训练的模型、下载的模型，以及 Seal 密钥和它的列表。Teach 和 Seal 可以各自保存。",
       import: "加载保存的文件",
       importHint: "把 Kabto 导出文件中的对话、项目、技能、更正和文档添加到现有内容中。扩展恢复后是关闭状态。",
       importOther: "从 ChatGPT 或 Claude 过来？请在它们的设置中索取你的数据，然后在这里加载 .zip 文件。会导入对话文字。图片和文件只有在 .zip 文件里才会导入：ChatGPT 的有，Claude 的没有。文件在这台设备上读取。",

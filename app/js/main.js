@@ -779,12 +779,21 @@ function toBottom(force) {
 /* ---------- asking ---------- */
 
 let storageWarned = false;
+// A browser may clear a site when the disk is full, or when nobody came for some days. It is asked once in a visit not to. Firefox
+// would show a question for it, so there it stays a button in Settings.
+let askedToKeep = false;
+function askToKeep() {
+  if (askedToKeep || inTauri || /firefox/i.test(navigator.userAgent)) return;
+  askedToKeep = true;
+  Promise.resolve(navigator.storage?.persist?.()).catch(() => {});
+}
 // half: the answer that is being written, marked as stopped until the whole one is there.
 async function save(c, half = null) {
   if (c.temporary) return;
   try {
     const { persisted, news } = await store.saveChat({ ...c, messages: c.messages.filter((m) => !m.ghost).map((m) => (m === half ? { ...m, stopped: true } : m)) }, { quiet: !!half });
     if (!persisted && !storageWarned) { storageWarned = true; toast(W.errors.storage, true); }
+    if (persisted) askToKeep();
     if (news.length) { // another tab wrote in this chat too
       const last = c.messages.at(-1)?.ghost ? c.messages.pop() : null;
       store.weave(c.messages, news);
@@ -1706,11 +1715,19 @@ async function correct(m) {
 
 async function drawSettings() { (await import('./settings-view.js')).drawSettings({ exportAll, importAll, clearAll, clearChats, showKeys }); }
 
+const savedGames = () => { try { const l = JSON.parse(local.get('kabto.games') || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
+/** Games from an export: what is here stays, the others come behind, as many as games-view.js keeps. */
+async function importGames(list) {
+  const { cleanGame } = await import('./games.js'), here = savedGames(), ids = new Set(here.map((g) => g?.id));
+  const more = list.map(cleanGame).filter((g) => g && !ids.has(g.id));
+  if (more.length) local.set('kabto.games', JSON.stringify([...here, ...more].slice(0, 24)));
+}
+
 async function exportAll() {
   try {
     const mine = (await listSkills()).filter((s) => s.source !== 'built-in').map(({ name, description, body: text, source, from, author, license, enabled }) => ({ name, description, body: text, source, from, author, license, enabled }));
     const { withLibraryIn } = await import('./library.js');
-    download(`kabto-${new Date().toISOString().slice(0, 10)}.json`, await withLibraryIn(await store.exportAll({ tasks: await (await import('./agent-store.js')).exportJobs(), skills: mine, extensions: ext.exportExtensions(), about: store.getAbout().text, corrections: corrections().map(({ ask, answer }) => ({ ask, answer })) })), 'application/json');
+    download(`kabto-${new Date().toISOString().slice(0, 10)}.json`, await withLibraryIn(await store.exportAll({ tasks: await (await import('./agent-store.js')).exportJobs(), skills: mine, extensions: ext.exportExtensions(), about: store.getAbout().text, corrections: corrections().map(({ ask, answer }) => ({ ask, answer })), games: savedGames() })), 'application/json');
     toast(W.toast.exportedAll);
   } catch { toast(W.toast.exportFailed, true); }
 }
@@ -1742,13 +1759,14 @@ async function importAll(file) {
     for (const x of list(data.extensions)) { try { ext.setEnabled(ext.addExtension({ name: x.name, url: x.url }).id, false); } catch { /* here already, or not allowed */ } }
     for (const c of list(data.corrections).reverse()) if (typeof c?.ask === 'string' && typeof c.answer === 'string') learn(c.ask, c.answer);
     if (typeof data.about === 'string' && !store.getAbout().text) { store.saveAbout({ text: data.about, on: false }); }
+    if (Array.isArray(data.games)) await importGames(list(data.games));
     if (Array.isArray(data.tasks)) await (await import('./agent-store.js')).importJobs(data.tasks);
     const documents = data.library ? await (await import('./library.js')).importLibrary(data.library) : 0;
     await loadSkills();
     await drawChats();
     drawLibraryChip();
     if (part === 'settings') await drawSettings(); // the text about you, the library and the space changed
-    toast(W.settings.everything.imported(chats, added, documents, places));
+    if (store.unsaved()) toast(W.errors.storage, true); else toast(W.settings.everything.imported(chats, added, documents, places));
   } catch (e) { console.error(e); toast(e?.name === 'LibraryError' ? libraryError(e.kind) : W.settings.everything.importFailed, true); }
 }
 
@@ -1768,7 +1786,7 @@ async function clearChats() {
 }
 
 async function clearAll() {
-  if (!await confirmIt(W.confirm.everything)) return;
+  if (!await confirmIt({ ...W.confirm.everything, text: `${W.confirm.everything.text} ${W.settings.everything.exportNot}` })) return;
   try {
     later = [];
     if (run) { run.discard = true; await stopRun(); }

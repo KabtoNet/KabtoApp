@@ -65,7 +65,8 @@ main() {
 }
 
 get() { # get <name>: one file of the release, into $dir
-  code=$(curl -sSL -o "$dir/$1" -w '%{http_code}' "$from/$1") || stop "$1 could not be downloaded: there is no way to $from. Are you online?"
+  # GitHub sends on to another address of its own: only over https, or somebody on the way could answer in its place.
+  code=$(curl -sSL --proto-redir =https -o "$dir/$1" -w '%{http_code}' "$from/$1") || stop "$1 could not be downloaded: there is no way to $from. Are you online?"
   case $code in
     200) ;;
     401 | 403 | 404) stop "there is nothing to download at the moment: the releases of Kabto are not public. Nothing was installed. The app works in the browser: https://www.kabto.cloud/app/" ;;

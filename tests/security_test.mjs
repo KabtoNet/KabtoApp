@@ -69,6 +69,26 @@ check((await readExport(zip(3, 1000))).length === 3, 'an export in three files i
   check(said === 'zip' && performance.now() - from < 180_000, `${small.size} bytes that hold 1.2 GB are refused (${said})`);
 }
 
+/* ---------- nothing is put into the page as HTML, also not in the file of a game ---------- */
+
+{
+  const { readdirSync } = await import('node:fs'), at = new URL('../app/js/', import.meta.url);
+  const found = readdirSync(at).filter((f) => f.endsWith('.js')).filter((f) => /\b(innerHTML|outerHTML|insertAdjacentHTML|setHTMLUnsafe|createContextualFragment|srcdoc)\b|document\.write|\beval\(|new Function\(/.test(readFileSync(new URL(f, at), 'utf8').replace(/^\s*\/\/.*$/gm, '')));
+  check(!found.length, `no file of the app writes HTML ${found.join(', ')}`);
+}
+
+/* ---------- a saved game and a task from a stranger ---------- */
+
+{
+  const { cleanGame, finish } = await import('../app/js/games.js'), good = { id: 'g', title: '<b>x', raw: { kind: 'quest', hero: { thing: 'fox' } }, said: ['a', 5, {}], when: 9, best: 'x', marks: 'y', link: 'https://evil.example/' };
+  const g = cleanGame(good);
+  check(g.title === finish(good.raw).title && g.said.length === 1 && !('link' in g) && !('best' in g), 'a saved game: its title is made here, and its link stays out');
+  check([null, 7, {}, { id: 'a' }, { ...good, id: '../x' }, { ...good, raw: [] }, { ...good, raw: { x: 'y'.repeat(300_000) } }].every((x) => cleanGame(x) === null), 'what is no game is left out');
+  const { cleanJob } = await import('../app/js/agent.js'), odd = { toString: 1 };
+  const e = cleanJob({ id: 'j', task: 'x', state: 'paused', why: { kind: 'model', error: { kind: 'server', message: odd, reason: odd, at: { name: 'n', address: odd } } } }).why.error;
+  check(JSON.stringify(e) === '{"kind":"server","at":{"name":"n"}}', `an error in a task holds words only: ${JSON.stringify(e)}`);
+}
+
 /* ---------- the service worker: another program on the same port must not end up in the copy of the app ---------- */
 
 {

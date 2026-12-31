@@ -2160,6 +2160,7 @@ export default {
     everything: {
       export: "Tout exporter",
       exportHint: "Enregistre un fichier avec vos discussions, projets, skills, votre bibliothèque, ce que vous avez écrit sur vous et les adresses de vos extensions. Aucune clé ni jeton n'y est.",
+      exportNot: "Vos jeux enregistrés y sont aussi. N'y sont pas : vos lancements, les modèles que vous avez entraînés, les modèles téléchargés, ni votre clé Seal et sa liste. Teach et Seal peuvent enregistrer les leurs.",
       import: "Charger un fichier",
       importHint: "Ajoute à ce qui est ici les discussions, projets, skills, corrections et documents d'un export Kabto. Les extensions reviennent désactivées.",
       importOther: "Vous venez de ChatGPT ou de Claude ? Demandez vos données dans leurs réglages, puis chargez ici le fichier .zip. Le texte de vos discussions est repris. Les images et les fichiers le sont quand ils sont dans le fichier .zip : c'est le cas pour ChatGPT, pas pour Claude. Le fichier est lu sur cet appareil.",

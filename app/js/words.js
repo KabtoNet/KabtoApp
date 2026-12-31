@@ -2593,6 +2593,7 @@ export const W = {
     everything: {
       export: "Export everything",
       exportHint: "Saves one file with your chats, your projects, your skills, your library, what you wrote about yourself and the addresses of your extensions. No key or token is in it.",
+      exportNot: "Your saved games are in the file too. Not in it: your launches, the models you taught, downloaded models, and your Seal key with its list. Teach and Seal can save theirs.",
       import: "Load a saved file",
       importHint: "Adds the chats, projects, skills, corrections and documents of a Kabto export to what is here. Extensions come back turned off.",
       importOther: "Coming from ChatGPT or Claude? Ask for your data in the settings there, then load the .zip file here. The text of your chats comes over. Pictures and files come over when they are in the .zip file, which is so for ChatGPT, not for Claude. The file is read on this device.",
