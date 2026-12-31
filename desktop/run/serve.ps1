@@ -4,7 +4,7 @@ $types = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript; charset=
 # The same rules as vercel.json; tests/run_test.py compares them.
 $rules = [ordered]@{ 'X-Content-Type-Options'='nosniff'; 'X-Frame-Options'='DENY'; 'Referrer-Policy'='no-referrer'; 'Permissions-Policy'='accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(self), midi=(), payment=(), publickey-credentials-get=(), serial=(), usb=()'; 'Cross-Origin-Opener-Policy'='same-origin'; 'Cross-Origin-Resource-Policy'='same-origin' }
 $forApp = 'default-src ''none''; script-src ''self'' ''wasm-unsafe-eval''; style-src ''self''; font-src ''self''; img-src ''self'' data:; media-src blob:; manifest-src ''self''; worker-src ''self''; connect-src ''self'' https: http://localhost:* http://127.0.0.1:*; base-uri ''none''; form-action ''none''; frame-ancestors ''none'''
-$forSite = 'default-src ''none''; script-src ''self''; style-src ''self''; font-src ''self''; img-src ''self'' data:; media-src ''self''; manifest-src ''self''; connect-src ''self'' https://api.github.com; base-uri ''none''; form-action ''self''; frame-ancestors ''none'''
+$forSite = 'default-src ''none''; script-src ''self''; style-src ''self''; font-src ''self''; img-src ''self'' data:; media-src ''self''; manifest-src ''self''; connect-src ''self'' https://api.github.com https://rpc.xlayer.tech https://xlayerrpc.okx.com; base-uri ''none''; form-action ''self''; frame-ancestors ''none'''
 $server = $null
 foreach ($port in 4680..4699) {
   try { $s = New-Object Net.HttpListener; $s.Prefixes.Add("http://localhost:$port/"); $s.Start(); $server = $s; break } catch { }
