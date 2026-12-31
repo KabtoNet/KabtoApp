@@ -20,4 +20,6 @@ assert.equal(await update(() => {}, shell(['same', 0])), 'same');
 let asked = 0; const both = [update(() => {}, () => { asked++; shell(['same', 0])(); }), update(() => {}, () => { asked++; })];
 assert.deepEqual([await Promise.all(both), asked], [['same', 'same'], 1]); // two clicks, one update
 await assert.rejects(update(() => {}, () => {}, 30), /no answer/);
+// Installing can wait for the password of the person: that is no reason to say that nothing changed while it goes on.
+await assert.rejects(update(() => {}, () => { shell(['install', 100])(); setTimeout(shell(['failed', 0]), 90); }, 30), /did not work/);
 console.log('updates: all good');

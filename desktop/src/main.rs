@@ -12,7 +12,7 @@ use std::{
         Arc, Mutex,
     },
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use tauri_plugin_updater::UpdaterExt;
@@ -89,19 +89,23 @@ fn tell(app: &AppHandle, how: &str, share: u64) {
 
 /// Fetches the newest release, checks its signature and the version in it, puts it in place and opens Kabto again.
 /// Nothing is changed before the whole file is here and its signature is right.
+/// A line that went dead ends it after QUIET, and until then the page hears something every few seconds. The page gives up later
+/// than that (updates.js): it must never say that nothing changed while this still goes on and closes Kabto in the middle of something.
+const QUIET: Duration = Duration::from_secs(45);
 async fn update(app: AppHandle) {
     let got = async {
-        let Some(new) = app.updater_builder().timeout(Duration::from_secs(1800)).build()?.check().await? else {
+        let Some(new) = app.updater_builder().timeout(Duration::from_secs(1800)).configure_client(|c| c.connect_timeout(QUIET).read_timeout(QUIET)).build()?.check().await? else {
             return Ok::<_, tauri_plugin_updater::Error>(false);
         };
-        let (mut have, mut said) = (0u64, 0u64);
+        tell(&app, "part", 0);
+        let (mut have, mut said, mut at) = (0u64, 0u64, Instant::now());
         let file = new
             .download(
                 |part, whole| {
                     have += part as u64;
                     let share = whole.filter(|w| *w > 0).map_or(0, |w| (have * 100 / w).min(100));
-                    if share > said {
-                        said = share;
+                    if share > said || at.elapsed().as_secs() >= 10 {
+                        (said, at) = (share, Instant::now());
                         tell(&app, "part", share);
                     }
                 },
