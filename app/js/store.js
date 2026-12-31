@@ -115,13 +115,18 @@ function cleanMessage(m, strict) {
   // The text of attached files stays with the question, the passages that were used with the answer.
   const strings = (o, max) => isObject(o) && typeof o.text === 'string' && { at: String(o.at ?? '').slice(0, 80), text: o.text.slice(0, max) };
   if (m.role === 'user' && Array.isArray(m.files)) {
-    const files = m.files.slice(0, 5).filter((f) => isObject(f) && Array.isArray(f.parts)).map((f) => ({ name: String(f.name ?? 'file').slice(0, 120), parts: f.parts.slice(0, 2000).map((p) => strings(p, 2_000_000)).filter(Boolean), ...(Array.isArray(f.tables) ? { tables: cleanTables(f.tables) } : {}) }));
+    const files = m.files.slice(0, 10).filter((f) => isObject(f) && Array.isArray(f.parts)).map((f) => ({ name: String(f.name ?? 'file').slice(0, 120), parts: f.parts.slice(0, 2000).map((p) => strings(p, 2_000_000)).filter(Boolean), ...(Array.isArray(f.tables) ? { tables: cleanTables(f.tables) } : {}) }));
     if (files.length) out.files = files;
   }
   // Pictures are kept as small JPEG files inside the message. Nothing but such a picture gets through.
-  if (m.role === 'user' && Array.isArray(m.images)) {
-    const images = m.images.slice(0, 4).filter((p) => isObject(p) && typeof p.url === 'string' && p.url.length < 3_000_000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.url)).map((p) => ({ name: String(p.name ?? 'picture').slice(0, 120), url: p.url, w: +p.w || 0, h: +p.h || 0 }));
+  if ((m.role === 'user' || m.role === 'assistant') && Array.isArray(m.images)) { // of an answer: a picture that ChatGPT made, from an export
+    const images = m.images.slice(0, 10).filter((p) => isObject(p) && typeof p.url === 'string' && p.url.length < 3_000_000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p.url)).map((p) => ({ name: String(p.name ?? 'picture').slice(0, 120), url: p.url, w: +p.w || 0, h: +p.h || 0 }));
     if (images.length) out.images = images;
+  }
+  // Pictures and files that an export of ChatGPT or Claude names and does not hold: only their names, see import-chats.js.
+  if ((m.role === 'user' || m.role === 'assistant') && Array.isArray(m.lost)) {
+    const lost = m.lost.slice(0, 20).filter(isObject).map((f) => ({ name: String(f.name ?? '').slice(0, 120), picture: f.picture === true }));
+    if (lost.length) out.lost = lost;
   }
   // What an extension sent. extensions.js looked at these already; an imported file may hold anything.
   if (m.role === 'tool' && Array.isArray(m.images)) {
@@ -136,6 +141,7 @@ function cleanMessage(m, strict) {
   if (m.role === 'assistant' && isObject(m.read)) out.read = { n: +m.read.n || 0, all: +m.read.all || 0, found: m.read.found !== false };
   if (m.role === 'assistant' && Number.isSafeInteger(m.learned) && m.learned > 0) out.learned = Math.min(m.learned, 9);
   if (m.role === 'assistant' && typeof m.without === 'string' && m.without) out.without = m.without.slice(0, 80); // the collection that had nothing about the question
+  if (m.role === 'assistant' && Array.isArray(m.words)) { const words = m.words.filter((t) => typeof t === 'string' && t.trim()).slice(0, 8).map((t) => t.slice(0, 40)); if (words.length) out.words = words; } // search words of the model, see search-words.js
   if (m.role === 'assistant' && ['shorter', 'longer', 'simpler'].includes(m.how)) out.how = m.how; // asked for in the menu beside "Try again"
   if (m.role === 'assistant' && Array.isArray(m.next)) { const next = m.next.filter((t) => typeof t === 'string' && t.trim()).slice(0, 3).map((t) => t.slice(0, 160)); if (next.length) out.next = next; }
   if (isId(m.reviewOf)) out.reviewOf = m.reviewOf; // this answer checks that one
@@ -425,13 +431,38 @@ export async function getChat(id) {
   return newest(stored, mine ? structuredClone(mine) : null);
 }
 
+// The same export once more, from before pictures came over: they go into the chat that is here, and nothing else changes.
+// Only messages of ChatGPT and Claude: their ids are the same every time.
+const held = (m) => (m.images?.length ?? 0) + (m.files?.length ?? 0);
+function addMedia(old, from) {
+  const have = new Map(withVersions(old.messages).map((m) => [m.id, m]));
+  let n = 0;
+  for (const [i, m] of from.messages.entries()) {
+    if (!/^(gpt|claude)-/.test(m.id) || !(m.images || m.files || m.lost)) continue;
+    const own = have.get(m.id);
+    if (!own) { // only a picture: it was left out then. It goes where it was
+      const at = i ? old.messages.findIndex((o) => o.id === from.messages[i - 1].id) + 1 : 0;
+      if (!m.content && (at || !i)) { old.messages.splice(at, 0, m); n++; }
+      continue;
+    }
+    const more = held(m) - held(own);
+    if (more < 0 || (more === 0 && (own.lost || !m.lost))) continue; // nothing new
+    for (const k of ['images', 'files', 'lost']) if (m[k]) own[k] = m[k]; else delete own[k];
+    n++;
+  }
+  return n;
+}
+
 // retry: a flush of an old memory copy, or a chat from a file, which must not overwrite a newer one.
 // Gives what another tab wrote in the meantime. It is in `chat` then, and on disk. base null: a chat from a file, the newer one stays whole.
-function put(chat, retry, base = bases.get(chat.id)) {
+function put(chat, retry, base = bases.get(chat.id), told = null) {
   let news = [];
   return run('readwrite', (tx) => {
     const write = (old, raw) => {
-      if (old && retry && !base && old.updatedAt >= chat.updatedAt) return;
+      if (old && retry && !base && old.updatedAt >= chat.updatedAt) {
+        if (addMedia(old, chat)) { tx.objectStore('chats').put(old); tx.objectStore('heads').put(headOf(old)); if (told) told.filled = true; }
+        return;
+      }
       if (base && old && raw) {
         news = newsOf(raw, chat.messages, base.texts);
         weave(chat.messages, news);
@@ -455,8 +486,8 @@ function put(chat, retry, base = bases.get(chat.id)) {
   }).then(() => news);
 }
 
-/** Chats from an export. The newer of two copies stays. Gives how many were added or changed. */
-export async function importChats(list) {
+/** Chats from an export. The newer of two copies stays. Gives how many were added or changed. told.memory: chats the browser refused to keep. */
+export async function importChats(list, told = {}) {
   let n = 0;
   for (const raw of Array.isArray(list) ? list.slice(0, 20_000) : []) {
     let chat = null;
@@ -464,7 +495,10 @@ export async function importChats(list) {
     if (!chat?.messages.length) continue;
     chat.updatedAt ||= Date.now();
     gone.delete(chat.id);
-    if (await inOrder(async () => { try { await put(chat, true, null); return true; } catch (e) { warn(e); pending.set(chat.id, newest(pending.get(chat.id), chat)); return true; } })) n++;
+    await inOrder(async () => {
+      try { await put(chat, true, null, told); if (pending.get(chat.id)?.updatedAt === chat.updatedAt) pending.delete(chat.id); } catch (e) { warn(e); told.memory = (told.memory ?? 0) + 1; pending.set(chat.id, newest(pending.get(chat.id), chat)); }
+    });
+    n++;
   }
   if (n) tell({ type: 'change' });
   return n;

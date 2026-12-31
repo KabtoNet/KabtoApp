@@ -94,7 +94,7 @@
 <p>Attach a file to a message and ask about it. For documents you come back to, use the <a href="library.html">library</a>: there they stay until you delete them, and any chat can ask them.</p>
 <h2 id="what-kabto-reads">What Kabto reads</h2>
 <p>PDF, Word (<code>.docx</code>), Excel (<code>.xlsx</code>), PowerPoint (<code>.pptx</code>), OpenDocument, EPUB, web pages, CSV, Markdown, code and plain text.</p>
-<p>It takes the text. It does not see pictures, charts or the layout. A <strong>scan</strong> is a picture of a page, so there is nothing to read in it. Files from before 2007 (<code>.doc</code>, <code>.xls</code>, <code>.ppt</code>) have to be saved in the newer format first. A file with a password has to be saved without one.</p>
+<p>It takes the text. It does not see pictures, charts or the layout. A <strong>scan</strong> is a picture of a page: see <a href="#scans">Scans</a>. Files from before 2007 (<code>.doc</code>, <code>.xls</code>, <code>.ppt</code>) have to be saved in the newer format first. A file with a password has to be saved without one.</p>
 <h2 id="attach-a-file-to-a-message">Attach a file to a message</h2>
 <p>Press <strong>File</strong>, or drop a file on the chat, then ask your question. Up to five files in one message, 40 MB each. The text of the file is saved with the chat and gone when you delete the chat.</p>
 <ol>
@@ -103,6 +103,16 @@
 <li>Those passages go to the model you chose, with your question. With a model in your browser or on your computer, they stay on your device. With an online service, they go to that service.</li>
 <li>Under the answer you see where it comes from, such as "From lease.pdf, page 2". Click it to read the passage.</li>
 </ol>
+<h2 id="scans">Scans</h2>
+<p>Some PDF files hold only pictures of pages. There is no text in them to search. When you attach one to a message, Kabto says so, and offers to send pages as pictures instead:</p>
+<ul>
+<li>It works only with a model that can look at pictures. If Kabto knows that yours cannot, it says so. If nobody knows yet, it says that too.</li>
+<li>You choose the first page. Up to four pages go in one message, because four pictures are the most it can hold. For more, send the next pages with the next question.</li>
+<li>With an online model, the screen names the service that gets the pictures before you attach them. With a model on your computer they stay there.</li>
+</ul>
+<p>Kabto itself does not read the pictures, the model does. It can misread a word or a number: compare with the page. When only some pages have no text, Kabto uses the others and says how many are missing. Some scans use a kind of picture (JPEG 2000) that Kabto cannot open. It then leaves the page out and says so.</p>
+<h2 id="old-text-files">Old text files</h2>
+<p>Text files from before Unicode do not say which alphabet they use. Kabto looks at the letters and recognizes Western European, Cyrillic, Chinese, Japanese and Korean ones. If the text looks wrong, save the file as UTF-8 and add it again.</p>
 <h2 id="when-to-be-careful">When to be careful</h2>
 <ul>
 <li><strong>The model did not read everything.</strong> Under the answer you see how many passages it got. For a question about the whole text, such as "summarize this", it gets samples from the beginning to the end, not every page.</li>

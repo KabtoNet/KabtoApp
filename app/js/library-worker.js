@@ -3,9 +3,11 @@
 //
 // Database "kabto-library":
 //   collections  {id, name, createdAt, rev}                 rev changes with every document added or removed
-//   docs         {id, coll, name, path, added, size, chars, bytes, parts, passages, cut, print}
+//   docs         {id, coll, name, path, added, size, chars, bytes, parts, passages, cut, print, lang}
 //   texts        {id, parts: [{at, text}]}
 //   indexes      {id, index}                                made from the text, see passages.js
+import { languageOf } from './answers.js';
+import { searchMore } from './search-words.js';
 import { INDEX, choose, index, placeOf, samples, search, textOf } from './passages.js';
 
 const DB = 'kabto-library', STORES = ['collections', 'docs', 'texts', 'indexes'];
@@ -62,7 +64,23 @@ const bump = async (s, id) => { const c = await ask(s.collections.get(id)); if (
 
 /* ---------- searching: the index of one collection stays in memory ---------- */
 
-let kept = null; // {id, rev, docs: [{id, name, index}]}
+let kept = null; // {id, rev, docs: [{id, name, index}], langs}
+
+// The language of a document, from pieces of its beginning, its middle and its end. '' when it is not clear.
+const langOf = (parts) => { const some = [0, 0.5, 0.95].map((k) => parts[Math.floor(k * parts.length)].text), piece = (t, k) => t.slice(Math.floor(t.length * k), Math.floor(t.length * k) + 650); return languageOf(parts.length > 2 ? some.map((t) => piece(t, 0)).join('\n') : [0, 0.4, 0.8].map((k) => piece(some[0], k)).join('\n')); };
+/** The languages of a collection, the most common first, three at most. Documents from an older version are looked at once, 30 at most. */
+async function languages(coll) {
+  if (kept?.id === coll && kept.langs) return kept.langs;
+  const metas = await run('readonly', ['docs'], (s) => ask(s.docs.index('coll').getAll(coll))), n = new Map();
+  let look = 30;
+  for (const m of metas) {
+    if (typeof m.lang !== 'string' && look-- > 0) { const parts = (await run('readonly', ['texts'], (s) => ask(s.texts.get(m.id))))?.parts; m.lang = parts?.length ? langOf(parts) : ''; }
+    if (m.lang) n.set(m.lang, (n.get(m.lang) ?? 0) + 1);
+  }
+  const langs = [...n].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([l]) => l);
+  if (kept?.id === coll) kept.langs = langs;
+  return langs;
+}
 
 async function load(coll) {
   const now = await run('readonly', ['collections'], (s) => ask(s.collections.get(coll)));
@@ -133,7 +151,7 @@ const does = {
     if (there.reduce((n, d) => n + d.chars, 0) + chars > MOST_TEXT) throw fail('most');
     const x = index(clean, title), id = newId();
     if (!x.passages.length) throw fail('empty');
-    const doc = { id, coll, name: title, path: line(path, 300), added: +added > 0 ? +added : Date.now(), size: +size || 0, chars, bytes: weigh(clean, x), parts: clean.length, passages: x.passages.length, cut: !!cut, print: sign };
+    const doc = { id, coll, name: title, path: line(path, 300), added: +added > 0 ? +added : Date.now(), size: +size || 0, chars, bytes: weigh(clean, x), parts: clean.length, passages: x.passages.length, cut: !!cut, print: sign, lang: langOf(clean) };
     await run('readwrite', STORES, async (s) => { await bump(s, coll); s.docs.put(doc); s.texts.put({ id, parts: clean }); s.indexes.put({ id, index: x }); });
     return { id };
   },
@@ -159,17 +177,18 @@ const does = {
   },
   /**
    * Gives {passages: [{file, at, text, score, doc, p}], all, found, docs}. found is false when too little of the question stands
-   * in one place; the closest passages are there all the same. A search by meaning would add its ranking here, as `more`.
+   * in one place; the closest passages are there all the same. words: search with these in the place of the question, see
+   * search-words.js. langs: the languages of the documents. A search by meaning would add its ranking here, as `more`.
    */
-  async search({ coll, question, before = '', room = 8000, most = 24, ranked = false }) {
+  async search({ coll, question, before = '', room = 8000, most = 24, ranked = false, words = null }) {
     const { docs } = await load(coll);
-    const got = search(docs, question, { before }), spread = got.wide;
+    const got = words ? searchMore(docs, question, words) : search(docs, question, { before }), spread = got.wide;
     const hits = spread ? samples(docs, room) : got.hits.slice(0, 80), need = new Set(hits.map((h) => h.d)), full = docs.map((d) => ({ name: d.name, index: d.index }));
     await run('readonly', ['texts'], (s) => Promise.all([...need].map(async (d) => { full[d].parts = (await ask(s.texts.get(docs[d].id)))?.parts; })));
     let passages = choose(full, hits, room);
     if (passages.length > most) { const best = new Set([...passages].sort((a, b) => b.score - a.score).slice(0, most)); passages = passages.filter((p) => best.has(p)); }
     if (ranked) passages.sort((a, b) => b.score - a.score);
-    return { passages: passages.map(({ d, ...p }) => ({ ...p, doc: docs[d].id })), all: got.all, found: spread ? got.all > 0 : got.found, docs: docs.length };
+    return { passages: passages.map(({ d, ...p }) => ({ ...p, doc: docs[d].id })), all: got.all, found: spread ? got.all > 0 : got.found, docs: docs.length, langs: await languages(coll) };
   },
   async clear() { kept = null; await run('readwrite', STORES, (s) => { for (const n of STORES) s[n].clear(); }); },
 };

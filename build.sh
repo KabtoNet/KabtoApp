@@ -99,6 +99,9 @@ app/js/extension-list.js
 app/js/markdown.js
 app/js/math.js
 app/js/import-chats.js
+app/js/import-view.js
+app/js/scans.js
+app/js/search-words.js
 app/js/chain.js
 app/js/holders.js
 app/js/xlayer-read.js
@@ -179,6 +182,7 @@ app/check.html
 app/vendor/pqc.min.js
 app/js/learned.js
 app/js/files.js
+app/js/read-files.js
 app/js/passages.js
 app/js/library.js
 app/js/library-worker.js

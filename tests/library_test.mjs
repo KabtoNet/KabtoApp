@@ -14,7 +14,7 @@ const P = await import(arg('--module') ? pathToFileURL(resolve(arg('--module')))
 /* ---------- the documents ---------- */
 
 const pagesOf = (text) => (text.includes('\f') ? text.split('\f').map((t, i) => ({ at: `page ${i + 1}`, text: t.trim() })) : [{ at: '', text: text.trim() }]);
-const docs = readdirSync(HERE).filter((f) => f !== 'questions.txt').sort().map((name) => ({ name, parts: pagesOf(readFileSync(new URL(name, HERE), 'utf8')) }));
+const docs = readdirSync(HERE).filter((f) => !['questions.txt', 'words.txt'].includes(f)).sort().map((name) => ({ name, parts: pagesOf(readFileSync(new URL(name, HERE), 'utf8')) }));
 const real = docs.length;
 
 // Others around them, written by rule: leases of the same house with other numbers, and letters that use the same words
@@ -111,6 +111,27 @@ for (const [said, want] of [
   ['Something else [9].', 'Something else.'],
   ['```\nsecurity deposit 1,880 [1]\n```', '```\nsecurity deposit 1,880 [1]\n```'],
   ['I did not find this in the documents.', 'I did not find this in the documents.'], ['', '']]) { const { text } = P.cite(said, three.map((p) => ({ file: 'a', ...p }))); ok(`the marks of: ${said}`, text === want, text); }
+
+/* ---------- search words from a model: found before, found after, with words written by hand in the place of a model ---------- */
+
+const S = await import('../app/js/search-words.js'), { languageOf } = await import('../app/js/answers.js');
+const hard = readFileSync(new URL('words.txt', HERE), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => { const [set, kind, doc, has, q, w] = l.split('|').map((x) => x.trim()); return { set, kind, doc: doc === '-' ? '' : doc, has, q, w: w.split(',').map((x) => x.trim()) }; });
+const shelf = docs.map((d) => ({ ...d, index: P.index(d.parts, d.name), lang: languageOf(d.parts[0].text) }));
+for (const q of hard) if (q.doc && !shelf.find((d) => d.name === q.doc)?.parts.some((p) => flatten(p.text).includes(q.has))) ok(`${q.doc} holds: ${q.has}`, false);
+// The steps of readLibrary() in library-chat.js. few: only the first two words, as from a model that understood little.
+const asked = (q, few) => {
+  // A question in another language goes to the documents of one language: that is when it is a question in another language.
+  const own = q.kind === 'language' ? shelf.filter((d) => d.lang === shelf.find((x) => x.name === q.doc).lang) : shelf, langs = [...new Set(own.map((d) => d.lang))].filter(Boolean).slice(0, 3);
+  const good = (g) => g.found && P.choose(own, g.hits.slice(0, 80), 2400).some((p) => right(p, q)), plain = P.search(own, q.q), why = S.needsWords({ found: plain.found, langs }, q.q);
+  const more = why ? S.searchMore(own, q.q, S.readWords((few ? q.w.slice(0, 2) : q.w).join(', '), q.q)) : plain, after = more.found ? more : plain;
+  return { before: good(plain), after: good(after), saidBefore: plain.found, saidAfter: after.found, asks: !!why };
+};
+const both = (set, few) => { const l = hard.filter((q) => q.set === set).map((q) => ({ ...q, ...asked(q, few) })), n = (f) => l.filter(f).length, line = (k, name) => `${name}: ${n((q) => q.kind === k && q.before)} -> ${n((q) => q.kind === k && q.after)} of ${n((q) => q.kind === k)}`; return { l, text: `${line('language', 'another language')}   ${line('words', 'other words')}   no answer, said so: ${n((q) => !q.doc && !q.saidBefore)} -> ${n((q) => !q.doc && !q.saidAfter)} of ${n((q) => !q.doc)}`, found: n((q) => q.doc && q.after), before: n((q) => q.doc && q.before), of: n((q) => q.doc), none: n((q) => !q.doc && !q.saidAfter), empty: n((q) => !q.doc) }; };
+console.log('\nSearch words, written by hand as a STAND-IN for a model: given to a small model, before -> after');
+for (const few of [false, true]) for (const set of ['tune', 'held']) { const r = both(set, few); console.log(`${set}${few ? ', only two words' : ''}`.padEnd(22), r.text); if (process.argv.includes('--all')) for (const q of r.l) if (q.doc ? !q.after : q.saidAfter) console.log('   ', q.q, '|', q.asks ? 'asked' : 'not asked'); }
+{ const a = both('held', false), few = both('held', true); ok('with search words nearly all of the hard questions find their passage', a.found >= a.of - 1 && a.found >= a.before * 2, `${a.before} ${a.found}`); ok('two words are better than none', few.found > few.before, few.found); ok('a question without an answer mostly still has none: 4 of 6 today, 5 of 6 before', a.none >= a.empty - 2 && few.none >= few.empty - 1, `${a.none} ${few.none}`); }
+{ const easy = questions.filter((q) => q.doc && q.set !== 'cross').map((q) => { const d = shelf.find((x) => x.name === q.doc), own = shelf.filter((x) => x.lang === d.lang), g = P.search(own, q.q); return S.needsWords({ found: g.found, langs: [d.lang].filter(Boolean) }, q.q); }); ok('an ordinary question does not ask the model for words', easy.filter(Boolean).length <= easy.length * 0.1, `${easy.filter(Boolean).length} of ${easy.length}`); }
+for (const [said, want] of [['Kaution, Mietvertrag, Garage', 'Kaution|Mietvertrag|Garage'], ['Here are the words: Kaution, Miete.', 'Kaution|Miete'], ['1. Kaution\n2. **Miete**\n- Garage', 'Kaution|Miete|Garage'], ['The deposit is 1,880 euros. The weather is lovely [99]. A dog or a cat is allowed.', ''], ['<think>Kaution, no</think>押金、合同', '押金|合同'], ['<think>Kaution, Miete', ''], ['', ''], [null, ''], ['deposit, DEPOSIT, deposits', ''], [`a${',b'.repeat(5000)}`, ''], ['w1x, w2x, w3x, w4x, w5x, w6x, w7x, w8x, w9x', 'w1x|w2x|w3x|w4x|w5x|w6x|w7x|w8x']]) { const got = S.readWords(said, 'How much is the deposit?').join('|'); ok(`words in: ${String(said).slice(0, 40)}`, got === want, got); }
 
 // The numbers of today, with a little room. Raise them when the search gets better.
 const all = of('tune', 'held'), n = (test, list) => list.filter(test).length / list.length, has = all.filter((r) => r.doc), none = all.filter((r) => !r.doc);
