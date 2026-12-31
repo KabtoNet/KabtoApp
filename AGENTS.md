@@ -30,7 +30,7 @@ python3 tests/site_test.py               # the site in Chromium, after a build
 
 - No framework and no new dependency. The engine has none.
 - Text from people, models, tools and files enters the page with `textContent`, never `innerHTML`.
-- Every sentence the app shows is in `app/js/words.js`: short, plain English.
+- Every sentence the app shows is in `app/js/words.js`, those of reports in `app/js/report-words.js`: short, plain English.
 - A new file of the app goes in the lists of `build.sh` and `app/sw.js`. If the start needs it, `app/index.html` names it too (`modulepreload`). Raise `VERSION` in `app/sw.js` when files change.
 - Nothing leaves the device unless the screen says so first. Keys stay in the tab and never in an export or a log.
 - The app never holds the key of a wallet and never asks for one. One file, `app/js/wallet.js`, may ask the person's own wallet for a transaction: only for Seal, only without money. Launch asks a wallet for its address and nothing else: the token is made on the site of the launchpad.
