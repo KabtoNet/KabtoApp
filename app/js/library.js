@@ -60,7 +60,7 @@ export function dropped(transfer) {
 }
 export const picked = (files) => [...files].map((file) => ({ file, path: file.webkitRelativePath || '' })).filter((x) => !NOISE.test(x.path || x.file.name));
 
-/** What is being added, for whoever draws it: {coll, name, page, pages, todo, added, same, failed: [{name, kind}], over, stopped}. */
+/** What is being added, for whoever draws it: {coll, name, page, pages, todo, added, same, failed: [{name, kind}], partly: [{name, blank, pages}], over, stopped}. */
 export let job = null;
 let queue = [], ctl = null, tell = () => {};
 export const onJob = (f) => { tell = f; };
@@ -74,7 +74,7 @@ export async function addTo(coll, items) {
   if (!queue.length) return;
   Promise.resolve(navigator.storage?.persist?.()).catch(() => {}); // asks to keep the documents. Firefox asks the person: the files do not wait for the answer
   ctl = new AbortController();
-  job = { coll, name: '', page: 0, pages: 0, todo: queue.length, added: 0, same: 0, failed: [], over: false, stopped: false };
+  job = { coll, name: '', page: 0, pages: 0, todo: queue.length, added: 0, same: 0, failed: [], partly: [], over: false, stopped: false };
   const mine = job, { signal } = ctl;
   let drawn = 0;
   while (queue.length) {
@@ -87,7 +87,7 @@ export async function addTo(coll, items) {
       const put = await call('put', { coll: x.coll, name: got.name, path: x.path, size: x.file?.size ?? 0, parts: got.parts, cut: got.cut });
       if (put.same) mine.same++;
       else if (signal.aborted) await removeDoc(put.id).catch(() => {}); // it was on its way when Stop was pressed
-      else mine.added++;
+      else { mine.added++; if (got.blank > 1 || got.blank * 4 >= got.pages) mine.partly.push({ name: x.path || name, blank: got.blank, pages: got.pages }); }
     } catch (e) {
       if (signal.aborted) break;
       const kind = e instanceof FileError ? (e.kind === 'empty' ? 'noText' : e.kind) : e instanceof LibraryError ? (e.kind === 'empty' ? 'noText' : e.kind) : 'broken';

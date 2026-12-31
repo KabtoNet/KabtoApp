@@ -2,7 +2,8 @@
 // Gives {name, parts: [{at, text}], cut}. `at` says where a part is ("page 3", "slide 2", "sheet Budget"), or ''. A line that
 // the file marks as a heading starts with # signs. cut: true when the file holds more than was kept.
 // tables: true also gives the rows of a CSV or Excel file as they are, for tables.js: {..., tables: [{at, text}]}.
-// Nothing is run, loaded or shown from a file: only its text is taken. Pictures of text are not read (no OCR).
+// Nothing is run, loaded or shown from a file: only its text is taken. Pictures of text are not read (no OCR):
+// a PDF without any text is a 'scan', see scans.js. blank: how many pages of a PDF have no text.
 import { formatKind, sheetCell, sheetFrom, tableFrom } from './tables.js';
 
 const MB = 1024 * 1024;
@@ -10,8 +11,9 @@ const MAX_FILE = 40 * MB;
 const MAX_TEXT = 2_000_000;   // characters kept from one file
 const MAX_UNZIPPED = 60 * MB; // a small archive can hide a huge one
 const MAX_PAGES = 1500;
+const MAX_PIXELS = 220_000_000; // the largest cameras of phones make 200 million
 
-export class FileError extends Error { constructor(kind) { super(kind); this.name = 'FileError'; this.kind = kind; } } // 'type' | 'old' | 'large' | 'empty' | 'locked' | 'broken'
+export class FileError extends Error { constructor(kind) { super(kind); this.name = 'FileError'; this.kind = kind; } } // 'type' | 'old' | 'large' | 'empty' | 'scan' | 'locked' | 'broken'
 
 const TEXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|xml|ya?ml|toml|ini|log|srt|vtt|tex|rtf|py|js|mjs|ts|tsx|jsx|rs|go|java|kt|swift|c|h|cc|cpp|hpp|cs|rb|php|sh|ps1|sql|css|scss|html?|xhtml|vue|svelte|lua|r|m|scala|dart)$/i;
 export const ACCEPT = 'image/*,.pdf,.docx,.xlsx,.pptx,.odt,.ods,.odp,.epub,.txt,.md,.csv,.tsv,.json,.html,.xml,.yml,.yaml,.log,.srt,.rtf,.py,.js,.ts,.rs,.go,.java,.c,.cpp,.cs,.rb,.php,.sh,.sql,.css,text/*';
@@ -43,8 +45,10 @@ export async function readFile(file, { signal, most = MAX_FILE, text: keep = MAX
     if (text) kept.push({ at: p.at, text });
     left -= text.length;
   }
+  // The programs that scan often write their own name on every page, as the only text.
+  if (parts.pdf && kept.every((p) => /^(?:scanned|digitized|created|escaneado|numérisé|gescannt|digitalizado|scansionato)\s\S[^\n]{0,40}$/i.test(p.text))) throw new FileError('scan');
   if (!kept.length) throw new FileError('empty');
-  return { name, parts: kept, ...(cut ? { cut } : {}), ...(parts.tables?.length ? { tables: parts.tables } : {}) };
+  return { name, parts: kept, ...(cut ? { cut } : {}), ...(parts.pdf && kept.length < parts.length && !cut ? { blank: parts.length - kept.length, pages: parts.length } : {}), ...(parts.tables?.length ? { tables: parts.tables } : {}) };
 }
 
 /** A picture, made smaller and written again as JPEG: a photo loses its place, date and camera on the way. Gives {name, url, w, h}. */
@@ -52,6 +56,8 @@ export const isPicture = (file) => /^image\//.test(file.type) || (!file.type && 
 export async function readPicture(file, most = 1280) {
   const name = String(file.name || 'picture').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, '').slice(0, 120);
   if (file.size > MAX_FILE) throw new FileError('large');
+  // A few bytes can say that they are a picture of a billion pixels, which would take all the memory to open.
+  if (pixelsOf(new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer())) > MAX_PIXELS) throw new FileError('pixels');
   let from;
   try { from = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { throw new FileError('picture'); }
   const k = Math.min(1, most / Math.max(from.width, from.height)), w = Math.max(1, Math.round(from.width * k)), h = Math.max(1, Math.round(from.height * k));
@@ -59,6 +65,25 @@ export async function readPicture(file, most = 1280) {
   pen.fillStyle = '#fff'; pen.fillRect(0, 0, w, h); // what is see-through becomes white, not black
   pen.imageSmoothingQuality = 'high'; pen.drawImage(from, 0, 0, w, h); from.close();
   return { name, url: canvas.toDataURL('image/jpeg', 0.86), w, h };
+}
+
+// Width times height, as the first bytes of a picture say it. 0: they do not say, or it is another kind.
+export function pixelsOf(b) {
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), n = b.length;
+  if (n > 24 && starts(b, '\x89PNG')) return v.getUint32(16) * v.getUint32(20);
+  if (n > 10 && starts(b, 'GIF8')) return v.getUint16(6, true) * v.getUint16(8, true);
+  if (n > 26 && starts(b, 'BM')) return Math.abs(v.getInt32(18, true) * v.getInt32(22, true));
+  if (n > 30 && starts(b, 'RIFF') && starts(b.subarray(8), 'WEBPVP8')) {
+    if (b[15] === 0x58) return (1 + (v.getUint32(24, true) & 0xffffff)) * (1 + (v.getUint32(26, true) >>> 8)); // VP8X
+    if (b[15] === 0x4c) { const x = v.getUint32(21, true); return (1 + (x & 0x3fff)) * (1 + ((x >>> 14) & 0x3fff)); } // VP8L
+    return (v.getUint16(26, true) & 0x3fff) * (v.getUint16(28, true) & 0x3fff);
+  }
+  if (n > 4 && b[0] === 0xff && b[1] === 0xd8) for (let i = 2; i + 9 < n && b[i] === 0xff;) {
+    if (b[i + 1] === 0xff) { i++; continue; }
+    if (b[i + 1] >= 0xc0 && b[i + 1] <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(b[i + 1])) return v.getUint16(i + 5) * v.getUint16(i + 7);
+    i += 2 + v.getUint16(i + 2);
+  }
+  return 0;
 }
 
 const starts = (b, s) => [...s].every((c, i) => b[i] === c.charCodeAt(0));
@@ -114,14 +139,16 @@ function fromRtf(t) {
 /* ---------- PDF ---------- */
 
 let pdfjs = null;
-async function readPdf(bytes, signal, most, onPage) {
+export async function openPdf(bytes) {
   pdfjs ??= import('../vendor/pdfjs/pdf.min.mjs').then((m) => { m.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href; return m; });
   const lib = await pdfjs.catch((e) => { pdfjs = null; throw e; });
-  const task = lib.getDocument({ data: bytes, isEvalSupported: false, disableFontFace: true, useSystemFonts: false, stopAtErrors: false, enableXfa: false, verbosity: 0 });
-  let doc;
-  try { doc = await task.promise; } catch (e) { throw new FileError(e?.name === 'PasswordException' ? 'locked' : 'broken'); }
+  const task = lib.getDocument({ data: bytes, isEvalSupported: false, maxImageSize: MAX_PIXELS, disableFontFace: true, useSystemFonts: false, stopAtErrors: false, enableXfa: false, verbosity: 0 });
+  try { return await task.promise; } catch (e) { task.destroy(); throw new FileError(e?.name === 'PasswordException' ? 'locked' : 'broken'); }
+}
+async function readPdf(bytes, signal, most, onPage) {
+  const doc = await openPdf(bytes);
   try {
-    const parts = [], heights = new Map(); // height of the letters -> how many have it
+    const parts = Object.assign([], { pdf: true }), heights = new Map(); // height of the letters -> how many have it
     const all = Math.min(doc.numPages, most);
     for (let n = 1; n <= all; n++) {
       signal?.throwIfAborted();
@@ -136,7 +163,7 @@ async function readPdf(bytes, signal, most, onPage) {
     for (const p of parts) p.text = p.text.replace(/\u0002(\d+)\u0003([^\n\u0002]*)/g, (_, h, line) => { const k = h / usual; return (k > 1.12 && line.length < 110 && /\p{L}{2}/u.test(line) ? `${k > 1.7 ? '#' : k > 1.35 ? '##' : '###'} ` : '') + line; });
     parts.cut = doc.numPages > all;
     return parts;
-  } finally { task.destroy(); }
+  } finally { doc.loadingTask.destroy(); }
 }
 
 // A PDF has pieces of text with a place, not lines. A new height is a new line; a large step down, a new paragraph.

@@ -12,7 +12,7 @@ import * as ext from './extensions.js';
 import { LANG, LANGS, LANG_KEY, W, sayPage } from './words.js';
 import { $, answerLanguage, app, button, byFinger, confirmIt, copy, download, el, field, inTauri, isAbort, local, mark, openMenu, openSheet, say, toast, wide } from './ui.js';
 import { budget, canSee, canUseTools, drawModels, goOn, isStarted, modelName, chooseModel, explain, isFreeOnline, lookHere, modelPanel, mostPrompt, needsDownload, openModels, placeOf, probe, ready, setConnection, setStarted, showConnected, unfinished, useDevice, useOnline, waitingChat, wantModel, whenReady, wordsFor } from './models.js';
-import { isFixed } from './providers.js';
+import { isFixed, isLocal } from './providers.js';
 import { asText, corrections, forgetAll, learn, recall } from './learned.js';
 import { ACCEPT, FileError, isPicture, readFile, readPicture } from './files.js';
 import { keyWords, sources } from './passages.js';
@@ -277,10 +277,10 @@ async function removeChat(id) {
 function saveText(c) {
   const took = new Map(); // the answer that has the words -> the line about its work, which is kept with its first message
   for (const m of c.messages) if (m.work) { const all = answerOf(m, c), last = all.findLast((o) => o.content && o.role !== 'tool'); if (last) took.set(last, workText(m.work, all.filter((o) => o.role === 'tool'))); }
-  const said = c.messages.filter((m) => !m.ghost && m.role !== 'tool' && (m.content || m.report)).map((m) => {
+  const said = c.messages.filter((m) => !m.ghost && m.role !== 'tool' && (m.content || m.report || m.files || m.images || m.lost)).map((m) => {
     const who = m.role === 'user' ? W.thread.you : m.role === 'token' ? (m.report?.kind ? W.token.chainTitle : W.token.title) : m.model ? modelName(m.model) : 'Kabto';
-    const files = (m.files ?? []).map((f) => `\n[${f.name}]`).join('');
-    return `## ${who}\n${files}${took.has(m) ? `\n_${took.get(m).replace(/[_\\]/g, '\\$&')}_\n` : ''}\n${withSources(m) || m.report.summary || ''}\n${(m.library || m.web ? [] : m.sources ?? []).map((s) => `\n${W.files.from(s.file, s.at)}`).join('')}`;
+    const files = [...(m.files ?? []), ...(m.images ?? []), ...(m.lost ?? [])].map((f) => `\n[${f.name || W.files.picture('')}]`).join('');
+    return `## ${who}\n${files}${took.has(m) ? `\n_${took.get(m).replace(/[_\\]/g, '\\$&')}_\n` : ''}\n${withSources(m) || m.report?.summary || ''}\n${(m.library || m.web ? [] : m.sources ?? []).map((s) => `\n${W.files.from(s.file, s.at)}`).join('')}`;
   });
   download(`${c.title.replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'chat'}.md`, `# ${c.title}\n\n${said.join('\n')}`, 'text/markdown');
 }
@@ -510,13 +510,17 @@ function freeWay(m) {
   return b;
 }
 
+const pictures = (m) => (m.images?.length ? [el('div', { className: 'msg-pictures' }, ...m.images.map((p) => el('img', { src: p.url, alt: p.name, width: p.w || undefined, height: p.h || undefined })))] : []);
+// What an export of ChatGPT or Claude names and does not hold.
+const lostOf = (m) => (m.lost ?? []).map((f) => el('p', { className: 'msg-file is-lost', textContent: W.imported.lost(f.name, f.picture) }));
+
 // Builds or refreshes the article of one message.
 function paint(m) {
   let node = nodes.get(m);
   if (!node) {
     node = el('article', { className: `msg ${m.role}` });
     nodes.set(m, node);
-    if (m.role === 'user') node.append(el('h2', { className: 'sr-only', textContent: W.thread.you }), ...(m.images?.length ? [el('div', { className: 'msg-pictures' }, ...m.images.map((p) => el('img', { src: p.url, alt: p.name, width: p.w || undefined, height: p.h || undefined })))] : []), ...(m.files ?? []).map((f) => el('p', { className: 'msg-file', textContent: W.files.chip(f.name, f.parts.length, f.parts[0]?.at ?? '') })), ...(m.library ? [el('p', { className: 'msg-file', textContent: W.library.using(m.library.name) })] : []), el('div', { className: 'msg-body', textContent: m.content }), el('div', { className: 'msg-actions' }));
+    if (m.role === 'user') node.append(el('h2', { className: 'sr-only', textContent: W.thread.you }), ...pictures(m), ...(m.files ?? []).map((f) => el('p', { className: 'msg-file', textContent: W.files.chip(f.name, f.parts.length, f.parts[0]?.at ?? '') })), ...lostOf(m), ...(m.library ? [el('p', { className: 'msg-file', textContent: W.library.using(m.library.name) })] : []), el('div', { className: 'msg-body', textContent: m.content }), el('div', { className: 'msg-actions' }));
   }
   if (m.role === 'user') { // the style sheet shows Edit under the last question only
     node.lastChild.replaceChildren(...versionPicker(m), button(W.thread.edit, () => edit(m), 'msg-edit'));
@@ -578,7 +582,7 @@ function paint(m) {
     else { // the text that is there already stays: a selection, a scrolled table
       body = node.querySelector(':scope > .msg-body') ?? el('div', { className: 'msg-body' });
       if ((m.library || m.web) && !busy) patch(body, libraryBody(m, markdown)); else writeIn(body, m.content);
-      kids.push(body);
+      kids.push(body, ...pictures(m), ...lostOf(m));
     }
     if (busy) {
       const what = m.starting ? B.starting : m.role === 'token' ? W.token.reading : m.reviewOf ? W.check.working() : W.thread.thinking();
@@ -586,6 +590,7 @@ function paint(m) {
     } else {
       if (m.sources?.length || m.read) kids.push(m.library || m.web ? libraryLine(m) : sourceLine(m));
       if (m.error || m.stopped) kids.push(el('p', { className: 'msg-note', textContent: m.error ? errorText(m) : m.stopped === 'length' ? W.errors.length : m.stopped === 'repeat' ? W.thread.repeat : W.thread.stopped }));
+      if (m.words?.length) kids.push(el('p', { className: 'help', textContent: W.library.words(m.words, !m.error) }));
       if (m.without) kids.push(el('p', { className: 'help', textContent: W.library.nothingFits(m.without) }));
       const failed = m.error || (m.stopped && !['length', 'repeat'].includes(m.stopped));
       if (m.missed && isLast(m) && !m.error) kids.push(el('p', { className: 'msg-long' }, el('span', { textContent: W.long.note(m.missed) }), sumButton()));
@@ -1085,11 +1090,27 @@ async function attach(files) {
     if (picture ? attached.filter((x) => x.url).length >= 4 : attached.filter((x) => x.parts).length >= 5) { toast(picture ? W.files.manyPictures : W.files.many, true); continue; }
     reading = f.name;
     drawFiles();
-    try { attached.push(await (picture ? readPicture(f) : readFile(f, { tables: true }))); } catch (e) { if (!(e instanceof FileError)) console.error(e); toast(`${f.name}: ${W.files.errors[e.kind] ?? W.files.errors.broken}`, true); }
+    try {
+      const got = await (picture ? readPicture(f) : readFile(f, { tables: true }));
+      attached.push(got);
+      if (got.blank > 1 || got.blank * 4 >= got.pages) toast(W.scan.some(got.name, got.blank, got.pages));
+    } catch (e) { if (e.kind === 'scan') await scan(f); else { if (!(e instanceof FileError)) console.error(e); toast(`${f.name}: ${W.files.errors[e.kind] ?? W.files.errors.broken}`, true); } }
     reading = '';
     drawFiles();
   }
   input.focus();
+}
+
+// A PDF without text: its pages can go to the model as pictures, when the person wants that.
+async function scan(f) {
+  const s = store.getSettings(), room = 4 - attached.filter((x) => x.url).length;
+  reading = ''; drawFiles();
+  if (!room) { toast(`${f.name}: ${W.files.errors.scan} ${W.files.manyPictures}`, true); return; }
+  try {
+    const pages = await (await import('./scans.js')).offerPages(f, { sees: canSee(), model: modelName(s.model), place: placeOf(s).own || isLocal(s.baseUrl) ? '' : placeOf(s).name, room, choose: openModels });
+    attached.push(...pages);
+    if (pages.empty?.length) toast(W.scan.left(pages.empty));
+  } catch (e) { console.error(e); toast(`${f.name}: ${W.files.errors[e.kind] ?? W.files.errors.broken}`, true); }
 }
 
 // The room for a question with files. Services online read much more at once than a model on this device.
@@ -1130,13 +1151,14 @@ const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => wor
   const read = async () => { // a question to the library brings its own passages
     const ref = c.messages.findLast((o) => o.role === 'user')?.library;
     if (ref) clock.now('library', { name: ref.name });
-    shelf = await readLibrary(c, roomFor(true), along);
+    shelf = await readLibrary(c, roomFor(true), along, async (question, langs) => { if (!hints) { clock.text(W.library.wording); hints = await searchWords(question, langs, signal); } return hints; });
     if (shelf?.without) { m.without = shelf.without; shelf = null; }
     if (!ref && (kept.length || c.messages.some((o) => o.role === 'user' && o.files?.length))) clock.now('files');
     files = shelf ?? readFiles(c, kept);
     if (files) clock.note({ n: shelf ? shelf.message.sources.length : files.passages.length });
   };
-  let shelf = null, files = null;
+  let shelf = null, files = null, hints = null;
+  delete m.words;
   await read();
   if (files || c.messages.some((o) => o.role === 'user' && o.images?.length)) ext.heardFile(); // "Allow for this chat" asks again
   webQuestion(c, { before: shelf?.message.sources, room: roomFor(!!files) });
@@ -1189,6 +1211,22 @@ const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => wor
     turn(mine, now);
   }
 }, chatOf);
+
+// Other search words for a question that finds little in the library. The model gets the question, and nothing of the documents.
+// Without an answer the plain search counts alone.
+async function searchWords(question, langs, signal) {
+  const { prompt, readWords } = await import('./search-words.js'), { provider, baseUrl, model } = store.getSettings(), late = new AbortController(), stop = () => late.abort(), timer = setTimeout(stop, 45_000);
+  signal.addEventListener('abort', stop, { once: true });
+  let said = '';
+  try {
+    for await (const e of converse({ provider, baseUrl, key: store.getKey({ provider, baseUrl }), model, messages: prompt(question, langs), sampling: wayOf(store.getSettings()).sampling, wish: wish(), signal: late.signal })) {
+      if (e.type === 'thought') said = ''; else if (e.type === 'text') said += e.text;
+      if (said.length > 4000) { stop(); break; }
+    }
+  } catch (e) { signal.throwIfAborted(); if (!isAbort(e)) console.warn(e); } finally { clearTimeout(timer); signal.removeEventListener('abort', stop); }
+  signal.throwIfAborted();
+  return readWords(said, question);
+}
 
 // Puts what Kabto worked out on a table under the last question.
 function withTable(history, R) {
@@ -1361,7 +1399,7 @@ function work(first, saved, job, c = chat, place = add) {
         if (m.role === 'tool') { m.state = 'stopped'; m.isError = true; m.content = W.tools.stopped; }
       } else if (e.reason === 'length' && m.content) { m.stopped = 'length'; good = true; } // a good answer, only cut
       else if (e.reason === 'missing') { store.saveSettings({ model: '' }); setConnection('none'); toast(B.gone, true); if (!m.alts) m.ghost = true; else m.error = { kind: 'model' }; } // the browser deleted the files
-      else if (e instanceof LlmError || e?.name === 'ChainError') m.error = { kind: e.kind, message: e.message, reason: e.reason, empty: !!e.empty, cut: !!m.cut, until: e.until, where: e.where, at: e.at };
+      else if (e instanceof LlmError || e?.name === 'ChainError') Object.assign(m, { error: { kind: e.kind, message: e.message, reason: e.reason, empty: !!e.empty, cut: !!m.cut, until: e.until, where: e.where, at: e.at } }, e.words?.length ? { words: e.words } : {});
       else { m.error = { kind: 'unknown' }; console.error(e); }
       // Stopped at a tool call: one line under it says so and offers Retry.
       if (m.role === 'tool' && !m.ghost && e.kind !== 'rounds') turn(mine, message('assistant', { model: first.model, ...(m.stopped ? { stopped: true } : { error: m.error }) }));
@@ -1667,19 +1705,19 @@ async function exportAll() {
 // Every part goes through the same checks as when it is made by hand. Nothing in the file can turn something on.
 async function importAll(file) {
   try {
-    if (file.size > 700_000_000) throw new Error('size');
     toast(W.settings.everything.reading);
-    const { readChats, readExport } = await import('./import-chats.js');
-    const files = await readExport(file), data = files[0];
+    const { openExport, readChats } = await import('./import-chats.js');
+    const { data: files, media } = await openExport(file), data = files[0];
     if (data?.app !== 'kabto') { // from ChatGPT or Claude
       const found = files.map(readChats);
       if (!found.some(Boolean)) throw new Error('format');
-      const n = await store.importChats(found.flatMap((l) => l ?? []));
+      if (await (await import('./import-view.js')).bringIn(found.flatMap((l) => l ?? []), media, drawChats) && chat && !run && !temporary && !chat.temporary) { // pictures came into chats that were here: the open one is read again
+        const again = await store.getChat(chat.id);
+        if (again && chat.id === again.id && !run) { store.hold(again); chat = again; drawThread(); go('settings'); }
+      }
       await drawChats();
-      toast(W.settings.everything.imported(n, 0));
       return;
     }
-    if (data?.app !== 'kabto') throw new Error('format');
     const places = await store.importProjects(data.projects); // before the chats that name them
     if (places) await loadProjects();
     const chats = await store.importChats(data.chats);

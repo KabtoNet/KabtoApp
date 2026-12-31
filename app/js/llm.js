@@ -775,7 +775,7 @@ export function fitMessages({ skill, about = '', notes = '', language = '', hist
       while (history[i + 1]?.role === 'tool') results.push(history[++i]);
       units.push(group(m, results));
     } else if (m?.role === 'user' || m?.role === 'assistant') {
-      const content = typeof m.content === 'string' ? m.content.trim() : '';
+      const content = (typeof m.content === 'string' ? m.content.trim() : '') || (m.role === 'assistant' && m.images?.length ? '[A picture was here.]' : ''); // from an export of ChatGPT
       if ((content || m.images?.length) && !(m.role === 'assistant' && m.error)) units.push({ role: m.role, content, ...(m.role === 'user' && m.images?.length ? { images: m.images.map((p) => p.url) } : {}) });
     }
   }

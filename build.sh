@@ -99,6 +99,9 @@ app/js/extension-list.js
 app/js/markdown.js
 app/js/math.js
 app/js/import-chats.js
+app/js/import-view.js
+app/js/scans.js
+app/js/search-words.js
 app/js/chain.js
 app/js/holders.js
 app/js/xlayer-read.js

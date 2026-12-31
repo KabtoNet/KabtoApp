@@ -30,7 +30,7 @@ export async function drawLibrary() {
   for (const c of all.collections) if (opened.has(c.id)) lists.set(c.id, await listDocs(c.id).catch(() => []));
   if (mine !== turn) return;
   const at = view.contains(document.activeElement) ? document.activeElement.dataset.key : '', top = view.scrollTop;
-  view.firstChild.replaceChildren(...[heading(), el('p', { className: 'page-line', textContent: `${L.line} ${L.goes}` }),
+  view.firstChild.replaceChildren(...[heading(), el('p', { className: 'page-line', textContent: `${L.line} ${L.goes} ${L.helped}` }),
     all.collections.length ? el('div', { className: 'get-row' }, key(button(L.create, () => nameIt(), 'btn btn-main'), 'create')) : dropBox(''),
     el('div', { id: 'library-job' }),
     all.collections.length ? el('section', { className: 'part' }, all.docs ? el('p', { className: 'part-line', textContent: L.total(all.docs, inWords(all.bytes)) }) : null, ...all.collections.map((c) => row(c, lists.get(c.id)))) : null].filter(Boolean));
@@ -151,6 +151,7 @@ function drawJob() {
     if (told !== job) { told = job; say(line.textContent); }
     box.replaceChildren(el('div', { className: 'job' }, line,
       failed.length ? el('ul', { className: 'job-failed' }, ...failed.slice(0, 200).map((f) => el('li', {}, el('strong', { textContent: f.name }), ` ${reason(f.kind)}`))) : null,
+      job.partly.length ? el('ul', { className: 'job-failed' }, ...job.partly.slice(0, 200).map((f) => el('li', {}, el('strong', { textContent: f.name }), ` ${L.partly(f.blank, f.pages)}`))) : null,
       el('div', { className: 'get-row' }, key(button(L.dismiss, () => { forgetJob(); drawJob(); }, 'btn'), 'job-close'))));
     return;
   }
