@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+
+- **Memory.** Tell Kabto to remember something, in the chat or in Settings, and it keeps the note on your device. Every answer uses the notes that fit the question. Read, change or forget each note, download them all, or turn Memory off. Nothing that looks like a key, a password or a seed phrase is kept, and a temporary chat keeps nothing.
+- **The Agent remembers too,** and it says how many notes it used.
+- **The Agent reads X Layer by itself.** Turn on the X Layer reader and ask what happened with a token today. It reads who bought and who sold, who holds it, and whether a Kabto Seal is right, as X Layer checks it. Every answer names its block. It only reads: no key, no wallet, nothing signed. Tried with a stand-in for the model and the chain.
+- **Launch on X Layer from a chat, with more choice.** Flap joins Xeno and Pump.fun. The three launchpads stand side by side: what traders pay, what you can receive, what can never change. A bar shows where every 100 of fees goes, with plans to start from. The model can suggest names and a fee plan as buttons, and nothing goes into the form until you press one. After the launch, see who bought and who sold in the last 24 hours. Kabto still never signs: you do, on the launchpad. Tried only with stand-ins.
+- **Sealed skills.** A skill you import shows if it was sealed, if it changed since, or if its seal is false.
+- **Bonsai 1.7B,** a 1-bit model of 301 MB, about five times smaller than another model of the same size. Not yet tried on a real graphics card.
+- **River-1-Base** in the list of makers: open, but far too large for a computer.
+- Fixed: a code block no longer breaks while an answer is written after a formula; an import counts only the chats it really added; the first opening is a little lighter; a Solana key written as 64 numbers is caught before it goes anywhere.
+
 ## 0.6.0
 
 - **Who buys, who sells.** Under the report of an X Layer token: the money that went into its pools and out of them in the last hour, 6 hours or 24 hours, and the addresses that bought and sold the most. No list when a part of the chain could not be read.
