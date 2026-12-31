@@ -53,6 +53,43 @@ check(program != 'kabto', 'the window and the kabto command must not have the sa
 # The version that Settings shows comes from here.
 check('tauri.conf.json' in text('desktop/prepare.sh') and 'ui/build.json' in text('desktop/prepare.sh'), 'prepare.sh must write the version into ui/build.json')
 
+# The update button, see UPDATES.md. The page can ask for an update, and only the shell decides what is one.
+updater, release, shell = conf['plugins']['updater'], text('.github/workflows/release.yml'), text('desktop/src/main.rs')
+check(updater.get('requireSignedVersion') is True, 'updater: requireSignedVersion must be true, or an old release could be passed off as a new one')
+check(updater.get('endpoints') == ['https://github.com/KabtoNet/KabtoApp/releases/latest/download/latest.json'], 'updater: the one address is latest.json of our own releases')
+check(not [k for k in updater if k.startswith('dangerous') or k == 'allowDowngrades'], 'updater: no dangerous option, and never an older version')
+check('version_comparator' not in shell and '.endpoints(' not in shell and '.pubkey(' not in shell, 'main.rs must take the address, the key and the order of versions from tauri.conf.json')
+quiet, patient = re.search(r'const QUIET: Duration = Duration::from_secs\((\d+)\)', shell), re.search(r'quiet = ([\d_]+)', text('app/js/updates.js'))
+check(quiet and patient and int(quiet[1]) * 2000 < int(patient[1].replace('_', '')), 'updates.js must wait longer than main.rs: else it says that nothing changed while the update goes on')
+sys.path.insert(0, str(ROOT / 'desktop'))
+from latest import FILES, key_of
+if updater['pubkey']:
+    try: key_of(updater['pubkey'])
+    except Exception: check(False, 'updater: pubkey is not the content of the .key.pub file that `tauri signer generate` writes')
+check(set(FILES) == {'windows-x86_64-nsis', 'windows-x86_64-msi', 'linux-x86_64-appimage', 'linux-x86_64-deb', 'darwin-aarch64-app', 'darwin-x86_64-app'}, 'latest.py: the six systems that a window asks for')
+taken = set(re.findall(r"^ +take '.+?' (\S+)$", release, re.M))
+for f in sorted(set(FILES.values())): check({f, f + '.sig'} <= taken, f'release.yml does not collect {f} and its signature')
+check(json.loads(text('desktop/tauri.updates.json')) == {'bundle': {'createUpdaterArtifacts': True}} and 'createUpdaterArtifacts' not in conf['bundle'], 'tauri.updates.json turns the signatures on and changes nothing else; tauri.conf.json builds without a key')
+
+# The workflows: who sees a secret, and whose code runs. Read as text: there is no YAML in Python itself.
+flows = {f.name: '\n'.join(l for l in f.read_text().splitlines() if not l.lstrip().startswith('#')) for f in sorted((ROOT / '.github/workflows').glob('*.y*ml'))}
+steps = lambda t: re.split(r'\n(?=      - )', t)
+for name, t in flows.items():
+    check(not re.search(r'\b(pull_request_target|workflow_run|issue_comment)\b', t), f'{name}: a stranger must not start a workflow that has rights')
+    check(name == 'release.yml' or not re.search(r'\bsecrets\b', t), f'{name}: only release.yml may use a secret')
+    check(re.search(r'^permissions:\n  contents: read\n(?! )', t, re.M), f'{name}: the default must be to read only')
+    loose = [u for u in re.findall(r'uses: *(\S+)', t) if not re.search(r'@[0-9a-f]{40}$', u)]
+    check(not loose, f'{name}: {loose} must be named by commit')
+    check(all('persist-credentials: false' in s for s in steps(t) if 'actions/checkout@' in s), f'{name}: checkout must not leave its token behind')
+    check(not re.search(r'^ +(?:- )?run: (?!\|).*\$\{\{ *(?:inputs|github\.(?:event|head_ref|ref_name))', t, re.M), f'{name}: text from outside must come through env, never into a script')
+R = flows['release.yml']
+check(re.search(r'^on:\n  workflow_dispatch:\n(?:    .*\n)+\n', R, re.M), 'release.yml starts by hand and in no other way')
+sees = [s for s in steps(R) if re.search(r'secrets\.\w+(?! *!= *\'\')', re.sub(r'secrets\.\w+ != \'\'', '', s))]
+check(len(sees) == 1 and 'name: Sign for the update button' in sees[0] and "if: ${{ needs.plan.outputs.signed == 'true' }}" in sees[0], 'release.yml: exactly one step may see the key, and only when there is one')
+check(set(re.findall(r'secrets\.(\w+)', R)) == {'TAURI_SIGNING_PRIVATE_KEY', 'TAURI_SIGNING_PRIVATE_KEY_PASSWORD'} and not re.search(r'secrets(?!\.TAURI_)|secrets: *inherit', R), 'release.yml uses the two secrets of the update key and no other')
+check(sees and 'cargo ' not in sees[0] and 'TAURI build' not in sees[0] and '--config tauri.updates.json' in sees[0], 'release.yml: nothing is compiled beside the key')
+check(R.count('contents: write') == 1 and 'draft=false' not in R and '--draft=false' not in R and 'python3 desktop/latest.py files' in R, 'release.yml fills a draft and never publishes it')
+
 listed = set(re.findall(r"^\s+'(.+?)',", re.search(r'const FILES = \[(.*?)\];', (ROOT / 'app/sw.js').read_text(), re.S)[1], re.M))
 for f in listed - {'./'}: check((ROOT / 'app' / f).is_file(), f'sw.js lists app/{f}, which does not exist: the worker would not install')
 for f in (ROOT / 'app/js').glob('*.js'): check(f'js/{f.name}' in listed, f'app/js/{f.name} is not in FILES of sw.js: the app would not open offline')
