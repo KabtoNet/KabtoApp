@@ -1369,6 +1369,8 @@ function work(first, saved, job, c = chat, place = add) {
     delete mine.msg.cut;
     const took = mine.clock?.end({ stopped: mine.msg.stopped === true });
     if (took && !first.ghost && (!mine.msg.error || took.steps.some((s) => !['think', 'write', 'start'].includes(s.k)))) first.work = took;
+    const kept = mine.discard ? null : save(mine.chat); mine.over = true;
+    if (kept) await Promise.race([kept, new Promise((r) => setTimeout(r, 500))]); // on disk before it counts as finished: the page can be closed right then
     if (run === mine) idle();
     if (chat === mine.chat) {
       if (first !== mine.msg) mine.chat.messages.slice(mine.chat.messages.indexOf(first)).forEach(paint);
@@ -1382,7 +1384,7 @@ function work(first, saved, job, c = chat, place = add) {
     }
     if (!mine.discard) {
       if (mine.chat !== chat && !mine.chat.temporary) { fresh.add(mine.chat.id); say(`${mine.chat.title}, ${W.sidebar.fresh}`); }
-      await save(mine.chat);
+      await kept;
     }
     if (run?.chat !== mine.chat) live.delete(mine.chat.id);
     if (chat !== mine.chat) drawChats();
@@ -1920,7 +1922,7 @@ addEventListener('kabto-error', () => { const now = performance.now(); if (!told
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) { loadProjects().then(drawChats); readAgain(); return; }
   // A phone can end a page in the background: what is written so far goes on disk, marked as stopped, until the whole answer is there.
-  if (run && run.msg.role === 'assistant' && run.msg.content) save(run.chat, run.msg);
+  if (run && !run.over && run.msg.role === 'assistant' && run.msg.content) save(run.chat, run.msg);
 });
 
 // The words come from words.js; index.html holds the same ones for the moment before this runs.

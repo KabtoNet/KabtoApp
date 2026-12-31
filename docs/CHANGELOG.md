@@ -6,6 +6,7 @@
 - **Seal a report.** One button takes what Kabto read, with its block and time, to Seal. You sign it, and a link or a picture shows it to others, who can check that nobody changed it. It proves who said it and when, not that it is right.
 - **The largest holders stay.** Who holds it is kept with the chat after a reload.
 - A report on a transaction or a wallet is called an X Layer report, no longer a token report.
+- **The last answer is always kept.** When a page was closed in the very moment an answer ended, that answer could be lost. It is saved now before it counts as finished.
 
 ## 0.5.0
 
