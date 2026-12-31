@@ -4,7 +4,7 @@ import * as S from './seal.js';
 import { getSettings } from './store.js';
 import { W } from './words.js';
 import { landed, send, wallet } from './wallet.js';
-import { cardOf, checker, dropZone, example, hashAll, kindOf, known, nameMaker, picker, problem, same, when } from './seal-check.js';
+import { answerSteps, answerText, cardOf, checker, dropZone, example, hashAll, kindOf, known, nameMaker, picker, problem, same, when } from './seal-check.js';
 import { leftOut, makeList, showText } from './seal-list.js';
 import { WORDS_MOST, WORDS_NAME, checkPage, makerLink, postUrl, sealLink, wordsFile } from './seal-link.js';
 import { ANSWER_NAME, readAnswer } from './repeat.js';
@@ -14,7 +14,9 @@ import { $, app, button, catchFocus, confirmIt, copy, download, el, field, local
 
 const T = W.seal, STATE = 'kabto.maker-state', ROWS = 20;
 const M = import('./maker.js');
-let ui = null, mine = null, given = null, saying = '', answering = '', book = [], every = false;
+const WAITS = 'kabto.answer'; // in this tab only, so that a reload does not lose it
+const waiting = () => { try { const t = sessionStorage.getItem(WAITS) ?? ''; return readAnswer(t) ? t : ''; } catch { return ''; } };
+let ui = null, mine = null, given = null, saying = '', answering = waiting(), book = [], every = false;
 
 const urls = () => { const u = getSettings().rpcUrl; return u && !CHAIN.rpcUrls.includes(u) ? [u] : CHAIN.rpcUrls; };
 const seen = () => { try { const o = JSON.parse(local.get(STATE) || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
@@ -111,10 +113,11 @@ function drawMake() {
   box.append(form, out);
   if (given) { take([{ file: given.file, path: given.file.name }], '', given.kind, given.made); given = null; by.focus({ preventScroll: true }); box.scrollIntoView({ block: 'start' }); }
 }
+const askAnswer = async () => { try { (await import('./repeat-view.js')).askSheet('', app.sealAnswer); } catch (e) { toast(problem(e), true); } };
 /** Words instead of a file: a promise, a forecast, a statement. The link shows them to everybody, with the check. */
 function wordsPart() {
   if (answering) return answerPart(answering);
-  const offer = [el('p', { className: 'part-line repeat-offer', textContent: W.repeat.offerLine }), el('div', { className: 'get-row' }, button(W.repeat.offer, async () => (await import('./repeat-view.js')).askSheet('', app.sealAnswer), 'btn'))];
+  const offer = [el('p', { className: 'part-line repeat-offer', textContent: W.repeat.offerLine }), el('div', { className: 'get-row' }, button(W.repeat.offer, askAnswer, 'btn'))];
   const head = [el('h2', { textContent: T.wordsTitle }), el('p', { className: 'part-line', textContent: T.wordsLine })];
   if (!mine) return saying ? [...head, el('p', { className: 'where', textContent: T.wordsWait }), el('div', { className: 'get-row' }, button(T.keyMake, makeKey, 'btn btn-main')), el('pre', { className: 'text', tabIndex: 0, textContent: saying })] : [...head, ...offer];
   const text = el('textarea', { id: 'seal-words', rows: saying ? 10 : 3, maxLength: WORDS_MOST, value: saying }); saying = '';
@@ -129,15 +132,20 @@ function wordsPart() {
   };
   return [...head, form, out, ...offer];
 }
+const forgetAnswer = () => { answering = ''; try { sessionStorage.removeItem(WAITS); } catch { /* blocked */ } };
 /** The answer of a model, ready to be sealed. It stays until it is, also while the person makes a key. */
 function answerPart(record) {
-  const R = W.repeat, r = readAnswer(record), head = [el('h2', { textContent: R.title }), el('div', { className: 'repeat-text' }, el('p', { className: 'label', textContent: R.asked }), el('p', { dir: 'auto', textContent: showText(r.ask) }), el('p', { className: 'label', textContent: R.said(r.model) }), el('p', { dir: 'auto', textContent: showText(r.answer) }), r.end === 'length' ? el('p', { className: 'where', textContent: R.cut }) : null)];
-  if (!mine) return [...head, el('p', { className: 'where', textContent: R.wait }), el('div', { className: 'get-row' }, button(T.keyMake, makeKey, 'btn btn-main'))];
-  const go = el('button', { type: 'submit', className: 'btn btn-main', textContent: R.seal }), out = el('div', { id: 'sealed-answer' }), form = el('form', { id: 'seal-answer-form' }, el('div', { className: 'get-row' }, go));
+  const R = W.repeat, r = readAnswer(record), steps = el('div', {}, answerSteps(2)), head = [el('h2', { textContent: R.title }), steps, answerText(r)];
+  const leave = button(R.leave, () => { forgetAnswer(); ui.words.replaceChildren(...wordsPart()); catchFocus(ui.words.querySelector('.repeat-offer + .get-row button')); }, 'btn');
+  if (!mine) return [...head, el('p', { className: 'where', textContent: R.wait }), el('div', { className: 'get-row' }, button(T.keyMake, makeKey, 'btn btn-main'), button(T.keyRestore, restore, 'btn'), leave)];
+  const go = el('button', { type: 'submit', className: 'btn btn-main', textContent: R.seal }), out = el('div', { id: 'sealed-answer' }), form = el('form', { id: 'seal-answer-form' }, el('div', { className: 'get-row' }, go, leave));
   form.onsubmit = async (e) => {
-    e.preventDefault(); go.disabled = true;
-    try { await seal([{ file: new File([record], ANSWER_NAME, { type: 'application/json' }), path: ANSWER_NAME }], false, { name: ANSWER_NAME, kind: 'text', by: local.get('kabto.maker-name') || '', made: r.model, says: '' }, out, record); answering = ''; go.hidden = true; } catch (err) { out.replaceChildren(el('p', { className: 'part-line is-error', textContent: problem(err) })); }
-    go.disabled = false;
+    e.preventDefault(); go.disabled = leave.disabled = true;
+    try {
+      await seal([{ file: new File([record], ANSWER_NAME, { type: 'application/json' }), path: ANSWER_NAME }], false, { name: ANSWER_NAME, kind: 'text', by: local.get('kabto.maker-name') || '', made: r.model, says: '' }, out, record);
+      forgetAnswer(); form.hidden = true; steps.replaceChildren(answerSteps(3)); out.after(el('div', { className: 'get-row' }, button(R.other, askAnswer, 'btn')));
+    } catch (err) { out.replaceChildren(el('p', { className: 'part-line is-error', textContent: problem(err) })); }
+    go.disabled = leave.disabled = false;
   };
   return [...head, form, out];
 }
@@ -153,15 +161,15 @@ async function seal(items, many, about, out, said = '') {
   const note = S.makeNote({ ...about, files: many ? hashes.length : 0 }), noteHash = await S.sha256(S.utf8(note)), signature = await sign(await S.sealMessage(me.id, file, noteHash));
   const raw = S.writeSeal({ file, size: many ? S.utf8(text).length : size, note, key: me.key, backup: me.backup, signature, maker: me.id, list: text }), s = await S.readSeal(raw), one = Book.lineOf(s, raw, said ? { said } : {});
   await Book.put(one).then(() => { book = [one, ...book.filter((o) => o.id !== one.id)]; drawBook(); }).catch(() => toast(T.bookFull, true));
-  const told = el('p', { className: 'where' }); told.setAttribute('role', 'status');
-  const save = button(T.save, () => saveSeal(one, many ? '' : list[0].path), said ? 'btn' : 'btn btn-main'), link = button(T.link, () => linkMenu(one, link), 'btn');
+  const told = el('p', { className: 'where' }), isAnswer = !!readAnswer(said); told.setAttribute('role', 'status');
+  const save = button(T.save, () => saveSeal(one, many ? '' : list[0].path), said ? 'btn' : 'btn btn-main'), link = button(T.link, () => linkMenu(one, link), isAnswer ? 'btn btn-main' : 'btn');
   const record = button(T.record, async () => {
     record.disabled = true;
     const ok = await recordIt(one, record, told);
     if (ok) record.hidden = help.hidden = true;
     record.disabled = false; drawBook(); drawTodo(); catchFocus(record.hidden ? save : record);
-  }, said ? 'btn btn-main' : 'btn'), help = el('p', { className: 'help', textContent: T.recordLine });
-  const isAnswer = !!readAnswer(said), card = cardOf(el('h3', { textContent: isAnswer ? W.repeat.sealed : said ? T.wordsDone : many ? T.doneMany(s.says.name, hashes.length) : T.done(s.says.name) }), el('p', { className: 'part-line', textContent: isAnswer ? W.repeat.sealedLine : said ? T.wordsDoneLine : many ? T.doneManyLine : T.doneLine }), el('div', { className: 'get-row' }, ...(isAnswer ? [link, record, save] : said ? [record, link, save] : [save, record, link])), told, help);
+  }, said && !isAnswer ? 'btn btn-main' : 'btn'), help = el('p', { className: 'help', textContent: isAnswer ? W.repeat.recordLine : T.recordLine });
+  const card = cardOf(el('h3', { textContent: isAnswer ? W.repeat.sealed : said ? T.wordsDone : many ? T.doneMany(s.says.name, hashes.length) : T.done(s.says.name) }), el('p', { className: 'part-line', textContent: isAnswer ? W.repeat.sealedLine : said ? T.wordsDoneLine : many ? T.doneManyLine : T.doneLine }), el('div', { className: 'get-row' }, ...(isAnswer ? [link, record, save] : said ? [record, link, save] : [save, record, link])), told, help);
   card.dataset.state = 'ok';
   out.replaceChildren(card); card.focus({ preventScroll: true }); card.scrollIntoView({ block: 'nearest' });
 }
@@ -215,7 +223,7 @@ function drawBook() {
   };
   const rows = show.map((one) => {
     const r = readAnswer(one.said), text = r?.ask ?? one.said, name = text ? `“${S.line(text, 60)}${text.length > 60 ? '…' : ''}”` : one.name, said = el('p', { className: 'row-line' }), code = mine && one.maker === S.hex(mine.id) ? '' : ` ${T.withKey(S.codeOf(S.unhex(one.maker, 32)))}`; said.setAttribute('role', 'status');
-    said.textContent = `${kindOf(one.kind)}${one.count ? `, ${T.filesCount(one.count)}` : ''}${one.date ? `, ${one.date}` : ''}. ${one.time ? T.onRecord(when(one.time)) : one.tx ? T.waitingShort : T.notRecorded}${code}`;
+    said.textContent = `${r ? W.repeat.book : kindOf(one.kind)}${one.count ? `, ${T.filesCount(one.count)}` : ''}${one.date ? `, ${one.date}` : ''}. ${one.time ? T.onRecord(when(one.time)) : one.tx ? T.waitingShort : T.notRecorded}${code}`;
     const more = button(T.more, () => openMenu(more, name, [{ title: name, items: [
       { name: T.save, act: () => saveSeal(one) }, { name: T.link, act: () => linkMenu(one, more) },
       ...(one.time ? [] : [{ name: T.record, act: async () => { more.disabled = true; const ok = await recordIt(one, more, said); more.disabled = false; drawTodo(); if (ok) { toast(T.onRecord(when(one.time))); drawBook(); } } }]),
@@ -325,12 +333,12 @@ export async function drawSeal() {
     $('view-seal').replaceChildren(el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: T.title }), el('p', { className: 'page-line', textContent: T.line }), el('p', { className: 'part-line seal-why' }, `${T.why} `, el('a', { href: 'xlayer.html', target: '_blank', rel: 'noopener', textContent: T.whyMore })), ui.todo, first, ui.words, ui.make, ui.book, ui.key, ui.makers));
     drawMakers();
   }
-  if (saying || answering) ui.words.replaceChildren();
+  if (saying || answering || ui.words.querySelector('#sealed-answer .seal-card')) ui.words.replaceChildren(); // a sealed answer is in the list: the words come back
   const wait = !!saying || !!answering; await redraw();
   if (wait) { ui.words.scrollIntoView({ block: 'start' }); ui.words.querySelector('textarea, .btn-main')?.focus({ preventScroll: true }); }
 }
 /** From another part of the app: this file, ready to be sealed. */
 export function giveSeal(file, kind, made = '') { given = { file, kind, made }; }
 /** The same for words. They wait until there is a key. */
-export function giveAnswer(record) { answering = readAnswer(record) ? record : ''; }
+export function giveAnswer(record) { answering = readAnswer(record) ? record : ''; try { sessionStorage.setItem(WAITS, answering); } catch { /* blocked: it waits as long as the page is open */ } }
 export function giveWords(text) { saying = S.cut(text, WORDS_MOST); }

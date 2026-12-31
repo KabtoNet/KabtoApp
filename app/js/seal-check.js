@@ -1,8 +1,9 @@
 // seal-check.js: a file, or a folder, and a seal go in, an answer comes out. Used by Seal in the app and by check.html.
 import { CHAIN } from './chain.js';
 import * as S from './seal.js';
-import { compare, leftOut, showName, FILES_MOST, SEAL_NAME } from './seal-list.js';
+import { compare, leftOut, showName, showText, FILES_MOST, SEAL_NAME } from './seal-list.js';
 import { fromParts } from './seal-link.js';
+import { unseen } from './repeat.js';
 import { crew } from './seal-work.js';
 import { W } from './words.js';
 import { button, el, field, local, say as aloud } from './ui.js';
@@ -16,6 +17,14 @@ export const problem = (e) => {
   if (Object.hasOwn(known, e?.message ?? '')) return known[e.message];
   console.error(e); return T.problem;
 };
+
+/* ---------- the answer of a model that others can check: see repeat.js ---------- */
+/** The question and the answer of a record, as anybody can read them. Letters that hide are written out. The whole name of the model: anybody can call theirs "SmolLM2". */
+export const answerText = (r) => el('div', { className: 'repeat-text' },
+  el('div', { className: 'repeat-ask' }, el('p', { className: 'label', textContent: W.repeat.asked }), el('p', { dir: 'auto', textContent: showText(r.ask) }), unseen(r.ask) ? el('p', { className: 'where', textContent: W.repeat.hidden(unseen(r.ask)) }) : null),
+  el('div', {}, el('p', { className: 'label', textContent: W.repeat.said(r.model) }), el('p', { className: 'repeat-said', dir: 'auto', textContent: showText(r.answer) }), r.end === 'length' ? el('p', { className: 'where', textContent: W.repeat.cut }) : null));
+/** Ask, seal, send: now is the step that comes next, 1 to 3. */
+export const answerSteps = (now) => el('ol', { className: 'repeat-steps' }, ...W.repeat.steps.map((text, i) => { const li = el('li', { textContent: text }); if (i + 1 === now) li.setAttribute('aria-current', 'step'); if (i + 1 < now) li.className = 'is-done'; return li; }));
 
 /* ---------- makers this person has named ---------- */
 export const known = () => { try { const o = JSON.parse(local.get(KNOWN) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).filter(([k, v]) => /^[0-9a-f]{64}$/.test(k) && typeof v === 'string').slice(0, 500)) : {}; } catch { return {}; } };
@@ -132,7 +141,7 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
     return items;
   }
 
-  /** sample: the part of the page with our example, when the file is ours. */
+  /** sample: the part of the page with our example, when the file is ours. words: true for words of a person, 'answer' for the answer of a model. */
   async function take(items, folder = '', sample = null, words = false) {
     const now = ++turn; stop();
     try {
@@ -188,7 +197,7 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
       const other = hit && s.says.name && S.line(hit.path.split('/').pop(), 200).normalize('NFC') !== s.says.name.normalize('NFC'); // a Mac writes ü as two signs
       rows.append(words ? fact(T.words, fits ? T.wordsSame : T.wordsOther, fits ? 'ok' : 'bad') : fact(T.file, !fits ? (hashes.length > 1 ? T.noneFits : T.fileOther) : other ? T.fileRenamed(s.says.name) : T.fileSame, fits ? 'ok' : 'bad'));
       if (fits && hashes.length > 1) after.push(names(T.notCovered, hashes.filter((h) => h.hash !== want).map((h) => h.path)));
-      head.textContent = !ok ? T.forged : !fits ? (words ? T.wordsChanged : T.changed) : wrongMaker ? T.otherMaker : T.good;
+      head.textContent = !ok ? T.forged : !fits ? (words === 'answer' ? W.repeat.sealBad : words ? T.wordsChanged : T.changed) : wrongMaker ? T.otherMaker : words === 'answer' ? W.repeat.sealGood : T.good;
     }
     const good = ok && fits && !wrongMaker;
     card.dataset.state = good ? 'ok' : 'bad';
@@ -205,6 +214,8 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
       card.append(form);
     }
     const steps = stepsOf(s, hashes, ok, fits, !!sample); card.append(steps.node, el('p', { className: 'help', textContent: T.limit }));
+    // Somebody who came for an answer reads one sentence. The rest is behind it, and open when something is wrong.
+    if (words === 'answer') { const rest = [...card.children].slice(1), more = el('details', { className: 'seal-names seal-more', open: !good }, el('summary', { textContent: W.repeat.sealMore }), ...rest); card.append(...(good || !fits ? [el('p', { className: 'part-line', textContent: good ? W.repeat.sealLine(code) : W.repeat.sealBadLine })] : []), more); }
     out.replaceChildren(card); card.focus({ preventScroll: true }); if (sample) sample.scrollIntoView({ block: 'start' }); else card.scrollIntoView({ block: 'nearest' });
     askChain(s, { card, head, chain, time, maker, good, fits, steps }, () => now === turn);
   }
@@ -212,7 +223,7 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
   /** X Layer comes last: the answer of this device does not wait for a server. */
   async function askChain(s, { card, head, chain, time, maker, good, fits, steps }, still) {
     const put = (row, text, state) => { if (!still()) return; row.querySelector('dd').textContent = text; row.querySelector('i').className = `state ${state}`; steps[row === chain ? 'chain' : 'time'].textContent = text; };
-    const spoil = (text) => { if (still() && good) { card.dataset.state = 'bad'; head.textContent = text; aloud(text); } };
+    const spoil = (text) => { if (still() && good) { card.dataset.state = 'bad'; head.textContent = text; aloud(text); const more = card.querySelector('.seal-more'); if (more) more.open = true; } };
     S.chainSays(s, urls()).then((yes) => { put(chain, yes ? (fits ? T.chainGood : T.chainGoodSeal) : T.chainBad, yes ? 'ok' : 'bad'); if (!yes) spoil(T.forged); }).catch((e) => put(chain, e.kind === 'missing' ? T.chainMissing : T.chainOffline, 'none'));
     try {
       if (!await S.contractIsThere(urls())) { put(time, T.timeNone, 'none'); return; }
