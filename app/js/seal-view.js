@@ -131,7 +131,7 @@ function wordsPart() {
 }
 /** The answer of a model, ready to be sealed. It stays until it is, also while the person makes a key. */
 function answerPart(record) {
-  const R = W.repeat, r = readAnswer(record), head = [el('h2', { textContent: R.title }), el('div', { className: 'repeat-text' }, el('p', { className: 'label', textContent: R.asked }), el('p', { dir: 'auto', textContent: showText(r.ask) }), el('p', { className: 'label', textContent: R.said(r.model.split('/').pop()) }), el('p', { dir: 'auto', textContent: showText(r.answer) }))];
+  const R = W.repeat, r = readAnswer(record), head = [el('h2', { textContent: R.title }), el('div', { className: 'repeat-text' }, el('p', { className: 'label', textContent: R.asked }), el('p', { dir: 'auto', textContent: showText(r.ask) }), el('p', { className: 'label', textContent: R.said(r.model) }), el('p', { dir: 'auto', textContent: showText(r.answer) }), r.end === 'length' ? el('p', { className: 'where', textContent: R.cut }) : null)];
   if (!mine) return [...head, el('p', { className: 'where', textContent: R.wait }), el('div', { className: 'get-row' }, button(T.keyMake, makeKey, 'btn btn-main'))];
   const go = el('button', { type: 'submit', className: 'btn btn-main', textContent: R.seal }), out = el('div', { id: 'sealed-answer' }), form = el('form', { id: 'seal-answer-form' }, el('div', { className: 'get-row' }, go));
   form.onsubmit = async (e) => {
