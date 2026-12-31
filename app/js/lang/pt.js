@@ -1555,6 +1555,21 @@ export default {
     failed: "Este navegador não salvou. Libere espaço, ou abra uma janela normal em vez de anônima.",
   },
 
+  memory: {
+    kept: (t) => `Guardado na memória: "${t}". Veja ou mude em Ajustes.`,
+    keptOff: (t) => `Guardado: "${t}". A memória está desligada, então as respostas não a usam. Ligue em Ajustes.`,
+    tabOnly: "Este navegador não salva. Some quando você fechar a aba.",
+    notTemporary: "Uma conversa temporária não guarda nada, então não tem memória. Comece uma conversa nova para guardar isto.",
+    how: "Escreva depois o que guardar, por exemplo: /remember sou vegetariano",
+    used: (n) => (n === 1 ? "Usa 1 nota da memória" : n >= 9 ? "Usa 9 ou mais notas da memória" : `Usa ${n} notas da memória`),
+    refused: {
+      empty: "Não há nada para guardar.",
+      long: "É longo demais para uma nota. Menos de 300 caracteres.",
+      secret: "Parece uma senha, uma chave ou uma frase de recuperação. O Kabto não guarda isso.",
+      full: "A memória está cheia: 200 notas. Esqueça algumas em Ajustes primeiro.",
+    },
+  },
+
   correct: {
     action: "Corrigir",
     title: "Corrigir esta resposta",
@@ -2118,6 +2133,26 @@ export default {
       saved: "Salvo. Vale a partir da próxima pergunta.",
       use: "Usar nas minhas conversas",
       notSaved: "Este navegador não salva. Some quando você fechar a aba.",
+    },
+    memory: {
+      title: "Memória",
+      line: "Notas curtas que o Kabto guarda sobre você. Escreva \"lembra que …\" numa conversa para adicionar uma. Elas ficam neste navegador e vão só para o modelo que você usa. Conversas temporárias não as usam.",
+      use: "Usar a memória nas minhas conversas",
+      label: "Uma nota nova",
+      placeholder: "Sou vegetariano",
+      add: "Guardar",
+      none: "Nada guardado ainda.",
+      forget: "Esquecer",
+      forgetLabel: (t) => `Esquecer "${t}"`,
+      edit: "Mudar",
+      editLabel: (t) => `Mudar "${t}"`,
+      save: "Salvar",
+      cancel: "Cancelar",
+      file: "Baixar como arquivo de texto",
+      all: "Esquecer tudo",
+      sure: { title: "Esquecer tudo na memória?", text: "Cada nota é apagada deste navegador. Não dá para desfazer.", yes: "Esquecer tudo" },
+      gone: "A memória está vazia.",
+      count: (n) => (n === 1 ? "1 nota" : `${n} notas`),
     },
     keyboard: "Teclado",
     health: {

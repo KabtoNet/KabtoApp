@@ -1887,6 +1887,7 @@ export const W = {
     tabOnly: "This browser does not save it. It is gone when you close the tab.",
     notTemporary: "A temporary chat keeps nothing, so it has no memory. Start a new chat to keep this.",
     how: "Write what to keep after it, for example: /remember I am vegetarian",
+    used: (n) => (n === 1 ? "Uses 1 note from memory" : n >= 9 ? "Uses 9 or more notes from memory" : `Uses ${n} notes from memory`),
     refused: {
       empty: "There is nothing to keep.",
       long: "That is too long for one note. Keep it under 300 characters.",

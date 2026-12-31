@@ -49,9 +49,10 @@ const tests = {
       'remember that I am vegetarian': 'I am vegetarian', 'Remember: my son is called Leo': 'my son is called Leo', 'please remember that I use metric units': 'I use metric units',
       '/remember I live in Lyon': 'I live in Lyon', '/remember': '', 'souviens-toi que je suis prof': 'je suis prof', "retiens qu'il fait froid ici": 'il fait froid ici',
       'recuerda que soy médico': 'soy médico', 'lembra que eu moro no Porto': 'eu moro no Porto', 'merk dir, dass ich Lehrer bin': 'ich Lehrer bin', 'remember that "I hate onions"': 'I hate onions',
+      'Запомни, что я вегетарианец': 'я вегетарианец', 'запомните: я живу в Казани': 'я живу в Казани', '覚えておいて：私はベジタリアンです': '私はベジタリアンです', '请记住：我吃素': '我吃素', '记住，我住在上海': '我住在上海',
     };
     for (const [t, want] of Object.entries(cases)) assert.equal(M.asked(t), want, t);
-    for (const t of ['Do you remember the capital of France?', 'remember when we went to Rome', 'How do I remember things better?', 'I remember that song']) assert.equal(M.asked(t), null, t);
+    for (const t of ['Do you remember the capital of France?', 'remember when we went to Rome', 'How do I remember things better?', 'I remember that song', 'Запомни это слово', '记住单词的方法有哪些？', '覚えておいてほしいことは何？']) assert.equal(M.asked(t), null, t);
   },
   'what the model reads: close notes first, within the room, nothing when off'() {
     box.clear();
@@ -61,9 +62,16 @@ const tests = {
     const lines = text.split('\n').slice(1);
     assert.equal(lines[0], '- I am allergic to peanuts');
     assert.equal(lines.length, 3);
-    assert.equal(M.asText('hello', 40).split('\n').length, 2, 'only what fits');
+    const head = text.split('\n')[0].length;
+    assert.equal(M.asText('peanuts', head + 1 + '- I am allergic to peanuts'.length).split('\n').length, 2, 'only what fits, with the line above the notes');
+    assert.ok(M.asText('peanuts', head + 1 + '- I am allergic to peanuts'.length).length <= head + 1 + '- I am allergic to peanuts'.length, 'never more than the room');
+    assert.equal(M.asText('hello', 40), '', 'no room even for the line above the notes');
+    assert.deepEqual(M.chosen('peanuts'), { text: M.asText('peanuts'), n: 3 }, 'how many notes go along');
+    assert.equal(M.chosen('peanuts', head + 1 + '- I am allergic to peanuts'.length).n, 1);
+    assert.equal(M.chosen('peanuts', 0).n, 0); assert.equal(M.chosen('peanuts', NaN).n, 0); assert.equal(M.chosen('peanuts', 1e9).n, 3, 'a huge room is still at most the usual room');
     M.setOn(false);
     assert.equal(M.asText('peanuts'), '');
+    assert.deepEqual(M.chosen('peanuts'), { text: '', n: 0 });
     assert.equal(M.isOn(), false);
     M.setOn(true);
     assert.equal(M.isOn(), true);

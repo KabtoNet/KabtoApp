@@ -99,7 +99,7 @@ Take a sealed file, change one letter, and look what happens: [**kabto.cloud/app
 | **Games** | A sentence becomes a game you can play a second later: fights, mazes, platforms, races, flights, towers. The next one changes it. Share a link, or one HTML file. |
 | **3D** | A sentence becomes a scene. The next one changes it. Save a picture, a film, a GLB, or an STL for a 3D printer. |
 | **Teach** | Correct an answer, and the correction comes back with the next similar question. Or train a very small model on your own text, and open it in Ollama. |
-| **Memory** | Write "remember that …" in a chat, and Kabto keeps it as a short note in your browser. The notes that fit go with each question to the model you use. Read, change, download or forget them in Settings. A temporary chat neither reads nor writes them. |
+| **Memory** | Write "remember that …" in a chat, and Kabto keeps it as a short note in your browser. The notes that fit go with each question to the model you use, in chats and in the Agent. An answer in a chat says how many it used. Read, change, download or forget them in Settings. A temporary chat neither reads nor writes them. |
 | **Web** | A tiny browser, in a small window beside the chat. |
 | **Index** | 1,277 open AI projects, each with its license in plain words. |
 | **Languages** | English, Chinese, Spanish, Portuguese, French, Japanese, Russian and German. English is the original, the others are machine translations. |

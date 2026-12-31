@@ -1555,6 +1555,21 @@ export default {
     failed: "Dieser Browser hat es nicht gespeichert. Schaffe Platz oder öffne ein normales statt ein privates Fenster.",
   },
 
+  memory: {
+    kept: (t) => `Gemerkt: „${t}“. Du kannst es in den Einstellungen ansehen oder ändern.`,
+    keptOff: (t) => `Gemerkt: „${t}“. Das Gedächtnis ist aus, also nutzen Antworten es nicht. Schalte es in den Einstellungen ein.`,
+    tabOnly: "Dieser Browser speichert es nicht. Es ist weg, wenn du den Tab schließt.",
+    notTemporary: "Ein temporärer Chat behält nichts, darum hat er kein Gedächtnis. Starte einen neuen Chat, um das zu behalten.",
+    how: "Schreib dahinter, was behalten werden soll, zum Beispiel: /remember Ich bin Vegetarier",
+    used: (n) => (n === 1 ? "Nutzt 1 Notiz aus dem Gedächtnis" : n >= 9 ? "Nutzt 9 oder mehr Notizen aus dem Gedächtnis" : `Nutzt ${n} Notizen aus dem Gedächtnis`),
+    refused: {
+      empty: "Da ist nichts zu behalten.",
+      long: "Das ist zu lang für eine Notiz. Bleib unter 300 Zeichen.",
+      secret: "Das sieht aus wie ein Passwort, ein Schlüssel oder eine Wiederherstellungsphrase. So etwas behält Kabto nicht.",
+      full: "Das Gedächtnis ist voll: 200 Notizen. Vergiss zuerst einige in den Einstellungen.",
+    },
+  },
+
   correct: {
     action: "Korrigieren",
     title: "Antwort korrigieren",
@@ -2118,6 +2133,26 @@ export default {
       saved: "Gespeichert. Es zählt ab der nächsten Frage.",
       use: "In meinen Chats nutzen",
       notSaved: "Dieser Browser speichert es nicht. Es ist weg, wenn du den Tab schließt.",
+    },
+    memory: {
+      title: "Gedächtnis",
+      line: "Kurze Notizen, die Kabto über dich behält. Schreib „merk dir, dass …“ in einen Chat, um eine hinzuzufügen. Sie bleiben in diesem Browser und gehen nur an das Modell, das du nutzt. Temporäre Chats nutzen sie nicht.",
+      use: "Gedächtnis in meinen Chats nutzen",
+      label: "Eine neue Notiz",
+      placeholder: "Ich bin Vegetarier",
+      add: "Behalten",
+      none: "Noch ist nichts gemerkt.",
+      forget: "Vergessen",
+      forgetLabel: (t) => `„${t}“ vergessen`,
+      edit: "Ändern",
+      editLabel: (t) => `„${t}“ ändern`,
+      save: "Speichern",
+      cancel: "Abbrechen",
+      file: "Als Textdatei herunterladen",
+      all: "Alles vergessen",
+      sure: { title: "Alles im Gedächtnis vergessen?", text: "Jede Notiz wird aus diesem Browser gelöscht. Das lässt sich nicht rückgängig machen.", yes: "Alles vergessen" },
+      gone: "Das Gedächtnis ist leer.",
+      count: (n) => (n === 1 ? "1 Notiz" : `${n} Notizen`),
     },
     keyboard: "Tastatur",
     health: {

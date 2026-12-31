@@ -135,6 +135,7 @@ function cleanMessage(m, strict) {
   if (m.role === 'assistant' && Array.isArray(m.sources)) out.sources = m.sources.slice(0, web ? 140 : library ? 40 : 3).filter((s) => strings(s, 1)).map((s) => ({ file: String(s.file ?? '').slice(0, 120), ...strings(s, 2000), ...(isId(s.doc) && Number.isSafeInteger(s.p) ? { doc: s.doc, p: s.p } : {}), ...(isWeb(s.url) ? { url: s.url } : {}) }));
   if (m.role === 'assistant' && isObject(m.read)) out.read = { n: +m.read.n || 0, all: +m.read.all || 0, found: m.read.found !== false };
   if (m.role === 'assistant' && Number.isSafeInteger(m.learned) && m.learned > 0) out.learned = Math.min(m.learned, 9);
+  if (m.role === 'assistant' && Number.isSafeInteger(m.remembered) && m.remembered > 0) out.remembered = Math.min(m.remembered, 9); // notes from memory
   if (m.role === 'assistant' && typeof m.without === 'string' && m.without) out.without = m.without.slice(0, 80); // the collection that had nothing about the question
   if (m.role === 'assistant' && ['shorter', 'longer', 'simpler'].includes(m.how)) out.how = m.how; // asked for in the menu beside "Try again"
   if (m.role === 'assistant' && Array.isArray(m.next)) { const next = m.next.filter((t) => typeof t === 'string' && t.trim()).slice(0, 3).map((t) => t.slice(0, 160)); if (next.length) out.next = next; }

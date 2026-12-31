@@ -689,14 +689,24 @@ def t_memory(p): # kept from the chat, used in answers, changed and forgotten in
     connect(p); mode['v'] = 'text'; n = len(posts())
     ask(p, 'remember that I am allergic to peanuts'); expect(p.locator('#toast')).to_contain_text('Kept in memory'); expect(p.locator('#input')).to_have_value(''); assert len(posts()) == n, 'the model hears nothing of it'
     ask(p, 'remember that my password is hunter2'); expect(p.locator('#toast')).to_contain_text('does not keep'); assert 'hunter2' not in p.evaluate("localStorage.getItem('kabto.memory') || ''")
-    ask(p, 'Which dessert can I make?'); idle(p); assert 'allergic to peanuts' in posts()[-1][0]['content']
+    ask(p, 'Which dessert can I make?'); idle(p); assert 'allergic to peanuts' in posts()[-1][0]['content']; expect(answer(p)).to_contain_text('Uses 1 note from memory')
+    p.reload(); expect(answer(p)).to_contain_text('Uses 1 note from memory') # kept with the answer
     p.click('[data-go=settings]'); expect(p.locator('#set-memory-list .memory-row')).to_have_count(1); p.fill('#set-memory-new', 'I live in Lyon'); p.keyboard.press('Enter'); expect(p.locator('#set-memory-list .memory-row')).to_have_count(2)
     p.get_by_role('button', name='Change "I live in Lyon"').click(); p.keyboard.press('Control+A'); p.keyboard.type('I live in Paris'); p.keyboard.press('Enter'); expect(p.locator('#set-memory-list')).to_contain_text('I live in Paris')
     p.screenshot(path=str(ROOT / 'tests/shots/memory.png'))
-    p.click('#set-memory-on'); p.click('[data-go=chat]'); ask(p, 'Any dessert idea?'); idle(p); assert 'peanuts' not in json.dumps(posts()[-1])
+    p.click('#set-memory-on'); p.click('[data-go=chat]'); ask(p, 'Any dessert idea?'); idle(p); assert 'peanuts' not in json.dumps(posts()[-1]); expect(answer(p)).not_to_contain_text('from memory')
     p.click('[data-go=settings]'); p.click('#set-memory-on'); p.get_by_role('button', name='Forget "I live in Paris"').click(); expect(p.locator('#set-memory-list .memory-row')).to_have_count(1)
     p.get_by_role('button', name='Forget everything', exact=True).first.click(); p.locator('dialog.confirm').get_by_role('button', name='Forget everything').click(); expect(p.locator('#set-memory-list')).to_contain_text('Nothing is kept yet')
     p.click('[data-go=chat]'); p.click('#private-on'); ask(p, 'remember that I like tea'); expect(p.locator('#toast')).to_contain_text('temporary chat keeps nothing'); assert p.evaluate("localStorage.getItem('kabto.memory')") is None
+def t_agent_memory(p): # the Agent reads the notes kept in memory, the closest to the task first, and none when memory is off
+    page = p.locator('#view-agent'); connect(p); p.click('[data-go=settings]')
+    for t in ('I pay 25 euros a month for my phone', 'My cat is called Mochi'): p.fill('#set-memory-new', t); p.keyboard.press('Enter')
+    expect(p.locator('#set-memory-list .memory-row')).to_have_count(2); n = len(posts())
+    task(p, 'Find a cheaper phone plan', '1. Look at the plans\n2. Say the cheapest', 'Plan A is 9 euros.', 'Plan A.', 'Plan A, 9 euros a month.'); p.keyboard.press('Enter'); bar(p, 'Start').click(timeout=10000); expect(page).to_contain_text('Finished', timeout=15000)
+    sent = posts()[n:]; assert len(sent) >= 3 and all('- I pay 25 euros a month for my phone\n- My cat is called Mochi' in m[0]['content'] for m in sent), [m[0]['content'][-300:] for m in sent]
+    p.click('[data-go=settings]'); p.click('#set-memory-on'); n = len(posts())
+    task(p, 'Find a cheaper phone plan again', '1. Say the cheapest', 'Plan A.', 'Plan A.'); p.keyboard.press('Enter'); bar(p, 'Start').click(timeout=10000); expect(page).to_contain_text('Finished', timeout=15000)
+    sent = posts()[n:]; assert sent and '25 euros' not in json.dumps(sent) and 'Mochi' not in json.dumps(sent); mode['v'] = 'text'
 def t_long(p):
     connect(p); mode['v'] = 'small'; ask(p, 'My cat is called Minou.'); idle(p)
     for i in range(5): ask(p, f'Tell me more, part {i}'); idle(p)

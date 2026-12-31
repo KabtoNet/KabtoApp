@@ -16,6 +16,7 @@ import { canUseTools, chooseModel, explain, isStarted, modelName, openModels, pl
 import { getAbout, getKey, getSettings, newId } from './store.js';
 import { $, answerLanguage, app, button, catchFocus, confirmIt, copy, download, el, field, isAbort, openMenu, openSheet, say, toast } from './ui.js';
 import { W } from './words.js';
+import * as memory from './memory.js';
 
 const A = W.agent;
 const DRAFT = 'kabto.agent.draft';
@@ -273,6 +274,9 @@ function makeIo(job, me) {
   let timer = 0, step = null;
   return {
     tier: wayOf(getSettings()).tier, language: answerLanguage(), about: about.on ? about.text : '', denied: W.tools.deniedForModel, project,
+    // The notes kept in memory, those that share words with the task first, read again at each turn. A task is always saved:
+    // it is never temporary. Off in Settings: none.
+    notes: (room) => memory.asText(job.task, room),
     room: app.room, canCall: canUseTools, tools: ext.toolsForModel, describe: ext.describeCall, facts: callFacts, approve: ext.approve,
     run(call, more) {
       const d = ext.describeCall(call), going = ext.runCall(call, more);

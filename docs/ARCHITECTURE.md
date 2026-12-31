@@ -84,7 +84,7 @@ The model in the browser runs in `browser-worker.js`, with transformers.js and O
 `answer()` in `main.js`, for one question:
 
 1. Turned-on extensions are connected. One that is down does not stop the question.
-2. `recall()` looks for corrections of similar questions. `memory.asText()` adds the notes of Memory that fit, those that share words with the question first; not in a temporary chat.
+2. `recall()` looks for corrections of similar questions. `memory.chosen()` adds the notes of Memory that fit in what is left of a quarter of the room, those that share words with the question first; not in a temporary chat. The answer keeps how many (`remembered`, at most 9). The Agent reads them too, with its task as the question, at each turn.
 3. With a library or files, `passages.js` finds the passages that fit. When the library has nothing that fits, it stops here and no model is asked.
 4. `fitMessages()` in `llm.js` puts the request together: the rules, what the person wrote about themselves, the skill, the corrections and the notes, then as many messages as fit, from the newest back. It says how many did not fit. A summary stands for everything before it.
 5. `converse()` streams the answer. The text is drawn as it comes, after `tidy()` in `answers.js` took out what the model should have kept for itself. `loopAt()` finds an answer that goes round in a circle, and `speak()` stops it.

@@ -550,7 +550,8 @@ function paint(m) {
       el('h2', { className: 'msg-name', textContent: m.role === 'token' ? (m.report?.kind ? W.token.chainTitle : W.token.title) : m.model ? modelName(m.model) : 'Kabto' }),
       m.skill && !m.reviewOf ? el('span', { className: 'msg-skill', textContent: W.composer.using(m.skill.name) }) : null,
       m.how ? el('span', { className: 'msg-skill', textContent: W.thread.how[m.how] }) : null,
-      m.learned ? el('span', { className: 'msg-skill', textContent: W.correct.used(m.learned) }) : null));
+      m.learned ? el('span', { className: 'msg-skill', textContent: W.correct.used(m.learned) }) : null,
+      m.remembered ? el('span', { className: 'msg-skill', textContent: W.memory.used(m.remembered) }) : null));
   }
   if (m.reviewOf) kids.push(el('p', { className: 'msg-about', textContent: W.check.note() }));
 
@@ -1138,8 +1139,13 @@ const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => wor
   // Corrections of earlier answers to the same question.
   const known = recall(c.messages.findLast((o) => o.role === 'user')?.content ?? '');
   if (known.length) { m.learned = known.length; if (run?.msg === m) paint(m); }
-  // The notes kept in this browser. A temporary chat does not read them.
-  const notes = [asText(known), c.temporary ? '' : memory.asText(c.messages.findLast((o) => o.role === 'user')?.content ?? '')].filter(Boolean).join('\n\n');
+  // The notes kept in this browser, in what is left of the quarter of the room that notes may take. A temporary chat does not read them.
+  const fixes = asText(known), question = c.messages.findLast((o) => o.role === 'user')?.content ?? '';
+  const notesIn = (room) => {
+    const mine = c.temporary ? { text: '', n: 0 } : memory.chosen(question, Math.floor(room / 4) - fixes.length - 2);
+    if ((m.remembered ?? 0) !== mine.n) { if (mine.n) m.remembered = mine.n; else delete m.remembered; if (run?.msg === m) paint(m); }
+    return [fixes, mine.text].filter(Boolean).join('\n\n');
+  };
   const kept = await filesOf(c.project), project = projectOf(c.project), along = (q, room, before) => fitting(kept, q, room, before);
   const read = async () => { // a question to the library brings its own passages
     const ref = c.messages.findLast((o) => o.role === 'user')?.library;
@@ -1165,7 +1171,7 @@ const answer = (saved, more = {}, chatOf = chat, alts = {}, closing = '') => wor
     const tools = canUseTools() === false ? [] : ext.toolsForModel();
     const history = withoutNumbers(c.messages.filter((o) => o !== now && !o.ghost));
     const way = wayOf(store.getSettings(), { tools: tools.length > 0 }), language = languageOf(c, use);
-    const fit = () => fitMessages({ tier: way.tier, project, closing, next: local.get('kabto.next') === 'on', skill: use || undefined, about: about.on ? about.text : '', notes, language, history: withTable(files ? files.put(history, way.tier !== 'large') : history, worked), tools, budgetChars: roomFor(!!files), pictures: canSee() === false ? 0 : 4 });
+    const fit = () => fitMessages({ tier: way.tier, project, closing, next: local.get('kabto.next') === 'on', skill: use || undefined, about: about.on ? about.text : '', notes: notesIn(roomFor(!!files)), language, history: withTable(files ? files.put(history, way.tier !== 'large') : history, worked), tools, budgetChars: roomFor(!!files), pictures: canSee() === false ? 0 : 4 });
     if (shelf) Object.assign(now, shelf.message);
     let asked = round === 1 && !tools.length ? ext.callsForLinks(c) : null; // a model without tools: Kabto reads the links by itself
     for (let got = asked ? null : fit(); !asked;) {

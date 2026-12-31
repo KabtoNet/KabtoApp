@@ -458,6 +458,26 @@ export default {
       use: "Usarlo en mis chats",
       notSaved: "Este navegador no lo guarda. Se pierde al cerrar la pestaña.",
     },
+    memory: {
+      title: "Memoria",
+      line: "Notas cortas que Kabto guarda sobre ti. Escribe «recuerda que …» en un chat para añadir una. Se quedan en este navegador y solo van al modelo que uses. Los chats temporales no las usan.",
+      use: "Usar la memoria en mis chats",
+      label: "Una nota nueva",
+      placeholder: "Soy vegetariano",
+      add: "Guardar",
+      none: "Todavía no hay nada guardado.",
+      forget: "Olvidar",
+      forgetLabel: (t) => `Olvidar «${t}»`,
+      edit: "Cambiar",
+      editLabel: (t) => `Cambiar «${t}»`,
+      save: "Guardar",
+      cancel: "Cancelar",
+      file: "Descargar como archivo de texto",
+      all: "Olvidarlo todo",
+      sure: { title: "¿Olvidar todo lo de la memoria?", text: "Cada nota se borra de este navegador. No se puede deshacer.", yes: "Olvidarlo todo" },
+      gone: "La memoria está vacía.",
+      count: (n) => (n === 1 ? "1 nota" : `${n} notas`),
+    },
     keyboard: "Teclado",
     health: {
       title: "Si algo no funciona",
@@ -1683,6 +1703,21 @@ export default {
     tokens: (n, about) => `Longitud: ${about ? "cerca de " : ""}${num(n)} ${n === 1 ? "token" : "tokens"}. Un token es un trozo de palabra.${about ? " El servidor no los contó, así que es un cálculo aproximado." : ""}`,
     time: clock,
     total: (ms) => (ms < 1000 ? "menos de un segundo" : clock(ms, true)),
+  },
+
+  memory: {
+    kept: (t) => `Guardado en la memoria: «${t}». Puedes verlo o cambiarlo en Ajustes.`,
+    keptOff: (t) => `Guardado: «${t}». La memoria está apagada, así que las respuestas no lo usan. Actívala en Ajustes.`,
+    tabOnly: "Este navegador no lo guarda. Se pierde al cerrar la pestaña.",
+    notTemporary: "Un chat temporal no guarda nada, así que no tiene memoria. Empieza un chat nuevo para guardar esto.",
+    how: "Escribe detrás lo que hay que guardar, por ejemplo: /remember soy vegetariano",
+    used: (n) => (n === 1 ? "Usa 1 nota de la memoria" : n >= 9 ? "Usa 9 o más notas de la memoria" : `Usa ${n} notas de la memoria`),
+    refused: {
+      empty: "No hay nada que guardar.",
+      long: "Es demasiado largo para una nota. Menos de 300 caracteres.",
+      secret: "Parece una contraseña, una clave o una frase de recuperación. Kabto no guarda eso.",
+      full: "La memoria está llena: 200 notas. Olvida algunas en Ajustes primero.",
+    },
   },
 
   correct: {

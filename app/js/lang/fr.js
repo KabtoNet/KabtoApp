@@ -1935,6 +1935,7 @@ export default {
     tabOnly: "Ce navigateur ne l'enregistre pas. Ce sera perdu à la fermeture de l'onglet.",
     notTemporary: "Une discussion temporaire ne garde rien, elle n'a donc pas de mémoire. Ouvrez une nouvelle discussion pour garder ceci.",
     how: "Écrivez ce qu'il faut garder après, par exemple : /remember je suis végétarien",
+    used: (n) => (n === 1 ? "Utilise 1 note de la mémoire" : n >= 9 ? "Utilise 9 notes ou plus de la mémoire" : `Utilise ${n} notes de la mémoire`),
     refused: {
       empty: "Il n'y a rien à garder.",
       long: "C'est trop long pour une note. Moins de 300 caractères.",

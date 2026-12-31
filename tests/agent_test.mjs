@@ -217,6 +217,22 @@ await test('after a reload it goes on from the last finished step, and a call th
   const v = world([(m) => { assert.match(JSON.stringify(m), /closed while this ran/); assert.match(JSON.stringify(m), /Do step 2 now/); return 'Perhaps sent.'; }, 'c', 'end']); await v.run(back); assert.equal(back.state, 'done'); assert.equal(v.ran.length, 0);
   assert.equal(cleanJob(JSON.parse(copy), { elsewhere: true }).why.kind, 'elsewhere');
 });
+await test('the notes kept in memory go with every turn, within a quarter of the room, and none when memory is off', async () => {
+  const box = new Map();
+  globalThis.localStorage = { getItem: (k) => (box.has(k) ? box.get(k) : null), setItem: (k, v) => box.set(k, String(v)), removeItem: (k) => box.delete(k), key: (i) => [...box.keys()][i] ?? null, get length() { return box.size; } };
+  const memory = await import('../app/js/memory.js');
+  memory.remember('I pay 20 euros a month for my phone now'); memory.remember('My cat is called Mochi'); // the newest does not fit the task
+  const rooms = [], w = world(['1. Look at the plans\n2. Compare them', 'Plan A is 9 euros.', 'Plan A is cheaper.', 'Plan A, 9 euros a month.']), job = newJob();
+  w.io.notes = (room) => { rooms.push(room); return memory.asText(job.task, room); };
+  await w.plan(job); assert.equal(job.state, 'review'); await w.run(job); assert.equal(job.state, 'done');
+  assert.ok(w.sent.length >= 4, w.sent.length);
+  for (const m of w.sent) { assert.equal(m[0].role, 'system'); assert.match(m[0].content, /keep these notes about them\..*\n- I pay 20 euros a month for my phone now\n- My cat is called Mochi/, 'the note that shares words with the task comes first'); }
+  assert.ok(rooms.length === w.sent.length && rooms.every((r) => r === 3000), rooms.join());
+  memory.setOn(false); const off = world(['1. Look', 'Done.', 'Done.']), quiet2 = newJob(); off.io.notes = (room) => memory.asText(quiet2.task, room);
+  await off.plan(quiet2); await off.run(quiet2); assert.ok(off.sent.length && off.sent.every((m) => !JSON.stringify(m).includes('Mochi')));
+  const none = world(['1. Look', 'Done.', 'Done.']), j3 = newJob(); await none.plan(j3); await none.run(j3); assert.ok(none.sent.every((m) => !/keep these notes/.test(JSON.stringify(m))), 'no notes without io.notes');
+  memory.setOn(true); memory.forgetAll(); delete globalThis.localStorage;
+});
 await test('damaged jobs, and a file that wants too much', () => {
   assert.equal(cleanJob(null), null); assert.equal(cleanJob({ id: 'x', task: '' }), null); assert.equal(cleanJob({ id: '../x', task: 'a' }), null);
   const j = cleanJob({ id: 'x', task: 'a', state: 'evil', plan: [null, { text: 5 }, { text: 'ok', state: 'odd', turns: [{ calls: 'x' }, { calls: [{ name: 'n' }], results: [{ images: [{ url: 'https://evil.example/x.png' }] }] }] }], limits: { steps: 1e9, calls: -1 }, remarks: 'x', why: { kind: {} }, files: [{ parts: [{ text: {} }] }] });

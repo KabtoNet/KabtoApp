@@ -1,5 +1,5 @@
 // memory.js: short notes that the person asked Kabto to keep, such as "I am vegetarian". They stay in this browser.
-// The notes that fit go to the model with each question of an ordinary chat: those that share words with the question first,
+// The notes that fit go to the model with each question of an ordinary chat and each turn of the Agent: those that share words with the question first,
 // then the newest. A temporary chat neither reads nor writes them. Nothing is kept that looks like a key or a secret phrase.
 import { words } from './learned.js';
 
@@ -80,6 +80,9 @@ const ASKS = [
   /^(?:recuerda|acuérdate de|no olvides)(?:[ \t]+que|[ \t]*:)[ \t]+([\s\S]+)$/i,
   /^(?:lembra|lembre-se de|lembra-te de|não esqueças|não esqueça)(?:[ \t]+que|[ \t]*:)[ \t]+([\s\S]+)$/i,
   /^(?:merk dir|merke dir|vergiss nicht)(?:[ \t]*,[ \t]*dass|[ \t]+dass|[ \t]*:)[ \t]+([\s\S]+)$/i,
+  /^(?:запомни|запомните|не забудь)(?:[ \t]*,[ \t]*что|[ \t]+что|[ \t]*:)[ \t]+([\s\S]+)$/i,
+  /^覚えておいて(?:ください)?[:：、][ \t\u3000]*([\s\S]+)$/, // with a colon: "覚えておいて" alone also starts questions
+  /^(?:请)?记住[:：，,][ \t\u3000]*([\s\S]+)$/,
 ];
 /** The note a message asks to keep, '' for a bare "/remember", null when it asks nothing of the kind. */
 export function asked(text) {
@@ -89,17 +92,22 @@ export function asked(text) {
 }
 
 /** What the model reads before the question, at most `room` characters. '' when there is nothing or it is off. */
-export function asText(question = '', room = ROOM, list = notes()) {
-  if (!list.length || !isOn()) return '';
+export const asText = (question = '', room = ROOM, list = notes()) => chosen(question, room, list).text;
+
+/** The same, with how many notes are in it: {text, n}. */
+export function chosen(question = '', room = ROOM, list = notes()) {
+  room = Math.min(ROOM, Math.max(0, Math.floor(room) || 0));
+  const head = 'The user asked you to keep these notes about them. Use them where they fit. Mention them only when the user asks what you know about them.';
+  if (!list.length || !isOn() || room <= head.length) return { text: '', n: 0 };
   // A note that shares a word with the question comes first; a word that few notes have counts more.
   const q = words(String(question).slice(0, 2000)), each = list.map((n) => words(n.text)), seen = new Map();
   for (const w of each) for (const x of w) seen.set(x, (seen.get(x) ?? 0) + 1);
   const score = (w) => [...w].reduce((sum, x) => sum + (q.has(x) ? 1 / seen.get(x) : 0), 0);
   const order = list.map((n, i) => ({ n, i, s: score(each[i]) })).sort((a, b) => b.s - a.s || a.i - b.i).map((o) => o.n);
   const lines = [];
-  let used = 0;
+  let used = head.length;
   for (const n of order) { const line = `- ${n.text}`; if (used + line.length + 1 > room) break; lines.push(line); used += line.length + 1; }
-  return lines.length ? `The user asked you to keep these notes about them. Use them where they fit. Mention them only when the user asks what you know about them.\n${lines.join('\n')}` : '';
+  return lines.length ? { text: `${head}\n${lines.join('\n')}`, n: lines.length } : { text: '', n: 0 };
 }
 
 /** The notes as a text file that the person can read: one line each, newest first. */
