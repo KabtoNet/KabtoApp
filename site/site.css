@@ -570,3 +570,11 @@ kbd { display: grid; place-items: center; width: 24px; height: 24px; border: 1px
 @media (max-width: 860px) { .token-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; } .token-now canvas { aspect-ratio: 40 / 25; } }
 @media (max-width: 860px) and (min-width: 700px) { .token-now canvas { aspect-ratio: 100 / 10; } }
 @media (max-width: 480px) { .token-lists table { font-size: 14px; } .token-lists th, .token-lists td { padding-inline-end: 10px; } }
+/* The lists of the $KABTO page while they are read live */
+.token-now #now::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-inline-start: 14px; vertical-align: .16em; border-radius: 50%; background: var(--t4); }
+.token-now[data-live] #now::after { background: var(--head); animation: token-live 2s ease-in-out infinite; }
+.token-lists tr.is-new td { animation: token-new 6s ease-out; }
+.token-more { margin-block-start: 20px; }
+@keyframes token-live { 50% { opacity: .25; } }
+@keyframes token-new { from { background: var(--edge); } }
+@media (prefers-reduced-motion: reduce) { .token-now[data-live] #now::after, .token-lists tr.is-new td { animation: none; } }
