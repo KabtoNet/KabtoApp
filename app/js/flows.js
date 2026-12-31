@@ -38,15 +38,20 @@ export function sums(logs, token, pools) {
     const into = swaps.reduce((n, s) => n + s.mine, 0n); if (!into) continue;
     const sale = into > 0n; if (sale) sells++; else buys++;
     const ones = [...net].filter(([a, n]) => !pools.has(a) && !DEAD.test(a) && (sale ? n < 0n : n > 0n)), all = ones.reduce((n, [, v]) => n + v, 0n);
+    // A launchpad that fills a new pool moves far more tokens than were traded in that transaction. Only the trade counts.
+    const moved = all < 0n ? -all : all, traded = into < 0n ? -into : into, cut = (n) => (moved * 2n > traded * 3n ? (n * traded) / moved : n);
     const cash = {}; for (const s of swaps) cash[s.quote] = (cash[s.quote] ?? 0n) + (sale ? -s.theirs : s.theirs);
     for (const [q, v] of Object.entries(cash)) { const m = money[q] ??= { bought: 0n, sold: 0n }; if (v > 0n) m[sale ? 'sold' : 'bought'] += v; }
     for (const [a, n] of ones) { // several in one transaction share the money by what each moved
-      const o = of(a); if (sale) o.sold -= n; else o.bought += n;
+      const o = of(a); if (sale) o.sold -= cut(n); else o.bought += cut(n);
       for (const [q, v] of Object.entries(cash)) if (v > 0n) { const w = sale ? o.got : o.paid; w[q] = (w[q] ?? 0n) + (v * n) / all; }
     }
   }
   return { people, money, buys, sells };
 }
+
+// Two places are enough above one, and none in the thousands.
+const short = (v, places) => { const t = formatUnits(v, places), [i, f] = t.split('.'); return !f || i === '0' || /^less/.test(t) ? t : i.length > 4 ? i : `${i}.${f.slice(0, 2)}`; };
 
 /** `told(part)` gets a number from 0 to 1 while it reads. Resolves with a plain object that fits in a saved chat. */
 export async function readFlows(address, hours, { rpcUrl, signal = new AbortController().signal, told, now = Date.now() } = {}) {
@@ -86,10 +91,10 @@ export async function readFlows(address, hours, { rpcUrl, signal = new AbortCont
   const net = (o) => o.bought - o.sold, order = (f) => (a, b) => (f(b[1]) > f(a[1]) ? 1 : -1), all = [...people];
   const top = { buyers: all.filter(([, o]) => net(o) > 0n).sort(order(net)).slice(0, TOP + 5), sellers: all.filter(([, o]) => net(o) < 0n).sort(order((o) => -net(o))).slice(0, TOP + 5) };
   const ones = [...new Set([...top.buyers, ...top.sellers].map(([a]) => a))], more = await rpc(ones.flatMap((a) => [['eth_getCode', [a, 'latest']], call(token, `0x70a08231${word(a)}`)]), { until });
-  const about = new Map(ones.map((a, i) => { const c = more[i * 2], h = decodeUint(more[i * 2 + 1].value); return [a, { kind: c.error ? 'unknown' : c.value.length > 2 && !/^0xef0100/.test(c.value) ? 'contract' : 'wallet', left: h === null ? null : formatUnits(h, d) }]; }));
-  const cash = (w) => Object.entries(w).filter(([, v]) => v > 0n).map(([q, v]) => `${formatUnits(v, unit.get(q))} ${q}`).join(' and ');
+  const about = new Map(ones.map((a, i) => { const c = more[i * 2], h = decodeUint(more[i * 2 + 1].value); return [a, { kind: c.error ? 'unknown' : c.value.length > 2 && !/^0xef0100/.test(c.value) ? 'contract' : 'wallet', left: h === null ? null : short(h, d) }]; }));
+  const cash = (w) => Object.entries(w).filter(([, v]) => v > 0n).map(([q, v]) => `${short(v, unit.get(q))} ${q}`).join(' and ');
   const sold = all.reduce((n, [, o]) => n + (net(o) < 0n ? -net(o) : 0n), 0n), bought = all.reduce((n, [, o]) => n + (net(o) > 0n ? net(o) : 0n), 0n);
-  const row = (whole) => ([a, o]) => { const n = net(o) < 0n ? -net(o) : net(o); return { address: a, ...about.get(a), amount: formatUnits(n, d), share: whole ? Number((n * 10_000n) / whole) : 0, got: cash(o.got), paid: cash(o.paid) }; };
+  const row = (whole) => ([a, o]) => { const n = net(o) < 0n ? -net(o) : net(o); return { address: a, ...about.get(a), own: a === token, amount: short(n, d), share: whole ? Number((n * 10_000n) / whole) : 0, got: cash(o.got), paid: cash(o.paid) }; };
   return {
     hours, block: head, pools: pools.size, buys, sells, buyers: all.filter(([, o]) => net(o) > 0n).length, sellers: all.filter(([, o]) => net(o) < 0n).length,
     in: cash(Object.fromEntries(Object.entries(money).map(([q, m]) => [q, m.bought]))), out: cash(Object.fromEntries(Object.entries(money).map(([q, m]) => [q, m.sold]))),
@@ -103,9 +108,9 @@ export function tellFlows(f) {
   const time = f.hours === 1 ? 'the last hour' : `the last ${f.hours} hours`;
   if (f.none) return { line: 'There is no pool of this token on Uniswap v2 or v3 against the usual money tokens. It may still be on the curve of its launchpad, which is not read here.', facts: [], groups: [] };
   if (!f.buys && !f.sells) return { line: `Nobody bought or sold it in ${f.pools === 1 ? 'its pool' : 'its pools'} in ${time}.`, facts: [], groups: [] };
-  const big = f.top.sellers[0], facts = [`${many(f.buyers, 'address')} ended with more than before, ${f.sellers.toLocaleString('en-US')} with less.`];
-  if (big) facts.push(`${big.share >= 5000 ? 'One address made more than half of the selling' : big.share >= 2000 ? 'One address made a large part of the selling' : 'No single address made a large part of the selling'}: the largest made ${percent(big.share)}.`);
-  const row = (sale) => (r) => [r.address, percent(r.share), `${r.kind === 'contract' ? 'Contract. ' : r.kind === 'unknown' ? 'Not checked. ' : ''}${sale ? 'Sold' : 'Bought'} ${r.amount}${(sale ? r.got : r.paid) ? ` for about ${sale ? r.got : r.paid}` : ''}. ${r.left === null ? '' : r.left === '0' ? 'Holds none now.' : `Holds ${r.left} now.`}`.trim()];
+  const big = f.top.sellers.find((r) => r.kind !== 'contract'), facts = [`${many(f.buyers, 'address')} ended with more than before, ${f.sellers.toLocaleString('en-US')} with less.`];
+  if (big) facts.push(`${big.share >= 5000 ? 'One wallet made more than half of the selling' : big.share >= 2000 ? 'One wallet made a large part of the selling' : 'No single wallet made a large part of the selling'}: the largest made ${percent(big.share)}.`);
+  const row = (sale) => (r) => [r.address, percent(r.share), `${r.own ? 'The token itself, often its tax. ' : r.kind === 'contract' ? 'Contract. ' : r.kind === 'unknown' ? 'Not checked. ' : ''}${sale ? 'Sold' : 'Bought'} ${r.amount}${(sale ? r.got : r.paid) ? ` for about ${sale ? r.got : r.paid}` : ''}. ${r.left === null ? '' : r.left === '0' ? 'Holds none now.' : `Holds ${r.left} now.`}`.trim()];
   return {
     line: `In ${time}: ${many(f.buys, 'purchase')} for ${f.in || 'nothing'}, and ${many(f.sells, 'sale')} for ${f.out || 'nothing'}.`, facts,
     groups: [['Sold the most', f.top.sellers.map(row(true))], ['Bought the most', f.top.buyers.map(row(false))]].filter(([, r]) => r.length),
