@@ -6,7 +6,7 @@ Please report it in private, not in a public issue: on GitHub, open the **Securi
 
 Say what happens, how to repeat it, and which version (the build id is at `/build.json`; the desktop app shows its version in Settings).
 Do not send real keys, tokens or other people's chats. Do not test on other people's devices, accounts or servers.
-You get an answer from a person. Kabto is a small project: there is no reward programme and no promised delay.
+You get an answer from a person. Kabto is a small project: there is no reward programme and no promised delay. The page "Try to break it" is something else: a contract that pays for one forged signature by itself, see [its page in the docs](../docs/site/prize.md).
 
 Only the latest version gets fixes. The desktop app does not update itself: install the new file.
 
@@ -14,7 +14,7 @@ Only the latest version gets fixes. The desktop app does not update itself: inst
 
 Kabto never asks for a seed phrase or a private key, holds no wallet and never messages you first. Anyone who does that in its name is lying.
 
-Only Seal can ask your own wallet for a transaction, when you press Record or End this key. It carries no money, goes to one address that is written in the code, and your wallet shows it to you first.
+Only Seal and its page "Try to break it" can ask your own wallet for a transaction, when you press a button such as Record, End this key or, on that page, the one that brings a signature. It carries no money, goes to an address that is written in the code, and your wallet shows it to you first.
 
 Launch asks a wallet for its address and nothing else. The token is made on the site of the launchpad, not by Kabto.
 
@@ -25,7 +25,8 @@ Launch asks a wallet for its address and nothing else. The token is made on the 
 - A call to an added extension that is sent without your approval, or with other data than you were shown.
 - An extension, skill or link that adds an extension, changes settings or makes the app contact an address you did not enter.
 - A message that goes somewhere else than the app says.
-- A text from a model or a link that sets a wallet address or a share in Launch.
+- A text from a model, a link or a loaded file that sets a wallet address in Launch, or a text or a link that sets a share.
+- An update that the desktop window puts in place without the signature of Kabto, or that is older than what is there.
 - A file in `app/vendor/` that differs from `SHA256SUMS`, or a release file that differs from its published sum.
 
 These are known limits, not vulnerabilities:

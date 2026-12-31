@@ -84,7 +84,8 @@
     <ul>
       <li>Chats, skills, the text of the documents in your library, and the addresses of your services and extensions are saved in this browser, on this device. The app does not encrypt them. You can export or delete them in Settings.</li>
       <li>A temporary chat is not saved. The model you use still gets its messages.</li>
-      <li>Files, and exports from ChatGPT or Claude, are read on your device. When you ask about a document, only the passages that fit go to the model you chose.</li>
+      <li>Files, and exports from ChatGPT or Claude, are read on your device. When you ask about a document, only the passages that fit go to the model you chose. When a question finds little in your library, the question alone goes to that model once more, for other search words. The pages of a scan go to it as pictures, after you press the button.</li>
+      <li>In the desktop window, Look for an update asks GitHub for the newest version, and GitHub sees your IP address. It does so when you press it, and at the start only if you turned that on.</li>
       <li>Keys and tokens stay in this tab only. They are never in an export.</li>
       <li>The language you choose for the app is saved in this browser.</li>
       <li><strong>Memory:</strong> the notes you ask Kabto to keep are saved in this browser, not encrypted. They go to the model you use with each question in a chat and each step of the Agent: first the ones that share a word with it, then the newest, about 1,200 characters at most. So a few short notes go along every time, also when they have nothing to do with the question. They are in an export. Kabto refuses many notes that look like a password, a key or a recovery phrase, but it cannot recognize them all: never write one there. A temporary chat neither reads nor writes notes. You can change, download or forget them in Settings, or turn Memory off.</li>
@@ -108,7 +109,7 @@
     <p>When you press Speak, your browser asks you for the microphone. A model on your device writes down what you say, and the sound is thrown away. It is never sent. The microphone is on only until you press Stop and write.</p>
     <h2 id="launch">Launch and wallets</h2>
     <ul>
-      <li>Launch keeps the plan, the talk and a small copy of the picture in this browser, on this device. They are not in an export. Delete everything removes them.</li>
+      <li>Launch keeps the plan, the talk and a small copy of the picture in this browser, on this device. They are in an export, with the addresses of the wallets that you typed: look at the file before you give it to somebody. Loading such a file leaves these addresses out. Delete everything removes them.</li>
       <li>With a model chosen, what you write in Launch and the form go to that model, and after the launch the address of the token and what the chain says about it.</li>
       <li><strong>Connect wallet</strong> reads the address of your wallet. For X Layer, the app asks a public X Layer server for its balance. For a token on X Layer, it asks that server about the token. The server sees the addresses and your IP address. For Solana, no server is asked.</li>
       <li>The token is made on the site of the launchpad, which has its own rules. See <a href="docs/launch.html">Launch</a>.</li>
