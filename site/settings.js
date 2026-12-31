@@ -10,7 +10,7 @@ export const CONTACT = '';   // an e-mail address, for privacy questions
 export const TOKEN = {
   address: '0xa965a7468286dd7914bb5068f7092a973ca17777', // 0x and 40 signs, on X Layer
   page: 'https://flap.sh/xlayer/0xa965a7468286dd7914bb5068f7092a973ca17777',    // the page of the token on flap.sh
-  bought: 'We bought some at the launch, with our own money. The page of the token shows every wallet.',  // what we bought at the launch, as one sentence
+  bought: 'We bought 15,000,000 at the launch, 1.5% of the supply, and burned all of it on 31 December 2026.',  // what we bought at the launch, as one sentence
   wallets: '0x02E87cB5aF4082696F67D7b41CB24d97Cd6A8595 made the token and gets our 75% of the fee.', // the wallet that gets our part of the fee
 };
 
