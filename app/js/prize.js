@@ -163,7 +163,7 @@ for (const [input, name] of [[mine, 'address'], [sig, 'signature']]) input.value
 /* ---------- the page ---------- */
 
 const text = T.text(PRIZE, WORDS, S.ML_DSA, new Date(END * 1000).toISOString().replace('.000Z', ' UTC').replace('T', ', '));
-sayPage(page); draw(crypto.getRandomValues(new Uint8Array(S.SIZE.signature)));
+sayPage(page); document.title = `${T.title}, Kabto Seal`; draw(crypto.getRandomValues(new Uint8Array(S.SIZE.signature)));
 page.append(card, el('dl', { className: 'prize-top' }, el('div', {}, label, amount), time), under, act, el('div', { className: 'prize-try' }, strip, answer, told), p(T.tryLine), whom,
   part(T.howTitle, el('ol', { className: 'prize-steps' }, ...T.how.map((t) => el('li', { textContent: t }))), p(T.honest)), part(T.ownTitle, p(T.ownLine), form),
   part(T.textTitle, p(T.textLine), el('pre', { className: 'text code', tabIndex: 0, textContent: text }), row(button(T.save, () => download('kabto-try-to-break-it.txt', text, 'text/plain'), 'btn'), button(T.copy, (e) => copy(text, e.currentTarget), 'btn'))),
