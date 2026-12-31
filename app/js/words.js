@@ -2525,6 +2525,7 @@ export const W = {
 
   token: {
     title: "Token report",
+    chainTitle: "X Layer report",
     titleFor: (name) => `Token report: ${name}`,
     reading: "Reading the chain",
     failed: "Could not read this token. Check the address and that it is on X Layer, then retry.",

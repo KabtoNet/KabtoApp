@@ -55,7 +55,7 @@ Build on the oldest system you want to support: a build from a newer one may not
 
 `.github/workflows/release.yml` does it. Set the same `version` in `tauri.conf.json`, `Cargo.toml` and `Cargo.lock`, then push the tag (`v0.1.0`), or use Actions > Release > Run workflow.
 It fills a **draft** release: installers, `SHA256SUMS.txt`, and notes that say what started on the build machine. Text from `docs/releases/<tag>.md` goes first if that file exists.
-Try the files, then press Publish yourself. `only` rebuilds one system in a draft of the same commit. A published release is never changed.
+GitHub names the one who made the draft as the author, so make it yourself first: Releases, Draft a new release, the tag, **Save draft**. Without a draft the last job stops and says so; run it again after that, nothing is built twice. Try the files, then press Publish yourself. `only` rebuilds one system in a draft of the same commit. `notes` builds nothing and writes the text again. A published release is never changed.
 
 File names never change: `Kabto-windows-x64-setup.exe`, `Kabto-windows-x64.msi`, `Kabto-macos-universal.dmg`, `Kabto-linux-x64.deb`, `Kabto-linux-x64.AppImage`.
 So `https://github.com/KabtoNet/KabtoApp/releases/latest/download/<file>` always gives the newest published one.

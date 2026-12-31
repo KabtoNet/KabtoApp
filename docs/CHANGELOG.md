@@ -2,7 +2,7 @@
 
 ## 0.5.0
 
-- **Read a transaction or a wallet on X Layer.** Paste its hash, its address or its link from the explorer into the message box. Kabto says who sent what to whom, what it cost, if it failed, and marks a permission without a limit. For a wallet it shows OKB and the usual money tokens. No model and no wallet needed. Tried only with a stand-in for the chain.
+- **Read a transaction or a wallet on X Layer.** Paste its hash, its address or its link from the explorer into the message box. Kabto says who sent what to whom, what it cost, if it failed, and marks a permission without a limit. For a wallet it shows OKB and the usual money tokens. No model and no wallet needed. Tried with one real transaction, the rest with a stand-in for the chain.
 - **Answer options.** Choose the longest answer (output), how much of the chat the model reads (context), how freely it words things and how long it thinks. In the menu of models and in Settings. A service that refuses them is asked again without. Tried only with stand-ins for the services.
 - **Five more programs to add as extensions**, 18 in all: Excel files, shadcn/ui, Exa, Perplexity and Airtable. Excel was called and worked, the others start and list their tools.
 - **Listen to an answer.** A button under each answer reads it aloud, only with voices that are on your device. Voices that send the text to a company are left out. Tried with a stand-in for the voices.

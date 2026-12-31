@@ -1,12 +1,11 @@
-# Builds the desktop app for Windows, macOS and Linux and puts the files in a DRAFT release. A person publishes it.
-# Start: push a tag such as v0.1.0, or Actions > Release > Run workflow.
-# "only" rebuilds one system in a draft made from the same commit. A published release is never changed: raise the version.
+# Builds the desktop app for Windows, macOS and Linux and puts the files in a DRAFT release.
+# A person makes the empty draft first and publishes it at the end, so the release carries their name. No personal token is used.
+# Start: Actions > Release > Run workflow. Not by a tag: publishing the draft makes the tag, and that must not build again.
+# "only" rebuilds one system in a draft made from the same commit. "notes" builds nothing and writes the text of the draft again. A published release is never changed: raise the version.
 # No developer certificate is used, so Windows and macOS warn or refuse at first opening. See desktop/README.md.
 name: Release
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       version:
@@ -16,7 +15,7 @@ on:
       only:
         description: Build one system or all
         type: choice
-        options: [all, windows, macos, linux]
+        options: [all, windows, macos, linux, notes]
         default: all
 
 permissions:
@@ -53,6 +52,7 @@ jobs:
 
   build:
     needs: plan
+    if: ${{ needs.plan.outputs.matrix != '[]' }}
     strategy:
       fail-fast: false
       matrix:
@@ -188,7 +188,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - if: ${{ env.ONLY != 'notes' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: kabto-*
           path: new
@@ -196,22 +197,26 @@ jobs:
       - name: Fill the draft
         run: |
           stop() { echo "::error::$1"; exit 1; }
-          ls new/Kabto-* > /dev/null 2>&1 || stop "nothing was built"
+          [ "$ONLY" = notes ] || ls new/Kabto-* > /dev/null 2>&1 || stop "nothing was built"
           mkdir files notes
-          state=$(gh release view "$TAG" --json isDraft,targetCommitish,assets 2> /dev/null || echo none)
-          if [ "$state" != none ]; then
-            [ "$(jq -r .isDraft <<< "$state")" = true ] || stop "$TAG is already published. Raise the version instead."
-            same=$(jq -r --arg c "$GITHUB_SHA" '.targetCommitish == $c' <<< "$state")
-            if [ "$ONLY" != all ]; then
-              [ "$same" = true ] || stop "The draft comes from another commit. Run again with: all."
-              gh release download "$TAG" --dir files
-            else
-              jq -r '.assets[].name' <<< "$state" | while read -r name; do gh release delete-asset "$TAG" "$name" --yes; done
-            fi
+          state=$(gh release view "$TAG" --json isDraft,targetCommitish,assets,body 2> /dev/null || echo none)
+          # GitHub names the one who made the draft as the author, whoever publishes it. So a person makes the empty draft.
+          [ "$state" != none ] || stop "There is no draft for $TAG. Open https://github.com/$GH_REPO/releases/new?tag=$TAG&target=main, press Save draft, then run the failed job again. Nothing is built twice."
+          [ "$(jq -r .isDraft <<< "$state")" = true ] || stop "$TAG is already published. Raise the version instead."
+          same=$(jq -r --arg c "$GITHUB_SHA" '.targetCommitish == $c' <<< "$state")
+          commit=$GITHUB_SHA
+          if [ "$ONLY" = notes ]; then
+            commit=$(jq -r .targetCommitish <<< "$state") # the files stay, and so does the commit they come from
+            gh release download "$TAG" --dir files || stop "The draft has no files yet."
+            jq -r .body <<< "$state" | tr -d '\r' | sed -n '/^On the build machine, this run:$/,/^Not tested by this workflow/p' | grep '^- ' > notes/started-before.txt || true
+          elif [ "$ONLY" != all ]; then
+            [ "$same" = true ] || stop "The draft comes from another commit. Run again with: all."
+            gh release download "$TAG" --dir files
+          else
+            jq -r '.assets[].name' <<< "$state" | while read -r name; do gh release delete-asset "$TAG" "$name" --yes; done
           fi
           rm -f files/SHA256SUMS.txt
-          mv new/started-*.txt notes/ 2> /dev/null || true
-          mv -f new/Kabto-* files/
+          if [ "$ONLY" != notes ]; then mv new/started-*.txt notes/ 2> /dev/null || true; mv -f new/Kabto-* files/; fi
           (cd files && sha256sum -- * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .)
 
           {
@@ -239,10 +244,7 @@ jobs:
           } > notes.md
           cat notes.md
 
-          if [ "$state" = none ]; then
-            gh release create "$TAG" --draft --title "Kabto $TAG" --target "$GITHUB_SHA" --notes-file notes.md
-          else
-            gh release edit "$TAG" --draft --target "$GITHUB_SHA" --notes-file notes.md
-          fi
-          gh release upload "$TAG" files/* --clobber
+          # Only a draft is filled here, never published.
+          gh release edit "$TAG" --draft --title "Kabto $TAG" --target "$commit" --notes-file notes.md
+          [ "$ONLY" = notes ] || gh release upload "$TAG" files/* --clobber
           echo "Draft ready. Read it, try the files, then publish it by hand on the Releases page." >> "$GITHUB_STEP_SUMMARY"

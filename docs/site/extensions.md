@@ -88,7 +88,7 @@ Paste one of these alone into the message box. No model is needed:
 - the hash of a transaction on X Layer, or its link from the explorer of OKX. You see who sent what to whom, the fee, the time, the tokens that moved, and if it failed. A permission without a limit gets a mark: it lets somebody take every token of that kind, now and later.
 - the address of a wallet. You see its OKB, the usual money tokens and how many transactions it sent. Other tokens it may hold are not shown.
 
-The name of a token is what its maker chose, so it proves nothing. Tried only with a stand-in for the chain, not yet with many real transactions.
+The name of a token is what its maker chose, so it proves nothing. Tried with one real transaction on X Layer. The rest was tried with a stand-in for the chain.
 
 ## Read a coin from Pump.fun
 

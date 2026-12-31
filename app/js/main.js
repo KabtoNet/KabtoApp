@@ -129,6 +129,7 @@ $('speaks').onchange = async (e) => {
 $('more').onclick = () => { more = !more; local.set('kabto.more', more ? 'open' : ''); drawMore(); };
 
 function go(to, { keepUrl = false } = {}) {
+  if (to !== 'chat' && !Object.hasOwn(DRAW, to)) return; // the name can come from an address
   const same = part === to;
   part = to;
   if (!keepUrl) address();
@@ -277,7 +278,7 @@ function saveText(c) {
   const took = new Map(); // the answer that has the words -> the line about its work, which is kept with its first message
   for (const m of c.messages) if (m.work) { const all = answerOf(m, c), last = all.findLast((o) => o.content && o.role !== 'tool'); if (last) took.set(last, workText(m.work, all.filter((o) => o.role === 'tool'))); }
   const said = c.messages.filter((m) => !m.ghost && m.role !== 'tool' && (m.content || m.report)).map((m) => {
-    const who = m.role === 'user' ? W.thread.you : m.role === 'token' ? W.token.title : m.model ? modelName(m.model) : 'Kabto';
+    const who = m.role === 'user' ? W.thread.you : m.role === 'token' ? (m.report?.kind ? W.token.chainTitle : W.token.title) : m.model ? modelName(m.model) : 'Kabto';
     const files = (m.files ?? []).map((f) => `\n[${f.name}]`).join('');
     return `## ${who}\n${files}${took.has(m) ? `\n_${took.get(m).replace(/[_\\]/g, '\\$&')}_\n` : ''}\n${withSources(m) || m.report.summary || ''}\n${(m.library || m.web ? [] : m.sources ?? []).map((s) => `\n${W.files.from(s.file, s.at)}`).join('')}`;
   });
@@ -545,7 +546,7 @@ function paint(m) {
     const small = mark();
     if (busy || run?.first === m) small.classList.add('is-working');
     kids.push(el('div', { className: 'msg-head' }, small,
-      el('h2', { className: 'msg-name', textContent: m.role === 'token' ? W.token.title : m.model ? modelName(m.model) : 'Kabto' }),
+      el('h2', { className: 'msg-name', textContent: m.role === 'token' ? (m.report?.kind ? W.token.chainTitle : W.token.title) : m.model ? modelName(m.model) : 'Kabto' }),
       m.skill && !m.reviewOf ? el('span', { className: 'msg-skill', textContent: W.composer.using(m.skill.name) }) : null,
       m.how ? el('span', { className: 'msg-skill', textContent: W.thread.how[m.how] }) : null,
       m.learned ? el('span', { className: 'msg-skill', textContent: W.correct.used(m.learned) }) : null));
@@ -1494,7 +1495,7 @@ function summarize() {
   const n = c.messages.slice(0, before).filter((o) => o.role === 'user' || (o.role !== 'summary' && o.role !== 'tool' && !o.calls)).length;
   const most = Math.max(1500, Math.floor(roomFor(false) * 0.5)), chunks = [''];
   for (const o of part) {
-    const text = o.role === 'summary' ? `${W.long.so}\n${o.content}` : `${o.role === 'user' ? 'User' : o.role === 'token' ? W.token.title : 'Assistant'}: ${o.content || o.report?.summary || ''}`;
+    const text = o.role === 'summary' ? `${W.long.so}\n${o.content}` : `${o.role === 'user' ? 'User' : o.role === 'token' ? (o.report?.kind ? W.token.chainTitle : W.token.title) : 'Assistant'}: ${o.content || o.report?.summary || ''}`;
     for (let at = 0; at < text.length; at += most) {
       const piece = text.slice(at, at + most);
       if (chunks.at(-1).length + piece.length > most && chunks.at(-1)) chunks.push('');
