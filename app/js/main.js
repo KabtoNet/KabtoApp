@@ -1644,6 +1644,7 @@ $('composer').onclick = (e) => { if (!e.target.closest('button, .chip')) input.f
 $('stop').onclick = () => { if (run?.chat === chat) run.ctl.abort(); };
 $('open-skills').onclick = () => chooseSkill();
 $('attach').onclick = () => $('attach-file').click();
+import('./voice-view.js').then((v) => v.drawVoice()).catch((e) => console.warn(e));
 $('attach-file').accept = ACCEPT;
 $('attach-file').onchange = (e) => { const files = [...e.target.files]; e.target.value = ''; attach(files); };
 const hasFiles = (e) => part === 'chat' && [...(e.dataTransfer?.types ?? [])].includes('Files');

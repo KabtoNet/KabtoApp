@@ -191,6 +191,7 @@ export default {
     older: (n) => `显示 ${n} 个更早的对话`,
   },
 
+  voice: { speak: "说话", stop: "停止并写下", hint: "用说的代替打字。声音留在此设备上。", title: "用说话代替打字", line: "Kabto 会写下你说的话。为此需要下载一次语音模型，80 MB。声音留在此设备上，之后会删除。", where: "文件来自 huggingface.co，它能看到你的 IP 地址，看不到你的声音。", lang: "你说的语言", get: "下载并说话", getting: "正在下载语音模型", starting: "正在启动语音模型", writing: "正在写下", nothing: "没有听到声音。请检查麦克风后重试。", denied: "浏览器不允许此页面使用麦克风。请在地址栏中允许，然后重试。", none: "没有找到麦克风。", failed: "没有成功。请重试，或直接打字。", full: "一次最多三分钟。这是听到的内容。", listening: "正在听。说完后按“停止并写下”。", settings: "语音", remove: "删除语音模型", removed: "语音模型已删除。" },
   composer: {
     label: "消息",
     send: "发送",

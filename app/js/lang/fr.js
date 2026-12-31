@@ -196,6 +196,7 @@ export default {
     older: (n) => `Voir ${plural(n, "ancienne discussion", "anciennes discussions")}`,
   },
 
+  voice: { speak: "Parler", stop: "Arrêter et écrire", hint: "Dites-le au lieu de le taper. Le son reste sur cet appareil.", title: "Parler au lieu de taper", line: "Kabto écrit ce que vous dites. Pour cela, il télécharge une fois un modèle de parole, 80 Mo. Le son reste sur cet appareil, puis il est effacé.", where: "Les fichiers viennent de huggingface.co, qui voit votre adresse IP, pas votre voix.", lang: "Langue que vous parlez", get: "Télécharger et parler", getting: "Téléchargement du modèle de parole", starting: "Démarrage du modèle de parole", writing: "Écriture en cours", nothing: "Rien n'a été entendu. Vérifiez le micro et réessayez.", denied: "Le navigateur n'autorise pas le micro pour cette page. Autorisez-le dans la barre d'adresse, puis réessayez.", none: "Aucun micro trouvé.", failed: "Cela n'a pas marché. Réessayez, ou tapez votre texte.", full: "Trois minutes au plus en une fois. Voici ce qui a été entendu.", listening: "Kabto écoute. Appuyez sur Arrêter et écrire quand vous avez fini.", settings: "Voix", remove: "Supprimer le modèle de parole", removed: "Le modèle de parole est supprimé." },
   composer: {
     label: "Message",
     send: "Envoyer",

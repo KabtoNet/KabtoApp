@@ -207,6 +207,7 @@ export default {
     older: (n) => `Ver ${plural(n, "chat anterior", "chats anteriores")}`,
   },
 
+  voice: { speak: "Hablar", stop: "Parar y escribir", hint: "Dilo en vez de escribirlo. El sonido se queda en este dispositivo.", title: "Hablar en vez de escribir", line: "Kabto escribe lo que dices. Para eso descarga una vez un modelo de voz, 80 MB. El sonido se queda en este dispositivo y después se borra.", where: "Los archivos vienen de huggingface.co, que ve tu dirección IP, no tu voz.", lang: "Idioma que hablas", get: "Descargar y hablar", getting: "Descargando el modelo de voz", starting: "Iniciando el modelo de voz", writing: "Escribiendo", nothing: "No se oyó nada. Revisa el micrófono e inténtalo de nuevo.", denied: "El navegador no permite el micrófono en esta página. Permítelo en la barra de direcciones e inténtalo de nuevo.", none: "No se encontró ningún micrófono.", failed: "No funcionó. Inténtalo de nuevo o escríbelo.", full: "Tres minutos es el máximo de una vez. Esto es lo que se oyó.", listening: "Kabto escucha. Pulsa Parar y escribir cuando termines.", settings: "Voz", remove: "Borrar el modelo de voz", removed: "El modelo de voz se borró." },
   composer: {
     label: "Mensaje",
     send: "Enviar",

@@ -208,6 +208,7 @@ export default {
     older: (n) => `${plural(n, "älteren Chat", "ältere Chats")} zeigen`,
   },
 
+  voice: { speak: "Sprechen", stop: "Stoppen und schreiben", hint: "Sag es, statt zu tippen. Der Ton bleibt auf diesem Gerät.", title: "Sprechen statt tippen", line: "Kabto schreibt auf, was du sagst. Dafür lädt es einmal ein Sprachmodell, 80 MB. Der Ton bleibt auf diesem Gerät und wird danach gelöscht.", where: "Die Dateien kommen von huggingface.co. Dort sieht man deine IP-Adresse, nicht deine Stimme.", lang: "Sprache, die du sprichst", get: "Laden und sprechen", getting: "Sprachmodell wird geladen", starting: "Sprachmodell startet", writing: "Wird aufgeschrieben", nothing: "Es war nichts zu hören. Prüfe das Mikrofon und versuche es noch einmal.", denied: "Der Browser erlaubt dieser Seite das Mikrofon nicht. Erlaube es in der Adressleiste und versuche es noch einmal.", none: "Kein Mikrofon gefunden.", failed: "Das hat nicht geklappt. Versuche es noch einmal oder tippe.", full: "Mehr als drei Minuten am Stück gehen nicht. Das wurde gehört.", listening: "Kabto hört zu. Drücke Stoppen und schreiben, wenn du fertig bist.", settings: "Stimme", remove: "Sprachmodell löschen", removed: "Das Sprachmodell ist gelöscht." },
   composer: {
     label: "Nachricht",
     send: "Senden",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- **Speak instead of typing.** A speech model on your device writes down what you say, in eight languages. It is downloaded once, 80 MB, and the sound never leaves the device. Tried with one real recording in English.
+- On a phone, the microphone and the arrow share one place in the message box, so it stays in one line.
+
 ## 0.3.0
 
 - **Any model from Hugging Face.** In Models, search the public models or paste a link. Kabto says whether a model can run in the browser, online or on your computer, and adds it to your list. Tested with a stand-in for the site, not with real downloads.

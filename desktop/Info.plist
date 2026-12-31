@@ -5,5 +5,8 @@
   <!-- Lets the web view reach a model server on this computer over http. -->
   <key>NSAppTransportSecurity</key>
   <dict><key>NSAllowsLocalNetworking</key><true/></dict>
+  <!-- Shown once, when a person presses Speak. -->
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Kabto writes down what you say. The sound stays on this computer.</string>
 </dict>
 </plist>

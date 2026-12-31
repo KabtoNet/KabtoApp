@@ -21,6 +21,7 @@ self.onmessage = async ({ data }) => {
   try {
     if (data.type === 'download') await download(data.model, post, mine.ctl.signal);
     else if (data.type === 'start') await startModel(data.model);
+    else if (data.type === 'hear') await hear(data, post, mine);
     else if (data.type === 'chat') await answer(data.messages, data.tools ?? [], post, mine, data.push);
     post({ type: 'end' });
   } catch (e) {
@@ -220,7 +221,7 @@ async function fetchFile(m, dir, f, have, tell, signal) {
 async function startModel(m) {
   const { dir } = await openDir(m, false);
   lib ??= await import(new URL('transformers.min.js', VENDOR).href);
-  const { env, AutoTokenizer, AutoProcessor, AutoModelForCausalLM, AutoModelForImageTextToText, LogLevel } = lib;
+  const { env, AutoTokenizer, AutoProcessor, AutoModelForCausalLM, AutoModelForImageTextToText, AutoModelForSpeechSeq2Seq, LogLevel } = lib;
   env.logLevel = LogLevel.ERROR;
   env.allowLocalModels = false;
   env.useBrowserCache = false;
@@ -242,8 +243,8 @@ async function startModel(m) {
 
   const options = { revision: m.revision };
   tokenizer = await AutoTokenizer.from_pretrained(m.repo, options);
-  processor = m.sees ? await AutoProcessor.from_pretrained(m.repo, options) : null;
-  model = await (m.sees ? AutoModelForImageTextToText : AutoModelForCausalLM).from_pretrained(m.repo, { ...options, device: m.gpu ? 'webgpu' : 'wasm', ...(m.data === undefined ? {} : { use_external_data_format: m.data }), dtype: m.sees ? { embed_tokens: m.dtype, vision_encoder: m.dtype, decoder_model_merged: m.dtype } : m.dtype });
+  processor = m.sees || m.hears ? await AutoProcessor.from_pretrained(m.repo, options) : null;
+  model = await (m.hears ? AutoModelForSpeechSeq2Seq : m.sees ? AutoModelForImageTextToText : AutoModelForCausalLM).from_pretrained(m.repo, { ...options, device: m.gpu ? 'webgpu' : 'wasm', ...(m.data === undefined ? {} : { use_external_data_format: m.data }), dtype: m.sees ? { embed_tokens: m.dtype, vision_encoder: m.dtype, decoder_model_merged: m.dtype } : m.dtype });
   spec = m;
 
   // On the processor a whole answer would run without a pause, and a stop message would wait for its end.
@@ -253,6 +254,36 @@ async function startModel(m) {
     await new Promise((resolve) => { channel.port1.onmessage = resolve; channel.port2.postMessage(0); });
     return forward(inputs);
   };
+}
+
+/* ---------- hear ---------- */
+
+// Speech to text. sound: 16,000 numbers a second. The model takes 30 seconds at a time, so longer speech is cut at its quietest place.
+const RATE = 16000, PIECE = 29 * RATE;
+function pieces(sound) {
+  const out = [];
+  let at = 0;
+  while (sound.length - at > PIECE) {
+    let best = at + PIECE, least = Infinity;
+    for (let i = at + PIECE - 6 * RATE; i < at + PIECE; i += 1600) { let sum = 0; for (let k = i; k < i + 1600; k++) sum += sound[k] * sound[k]; if (sum < least) { least = sum; best = i + 800; } }
+    out.push(sound.subarray(at, best)); at = best;
+  }
+  out.push(sound.subarray(at));
+  return out;
+}
+async function hear({ sound, language }, post, mine) {
+  if (!model || !spec.hears) throw new Problem('model', 'The model is not started.', 'missing');
+  const criteria = new lib.InterruptableStoppingCriteria();
+  mine.stop = () => criteria.interrupt();
+  for (const part of pieces(sound)) {
+    if (mine.ctl.signal.aborted) return;
+    let loud = 0; for (const v of part) loud = Math.max(loud, Math.abs(v));
+    if (part.length < RATE / 4 || loud < 0.01) continue; // silence: the model would invent words
+    const inputs = await processor(part);
+    const ids = await model.generate({ ...inputs, max_new_tokens: 440, language, task: 'transcribe', stopping_criteria: criteria });
+    const text = tokenizer.batch_decode(ids, { skip_special_tokens: true })[0].trim();
+    if (text && !mine.ctl.signal.aborted) post({ type: 'text', text });
+  }
 }
 
 /* ---------- answer ---------- */

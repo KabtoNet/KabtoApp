@@ -2,6 +2,17 @@
 
 One box for your question, your earlier chats beside it. This page is about what you can do with an answer, and with a chat that grows.
 
+## Speak instead of typing
+
+Press **Speak** at the message box, say it, then press **Stop and write**. Your words appear in the box, where you can change them before you send. Nothing is sent by itself.
+
+The first time, Kabto downloads a speech model, [Whisper base](https://huggingface.co/onnx-community/whisper-base) by OpenAI (Apache-2.0), 80 MB. It writes down English, Chinese, Spanish, Portuguese, French, Japanese, Russian and German. You choose the language there, or later in Settings under Voice, where you can also delete the model.
+
+- **The sound stays on your device.** It is thrown away once the text is there. Only the download asks huggingface.co, which sees your IP address, not your voice.
+- Three minutes at most in one go. Escape stops without writing.
+- It makes mistakes, above all with names, noise and mixed languages. Read the text before you send it.
+- The button is there only when your browser can use a microphone.
+
 ## Another answer, and back
 
 - **Try again**, under the last answer, writes a new one. The one before is kept: "2 of 2" shows which one you see, and the arrows beside it go back and forth.
@@ -103,5 +114,7 @@ The file is read on your device. **Only the text comes over**, not the pictures 
 Neither format has an official description, and both can change. We tested with files we made in their shape, not with real exports. If yours does not load, tell us, without sending the file.
 
 ## What we tested
+
+Speaking was tried with the real speech model and one English recording, 11 seconds long, in Chromium on a computer. It has not been tried with other languages, on phones or in the desktop app.
 
 All of this runs in our tests on every change, in Chromium, at the size of a computer, with a stand-in for the model. It has not been tested on real phones, or with most models. How good a summary is, and how well a model follows what you wrote about yourself, depends on the model.

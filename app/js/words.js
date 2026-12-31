@@ -169,6 +169,7 @@ export const W = {
     older: (n) => `Show ${plural(n, "older chat", "older chats")}`,
   },
 
+  voice: { speak: "Speak", stop: "Stop and write", hint: "Say it instead of typing. The sound stays on this device.", title: "Speak instead of typing", line: "Kabto writes down what you say. For that it downloads a speech model once, 80 MB. The sound stays on this device and is thrown away afterwards.", where: "The files come from huggingface.co, which sees your IP address, not your voice.", lang: "Language you speak", get: "Download and speak", getting: "Getting the speech model", starting: "Starting the speech model", writing: "Writing it down", nothing: "Nothing was heard. Check the microphone and try again.", denied: "The browser does not allow the microphone for this page. Allow it in the address bar, then try again.", none: "No microphone was found.", failed: "That did not work. Try again, or type it.", full: "Three minutes are the most in one go. This is what was heard.", listening: "Listening. Press Stop and write when you are done.", settings: "Voice", remove: "Delete the speech model", removed: "The speech model is deleted." },
   composer: {
     label: "Message",
     send: "Send",

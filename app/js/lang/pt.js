@@ -208,6 +208,7 @@ export default {
     older: (n) => `Mostrar ${plural(n, "conversa antiga", "conversas antigas")}`,
   },
 
+  voice: { speak: "Falar", stop: "Parar e escrever", hint: "Diga em vez de digitar. O som fica neste dispositivo.", title: "Falar em vez de digitar", line: "O Kabto escreve o que você diz. Para isso baixa uma vez um modelo de fala, 80 MB. O som fica neste dispositivo e depois é apagado.", where: "Os arquivos vêm de huggingface.co, que vê seu endereço IP, não sua voz.", lang: "Idioma que você fala", get: "Baixar e falar", getting: "Baixando o modelo de fala", starting: "Iniciando o modelo de fala", writing: "Escrevendo", nothing: "Nada foi ouvido. Verifique o microfone e tente de novo.", denied: "O navegador não permite o microfone nesta página. Permita na barra de endereço e tente de novo.", none: "Nenhum microfone encontrado.", failed: "Não funcionou. Tente de novo ou digite.", full: "Três minutos é o máximo de uma vez. Isto é o que foi ouvido.", listening: "O Kabto está ouvindo. Aperte Parar e escrever quando terminar.", settings: "Voz", remove: "Apagar o modelo de fala", removed: "O modelo de fala foi apagado." },
   composer: {
     label: "Mensagem",
     send: "Enviar",

@@ -193,6 +193,17 @@ body[data-view="library"] #view-library, body[data-view="projects"] #view-projec
 #open-skills { flex: none; display: flex; align-items: center; gap: 6px; height: 34px; padding-inline: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-sm); font-size: .8125rem; color: var(--text-2); }
 #open-skills::before { content: "/"; color: var(--text-3); }
 #attach { flex: none; display: flex; align-items: center; height: 34px; padding-inline: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-sm); font-size: .8125rem; color: var(--text-2); }
+#talk { position: relative; flex: none; display: flex; align-items: center; gap: 6px; height: 34px; padding-inline: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-sm); font-size: .8125rem; color: var(--text-2); }
+#talk[hidden] { display: none; }
+#talk[data-state="on"] { border-color: var(--text); color: var(--text); }
+#talk .icon { width: 16px; height: 16px; }
+#talk[data-state="on"] { background: var(--inverse); color: var(--inverse-text); }
+/* On a phone the microphone and the arrow share one place: an empty box can be spoken into, a full one can be sent. */
+@media (max-width: 480px) {
+  #talk:not([hidden]) { justify-content: center; width: 44px; padding: 0; margin-inline-start: auto; border-radius: var(--r-md); }
+  #talk > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #composer:has(#talk:not([hidden])):has(#input:placeholder-shown):not(:has(#file-chips .chip)) #send, #composer:not(:has(#input:placeholder-shown)) #talk:not([data-state="on"], [data-state="busy"]), #composer:has(#file-chips .chip) #talk:not([data-state="on"], [data-state="busy"]), body[data-busy] #talk:not([data-state="on"], [data-state="busy"]) { display: none; }
+}
 #file-chips { display: contents; }
 #file-chips .chip { min-width: 0; max-width: 260px; display: inline-flex; align-items: center; height: 34px; padding-inline: var(--sp-3); border-radius: var(--r-sm); background: var(--surface-2); font-size: .8125rem; }
 #file-chips .chip:has(.cross) { padding-inline-end: 0; }
@@ -549,7 +560,7 @@ dialog { inset-block-end: calc(100dvh - var(--room, 100dvh)); } /* above the key
 
 @media (hover: hover) {
   :is(.brand, #rename, .side-btn, .chat-open, .icon-btn, .msg-actions button, .md-copy, .pick, #skill-chip .cross, .call-row > summary, .menu-item):hover { background: var(--surface-2); color: var(--text); }
-  :is(.btn:not(.btn-main, :disabled), #open-skills, #open-extensions, #attach, #connection):hover { background: var(--surface-2); border-color: var(--line-strong); color: var(--text); }
+  :is(.btn:not(.btn-main, :disabled), #open-skills, #open-extensions, #attach, #talk, #connection):hover { background: var(--surface-2); border-color: var(--line-strong); color: var(--text); }
   .btn-main:not(:disabled):hover, #send:hover { background: color-mix(in srgb, var(--inverse) 88%, var(--text-3)); }
   .row > summary:hover .row-line { color: var(--text); }
   .chat-more:not([aria-expanded="true"]) { opacity: 0; }
@@ -557,7 +568,7 @@ dialog { inset-block-end: calc(100dvh - var(--room, 100dvh)); } /* above the key
   .chat-more:hover { color: var(--text); }
 }
 @media (pointer: coarse) { /* fingers */
-  .btn, .btn-text, .side-btn, .side-speaks, #private, #in-project, .project-row, .chat-open, .chat-more, .icon-btn, #open-skills, #skill-chip, #skill-chip .cross, #send, #stop, .msg-actions button, .call-row > summary, #connection, #open-extensions, #attach, .menu-item, #temporary, #rename, #file-chips .chip, .doc-open, .msg-body .md-copy, .msg-sources .btn, .field input[type="file"], .get .get-more > summary, .seal-names > summary { min-height: 44px; }
+  .btn, .btn-text, .side-btn, .side-speaks, #private, #in-project, .project-row, .chat-open, .chat-more, .icon-btn, #open-skills, #talk, #skill-chip, #skill-chip .cross, #send, #stop, .msg-actions button, .call-row > summary, #connection, #open-extensions, #attach, .menu-item, #temporary, #rename, #file-chips .chip, .doc-open, .msg-body .md-copy, .msg-sources .btn, .field input[type="file"], .get .get-more > summary, .seal-names > summary { min-height: 44px; }
   .get-row > a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; }
   .msg-actions .msg-step, #file-chips .cross { height: 44px; }
   .chat-item .chat-open { padding-inline-end: 44px; }

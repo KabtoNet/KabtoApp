@@ -184,9 +184,9 @@ async function dirOf(model) {
 const flat = (path) => path.replaceAll('/', '__');
 
 // True when every file is here, checked and complete. No network.
-export async function cached(id) {
+export async function cached(id) { try { return await whole(find(id)); } catch { return false; } }
+export async function whole(model) {
   try {
-    const model = find(id);
     const dir = await dirOf(model);
     const done = JSON.parse(await (await (await dir.getFileHandle('done.json')).getFile()).text());
     for (const path of model.files) {
@@ -212,9 +212,9 @@ export async function downloaded(id) {
 
 // Deletes the files of one model from this browser. One that was added leaves the list too.
 function gone(model) { if (model.added) { BROWSER_MODELS.splice(BROWSER_MODELS.indexOf(model), 1); keepAdded(); } }
-export async function remove(id) {
-  const model = find(id);
-  if (ready === id) unload();
+export async function remove(id) { // the id of a model, or a model that is not in the list, such as the one for speech
+  const model = typeof id === 'string' ? find(id) : id;
+  if (ready === model.id) unload();
   let place;
   try { place = await navigator.storage.getDirectory(); } catch { return; } // no place for files at all, so no file: nothing to delete
   try {
@@ -309,9 +309,9 @@ async function run(message, on, signal) {
   } finally { signal?.removeEventListener('abort', stop); }
 }
 
-const spec = (m) => ({
+export const spec = (m) => ({
   id: m.id, repo: m.repo, revision: m.revision, dtype: m.dtype, gpu: m.gpu, files: m.files,
-  hub: HUB, root: ROOT, folder: folder(m), maxPrompt: m.maxPrompt, maxNew: m.maxNew, sees: !!m.sees, data: m.data,
+  hub: HUB, root: ROOT, folder: folder(m), maxPrompt: m.maxPrompt, maxNew: m.maxNew, sees: !!m.sees, hears: !!m.hears, data: m.data,
 });
 
 async function ensure(model, { download, onProgress, signal }) {

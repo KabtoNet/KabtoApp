@@ -101,6 +101,8 @@ app/js/import-chats.js
 app/js/chain.js
 app/js/holders.js
 app/js/updates.js
+app/js/voice.js
+app/js/voice-view.js
 app/js/coin.js
 app/js/ui.js
 app/js/models.js

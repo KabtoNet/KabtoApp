@@ -3,6 +3,7 @@ import * as store from './store.js';
 import { BROWSER_MODELS, downloaded } from './browser.js';
 import { wordsFor } from './models.js';
 import { build, lookNow, version } from './start.js';
+import { voicePart } from './voice-view.js';
 import { LANG, LANGS, LANG_KEY, PUBLIC_DOWNLOAD, W, english } from './words.js';
 import { $, answerLanguage, button, catchFocus, copy, el, field, inTauri, local, onPhone, toast, toggle } from './ui.js';
 
@@ -89,6 +90,8 @@ function updateButton() {
   go.id = 'look-update';
   return [go, said];
 }
+
+function speechPart() { const p = voicePart(); return p && section(W.voice.settings, p); }
 
 function installPart() {
   const [look, said] = updateButton();
@@ -207,5 +210,5 @@ function kabtoPart() {
 
 export function drawSettings(actions) {
   $('view-settings').replaceChildren(el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: S.title }), el('p', { className: 'page-line', textContent: S.line }),
-    ...[languagePart(), aboutPart(), answersPart(), lookPart(), section(S.keyboard, el('div', { className: 'get-row' }, button(W.keys.open, actions.showKeys, 'btn'))), installPart(), dataPart(actions), privacyPart(), chainPart(), healthPart(), kabtoPart()].filter(Boolean)));
+    ...[languagePart(), aboutPart(), answersPart(), lookPart(), section(S.keyboard, el('div', { className: 'get-row' }, button(W.keys.open, actions.showKeys, 'btn'))), speechPart(), installPart(), dataPart(actions), privacyPart(), chainPart(), healthPart(), kabtoPart()].filter(Boolean)));
 }
