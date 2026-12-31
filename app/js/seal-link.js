@@ -36,7 +36,7 @@ export async function openLink(hash) {
   const q = new URLSearchParams(String(hash).replace(/^#/, '').replace(/&amp;/g, '&')), get = (k) => q.get(k);
   if (!get('s') && !get('t') && !get('m')) return null;
   if (get('m')) { if (!/^[0-9a-f]{64}$/.test(get('m'))) throw new Error('link'); return { maker: unhex(get('m'), 32) }; }
-  const note = words.decode(un64(get('n') ?? '', 12_000)), list = get('l') ? openList(un64(get('l'), LINK_MOST)) : null, said = get('w') ? words.decode(un64(get('w'), 11_000)) : '';
+  const note = words.decode(un64(get('n') ?? '', 12_000)), list = get('l') ? openList(un64(get('l'), LINK_MOST)) : null, said = get('w') ? words.decode(un64(get('w'), LINK_MOST)) : '';
   if (get('t')) { if (!/^[0-9a-f]{64}$/.test(get('t'))) throw new Error('link'); return { tx: `0x${get('t')}`, note, list, said }; }
   const b = un64(get('s'), 8000), a = 32 + SIZE.key, c = a + SIZE.backup;
   if (b.length !== c + SIZE.signature) throw new Error('link');

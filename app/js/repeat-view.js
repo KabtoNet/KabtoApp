@@ -1,7 +1,7 @@
 // repeat-view.js: ask a model one question so that others can check the answer, and check such an answer by asking the model again.
 // repeat.js holds the record, browser.js runs the model. Nothing here is loaded before somebody wants it.
 import { BROWSER_MODELS, cached, load, repeat, support } from './browser.js';
-import { ASK_MOST, ENGINE, WRITE_MOST, canRepeat, compareRun, modelOf, writeAnswer } from './repeat.js';
+import { ASK_MOST, ENGINE, WRITE_MOST, canRepeat, compareRun, modelOf, tidyAsk, unseen, writeAnswer } from './repeat.js';
 import { showText } from './seal-list.js';
 import { W } from './words.js';
 import { button, el, field, isAbort, openSheet, say, toast } from './ui.js';
@@ -20,10 +20,10 @@ async function runIt(model, ask, most, { told, stream, signal }) {
 const wrong = (e) => (isAbort(e) ? T.stopped : e?.message || W.errors.unknown);
 const needs = async (model) => (await cached(model.id) ? T.here : T.download(model.name, model.sizeMB));
 
-/** The question and the answer of a record, as anybody can read them. Letters that hide are written out. */
+/** The question and the answer of a record, as anybody can read them. Letters that hide are written out. The whole name of the model: anybody can call theirs "SmolLM2". */
 export const answerText = (r) => el('div', { className: 'repeat-text' },
-  el('p', { className: 'label', textContent: T.asked }), el('p', { dir: 'auto', textContent: showText(r.ask) }),
-  el('p', { className: 'label', textContent: T.said(r.model.split('/').pop()) }), el('p', { dir: 'auto', textContent: showText(r.answer) }),
+  el('p', { className: 'label', textContent: T.asked }), el('p', { dir: 'auto', textContent: showText(r.ask) }), unseen(r.ask) ? el('p', { className: 'where', textContent: T.hidden(unseen(r.ask)) }) : null,
+  el('p', { className: 'label', textContent: T.said(r.model) }), el('p', { dir: 'auto', textContent: showText(r.answer) }),
   r.end === 'length' ? el('p', { className: 'where', textContent: T.cut }) : null);
 
 /** One question to a model. give(record): the person wants to seal it. */
@@ -40,7 +40,7 @@ export function askSheet(first = '', give = () => {}) {
     Promise.all(list().map(async (m) => ((await cached(m.id)) ? m.id : ''))).then((ids) => { const id = ids.find(Boolean); if (id && !chose) { which.value = id; tell(); } });
     const form = el('form', {}, field(T.ask, ask, T.askHint), field(T.model, which), size, el('div', { className: 'get-row' }, go, stop));
     form.onsubmit = async (e) => {
-      e.preventDefault(); const question = ask.value.trim().replace(/\p{Cs}/gu, ''), m = model();
+      e.preventDefault(); const question = tidyAsk(ask.value), m = model();
       if (!question) { ask.focus(); return; }
       ctl2 = new AbortController(); const signal = AbortSignal.any([ctl.signal, ctl2.signal]);
       go.disabled = ask.disabled = which.disabled = true; stop.hidden = false; stream.textContent = ''; out.replaceChildren(told, stream);

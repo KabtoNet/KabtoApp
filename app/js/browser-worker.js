@@ -311,10 +311,13 @@ async function prompt(messages, tools) {
   return processor(text, await Promise.all(urls.map(openPicture)));
 }
 
-// The same question gives the same answer on every device: always the most likely word, on the processor. Every number the model
-// gives for its next word goes into one fingerprint, so a second run compares the sums and not only the words. See repeat.js.
+// One question, asked so that a second device can compare: nothing by chance, on the processor. Every number the model gives for
+// its next word goes into one fingerprint, so a second run compares the sums and not only the words. See repeat.js.
 async function again({ ask, most }, post, mine) {
   if (!model || spec.gpu) throw new Problem('model', 'The model is not started.', 'missing');
+  if (/strftime_now/.test(tokenizer.get_chat_template())) throw new Problem('model', 'This model is told the date of today, so it can answer in another way tomorrow. Choose another model.', 'date');
+  // "<|im_end|>" and the like end the question and begin an answer: the words after it would look as if the model had said them.
+  if (tokenizer.encode(ask, { add_special_tokens: false }).some((t) => tokenizer.all_special_ids.includes(Number(t)))) throw new Problem('bad', 'This question holds marks that tell the model who is speaking. With them a question can put words into its mouth, so it is not asked.', 'marks');
   const inputs = await prompt([{ role: 'user', content: ask }], []), before = inputs.input_ids.dims.at(-1);
   if (before > spec.maxPrompt) throw new Problem('limit', 'The question is too long for this model.', 'long');
   const criteria = new lib.InterruptableStoppingCriteria(), forward = model.forward, sha = async (b) => new Uint8Array(await crypto.subtle.digest('SHA-256', b));
@@ -322,6 +325,7 @@ async function again({ ask, most }, post, mine) {
   let chain = new Uint8Array(32), steps = 0;
   model.forward = async (given) => {
     const out = await forward(given), { data, dims } = out.logits, last = data.slice(data.length - dims.at(-1)); // the numbers for the next word
+    if (last.some(Number.isNaN)) throw new Problem('model', 'This model worked out something that is not a number, so its answer cannot be compared.', 'nan'); // its bits differ between processors
     chain = await sha(await new Blob([chain, last]).arrayBuffer()); steps++;
     return out;
   };
