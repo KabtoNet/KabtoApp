@@ -96,7 +96,6 @@ const tests = {
 };
 let bad = 0;
 for (const [name, run] of Object.entries(tests)) { try { run(); console.log('ok   ', name); } catch (e) { bad++; console.log('FAIL ', name, '\n', e.message); } }
-process.exit(bad ? 1 : 0);
 // Two parts of the app never keep different things under one name, and the usual forms of a key are refused.
 {
   const { readFileSync, readdirSync } = await import('node:fs'), dir = new URL('../app/js/', import.meta.url), where = {};
@@ -107,3 +106,4 @@ process.exit(bad ? 1 : 0);
   for (const t of ['I am vegetarian and live near the station with two cats and one very old dog', 'My meeting is every Monday at 9']) assert.equal(M.looksSecret(t), false, t);
   console.log('ok    Memory has its own place, and refuses the usual forms of a key');
 }
+process.exit(bad ? 1 : 0);
