@@ -922,6 +922,8 @@ async function submit() {
 // A launch as a part of this chat. The model hears nothing of it, and it stays the last message.
 async function startLaunch(text) {
   if (waitFirst()) return;
+  // The first sentence is kept in the chat and in the launch, and the model reads it later: a seed phrase never gets that far.
+  if ((await import('./launch.js')).isSecret(text)) { input.value = ''; keepDraft(); toast(W.launch.seed, true); return; }
   const id = (await import('./launch-view.js')).begin(text);
   chat ??= { id: store.newId(), title: titleOf(text), createdAt: Date.now(), messages: [], ...(nextProject() ? { project: nextProject() } : {}) };
   setProject(''); address();

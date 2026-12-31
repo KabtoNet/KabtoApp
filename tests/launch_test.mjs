@@ -46,8 +46,8 @@ ok('a post with another address is noticed', () => {
 });
 ok('a seed phrase or a key is seen, a sentence is not', () => {
   const words = 'apple river stone cloud window table garden forest silver orange purple yellow';
-  for (const s of [words, words.replace('apple', 'Apple'), words.split(' ').map((w, i) => `${i + 1}. ${w}`).join('\n'), words.replaceAll(' ', ', '), `my words are: ${words}`, 'a1'.repeat(32), `0x${'a1'.repeat(32)}`, '5'.repeat(20) + 'Kj'.repeat(34)]) a.ok(L.isSecret(s), s);
-  for (const s of ['A cute frog token with friends that jump over every chart and never stop smiling today', W1, `https://www.okx.com/web3/explorer/xlayer/tx/0x${'a1'.repeat(32)}`, 'Blue Shale', '']) a.ok(!L.isSecret(s), s);
+  for (const s of [words, words.replace('apple', 'Apple'), words.split(' ').map((w, i) => `${i + 1}. ${w}`).join('\n'), words.replaceAll(' ', ', '), `my words are: ${words}`, 'a1'.repeat(32), `0x${'a1'.repeat(32)}`, '5'.repeat(20) + 'Kj'.repeat(34), JSON.stringify(Array.from({ length: 64 }, (_, i) => (i * 37) % 256)), `[${Array.from({ length: 64 }, (_, i) => i).join(', ')}]`]) a.ok(L.isSecret(s), s);
+  for (const s of ['A cute frog token with friends that jump over every chart and never stop smiling today', W1, `https://www.okx.com/web3/explorer/xlayer/tx/0x${'a1'.repeat(32)}`, 'Blue Shale', '[1, 2, 3]', `[${'7, '.repeat(20)}7]`, '']) a.ok(!L.isSecret(s), s);
 });
 ok('the model fills in words, never an address or a share', () => {
   const r = L.readAnswer('<think>{"x":1}</think>Sure: {"fields":{"name":"Blue Shale","ticker":"$shale","wallets":[{"address":"x"}],"buyback":90,"website":"javascript:1","tax":3,"opening":"50"},"say":"Nice."} ok');

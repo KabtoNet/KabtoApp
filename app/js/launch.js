@@ -144,10 +144,12 @@ export function strangeAddress(text, { address, pad }, known = '') {
   const evm = [...s.matchAll(/(?<![0-9a-z])0x[0-9a-z]{30,}/gi)].map(([m]) => m), sol = [...s.matchAll(/(?<![0-9A-Za-z])[0-9A-Za-z]{30,}/g)].map(([m]) => m).filter((m) => !/^0x/i.test(m) && /\d/.test(m) && /[a-z]/.test(m) && /[A-Z]/.test(m));
   return pad === 'pump' ? evm.length > 0 || sol.some((m) => m !== address) : sol.length > 0 || evm.some((m) => m.toLowerCase() !== address.toLowerCase());
 }
-/** Twelve words of a seed phrase or more, also numbered, with capitals or inside a sentence, or a private key. A link to a transaction is neither. */
+/** Twelve words of a seed phrase or more, also numbered, with capitals or inside a sentence, or a private key. A link to a transaction is neither.
+ *  A key of Solana is also written as a list of its 64 bytes, as in the file that solana-keygen makes. */
 export function isSecret(text) {
   const s = String(text ?? '').normalize('NFKC');
   if (/(?<![0-9a-z])(?:0x)?[0-9a-f]{64}(?![0-9a-z])|(?<![0-9A-Za-z])[1-9A-HJ-NP-Za-km-z]{86,88}(?![0-9A-Za-z])/i.test(s.replace(/https?:\/\/\S+/gi, ' '))) return true;
+  if (/\[\s*(?:\d{1,3}\s*,\s*){63}\d{1,3}\s*\]/.test(s)) return true;
   let run = 0;
   for (const w of s.toLowerCase().replace(/\d+\s*[.):]?/g, ' ').split(/[\s,;:]+/)) { if (!w) continue; run = /^[a-z]{3,8}$/.test(w) && !PLAIN.has(w) ? run + 1 : 0; if (run >= 12) return true; }
   return false;
