@@ -6,13 +6,13 @@ import { BROWSER_MODELS, STARTERS, remove as removeModel, support } from './brow
 import { letters, wish } from './tuning.js';
 import { CHAIN, findAddress, findToken, findTx } from './address.js';
 import { clean, patch, render, write } from './markdown.js';
-import { clearSkills, getSkill, listSkills, pick, saveSkill, setEnabled as setSkillOn } from './skills.js';
+import { clearSkills, getSkill, listSkills, pick } from './skills.js';
 import * as ext from './extensions.js';
 import { DATES, LANG, LANGS, LANG_KEY, W, sayPage } from './words.js';
 import { $, answerLanguage, app, button, byFinger, confirmIt, copy, download, el, field, inTauri, isAbort, local, mark, openMenu, openSheet, say, toast, wide } from './ui.js';
 import { budget, canSee, canUseTools, drawModels, goOn, isStarted, modelName, chooseModel, explain, isFreeOnline, lookHere, modelPanel, mostPrompt, needsDownload, openModels, placeOf, probe, ready, setConnection, setStarted, showConnected, unfinished, useDevice, useOnline, waitingChat, wantModel, whenReady, wordsFor } from './models.js';
 import { isFixed, isLocal } from './providers.js';
-import { asText, corrections, forgetAll, learn, recall } from './learned.js';
+import { asText, forgetAll, learn, recall } from './learned.js';
 import { ACCEPT, FileError, isPicture, readFile, readPicture } from './files.js';
 import { keyWords, sources } from './passages.js';
 import { drawLibraryChip, library, libraryBody, libraryError, libraryLine, libraryWays, readLibrary, sameLibrary, setLibrary, withSources } from './library-chat.js';
@@ -168,6 +168,7 @@ async function drawChats() {
   const at = $('chat-list').contains(document.activeElement) ? document.activeElement : null, id = at?.closest('.chat-item')?.dataset.id, kind = at?.classList[0];
   $('chat-list').replaceChildren(...rows);
   if (at) ($('chat-list').querySelector(id ? `[data-id="${CSS.escape(id)}"] .${kind}` : '.chat-open') ?? $('new-chat')).focus({ preventScroll: true });
+  if (list.length >= 30 || $('copy-note')) import('./copy.js').then((m) => m.remind(list, exportAll)).catch(() => {}); // many chats, and perhaps no copy of them
 }
 
 const MOST_ROWS = 200; // a list of thousands would be slow to draw
@@ -1645,7 +1646,7 @@ function paintSummary(m, node) {
   const fix = async () => {
     const text = el('textarea', { rows: 12, value: m.content, maxLength: 8000 });
     const said = await openSheet({ title: S.edit, line: S.line, focus: () => text, body: (box) => el('div', {}, field(S.title(m.n), text), el('div', { className: 'get-row' }, button(S.save, () => { if (text.value.trim()) box.close('yes'); else text.focus(); }, 'btn btn-main'))) });
-    if (said === 'yes') { m.content = text.value.trim(); paint(m); again(); }
+    if (said === 'yes') { m.content = text.value.trim(); delete m.later; paint(m); again(); }
   };
   const gone = () => { if (waitFirst()) return; chat.messages.splice(chat.messages.indexOf(m), 1); node.remove(); save(chat); };
   node.replaceChildren(el('details', { className: 'sum-box' }, el('summary', { textContent: S.title(m.n) }), el('p', { className: 'help', textContent: S.line }),
@@ -1730,58 +1731,27 @@ async function correct(m) {
 
 async function drawSettings() { (await import('./settings-view.js')).drawSettings({ exportAll, importAll, clearAll, clearChats, showKeys }); }
 
-const savedGames = () => { try { const l = JSON.parse(local.get('kabto.games') || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
-/** Games from an export: what is here stays, the others come behind, as many as games-view.js keeps. */
-async function importGames(list) {
-  const { cleanGame } = await import('./games.js'), here = savedGames(), ids = new Set(here.map((g) => g?.id));
-  const more = list.map(cleanGame).filter((g) => g && !ids.has(g.id));
-  if (more.length) local.set('kabto.games', JSON.stringify([...here, ...more].slice(0, 24)));
-}
-
 async function exportAll() {
-  try {
-    const mine = (await listSkills()).filter((s) => s.source !== 'built-in').map(({ name, description, body: text, source, from, author, license, enabled }) => ({ name, description, body: text, source, from, author, license, enabled }));
-    const { withLibraryIn } = await import('./library.js');
-    download(`kabto-${new Date().toISOString().slice(0, 10)}.json`, await withLibraryIn(await store.exportAll({ tasks: await (await import('./agent-store.js')).exportJobs(), skills: mine, extensions: ext.exportExtensions(), about: store.getAbout().text, corrections: corrections().map(({ ask, answer }) => ({ ask, answer })), games: savedGames() })), 'application/json');
-    toast(W.toast.exportedAll);
-  } catch { toast(W.toast.exportFailed, true); }
+  try { await (await import('./copy.js')).exportAll(); } catch { toast(W.toast.exportFailed, true); }
 }
 
-// Every part goes through the same checks as when it is made by hand. Nothing in the file can turn something on.
 async function importAll(file) {
   try {
-    toast(W.settings.everything.reading);
-    const { openExport, readChats } = await import('./import-chats.js');
-    const { data: files, media } = await openExport(file), data = files[0];
-    if (data?.app !== 'kabto') { // from ChatGPT or Claude
-      const found = files.map(readChats);
-      if (!found.some(Boolean)) throw new Error('format');
-      if (await (await import('./import-view.js')).bringIn(found.flatMap((l) => l ?? []), media, drawChats) && chat && !run && !temporary && !chat.temporary) { // pictures came into chats that were here: the open one is read again
+    const got = await (await import('./copy.js')).importAll(file, drawChats);
+    if ('other' in got) { // from ChatGPT or Claude
+      if (got.other && chat && !run && !temporary && !chat.temporary) { // pictures came into chats that were here: the open one is read again
         const again = await store.getChat(chat.id);
         if (again && chat.id === again.id && !run) { store.hold(again); chat = again; drawThread(); go('settings'); }
       }
       await drawChats();
       return;
     }
-    const places = await store.importProjects(data.projects); // before the chats that name them
-    if (places) await loadProjects();
-    const chats = await store.importChats(data.chats);
-    let added = 0;
-    const list = (v) => (Array.isArray(v) ? v.slice(0, 500) : []);
-    for (const s of list(data.skills)) {
-      try { const made = await saveSkill({ name: s.name, description: s.description, body: s.body, source: 'imported', from: s.from, author: s.author, license: s.license }); await setSkillOn(made.id, false); added++; } catch { /* the same name is here already, or it is not a skill */ }
-    }
-    for (const x of list(data.extensions)) { try { ext.setEnabled(ext.addExtension({ name: x.name, url: x.url }).id, false); } catch { /* here already, or not allowed */ } }
-    for (const c of list(data.corrections).reverse()) if (typeof c?.ask === 'string' && typeof c.answer === 'string') learn(c.ask, c.answer);
-    if (typeof data.about === 'string' && !store.getAbout().text) { store.saveAbout({ text: data.about, on: false }); }
-    if (Array.isArray(data.games)) await importGames(list(data.games));
-    if (Array.isArray(data.tasks)) await (await import('./agent-store.js')).importJobs(data.tasks);
-    const documents = data.library ? await (await import('./library.js')).importLibrary(data.library) : 0;
+    await loadProjects();
     await loadSkills();
     await drawChats();
     drawLibraryChip();
     if (part === 'settings') await drawSettings(); // the text about you, the library and the space changed
-    if (store.unsaved()) toast(W.errors.storage, true); else toast(W.settings.everything.imported(chats, added, documents, places));
+    toast(got.said, got.bad);
   } catch (e) { console.error(e); toast(e?.name === 'LibraryError' ? libraryError(e.kind) : W.settings.everything.importFailed, true); }
 }
 

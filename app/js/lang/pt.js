@@ -1041,6 +1041,7 @@ export default {
   },
 
   launch: {
+    fromFile: "Este lançamento veio de um arquivo salvo. Os endereços de carteira ficaram de fora. Digite-os de novo antes de continuar.",
     title: "Lançar um token",
     line: "Conte ao Kabto sobre ele. O formulário se preenche, e você assina no launchpad com sua própria carteira.",
     talk: "Conversa sobre seu token",
@@ -2290,13 +2291,15 @@ export default {
     clearHint: "Remove as conversas deste navegador. Modelos, projetos, skills e ajustes ficam. Não dá para desfazer.",
     everything: {
       export: "Exportar tudo",
-      exportHint: "Salva um arquivo com suas conversas, seus projetos, suas skills, sua biblioteca, o que você escreveu sobre você e os endereços das suas extensões. Nenhuma chave ou token está nele.",
-      exportNot: "Seus jogos salvos também estão nele. Não estão: seus lançamentos, os modelos que você treinou, os modelos baixados e sua chave do Seal com a lista dela. Teach e Seal podem salvar os seus.",
+      exportHint: "Salva um arquivo com suas conversas, seus projetos, suas skills, sua biblioteca, seus lançamentos, os modelos que você treinou, o que você escreveu sobre você e os endereços das suas extensões. Nenhuma chave ou token está nele.",
+      exportNot: "Seus jogos salvos também estão nele. Não estão: os modelos baixados e sua chave do Seal com a lista dela. O Seal pode salvar os seus.",
       import: "Carregar um arquivo salvo",
-      importHint: "Junta as conversas, projetos, skills, correções e documentos de uma exportação do Kabto ao que já está aqui. As extensões voltam desligadas.",
+      importHint: "Junta o conteúdo de uma exportação do Kabto ao que já está aqui. As extensões voltam desligadas, e os lançamentos sem os endereços de carteira: você os digita de novo.",
       importOther: "Vindo do ChatGPT ou do Claude? Peça seus dados nos ajustes de lá e carregue o arquivo .zip aqui. O texto das suas conversas vem. As imagens e os arquivos vêm quando estão no arquivo .zip: é assim com o ChatGPT, não com o Claude. O arquivo é lido neste aparelho.",
       reading: "Lendo o arquivo",
       imported: (nChats, skills, documents = 0, projects = 0) => `Carregado: ${chats(nChats)}, ${plural(skills, "skill", "skills")}${projects ? `, ${plural(projects, "projeto", "projetos")}` : ""}${documents ? `, ${docs(documents)}` : ""}`,
+      importedMore: (launches, models, left = 0) => `${launches ? `, ${plural(launches, "lançamento", "lançamentos")}` : ""}${models ? `, ${plural(models, "modelo treinado", "modelos treinados")}` : ""}${left ? `. Sem espaço para ${plural(left, "lançamento", "lançamentos")}` : ""}`,
+      importedHuge: (n) => `. Grande demais para carregar: ${plural(n, "item", "itens")}`,
       importFailed: "Este não é um arquivo salvo pelo Kabto, nem uma exportação do ChatGPT ou do Claude que o Kabto consiga ler. Nada foi mudado.",
       clear: "Excluir tudo",
       clearHint: "Remove deste navegador suas conversas, projetos, skills, biblioteca, jogos, extensões, ajustes, modelos baixados, os modelos que você ensinou e sua chave do Seal com a lista dela. Não dá para desfazer.",
@@ -2352,6 +2355,16 @@ export default {
     reads: (n) => `Parar. ${n}% lido`,
     seal: "Selar este relatório",
     changes: "Desde o seu último relatório",
+  },
+
+  copy: {
+    line: (n) => `${plural(n, "conversa não tem", "conversas não têm")} cópia. Só existem neste navegador.`,
+    save: "Salvar uma cópia",
+    later: "Agora não",
+    never: "Não me lembrar",
+    off: "Sem mais lembretes. Você pode ligá-los nos Ajustes.",
+    setting: "Lembrar de salvar uma cópia",
+    hint: "Uma linha abaixo das suas conversas, quando 30 delas mudaram desde a última cópia.",
   },
 
   confirm: {

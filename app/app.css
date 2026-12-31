@@ -112,6 +112,11 @@ html:not([lang="en"]) #private > span { position: absolute; width: 1px; height: 
 .side-label { flex: none; margin-block-start: var(--sp-3); border-block-start: 1px solid var(--line); padding: var(--sp-3) 10px var(--sp-1); font-size: var(--fs-xs); font-weight: 500; color: var(--text-3); }
 #chat-list { position: relative; flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
 #chat-list:empty::before { content: attr(data-empty); display: block; padding: var(--sp-1) 10px; font-size: var(--fs-sm); color: var(--text-3); }
+/* The reminder to make a copy: below the chats, quiet */
+#copy-note { flex: none; margin-block-start: var(--sp-2); padding: var(--sp-2) 10px 0; border-block-start: 1px solid var(--line); font-size: var(--fs-sm); color: var(--text-2); }
+#copy-note div { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: var(--sp-2); }
+#copy-note .btn { min-height: 32px; padding-inline: 10px; font-size: var(--fs-sm); }
+@media (pointer: coarse) { #copy-note .btn { min-height: 44px; } }
 .chat-item { position: relative; border-radius: var(--r-sm); }
 .chat-open {
   display: block; width: 100%; height: 34px; padding-inline: 10px; border-radius: var(--r-sm);

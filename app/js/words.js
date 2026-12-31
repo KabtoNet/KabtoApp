@@ -1307,6 +1307,7 @@ https://www.kabto.cloud/app/prize`,
   },
 
   launch: {
+    fromFile: "This launch came from a saved file. Its wallet addresses were left out. Type them again before you go on.",
     title: "Launch a token",
     line: "Tell Kabto about it. The form fills up, and you sign on the launchpad with your own wallet.",
     talk: "Conversation about your token",
@@ -2730,13 +2731,15 @@ https://www.kabto.cloud/app/prize`,
     // Use these once export and delete really cover skills and extensions too.
     everything: {
       export: "Export everything",
-      exportHint: "Saves one file with your chats, your projects, your skills, your library, what you wrote about yourself and the addresses of your extensions. No key or token is in it.",
-      exportNot: "Your saved games are in the file too. Not in it: your launches, the models you taught, downloaded models, and your Seal key with its list. Teach and Seal can save theirs.",
+      exportHint: "Saves one file with your chats, your projects, your skills, your library, your launches, the models you taught, what you wrote about yourself and the addresses of your extensions. No key or token is in it.",
+      exportNot: "Your saved games are in the file too. Not in it: downloaded models, and your Seal key with its list. Seal can save its own.",
       import: "Load a saved file",
-      importHint: "Adds the chats, projects, skills, corrections and documents of a Kabto export to what is here. Extensions come back turned off.",
+      importHint: "Adds what is in a Kabto export to what is here. Extensions come back turned off, and launches without their wallet addresses: you type those again.",
       importOther: "Coming from ChatGPT or Claude? Ask for your data in the settings there, then load the .zip file here. The text of your chats comes over. Pictures and files come over when they are in the .zip file, which is so for ChatGPT, not for Claude. The file is read on this device.",
       reading: "Reading the file",
       imported: (chats, skills, documents = 0, projects = 0) => `Loaded: ${plural(chats, "chat", "chats")}, ${plural(skills, "skill", "skills")}${projects ? `, ${plural(projects, "project", "projects")}` : ""}${documents ? `, ${plural(documents, "document", "documents")}` : ""}`,
+      importedMore: (launches, models, left = 0) => `${launches ? `, ${plural(launches, "launch", "launches")}` : ""}${models ? `, ${plural(models, "taught model", "taught models")}` : ""}${left ? `. No room for ${plural(left, "launch", "launches")}` : ""}`,
+      importedHuge: (n) => `. Too large to load: ${plural(n, "entry", "entries")}`,
       importFailed: "This is not a file Kabto saved, and not an export of ChatGPT or Claude that Kabto can read. Nothing was changed.",
       clear: "Delete everything",
       clearHint: "Removes your chats, projects, skills, library, games, extensions, settings, downloaded models, the models you taught, and your Seal key with its list from this browser. There is no undo.",
@@ -2786,6 +2789,16 @@ https://www.kabto.cloud/app/prize`,
     reads: (n) => `Stop. ${n}% read`,
     seal: "Seal this report",
     counting: (n) => `Stop. ${n.toLocaleString("en-US")} blocks read`,
+  },
+
+  copy: {
+    line: (n) => `${plural(n, "chat has", "chats have")} no copy. They are only in this browser.`,
+    save: "Save a copy",
+    later: "Not now",
+    never: "Do not remind me",
+    off: "No more reminders. You can turn them on in Settings.",
+    setting: "Remind me to save a copy",
+    hint: "A line below your chats, when 30 of them changed since the last copy.",
   },
 
   confirm: {

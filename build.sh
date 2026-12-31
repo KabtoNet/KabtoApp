@@ -100,6 +100,8 @@ app/js/markdown.js
 app/js/math.js
 app/js/import-chats.js
 app/js/import-view.js
+app/js/copy.js
+app/js/read-parts.js
 app/js/scans.js
 app/js/search-words.js
 app/js/chain.js

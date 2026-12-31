@@ -500,13 +500,15 @@ export default {
     clearHint: "Los quita de este navegador. Los modelos, proyectos, skills y ajustes se quedan. No se puede deshacer.",
     everything: {
       export: "Exportar todo",
-      exportHint: "Guarda un archivo con tus chats, proyectos, skills, biblioteca, lo que escribiste sobre ti y las direcciones de tus extensiones. No lleva ninguna clave ni token.",
-      exportNot: "Tus juegos guardados también van dentro. No van: tus lanzamientos, los modelos que entrenaste, los modelos descargados ni tu clave de Seal con su lista. Teach y Seal pueden guardar los suyos.",
+      exportHint: "Guarda un archivo con tus chats, proyectos, skills, biblioteca, lanzamientos, los modelos que entrenaste, lo que escribiste sobre ti y las direcciones de tus extensiones. No lleva ninguna clave ni token.",
+      exportNot: "Tus juegos guardados también van dentro. No van: los modelos descargados ni tu clave de Seal con su lista. Seal puede guardar lo suyo.",
       import: "Cargar un archivo guardado",
-      importHint: "Añade los chats, proyectos, skills, correcciones y documentos de una exportación de Kabto a lo que hay aquí. Las extensiones vuelven apagadas.",
+      importHint: "Añade el contenido de una exportación de Kabto a lo que hay aquí. Las extensiones vuelven apagadas, y los lanzamientos sin sus direcciones de billetera: las escribes de nuevo.",
       importOther: "¿Vienes de ChatGPT o Claude? Pide tus datos en sus ajustes y carga aquí el archivo .zip. Pasa el texto de tus chats. Las imágenes y los archivos pasan si están en el archivo .zip: así es con ChatGPT, no con Claude. El archivo se lee en este dispositivo.",
       reading: "Leyendo el archivo",
       imported: (c, skills, documents = 0, projects = 0) => `Cargado: ${chats(c)}, ${plural(skills, "skill", "skills")}${projects ? `, ${plural(projects, "proyecto", "proyectos")}` : ""}${documents ? `, ${docs(documents)}` : ""}`,
+      importedMore: (launches, models, left = 0) => `${launches ? `, ${plural(launches, "lanzamiento", "lanzamientos")}` : ""}${models ? `, ${plural(models, "modelo entrenado", "modelos entrenados")}` : ""}${left ? `. Sin espacio para ${plural(left, "lanzamiento", "lanzamientos")}` : ""}`,
+      importedHuge: (n) => `. Demasiado grande para cargarlo: ${plural(n, "elemento", "elementos")}`,
       importFailed: "Este no es un archivo que guardó Kabto, ni una exportación de ChatGPT o Claude que Kabto pueda leer. No cambió nada.",
       clear: "Borrar todo",
       clearHint: "Quita de este navegador tus chats, proyectos, skills, biblioteca, juegos, extensiones, ajustes, modelos descargados, los modelos que enseñaste y tu clave de Seal con su lista. No se puede deshacer.",
@@ -527,6 +529,16 @@ export default {
         think: "Solo para modelos de un servicio que piensan antes de responder. Si un servicio rechaza una de estas opciones, Kabto pregunta otra vez sin ninguna de ellas.",
       },
     },
+  },
+
+  copy: {
+    line: (n) => `${plural(n, "chat no tiene", "chats no tienen")} copia. Solo están en este navegador.`,
+    save: "Guardar una copia",
+    later: "Ahora no",
+    never: "No recordármelo",
+    off: "No habrá más avisos. Puedes activarlos en Ajustes.",
+    setting: "Recordarme guardar una copia",
+    hint: "Una línea debajo de tus chats, cuando 30 de ellos han cambiado desde la última copia.",
   },
 
   confirm: {
@@ -1925,6 +1937,7 @@ export default {
   },
 
   launch: {
+    fromFile: "Este lanzamiento viene de un archivo guardado. Sus direcciones de billetera no se han incluido. Escríbelas de nuevo antes de seguir.",
     title: "Lanzar un token",
     line: "Cuéntale a Kabto de qué trata. El formulario se llena y tú firmas en la plataforma de lanzamiento con tu billetera.",
     talk: "Conversación sobre tu token",

@@ -44,6 +44,8 @@ const FILES = [
   'js/math.js',
   'js/import-chats.js',
   'js/import-view.js',
+  'js/copy.js',
+  'js/read-parts.js',
   'js/scans.js',
   'js/search-words.js',
   'js/chain.js',

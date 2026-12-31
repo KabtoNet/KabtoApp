@@ -17,7 +17,7 @@ let now = null;    // {about, whole}: what is kept of it, see engine.js. whole.r
 let busy = '';     // '' | 'learn' | 'teach' | 'open'
 
 export async function drawTeach() {
-  if (ui) { drawCorrections(); return; }
+  if (ui) { drawCorrections(); if (!busy) await drawList(); return; } // a loaded file can have brought some
   const section = (...kids) => el('section', { className: 'part', hidden: true }, ...kids);
   ui = { list: section(), live: section(), use: el('div', { hidden: true }), make: section(), known: section() };
   ui.live.classList.add('teach-live');

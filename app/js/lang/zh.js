@@ -1018,6 +1018,7 @@ export default {
     txOf: (code) => `${code} 的一条记录的交易，在新标签页打开`,
   },
   launch: {
+    fromFile: "这个发行项目来自保存的文件。其中的钱包地址没有载入。请重新输入后再继续。",
     title: "发行代币",
     line: "跟 Kabto 说说它。表单会自动填好，你用自己的钱包在发行平台上签名。",
     talk: "关于你的代币的对话",
@@ -2260,13 +2261,15 @@ export default {
     clearHint: "从这个浏览器中删除对话。模型、项目、技能和设置保留。无法撤销。",
     everything: {
       export: "导出全部内容",
-      exportHint: "保存为一个文件，包含你的对话、项目、技能、资料库、你写的个人介绍和扩展地址。其中没有任何密钥或令牌。",
-      exportNot: "文件中也包含你保存的游戏。不包含：你的发行项目、你训练的模型、下载的模型，以及 Seal 密钥和它的列表。Teach 和 Seal 可以各自保存。",
+      exportHint: "保存为一个文件，包含你的对话、项目、技能、资料库、发行项目、你训练的模型、你写的个人介绍和扩展地址。其中没有任何密钥或令牌。",
+      exportNot: "文件中也包含你保存的游戏。不包含：下载的模型，以及 Seal 密钥和它的列表。Seal 可以自己保存。",
       import: "加载保存的文件",
-      importHint: "把 Kabto 导出文件中的对话、项目、技能、更正和文档添加到现有内容中。扩展恢复后是关闭状态。",
+      importHint: "把 Kabto 导出文件的内容添加到现有内容中。扩展恢复后是关闭状态，发行项目恢复后没有钱包地址：需要你重新输入。",
       importOther: "从 ChatGPT 或 Claude 过来？请在它们的设置中索取你的数据，然后在这里加载 .zip 文件。会导入对话文字。图片和文件只有在 .zip 文件里才会导入：ChatGPT 的有，Claude 的没有。文件在这台设备上读取。",
       reading: "正在读取文件",
       imported: (chats, skills, documents = 0, projects = 0) => `已加载：${chats} 个对话，${skills} 个技能${projects ? `，${projects} 个项目` : ""}${documents ? `，${documents} 个文档` : ""}`,
+      importedMore: (launches, models, left = 0) => `${launches ? `，${launches} 个发行项目` : ""}${models ? `，${models} 个训练的模型` : ""}${left ? `。${left} 个发行项目放不下` : ""}`,
+      importedHuge: (n) => `。${n} 项太大，无法加载`,
       importFailed: "这不是 Kabto 保存的文件，也不是 Kabto 能读取的 ChatGPT 或 Claude 导出文件。内容没有任何变化。",
       clear: "删除全部内容",
       clearHint: "从这个浏览器中删除你的对话、项目、技能、资料库、游戏、扩展、设置、已下载的模型、你训练的模型，以及 Seal 密钥和它的列表。无法撤销。",
@@ -2332,6 +2335,16 @@ export default {
     reads: (n) => `停止。已读 ${n}%`,
     seal: "给这份报告盖章",
     changes: "与你上次的报告相比",
+  },
+
+  copy: {
+    line: (n) => `${n} 个对话没有副本，只存在于这个浏览器中。`,
+    save: "保存副本",
+    later: "以后再说",
+    never: "不再提醒",
+    off: "不再提醒。你可以在设置中重新开启。",
+    setting: "提醒我保存副本",
+    hint: "自上次保存副本后有 30 个对话发生变化时，在对话下方显示一行提示。",
   },
 
   confirm: {

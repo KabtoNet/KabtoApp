@@ -84,8 +84,27 @@ function cleanReport(v) {
   return r;
 }
 
+// Fields of a chat or a message that this version does not know were written by a newer one. They are not used here, but stay
+// with it as `later`, and a version that knows them puts them back. When writing, only `later` counts: what else is on a
+// message then is of this page alone.
+const CHAT = new Set('id title skill updatedAt pinned project library pages createdAt messages unknown later'.split(' '));
+const MESSAGE = new Set('id role content ts launch model skill calls keep callId name isError state call page error stopped files images lost library web sources read learned without words how next reviewOf ms tokens about missed work table n alts report holders flows before later'.split(' '));
+/** Gives [v with what is known again, what is still not known or null]. */
+function sinceLater(v, known, strict) {
+  const back = {}, later = {};
+  let size = 0;
+  const put = (k, x) => {
+    if (x === undefined || !/^[A-Za-z]\w{0,39}$/.test(k) || (size += JSON.stringify(x).length) > 200_000) return;
+    later[k] = x;
+  };
+  for (const [k, x] of Object.entries(isObject(v.later) ? v.later : {})) if (!known.has(k)) put(k, plain(x)); else if (k !== 'later' && !Object.hasOwn(v, k)) back[k] = x;
+  if (!strict) for (const [k, x] of Object.entries(v)) if (!known.has(k)) put(k, plain(x));
+  return [Object.keys(back).length ? { ...v, ...back } : v, Object.keys(later).length ? later : null];
+}
+
 // strict (writing): a message we would lose is an error. Otherwise (reading): skip it, keep the rest.
-function cleanMessage(m, strict) {
+function cleanMessage(raw, strict) {
+  const [m, later] = isObject(raw) ? sinceLater(raw, MESSAGE, strict) : [raw];
   const content = isObject(m) ? (m.content ?? (strict ? '' : undefined)) : undefined;
   if (typeof content !== 'string' || !ROLES.includes(m.role)) {
     if (strict) throw fail('bad-chat', 'A message has no valid role or content.');
@@ -157,6 +176,7 @@ function cleanMessage(m, strict) {
   const report = cleanReport(m.report);
   if (report) out.report = report;
   for (const k of ['holders', 'flows', 'before']) if (report && isObject(m[k])) { const text = JSON.stringify(m[k]); if (text.length < 20_000) out[k] = JSON.parse(text); }
+  if (later) out.later = later;
   return out;
 }
 
@@ -208,14 +228,14 @@ function cleanHead(v) {
   };
 }
 
-function cleanChat(v, strict = false) {
-  const head = cleanHead(v);
-  if (!head) return null;
+function cleanChat(raw, strict = false) {
+  if (!cleanHead(raw)) return null;
+  const [v, later] = sinceLater(raw, CHAT, strict), head = cleanHead(v);
   if (strict && v.messages != null && !Array.isArray(v.messages)) throw fail('bad-chat', 'messages must be a list.');
   const { messages, unknown } = sortOut(v, strict);
   const { id, title, skill, updatedAt, pinned, project } = head;
   const library = cleanLibrary(v.library), pages = cleanPages(v.pages);
-  return { id, title, skill, pinned, ...(project ? { project } : {}), ...(library ? { library } : {}), ...(pages.length ? { pages } : {}), createdAt: time(v.createdAt) || updatedAt, updatedAt, messages, ...(unknown.length ? { unknown } : {}) };
+  return { id, title, skill, pinned, ...(project ? { project } : {}), ...(library ? { library } : {}), ...(pages.length ? { pages } : {}), createdAt: time(v.createdAt) || updatedAt, updatedAt, messages, ...(unknown.length ? { unknown } : {}), ...(later ? { later } : {}) };
 }
 
 // A message of a kind that this version does not know was written by a newer one: another tab, or before somebody went back to
@@ -689,12 +709,6 @@ export function deleteProject(id, { chats = false } = {}) {
   });
 }
 
-/** For an export: every project with the text of its files. */
-async function wholeProjects() {
-  const out = [];
-  for (const p of await listProjects()) out.push({ ...p, files: await projectFiles(p.id) });
-  return out;
-}
 /** Projects from an export. The newer of two copies stays. Gives how many were added or changed. */
 export async function importProjects(list) {
   const here = new Map((await listProjects()).map((p) => [p.id, p]));
@@ -757,43 +771,65 @@ export async function clearAll({ settings = false } = {}) {
   });
 }
 
-// `more` is what other modules keep (skills, extensions). It passes the same filter: never a key.
-export async function exportAll(more = {}) {
+// Text that grows piece by piece into a Blob, which can leave the memory of the page. A browser has a limit for one text, about 500 MB.
+function inPieces() {
+  const done = [];
+  let held = [], n = 0;
+  const flush = () => { done.push(new Blob(held)); held = []; n = 0; };
+  return { add(t) { held.push(t); n += t.length; if (n > 4_000_000) flush(); }, end() { flush(); return new Blob(done, { type: 'application/json' }); } };
+}
+
+/** Every chat, project and setting as one JSON file, a Blob. `more` is what other modules keep (skills, extensions), `parts` are
+ *  long lists that come as pieces of JSON: {name: async pieces}. All of it passes the same filter: never a key. */
+export async function exportAll(more = {}, parts = {}) {
   await queue;
-  const chats = new Map();
-  let skipped = 0;
-  try {
-    await run('readonly', (tx) => {
-      const store = tx.objectStore('chats');
-      read(store.getAllKeys(), (keys) => {
-        for (const k of keys || []) {
-          read(store.get(k), (raw) => {
-            const c = cleanChat(raw);
-            if (c) chats.set(c.id, c);
-            else skipped++;
-          });
-        }
-      });
-    });
-  } catch (e) {
-    warn(e);
-    if (everOpened) throw fail('storage', 'The browser refused to read your chats, so there is no complete export.');
-  }
-  for (const c of pending.values()) chats.set(c.id, newest(chats.get(c.id), c));
+  const file = inPieces(), json = (v) => JSON.stringify(withoutKey(v), null, 2);
   // rpcUrl is left out: RPC services put the key inside the address.
   // The address that kabto bridge gives holds its token.
   const { provider, model, ...s } = getSettings();
   const baseUrl = isBridge(s.baseUrl) ? '' : s.baseUrl;
-  return JSON.stringify(withoutKey({
-    app: 'kabto',
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    settings: { provider, baseUrl, model },
-    projects: await wholeProjects(),
-    ...plain(more),
-    skipped, // records too damaged to read
-    chats: [...chats.values()].sort((a, b) => b.updatedAt - a.updatedAt),
-  }), null, 2);
+  file.add(json({ app: 'kabto', version: 1, exportedAt: new Date().toISOString(), settings: { provider, baseUrl, model } }).slice(0, -2));
+  const list = async (name, each) => {
+    file.add(`,\n  "${name}": [`);
+    let sep = '\n';
+    for await (const write of each) { file.add(sep); write(); sep = ',\n'; }
+    file.add('\n  ]');
+  };
+  await list('projects', (async function* () { for (const p of await listProjects()) { const whole = { ...p, files: await projectFiles(p.id) }; yield () => file.add(json(whole)); } })());
+  const rest = json(plain(more));
+  if (rest !== '{}') file.add(`,${rest.slice(1, -2)}`);
+
+  // One chat at a time, and of a chat one message at a time.
+  const when = new Map(), lost = (e) => { warn(e); if (everOpened) throw fail('storage', 'The browser refused to read your chats, so there is no complete export.'); };
+  try {
+    await run('readonly', (tx) => {
+      read(tx.objectStore('chats').getAllKeys(), (all) => { for (const k of all || []) when.set(k, 0); });
+      read(tx.objectStore('heads').getAll(), (rows) => { for (const h of rows || []) if (when.has(h?.id)) when.set(h.id, time(h.updatedAt)); });
+    });
+  } catch (e) { lost(e); }
+  for (const c of pending.values()) when.set(c.id, Math.max(when.get(c.id) ?? 0, c.updatedAt));
+  let skipped = 0; // records too damaged to read
+  await list('chats', (async function* () {
+    for (const [id] of [...when].sort((a, b) => b[1] - a[1])) {
+      const box = {};
+      try { await run('readonly', (tx) => { read(tx.objectStore('chats').get(id), (raw) => { box.chat = cleanChat(raw); }); }); } catch (e) { lost(e); }
+      const chat = newest(box.chat ?? null, pending.get(id));
+      if (!chat) { if (!gone.has(id)) skipped++; continue; }
+      const { messages, ...about } = chat;
+      yield () => {
+        file.add(`${json(about).slice(0, -2)},\n  "messages": [`);
+        messages.forEach((m, i) => file.add(`${i ? ',' : ''}\n${json(m)}`));
+        file.add('\n  ]\n}');
+      };
+    }
+  })());
+  file.add(`,\n  "skipped": ${skipped}`);
+  for (const [name, pieces] of Object.entries(parts)) {
+    file.add(`,\n  "${name}": `);
+    for await (const t of pieces) file.add(t);
+  }
+  file.add('\n}\n');
+  return file.end();
 }
 
 /* ---------- settings ---------- */
