@@ -133,7 +133,7 @@ impl Server {
         if let Some(key) = &self.key {
             let given = asked.head("authorization").strip_prefix("Bearer ").unwrap_or("");
             if !crate::bridge::same(given, key) {
-                return error(&mut stream, 401, &origin, "This server wants the key that was given with --key");
+                return error(&mut stream, 401, &origin, "This server wants its key, as Authorization: Bearer");
             }
         }
         let json = [("Content-Type", "application/json")];
@@ -232,7 +232,7 @@ pub fn run(model: Trainer, name: String, port: u16, more: Vec<String>, key: Opti
     let seats = std::thread::available_parallelism().map_or(1, |n| n.get());
     let size = model.model.weights.len() as f32 / 1e6;
     let s = Server { model, name, port, pages: pages(more), key, seats: Mutex::new(seats), free: Condvar::new() };
-    println!("{} is ready, in the OpenAI format.\n\n  Address  http://localhost:{port}/v1\n  Model    {}\n  Key      {}\n", s.name, s.name, if s.key.is_some() { "the one you gave with --key" } else { "none. If a program insists on one, write anything" });
+    println!("{} is ready, in the OpenAI format.\n\n  Address  http://localhost:{port}/v1\n  Model    {}\n  Key      {}\n", s.name, s.name, if s.key.is_some() { "the one you gave it" } else { "none. If a program insists on one, write anything" });
     println!("This is a very small model ({size:.1} million weights). It goes on writing in the way of the text it learned.\nIt does not answer questions, and it does not follow instructions. In a chat it goes on from your last message.\n\nOnly this computer can call it. In the app: Models, Other service. Stop with Ctrl+C.");
     let _ = std::io::stdout().flush();
     forever(&listener, |stream| s.serve(stream));
