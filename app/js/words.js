@@ -1169,6 +1169,20 @@ export const W = {
     gone: "Nothing lies here any more. It was won or burned: the address shows which.",
     left: (d, h) => `7 January 2027, 00:00 UTC. ${d === 1 ? "1 day" : `${d} days`} and ${h === 1 ? "1 hour" : `${h} hours`} left.`,
     over: "It ended on 7 January 2027, 00:00 UTC.",
+    timeLeft: "Time left",
+    span: (d, h, m) => (d ? `${d === 1 ? "1 day" : `${d} days`} ${h === 1 ? "1 hour" : `${h} hours`}` : h ? `${h === 1 ? "1 hour" : `${h} hours`} ${m === 1 ? "1 minute" : `${m} minutes`}` : m ? (m === 1 ? "1 minute" : `${m} minutes`) : "Less than a minute"),
+    timeUp: "Time is up",
+    // What stands large at the top when there is no amount to show, and the sentence under it.
+    big: { absent: "Not there yet", different: "Something is wrong", empty: "Nothing yet", gone: "Nothing left", silent: "No answer" },
+    under: { absent: "The contract is not on X Layer yet. Do not send anything.", different: "Something else is at the address of the contract. Do not send anything.", empty: "The contract is there, and it is the one in the source. Nobody has put a prize in it.", filled: "All of it goes to the first who forges a signature. Nobody can take it back.", over: "Nobody took it in time. Now anybody can burn it.", silent: "X Layer did not answer, so this page cannot say what lies in the contract." },
+    wonLabel: "Somebody broke it",
+    wonBy: (who, when) => `Paid to ${who} on ${when}.`,
+    burnedLabel: "Burned",
+    burnedOn: (when) => `Nobody took the prize. It was burned on ${when}.`,
+    less: "Less than 1",
+    askAgain: "Ask again",
+    seeEvent: "See it on X Layer",
+    onChain: "On X Layer",
     burn: "Burn what is left",
     burned: "Burned.",
     tryTitle: "Try your luck",
@@ -1176,6 +1190,46 @@ export const W = {
     roll: "Make up a signature",
     no: (n) => `X Layer says no. ${n === 1 ? "1 try" : `${n.toLocaleString("en")} tries`} on this page.`,
     wow: "X Layer says yes. Do not close this page.",
+    answerNo: "No",
+    answerYes: "Yes",
+    forNobody: "Without your address below, each try is for a made up address, and a hit could not be paid.",
+    forYou: (who) => `Each try is for your address ${who}.`,
+    wowNobody: "X Layer says yes, but this try was for a made up address, so nobody can be paid for it. Put in your address and try again now.",
+    // Somebody has a signature that fits.
+    winTitle: "X Layer says yes. Your signature fits.",
+    winLine: "Do not close this page until the prize is paid. Save the file first, then take the prize.",
+    winTo: "The prize goes to",
+    winToLine: "This address is part of what was signed and cannot be changed. Any wallet may send the transaction. It pays only the network fee.",
+    kept: "The signature is kept in this browser. It is still here when you come back to this page.",
+    notKept: "This browser does not keep the signature. Save the file now.",
+    saveWin: "Save the signature as a file",
+    claimAgain: "Take the prize again",
+    look: "Look again",
+    still: "Your signature is kept.",
+    winAbsent: "The contract is not on X Layer yet, so it cannot pay. Nothing was sent.",
+    winEmpty: "Nothing lies in the contract now, so there is nothing to take. Nothing was sent.",
+    winLate: "The time is over, and the contract does not pay any more. Nothing was sent.",
+    said: { refused: "You said no in your wallet. Nothing was sent.", failed: "X Layer refused the transaction. The prize did not move.", late: "It was sent, but X Layer has not confirmed it yet. Look again before you send it a second time.", odd: "The transaction is there, but it did not pay the prize. Look at what your wallet sent.", noTx: "The wallet did not say what it sent. Look there before you try again.", signature: "The contract says that this signature does not fit. Nothing was sent.", off: "X Layer has its signature checks switched off at the moment. Nothing was sent. Try again later.", tooEarly: "It is too early to burn. Nothing was sent.", nothing: "Nothing lies in the contract. Nothing was sent.", notMoved: "The token refused to move. Nothing was sent." },
+    wonAmount: (n) => `${n} $KABTO went to your address.`,
+    winText: (at, who, message, signature, data) => `KABTO: TRY TO BREAK IT. A SIGNATURE THAT FITS
+
+Keep this file until the prize is paid. It holds no secret of a wallet.
+
+CONTRACT on X Layer (chain 196)
+${at}
+
+THE PRIZE GOES TO
+${who}
+
+MESSAGE
+${message}
+
+SIGNATURE, ML-DSA-65
+${signature}
+
+WITHOUT THE PAGE
+Any wallet or tool can send this to the contract, with no money in it:
+${data}`,
     howTitle: "How to win",
     how: ["Take the public words. Their hashes, one after the other, are the public key. Nobody made it from a secret, so nobody has the secret, we included.", "Take the message below for your own address. It names you, so nobody can steal your answer.", "Forge an ML-DSA-65 signature that fits both. That is 3,309 bytes.", "Bring it to the contract. If X Layer says yes, the contract sends you everything at once. Nobody has to agree."],
     honest: "We expect that nobody succeeds: this is a standard of NIST, made to hold against quantum computers too. If nobody does, anybody can burn the prize when the time is over.",
@@ -1189,6 +1243,12 @@ export const W = {
     check: "Check it",
     noOwn: "X Layer says no. This signature does not fit.",
     badAddress: "That is not an address on X Layer.",
+    typo: "There is a mistake in this address: its capital letters do not fit. Copy it again.",
+    nobodys: "Nobody could take the prize from this address. Use the address of your own wallet.",
+    fromWallet: "Use the address of my wallet",
+    fromWalletNo: "The wallet did not give an address.",
+    ownAddress: "Check this address letter by letter. It must be your own wallet, not an exchange.",
+    copyMessage: "Copy the message",
     badSignature: "That is not a signature of 3,309 bytes in hex.",
     claim: "Take the prize",
     won: "You broke it. The prize is yours.",

@@ -177,6 +177,7 @@ app/js/prize-call.js
 app/js/records.js
 app/xlayer.html
 app/prize.html
+app/prize.css
 app/seal-contract.json
 app/prize-contract.json
 app/js/launch.js

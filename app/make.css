@@ -238,5 +238,3 @@ body.alone .page { padding-block: var(--sp-8); }
 .repeat-stream { white-space: pre-wrap; overflow-wrap: anywhere; }
 .repeat-offer { margin-top: var(--sp-5); }
 #seal-words-form { margin-block-start: var(--sp-4); }
-.prize-steps li { margin-bottom: var(--sp-3); }
-.prize-message { overflow-wrap: anywhere; }

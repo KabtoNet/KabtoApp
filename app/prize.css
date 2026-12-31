@@ -1,0 +1,58 @@
+/* prize.html: the prize and the time large, one button, then the words. Colors and spaces come from tokens.css. */
+body.alone #prize { padding-block-start: clamp(var(--sp-5), 6vw, var(--sp-8)); }
+#prize [hidden] { display: none; }
+#prize .part > h2 + * { margin-block-start: var(--sp-3); }
+#prize .part > * + :is(.part-line, .get-row, form, pre) { margin-block-start: var(--sp-4); }
+#prize a { color: var(--text); text-underline-offset: 3px; }
+#prize [aria-disabled="true"] { cursor: default; }
+
+.prize-top { display: grid; gap: var(--sp-5); margin-block-start: var(--sp-6); }
+.prize-top dt { font-size: var(--fs-sm); color: var(--text-2); }
+.prize-top dd { margin: 0; }
+.prize-amount { font-size: clamp(2.75rem, 1.2rem + 7.2vw, 5rem); font-weight: 600; line-height: var(--lh-tight); letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.prize-amount b { font-weight: inherit; }
+.prize-amount .is-words { font-size: .72em; }
+.prize-amount span { font-size: .36em; font-weight: 500; letter-spacing: -.01em; color: var(--text-2); }
+.prize-time { min-height: 1.1em; font-size: clamp(1.75rem, 1.1rem + 3vw, 2.75rem); font-weight: 500; line-height: var(--lh-tight); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.prize-under { margin-block-start: var(--sp-4); max-width: 60ch; min-height: 1.6em; color: var(--text-2); }
+
+.prize-act { margin-block-start: var(--sp-5); }
+.prize-act .btn { min-height: 52px; padding-inline: var(--sp-5); font-size: var(--fs-md); white-space: normal; }
+
+/* The made up signature: 64 of its bytes as bars, and what X Layer says to it. The place is there from the start, so nothing jumps. */
+.prize-try { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--sp-2) var(--sp-4); margin-block-start: var(--sp-5); }
+.prize-strip { display: flex; align-items: flex-end; gap: 2px; height: 56px; }
+.prize-strip i { flex: 1; height: var(--h); border-radius: 1px; background: var(--line); }
+.prize-strip[data-state] i { background: var(--text-3); }
+.prize-strip[data-state="asking"] i { background: var(--text); }
+.prize-strip[data-state="yes"] i { background: var(--text); }
+.prize-answer { min-width: 4.2rem; font-size: 2.5rem; font-weight: 600; line-height: 56px; letter-spacing: -.04em; text-align: end; }
+.prize-told { grid-column: 1 / -1; min-height: 1.6em; }
+.page > .prize-whom { margin-block-start: var(--sp-1); font-size: var(--fs-sm); color: var(--text-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .prize-strip i { transition: height .35s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 4ms), background-color .3s calc(var(--i) * 4ms); }
+  .prize-answer:not(:empty) { animation: prize-in .3s cubic-bezier(.2, .7, .2, 1); }
+  @keyframes prize-in { from { opacity: 0; transform: translateY(6px); } }
+}
+
+.prize-win { scroll-margin-block-start: var(--sp-4); }
+.prize-win h2 { font-size: var(--fs-lg); font-weight: 600; }
+.prize-to { margin-block-start: var(--sp-4); }
+.prize-to code { display: block; font-size: var(--fs-md); overflow-wrap: anywhere; }
+.prize-said:not(:empty) { margin-block-start: var(--sp-4); }
+
+.prize-steps { display: grid; gap: var(--sp-4); padding-inline-start: 1.9rem; list-style: decimal; }
+.prize-steps li { padding-inline-start: var(--sp-2); max-width: 64ch; }
+.prize-steps li::marker { color: var(--text-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.prize-limits { display: grid; gap: var(--sp-2); padding-inline-start: 1.2rem; list-style: disc; color: var(--text-2); font-size: var(--fs-sm); }
+
+.prize-message { margin-block-start: var(--sp-3); padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.prize-message code { display: block; margin-block-start: var(--sp-1); font-size: var(--fs-sm); overflow-wrap: anywhere; user-select: all; }
+.prize-whole { margin-block-start: var(--sp-3); }
+.prize-fault:not(:empty) { margin-block-start: var(--sp-2); color: var(--text); }
+#prize form > .btn-text { padding-inline: 0; border: 0; background: none; }
+#prize form > .prize-message + .field { margin-block-start: var(--sp-5); }
+#prize-signature { font-family: var(--mono); font-size: 16px; }
+#prize pre.text { max-height: 420px; overflow-wrap: anywhere; }
+@media (forced-colors: active) { .prize-strip i { forced-color-adjust: none; background: GrayText; } .prize-strip:is([data-state="asking"], [data-state="yes"]) i { background: CanvasText; } }
+@media (pointer: coarse) { #prize :is(.btn, .get-row > a) { min-height: 44px; } .prize-act .btn.btn { min-height: 52px; } }

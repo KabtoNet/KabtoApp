@@ -109,6 +109,7 @@ const FILES = [
   'js/records.js',
   'xlayer.html',
   'prize.html',
+  'prize.css',
   'seal-contract.json',
   'prize-contract.json',
   'js/launch.js',
