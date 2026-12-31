@@ -12,6 +12,8 @@ It is the same model. If it believes something false, it can believe it twice. I
 
 So a clean check means "this model found nothing wrong". It does not mean the answer is right.
 
+Do you want to know if a model really said something? That is [another check](check-answers.md).
+
 ## Better checks
 
 - Ask for the source, then open it yourself.

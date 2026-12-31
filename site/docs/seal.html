@@ -72,6 +72,8 @@
     <a href="extensions.html">Extensions</a>
     <a href="web.html">Web</a>
     <a href="seal.html" aria-current="page">Seal: who made it, and since when</a>
+    <a href="check-answers.html">Answers others can check</a>
+    <a href="prize.html">Try to break it</a>
     <a href="launch.html">Launch a token</a>
     <a href="create.html">Create a picture or a video</a>
     <a href="works-with.html">Works with</a>
@@ -134,6 +136,8 @@
 <p>You can also press <strong>Link to check it</strong>, then <strong>Save as a picture</strong>. The picture shows your words, the time and your key. Anybody can fake a picture, so it carries a code that opens the check. Very long words leave no room for the code.</p>
 <p>The words themselves are in the part of the link after <code>#</code>, which a browser does not send to our server. X Layer keeps only their fingerprint. Whoever has the link can read them. Letters that cannot be seen, or that turn the text around, are written out on the page of the check, so that nobody reads something else than what was sealed.</p>
 <p>Without a record the signature still counts, but nobody can tell when you wrote it. Sealed words can still be wrong: a seal shows who said something and when, not that it is true. And someone can seal many different forecasts and show only the right one.</p>
+<h2 id="seal-an-answer-of-an-ai">Seal an answer of an AI</h2>
+<p>A small model answers one question on your device, and you seal the answer. Whoever gets the link can check the seal, and ask the same model again to see if it really says that. <a href="check-answers.html">How it works</a>.</p>
 <h2 id="check-a-file">Check a file</h2>
 <p>Choose the file and its seal together. The app looks at both on your device and then asks X Layer to check the signature too. That is free and needs no wallet.</p>
 <p>A seal shows <strong>which key</strong> signed and that nothing changed since. It does not show the name of a person. So compare the code of the maker, such as <code>K7QF-29XM-4C8T-H1RB</code>, with the one they show on a page you trust. It also does not show that a file is safe or true.</p>
@@ -189,10 +193,11 @@
 <li><strong>X Layer:</strong> silent, or with its checks switched off. The app says so, and the check on your device stands.</li>
 </ul>
 <p>What a seal cannot stop: a thief who has your key can sign until you end it. And a person can seal a file that somebody else made.</p>
+<p>Do you want to try the signature itself? <a href="prize.html">Try to break it</a>.</p>
 <h2 id="look-for-yourself">Look for yourself</h2>
 <p><a href="../app/xlayer.html">This page</a> makes two keys in your browser and asks X Layer about them, and compares the contract with its source. Below that it lists every seal on record, newest first, read from the contract while you look. A record is one seal and a maker is one key, so the list does not count people. The contract has no owner, takes no money and cannot be changed.</p>
 <p>The signatures come from the kit of X Layer and the library <code>@noble/post-quantum</code>. Our contract was tested in a real virtual machine and reviewed by an AI model that did not write it, but not by an outside firm. X Layer can switch its built-in checks off. Then nothing new can be recorded for that time, but a seal can still be checked on your device.</p>
-    <nav class="doc-next" aria-label="Next page"><a href="launch.html">Next: Launch a token</a></nav>
+    <nav class="doc-next" aria-label="Next page"><a href="check-answers.html">Next: Answers others can check</a></nav>
   </article>
 </main>
 <footer class="foot">

@@ -56,6 +56,10 @@ The words themselves are in the part of the link after `#`, which a browser does
 
 Without a record the signature still counts, but nobody can tell when you wrote it. Sealed words can still be wrong: a seal shows who said something and when, not that it is true. And someone can seal many different forecasts and show only the right one.
 
+## Seal an answer of an AI
+
+A small model answers one question on your device, and you seal the answer. Whoever gets the link can check the seal, and ask the same model again to see if it really says that. [How it works](check-answers.md).
+
 ## Check a file
 
 Choose the file and its seal together. The app looks at both on your device and then asks X Layer to check the signature too. That is free and needs no wallet.
@@ -137,6 +141,8 @@ Each of these is a test. On 30 December 2026 all of them passed, on a test chain
 - **X Layer:** silent, or with its checks switched off. The app says so, and the check on your device stands.
 
 What a seal cannot stop: a thief who has your key can sign until you end it. And a person can seal a file that somebody else made.
+
+Do you want to try the signature itself? [Try to break it](prize.md).
 
 ## Look for yourself
 

@@ -119,7 +119,8 @@ export const endCall = async (key, backup, next, since, signature) => encode('re
 export class SealChainError extends Error { constructor(kind) { super(kind); this.kind = kind; } }
 
 /** The first bytes of the errors of the contract. */
-const REVERTS = { '5cd5d233': 'signature', '423311c0': 'already', '3cf43625': 'ended', d16e05e0: 'next', '6af0b963': 'since', '2b0bb828': 'off' };
+const REVERTS = { '5cd5d233': 'signature', '423311c0': 'already', '3cf43625': 'ended', d16e05e0: 'next', '6af0b963': 'since', '2b0bb828': 'off',
+  ecdd1c29: 'tooLate', '085de625': 'tooEarly', f9820cc1: 'nothing', '03d8158f': 'notMoved' }; // the second line: KabtoPrize.sol
 /** One question to X Layer. The next address is tried when one does not answer. */
 export async function ask(method, params, urls = CHAIN.rpcUrls) {
   let last = new SealChainError('offline');

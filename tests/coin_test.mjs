@@ -13,7 +13,7 @@ await ok('addresses and links', () => {
   a.equal(findToken(`https://flap.sh/xlayer/${X}`), X); a.equal(findToken(X), X); a.equal(findToken(MINT), MINT); a.equal(findToken(`https://flap.sh/bnb/${X}`), null); a.equal(findAddress(MINT), null);
 });
 await ok('a coin with a market', () => {
-  const r = coinReport(MINT, [pair()], NOW); a.equal(r.name, 'Pump'); a.deepEqual(r.facts[0], ['Price', '$0.0036']); a.match(text(r, 'stage'), /PumpSwap/); a.equal(state(r, 'age'), 'note'); a.match(text(r, 'age'), /40 days/); a.equal(state(r, 'pool'), 'flag'); a.match(text(r, 'pool'), /1\.7%/);
+  const r = coinReport(MINT, [pair()], NOW); a.equal(r.name, 'Pump'); a.deepEqual(r.facts[0].slice(0, 2), ['Price', '$0.0036']); a.match(text(r, 'stage'), /PumpSwap/); a.equal(state(r, 'age'), 'note'); a.match(text(r, 'age'), /40 days/); a.equal(state(r, 'pool'), 'flag'); a.match(text(r, 'pool'), /1\.7%/);
   a.match(text(r, 'h1'), /351 buys and 273 sales/); a.ok(!text(r, 'links').includes('javascript')); a.equal(state(r, 'people'), 'unknown'); a.match(r.summary, /1 of \d+ checks/); JSON.stringify(r);
 });
 await ok('a wrong pool does not set the price', () => {

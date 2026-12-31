@@ -31,7 +31,7 @@ flowchart LR
 | `app/js/*-view.js` | One file for each other part. `models.js` draws Models |
 | `app/js/ui.js` | Small building blocks: `el()`, `button()`, `field()`, a sheet, a menu, a toast |
 | `app/js/words.js` | The sentences of the app, in English |
-| `app/js/lang/*.js` | The other languages |
+| `app/js/lang/*.js` | The other languages. In `reports/` the sentences of reports |
 | `app/js/launch.js`, `launch-view.js` | Launch: the rules of a token launch, and its page, which also stands inside a chat |
 | `app/js/create.js`, `create-view.js` | Create: a picture or a video through a provider of Hugging Face, and its page |
 | `app/js/wallet.js` | The only file that speaks to a wallet |
@@ -50,6 +50,10 @@ The address says what is open: `#v=models` for a part, `#c=<id>` for a chat. A t
 ## Reports that are compared
 
 `chain.js` keeps the bare numbers of a token report beside its sentences. When a token is read again, `reportsOf()` in `store.js` finds the older reports in the chats and `lastBefore()` in `token-changes.js` takes the newest from an earlier block. A small copy of it is kept as `before` on the new message, so the comparison stays when the older chat is deleted. Nothing runs in the background.
+
+## The words of a report
+
+The readers (`chain.js`, `xlayer-read.js`, `coin.js`) save codes: `['owner.is', '0x…']` is a sentence with something in it. `report-words.js` holds the English sentences and makes the text that is kept beside the codes. That text is what a model gets, what Seal seals and what an older Kabto shows. In another language the screen says the codes with `app/js/lang/reports/`, loaded with the first report. A report without codes is shown as it was saved. `holders.js`, `flows.js` and `token-changes.js` keep numbers and make their sentences when they are shown. `tests/report_words_test.mjs` holds the English text to the letter.
 
 ## Languages
 
@@ -73,7 +77,7 @@ Everything is in the browser. Reading checks every field, because an old version
 | Settings, skills, addresses of extensions, corrections, games, launches, the language | `localStorage`, names that begin with `kabto.` |
 | Keys and tokens of services | `sessionStorage`: this tab only. Each is tied to the address it was given for, and dropped when that changes |
 
-When the browser refuses to write a chat, it stays in memory, is tried again with the next one, and the app says so. A message of a kind that this version does not know, written by a newer one, is kept aside in the chat (`unknown`) and comes back when it is known. After the first saved chat the browser is asked not to clear the site, except Firefox, which would show a question. **Export everything** writes one JSON file without keys. Launches, models from Teach and the keys of Seal are not in it. The app does not encrypt what it keeps, except the keys of Seal.
+When the browser refuses to write a chat, it stays in memory, is tried again with the next one, and the app says so. A message of a kind that this version does not know, written by a newer one, is kept aside in the chat (`unknown`) and comes back when it is known. New fields on a chat or a message stay with it in `later`, in the same way: a new field needs its name in `CHAT` or `MESSAGE` in `store.js`, or it is taken for one of a newer version. After the first saved chat the browser is asked not to clear the site, except Firefox, which would show a question. **Export everything** (`copy.js`) writes one JSON file without keys, piece by piece, and `read-parts.js` reads it one chat at a time, so the file can be longer than the longest text of a browser. It is read once to its end before anything is written. Downloaded models and the keys of Seal are not in it. The app does not encrypt what it keeps, except the keys of Seal.
 
 ## Providers
 

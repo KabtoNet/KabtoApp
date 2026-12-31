@@ -36,7 +36,7 @@ You can close the tab while it learns. What it learned is saved every half minut
 
 A model that has finished can learn for longer in the same way. When Kabto says that it finished before the time was over, more time does not help, only more text does.
 
-Your models are kept in this browser, each with its name and its text. "Delete everything" in Settings deletes them too.
+Your models are kept in this browser, each with its name and its text. **Export everything** in Settings includes them, and **Delete everything** deletes them.
 
 ## Take it with you
 

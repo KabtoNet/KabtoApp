@@ -9,6 +9,7 @@ mod serve;
 mod web;
 use kabto_engine::{file, model::Config, team::{self, Plan}, trainer::{fit, spread, Trainer}};
 use std::{
+    ffi::OsString,
     io::{self, IsTerminal, Write},
     path::{Path, PathBuf},
     process::ExitCode,
@@ -38,7 +39,8 @@ kabto: the app and a small AI of your own, on this computer
   kabto info notes.kbt                 what is in the file. Reads any GGUF file too
   kabto serve notes.kbt                lets other programs use it, in the OpenAI format, at http://localhost:8410/v1
         --port 8410  --name notes      another port, and the name that programs see
-        --key word                     programs must send this key
+        --key-file key.txt             programs must send the key in this file. Or set it as KABTO_KEY.
+                                       --key word works too, but the list of running programs shows it
         --page https://my.site         your own copy of the app may call it too
 
   The models made here are very small: 0.2 to 2 million weights. They learn to write like your text and know nothing
@@ -119,7 +121,7 @@ fn main() -> ExitCode {
         "info" => Args::read(args, &[]).and_then(info),
         "open" => Args::read(args, &["folder", "port", "no-browser!"]).and_then(|a| open::run(a.get("folder"), a.port("port")?, a.get("no-browser").is_none())),
         "doctor" => Args::read(args, &["ollama", "lmstudio", "jan", "llamacpp"]).and_then(|a| doctor::run([a.port("ollama")?, a.port("lmstudio")?, a.port("jan")?, a.port("llamacpp")?])),
-        "serve" => Args::read(args, &["port", "page", "key", "name"]).and_then(serve),
+        "serve" => Args::read(args, &["port", "page", "key", "key-file", "name"]).and_then(serve),
         "bridge" => bridge(args),
         "web" => Args::read(args, &["port", "page"]).and_then(web),
         "help" | "--help" | "-h" => {
@@ -156,7 +158,26 @@ fn serve(a: Args) -> Res<()> {
     let model = load(from)?;
     let name = a.get("name").map_or_else(|| Path::new(from).file_stem().map_or("kabto".into(), |s| s.to_string_lossy().into_owned()), String::from);
     let pages = a.named.iter().filter(|x| x.0 == "page").map(|x| page(&x.1)).collect::<Res<Vec<_>>>()?;
-    serve::run(model, name, a.port("port")?.unwrap_or(8410), pages, a.get("key").map(String::from))
+    serve::run(model, name, a.port("port")?.unwrap_or(8410), pages, key(a.get("key"), a.get("key-file"), std::env::var_os("KABTO_KEY"))?)
+}
+
+/// The key that programs must send. An option comes before the variable. One that is empty is a mistake, never "no key".
+fn key(word: Option<&str>, file: Option<&str>, variable: Option<OsString>) -> Res<Option<String>> {
+    let (from, key) = match (word, file, variable) {
+        (Some(_), Some(_), _) => return Err("give --key or --key-file, not both".into()),
+        (Some(w), ..) => {
+            eprintln!("kabto: the list of running programs shows this key to everyone on this computer. --key-file or KABTO_KEY does not.");
+            ("--key", w.to_string())
+        }
+        (_, Some(f), _) => (f, std::fs::read_to_string(f).map_err(|e| format!("{f}: {e}"))?),
+        (.., Some(v)) => ("KABTO_KEY", v.into_string().map_err(|_| "KABTO_KEY is not text in UTF-8")?),
+        _ => return Ok(None),
+    };
+    let key = key.trim_start_matches('\u{feff}').trim(); // an editor ends the file with a new line
+    if key.is_empty() || key.chars().any(char::is_control) {
+        return Err(format!("{from} must hold one key, on one line"));
+    }
+    Ok(Some(key.to_string()))
 }
 
 /// Options come before the program: all that follows belongs to it.

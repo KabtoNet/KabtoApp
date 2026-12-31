@@ -1,9 +1,9 @@
 // token-changes.js: what is different between two reports of the same token, both read by this person. Nothing is read here
 // and nobody watches a token: the older report is the one that is kept with the chats on this device.
 import { CHAIN, formatUnits } from './chain.js';
+import { EN, inEnglish, together } from './report-words.js';
 
 const big = (v) => (typeof v === 'string' && /^\d{1,78}$/.test(v) ? BigInt(v) : null);
-const day = (ms) => new Date(ms).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
 const usable = (r, address) => r && !r.kind && r.chainId === CHAIN.id && Number.isSafeInteger(r.block) && Number.isFinite(r.readAt) && same(r.address, address) && Array.isArray(r.checks);
 
@@ -22,48 +22,49 @@ export function lastBefore(messages, now) {
   return { ...pick, checks: r.checks.map(({ id, title, state }) => ({ id, title, state })), ...(h ? { holders: { block: h.block, holders: h.holders, share: h.wallets?.share, n: h.wallets?.n, wrong: h.wrong } } : {}) };
 }
 
-/** By how much, as a person says it. Nothing when it came from zero. */
+/** By how much, as a person says it: a code, see report-words.js. Null when it came from zero. */
 function by(a, b) {
-  if (!a || a === b) return '';
+  if (!a || a === b) return null;
   const up = b > a, bp = ((up ? b - a : a - b) * 10_000n) / a;
-  return ` (${up ? 'up' : 'down'} ${bp ? `${bp / 100n}.${String(bp % 100n).padStart(2, '0')}%` : 'less than 0.01%'})`;
+  return [up ? 'change.up' : 'change.down', ['n', bp ? `${bp / 100n}.${String(bp % 100n).padStart(2, '0')}%` : 'less than 0.01%']];
 }
 const pools = (t) => (typeof t === 'string' ? new Map(t.split(' ').filter(Boolean).map((x) => x.split(':')).filter(([q, d, v]) => q && /^\d{1,2}$/.test(d) && big(v) !== null).map(([q, d, v]) => [q, { d: Number(d), v: big(v) }])) : null);
-const who = (a) => (/^0x0{40}$/.test(a) ? 'the zero address, so given up' : a);
-const share = (s) => `${(s / 100).toFixed(2)}%`;
+const who = (a) => (/^0x0{40}$/.test(a) ? ['change.zero'] : a);
+const share = (s) => ['n', `${(s / 100).toFixed(2)}%`];
 
-/** The words: {line, rows: [[title, sentence]], same: [titles], gaps: [titles], foot}. `then` comes from lastBefore. */
-export function tellChanges(then, now, holders = null) {
+/** The words: {line, rows: [[title, sentence]], facts: [what is the same, what was not compared], foot}. `then` comes from lastBefore. */
+export function tellChanges(then, now, holders = null, say = inEnglish) {
   const rows = [], still = [], gaps = [], put = (title, a, b, words) => { if (a === null || b === null || a === undefined || b === undefined) gaps.push(title); else if (a === b) still.push(title); else rows.push([title, words()]); };
-  const d = now.decimals, one = Number.isInteger(d) && d <= 36 && then.decimals === d, num = (v) => (one ? `${formatUnits(v, d)} tokens` : `${v.toLocaleString('en-US')} base units`);
+  const d = now.decimals, one = Number.isInteger(d) && d <= 36 && then.decimals === d, num = (v) => (one ? ['tokens', ['n', formatUnits(v, d)]] : ['base', ['n', v.toLocaleString('en-US')]]);
   const s0 = big(then.rawSupply), s1 = big(now.rawSupply);
-  if (then.rawSupply === undefined) put('Supply', then.supply ?? null, now.supply ?? null, () => `It was ${then.supply} and is ${now.supply}.`);
-  else put('Supply', s0, s1, () => `It was ${num(s0)} and is ${num(s1)}${by(s0, s1)}.`);
-  put('Owner', then.owner, now.owner, () => `It was ${who(then.owner)}. Now it is ${who(now.owner)}.`);
-  if (then.runs && now.runs && then.runs !== now.runs) rows.push(['Code', `It runs other code now: ${now.runs} instead of ${then.runs}. Every rule of the token can be another one.`]);
-  const b0 = big(then.rawBurned), b1 = big(now.rawBurned); put('Burn addresses', b0, b1, () => `They held ${num(b0)} and hold ${num(b1)}${by(b0, b1)}.`);
+  if (then.rawSupply === undefined) put('supply', then.supply ?? null, now.supply ?? null, () => [['change.supply', ['n', then.supply], ['n', now.supply], null]]);
+  else put('supply', s0, s1, () => [['change.supply', num(s0), num(s1), by(s0, s1)]]);
+  put('owner', then.owner, now.owner, () => [['change.owner', who(then.owner), who(now.owner)]]);
+  if (then.runs && now.runs && then.runs !== now.runs) rows.push(['runs', [['change.runs', now.runs, then.runs]]]);
+  const b0 = big(then.rawBurned), b1 = big(now.rawBurned); put('burned', b0, b1, () => [['change.burned', num(b0), num(b1), by(b0, b1)]]);
   const p0 = pools(then.pooled), p1 = pools(now.pooled);
-  if (!p0 || !p1) gaps.push('Liquidity');
+  if (!p0 || !p1) gaps.push('liquidity');
   else {
-    const all = [...new Set([...p0.keys(), ...p1.keys()])], moved = all.filter((q) => (p0.get(q)?.v ?? 0n) !== (p1.get(q)?.v ?? 0n)), say = (p, q) => (p.has(q) ? `${formatUnits(p.get(q).v, p.get(q).d)} ${q}` : `no ${q}`);
-    if (!moved.length) still.push('Liquidity');
-    else rows.push(['Liquidity', `${moved.map((q) => `${say(p0, q)} before, ${say(p1, q)} now${p0.has(q) && p1.has(q) ? by(p0.get(q).v, p1.get(q).v) : ''}`).join('; ')}. Trades move this too, so less does not have to mean that somebody took it out.`]);
+    const all = [...new Set([...p0.keys(), ...p1.keys()])], moved = all.filter((q) => (p0.get(q)?.v ?? 0n) !== (p1.get(q)?.v ?? 0n)), held = (p, q) => (p.has(q) ? ['unit', ['n', formatUnits(p.get(q).v, p.get(q).d)], q] : ['change.no', q]);
+    if (!moved.length) still.push('liquidity');
+    else rows.push(['liquidity', [['change.pools', ['semis', ...moved.map((q) => ['change.pool', held(p0, q), held(p1, q), p0.has(q) && p1.has(q) ? by(p0.get(q).v, p1.get(q).v) : null])]]]]);
   }
-  if (then.name !== now.name || then.symbol !== now.symbol) rows.push(['Name', `It called itself “${then.name ?? 'no name'}” (${then.symbol ?? 'no symbol'}) before.`]);
-  const was = new Map(then.checks.map((c) => [c.id, c.state])), of = (want) => now.checks.filter((c) => was.has(c.id) && want(was.get(c.id), c.state)).map((c) => c.title);
+  if (then.name !== now.name || then.symbol !== now.symbol) rows.push(['name', [['change.name', then.name, then.symbol]]]);
+  const was = new Map(then.checks.map((c) => [c.id, c.state])), of = (want) => now.checks.filter((c) => was.has(c.id) && want(was.get(c.id), c.state)).map((c) => (Object.hasOwn(EN.titles, c.id) ? [`titles.${c.id}`] : c.title));
   const up = of((a, b) => b === 'flag' && a !== 'flag' && a !== 'unknown'), down = of((a, b) => a === 'flag' && b !== 'flag' && b !== 'unknown'), lost = of((a, b) => b === 'unknown' && a !== 'unknown'), late = of((a, b) => a === 'unknown' && b === 'flag');
-  const flags = [up.length && `Marked now and not before: ${up.join(', ')}.`, late.length && `Marked now, not known before: ${late.join(', ')}.`, down.length && `Marked before and not now: ${down.join(', ')}.`, lost.length && `No answer this time: ${lost.join(', ')}.`].filter(Boolean);
-  if (flags.length) rows.push(['Marks', flags.join(' ')]); else still.push('Marks');
+  const flags = [['change.marked', up], ['change.late', late], ['change.unmarked', down], ['change.lost', lost]].filter(([, l]) => l.length).map(([key, l]) => [key, ['list', ...l]]);
+  if (flags.length) rows.push(['marks', flags]); else still.push('marks');
   const h = then.holders;
   if (holders?.complete && h) {
-    const at = `at block ${h.block.toLocaleString('en-US')}`;
-    if (holders.wrong || h.wrong) gaps.push('Holders');
-    else if (holders.holders === h.holders && holders.wallets.share === h.share) still.push('Holders');
-    else rows.push(['Holders', `${h.holders.toLocaleString('en-US')} addresses held it ${at}, ${holders.holders.toLocaleString('en-US')} do now.${Number.isFinite(h.share) ? ` The largest wallets held ${share(h.share)} of the supply and hold ${share(holders.wallets.share)}. They need not be the same wallets.` : ''}`]);
-  } else if (h) gaps.push('Holders');
+    if (holders.wrong || h.wrong) gaps.push('holders');
+    else if (holders.holders === h.holders && holders.wallets.share === h.share) still.push('holders');
+    else rows.push(['holders', [['change.holders', h.holders, h.block, holders.holders], ...(Number.isFinite(h.share) ? [['change.share', share(h.share), share(holders.wallets.share)]] : [])]]);
+  } else if (h) gaps.push('holders');
+  const titles = (l) => ['list', ...l.map((t) => [`titles.${t}`])];
   return {
-    line: `Your last report was read on ${day(then.readAt)}, at block ${then.block.toLocaleString('en-US')}. This one is from block ${now.block.toLocaleString('en-US')}. ${rows.length ? '' : 'Nothing that could be compared is different.'}`.trim(),
-    rows, facts: [still.length && `The same: ${still.join(', ')}.`, gaps.length && `Not compared, because one of the two reports does not have it: ${gaps.join(', ')}.${h && !holders?.complete ? ' Press Who holds it to compare the holders.' : ''}`].filter(Boolean),
-    foot: 'Only these two blocks were compared. Between them something can have changed and changed back. Kabto reads a token when you ask and does not watch it. Not advice.',
+    line: together(say, [['change.line', ['day', then.readAt], then.block, now.block], ...(rows.length ? [] : [['change.nothing']])]),
+    rows: rows.map(([title, text]) => [say([`titles.${title}`]), together(say, text)]),
+    facts: [still.length && say(['change.same', titles(still)]), gaps.length && together(say, [['change.gaps', titles(gaps)], ...(h && !holders?.complete ? [['change.press']] : [])])].filter(Boolean),
+    foot: say(['change.foot']),
   };
 }

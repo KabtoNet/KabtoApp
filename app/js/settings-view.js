@@ -1,4 +1,5 @@
 // settings-view.js: the Settings view. What is chosen here stays in this browser. main.js gives the actions.
+import { reminds, setReminds } from './copy.js';
 import * as store from './store.js';
 import { BROWSER_MODELS, downloaded } from './browser.js';
 import { wordsFor } from './models.js';
@@ -152,7 +153,11 @@ function dataPart({ exportAll, importAll, clearAll, clearChats }) {
     ]), ...(keep ? [el('div', { className: 'get-row' }, keep)] : []));
   }
   drawSpace();
-  return section(S.data, space, shelf, el('div', { className: 'pairs' },
+  const remind = toggle(W.copy.setting, reminds(), (on) => { setReminds(on); toast(W.toast.saved); });
+  remind.id = 'set-remind';
+  const hint = el('p', { className: 'help', id: 'set-remind-help', textContent: W.copy.hint }), reminder = el('div', {}, el('div', { className: 'about-row' }, el('label', { htmlFor: remind.id, textContent: W.copy.setting }), remind), hint);
+  remind.setAttribute('aria-describedby', hint.id);
+  return section(S.data, space, shelf, reminder, el('div', { className: 'pairs' },
     el('div', {}, out, el('p', { className: 'help', textContent: E.exportHint }), el('p', { className: 'help', textContent: E.exportNot })),
     el('div', {}, load, file, el('p', { className: 'help', textContent: E.importHint }), el('p', { className: 'help', textContent: E.importOther })),
     el('div', {}, chats, el('p', { className: 'help', textContent: S.clearHint })),

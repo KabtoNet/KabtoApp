@@ -72,6 +72,8 @@
     <a href="extensions.html">Extensions</a>
     <a href="web.html">Web</a>
     <a href="seal.html">Seal: who made it, and since when</a>
+    <a href="check-answers.html">Answers others can check</a>
+    <a href="prize.html">Try to break it</a>
     <a href="launch.html">Launch a token</a>
     <a href="create.html">Create a picture or a video</a>
     <a href="works-with.html">Works with</a>
@@ -151,7 +153,9 @@ kabto export notes.kbt</code></pre>
 <pre tabindex="0"><code>kabto serve notes.kbt</code></pre>
 <p>It answers at <code>http://localhost:8410/v1</code> in the OpenAI format: the list of models, chat, and text to go on with, whole or piece by piece. In a program that asks for an address and a key, give this address and any key.</p>
 <p>These are very small models: 0.2 to 2 million weights, about a thousand times fewer than a small chat model. They go on writing in the way of your text. They do not answer questions and do not follow instructions. In a chat, the model goes on from your last message and does not see the others.</p>
-<p>Whoever can run programs on your computer can ask it, and it may repeat lines of the text it learned from. With <code>--key</code> and a word of your choice, only programs that send this word get an answer.</p>
+<p>Whoever can run programs on your computer can ask it, and it may repeat lines of the text it learned from. With a key, only programs that send it get an answer. Put it in a file, or in the variable <code>KABTO_KEY</code>:</p>
+<pre tabindex="0"><code>kabto serve notes.kbt --key-file key.txt</code></pre>
+<p><code>--key</code> and the key itself works too, but everyone on this computer can see it in the list of running programs. An empty key is refused: the server does not start without one by mistake.</p>
 <h2 id="who-can-call">Who can call</h2>
 <p><code>open</code>, <code>bridge</code>, <code>web</code> and <code>serve</code> listen on 127.0.0.1, so other devices cannot reach them. A web page gets an answer from <code>bridge</code>, <code>web</code> and <code>serve</code> only when it is Kabto or a page on this computer. For your own copy of the app, add <code>--page https://my.site</code>.</p>
 <h2 id="what-was-tried">What was tried</h2>

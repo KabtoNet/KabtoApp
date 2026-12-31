@@ -1,29 +1,27 @@
 # Changelog
 
-## 0.9.0
-
-- **An answer that failed names its next step**, as a button: paste your key, another model, a new chat, or try again.
-- **Better on a phone.** The first download is in sight, the name of a model is no longer cut, and Send keeps its place.
-- **Seven languages, about 430 more sentences in each.** Made by a machine, not checked by native speakers. Token reports are still in English.
-- **Your chats are safer.** The browser is asked to keep them. Kabto never says "Loaded" when the browser refused to write. An older app keeps messages it does not know. Saved games are in the export.
-- **The kabto command leaves no program behind**, and a slow caller no longer holds its place. The install script follows redirects only over https.
-- A page of the docs says what a 1.0 still needs: [docs/V1.md](V1.md).
-
-## 0.8.0
-
-- **Check it yourself.** One click on the site opens a sealed example: the real file, one with a changed letter, one under a false name. Every check shows how it was made, step by step. No account, no wallet, no model.
-- **Many files under one seal** say more: which file changed, is missing, is extra or only has another name.
-- **What changed since your last report.** Read the same X Layer token again, and Kabto compares supply, owner, burn, liquidity, holders and warnings, with both blocks. The older report comes from your own chats.
-- **Who holds, who buys, told with more care.** Bundles, taxes, liquidity put in or taken out in the same transaction, pools Kabto does not read and contracts are named as what they are.
-- Seal writes out hidden letters and letters that turn the text around. A post cut inside an emoji no longer fails.
-
 ## 0.7.0
 
+- **Answers others can check.** A small model answers one question on your device and always takes its most likely word. You seal the answer and send a link. Whoever opens it asks the same model again and sees if it says the same, down to the numbers behind the words. [How it works](site/check-answers.md).
 - **Your ChatGPT pictures come with you.** Load the .zip of ChatGPT: the pictures and the text of attached files are now in the chats, and Kabto says what is missing. The export of Claude holds no files, only the text of attachments and names.
+- **A sealed example to break yourself.** One click on the site opens the real file, one with a changed letter and one under a false name. Every check shows how it was made, step by step. No account, no wallet, no model.
 - **Ask your library in your own words.** When a search finds little, or your question is in another language than your documents, the chosen model writes a few search words. You see which ones. It gets the question and nothing of your documents.
+- **What changed in a token since your last report.** Kabto compares supply, owner, burn, liquidity, holders and warnings, with both blocks. The older report comes from your own chats.
+- **Your chats are safer.** The browser is asked to keep them. Kabto never says "Loaded" when the browser refused to write. An older app keeps messages it does not know. Saved games are in the export.
+- **An answer that failed names its next step**, as a button: paste your key, another model, a new chat, or try again.
+- **Better on a phone.** The first download is in sight, the name of a model is no longer cut, and Send keeps its place.
 - **Scanned PDFs.** Kabto says that a PDF is only pictures of pages, and can give up to four pages at a time to a model that sees. It says first if they leave your device.
-- **Files in other alphabets.** Cyrillic, Japanese, Chinese and Korean text files are read as they are. One damaged letter no longer spoils a whole file.
+- **Who holds, who buys, told with more care.** Bundles, taxes, liquidity put in or taken out in the same transaction, pools Kabto does not read and contracts are named as what they are.
+- **Seven languages, about 430 more sentences in each.** Made by a machine, not checked by native speakers. Token reports are still in English.
+<!-- PRIZE: take this line out of the comment only when https://www.kabto.cloud/app/prize says that the contract is on the chain and that the tokens lie in it. Compare the amount.
+- **Try to break it.** 10,000,000 $KABTO lie in a contract on X Layer. Forge one post-quantum signature and it pays you by itself. From 7 January 2027, 00:00 UTC, anybody can burn what is left. [How it works](site/prize.md).
+-->
+- Many files under one seal say more: which file changed, is missing, is extra or only has another name.
+- Seal writes out hidden letters and letters that turn the text around. A post cut inside an emoji no longer fails.
+- Cyrillic, Japanese, Chinese and Korean text files are read as they are. One damaged letter no longer spoils a whole file.
 - Dates and empty cells in Excel, the order of slides, doubled text boxes in Word and repeated cells in OpenDocument are right.
+- The `kabto` command leaves no program behind, and a slow caller no longer holds its place. The install script follows redirects only over https.
+- A page of the docs says what a 1.0 still needs: [docs/V1.md](V1.md).
 
 ## 0.6.0
 

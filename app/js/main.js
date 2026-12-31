@@ -6,13 +6,13 @@ import { BROWSER_MODELS, STARTERS, remove as removeModel, support } from './brow
 import { letters, wish } from './tuning.js';
 import { CHAIN, findAddress, findToken, findTx } from './address.js';
 import { clean, patch, render, write } from './markdown.js';
-import { clearSkills, getSkill, listSkills, pick, saveSkill, setEnabled as setSkillOn } from './skills.js';
+import { clearSkills, getSkill, listSkills, pick } from './skills.js';
 import * as ext from './extensions.js';
 import { DATES, LANG, LANGS, LANG_KEY, W, sayPage } from './words.js';
 import { $, answerLanguage, app, button, byFinger, confirmIt, copy, download, el, field, inTauri, isAbort, local, mark, openMenu, openSheet, say, toast, wide } from './ui.js';
 import { budget, canSee, canUseTools, drawModels, goOn, isStarted, modelName, chooseModel, explain, isFreeOnline, lookHere, modelPanel, mostPrompt, needsDownload, openModels, placeOf, probe, ready, setConnection, setStarted, showConnected, unfinished, useDevice, useOnline, waitingChat, wantModel, whenReady, wordsFor } from './models.js';
 import { isFixed, isLocal } from './providers.js';
-import { asText, corrections, forgetAll, learn, recall } from './learned.js';
+import { asText, forgetAll, learn, recall } from './learned.js';
 import { ACCEPT, FileError, isPicture, readFile, readPicture } from './files.js';
 import { keyWords, sources } from './passages.js';
 import { drawLibraryChip, library, libraryBody, libraryError, libraryLine, libraryWays, readLibrary, sameLibrary, setLibrary, withSources } from './library-chat.js';
@@ -168,6 +168,7 @@ async function drawChats() {
   const at = $('chat-list').contains(document.activeElement) ? document.activeElement : null, id = at?.closest('.chat-item')?.dataset.id, kind = at?.classList[0];
   $('chat-list').replaceChildren(...rows);
   if (at) ($('chat-list').querySelector(id ? `[data-id="${CSS.escape(id)}"] .${kind}` : '.chat-open') ?? $('new-chat')).focus({ preventScroll: true });
+  if (list.length >= 30 || $('copy-note')) import('./copy.js').then((m) => m.remind(list, exportAll)).catch(() => {}); // many chats, and perhaps no copy of them
 }
 
 const MOST_ROWS = 200; // a list of thousands would be slow to draw
@@ -272,13 +273,14 @@ async function removeChat(id) {
 }
 
 /** The chat as Markdown, to keep or to send to someone. */
-function saveText(c) {
+async function saveText(c) {
+  if (c.messages.some((m) => m.report)) await reportWordsHere();
   const took = new Map(); // the answer that has the words -> the line about its work, which is kept with its first message
   for (const m of c.messages) if (m.work) { const all = answerOf(m, c), last = all.findLast((o) => o.content && o.role !== 'tool'); if (last) took.set(last, workText(m.work, all.filter((o) => o.role === 'tool'))); }
   const said = c.messages.filter((m) => !m.ghost && m.role !== 'tool' && (m.content || m.report || m.files || m.images || m.lost)).map((m) => {
     const who = m.role === 'user' ? W.thread.you : m.role === 'token' ? (m.report?.kind ? W.token.chainTitle : W.token.title) : m.model ? modelName(m.model) : 'Kabto';
     const files = [...(m.files ?? []), ...(m.images ?? []), ...(m.lost ?? [])].map((f) => `\n[${f.name || W.files.picture('')}]`).join('');
-    return `## ${who}\n${files}${took.has(m) ? `\n_${took.get(m).replace(/[_\\]/g, '\\$&')}_\n` : ''}\n${withSources(m) || m.report?.summary || ''}\n${(m.library || m.web ? [] : m.sources ?? []).map((s) => `\n${W.files.from(s.file, s.at)}`).join('')}`;
+    return `## ${who}\n${files}${took.has(m) ? `\n_${took.get(m).replace(/[_\\]/g, '\\$&')}_\n` : ''}\n${withSources(m) || (m.report && inMine(m.report).summary) || ''}\n${(m.library || m.web ? [] : m.sources ?? []).map((s) => `\n${W.files.from(s.file, s.at)}`).join('')}`;
   });
   download(`${c.title.replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 60) || 'chat'}.md`, `# ${c.title}\n\n${said.join('\n')}`, 'text/markdown');
 }
@@ -462,7 +464,7 @@ function sayEnd(m) {
     const walk = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
     while (walk.nextNode()) if (!walk.currentNode.parentElement.closest('button:not(.cite), .md-code-head, annotation')) words.push(walk.currentNode.data);
   }
-  let text = m.report?.summary || words.join(' ').replace(/\s+/g, ' ').replace(/ (?=[.,;:!?)])/g, '').trim();
+  let text = (m.report && inMine(m.report).summary) || words.join(' ').replace(/\s+/g, ' ').replace(/ (?=[.,;:!?)])/g, '').trim();
   if (text.length > 1500) text = `${text.slice(0, 1500).replace(/\S*$/, '')}\u2026 ${W.thread.restThere}`;
   const end = m.error ? errorText(m) : m.stopped === 'length' ? W.errors.length : m.stopped === 'repeat' ? W.thread.repeat : m.stopped ? W.thread.stopped : '';
   if (text || end) say(`${text} ${end}`.trim());
@@ -686,11 +688,23 @@ function sourceLine(m) {
   return box;
 }
 
+// A report keeps codes beside its English text. In another language its words are loaded with the first report, see report-words.js.
+let sayReport, reportIn; // undefined: English, or not loaded yet
+async function reportWordsHere() {
+  if (LANG !== 'en' && !sayReport) try { const x = await import('./report-words.js'); sayReport = await x.reportLanguage(LANG); reportIn = x.reportIn; } catch (e) { console.error(e); } // then it stays English
+  return sayReport;
+}
+const inMine = (r) => (reportIn ? reportIn(sayReport, r) : r);
 function reportCard(r) {
+  const box = el('div', { className: 'report' }), fill = () => { box.replaceChildren(...reportParts(inMine(r))); };
+  fill(); if (LANG !== 'en' && !reportIn) reportWordsHere().then((x) => { if (x) fill(); });
+  return box;
+}
+function reportParts(r) {
   const F = W.token.fields;
   const fact = (name, value) => el('div', {}, el('dt', { textContent: name }), el('dd', { textContent: value ?? W.token.states.unknown }));
   const chain = r.chainId === CHAIN.id ? `${CHAIN.name} (${CHAIN.id})` : r.chainId;
-  return el('div', { className: 'report' },
+  return [
     el('div', { className: 'report-head' }, el('h3', { textContent: r.name || W.token.unnamed }), r.symbol ? el('span', { className: 'report-symbol', textContent: r.symbol }) : null),
     el('dl', { className: 'report-facts' },
       fact(r.kind === 'tx' ? F.hash : F.address, r.address), fact(F.chain, chain), ...(r.facts ?? [[F.supply, r.supply], [F.decimals, r.decimals], [F.block, r.block?.toLocaleString('en-US')]]).map(([name, value]) => fact(name, value)),
@@ -702,10 +716,11 @@ function reportCard(r) {
       li.dataset.state = c.state;
       return li;
     })),
-    el('p', { className: 'report-foot', textContent: r.kind ? W.token.onlyRead : W.token.advice }));
+    el('p', { className: 'report-foot', textContent: r.kind ? W.token.onlyRead : W.token.advice })].filter(Boolean);
 }
 
-let tellHolders = null; // holders.js, loaded when it is needed
+let tellHolders = null; // holders.js, loaded when it is needed, with the words of the language
+const loadHolders = async () => { const [x, say] = await Promise.all([import('./holders.js'), reportWordsHere()]); tellHolders = (h) => x.tell(h, say); return x; };
 /** The largest holders, under the report. The box is filled when the words are there. */
 function holdersCard(h) {
   const box = el('div', { className: 'report holders' });
@@ -714,14 +729,14 @@ function holdersCard(h) {
     box.replaceChildren(el('p', { className: 'report-summary', textContent: t.line }), ...(t.facts.length ? [el('ul', { className: 'holders-facts' }, ...t.facts.map((x) => el('li', { textContent: x })))] : []),
       ...(t.rows.length ? [el('ol', { className: 'checks' }, ...t.rows.map(row))] : []), ...(t.foot ? [el('p', { className: 'report-foot', textContent: t.foot })] : []));
   };
-  if (tellHolders) fill(); else import('./holders.js').then((x) => { tellHolders = x.tell; fill(); }).catch(() => box.remove());
+  if (tellHolders) fill(); else loadHolders().then(fill).catch(() => box.remove());
   return box;
 }
 /** What is different since the last report of this token that is kept here. */
 function changesCard(m) {
   const box = el('div', { className: 'report holders changes' });
-  import('./token-changes.js').then(({ tellChanges }) => {
-    const t = tellChanges(m.before, m.report, m.holders);
+  Promise.all([import('./token-changes.js'), reportWordsHere()]).then(([{ tellChanges }, say]) => {
+    const t = tellChanges(m.before, m.report, m.holders, say);
     box.replaceChildren(el('h4', { className: 'flows-title', textContent: W.token.changes }), el('p', { className: 'report-summary', textContent: t.line }), ...(t.rows.length ? [el('ul', { className: 'checks' }, ...t.rows.map(([title, text]) => el('li', { className: 'check' }, el('span', { className: 'check-title', textContent: title }), el('p', { className: 'check-text', textContent: text }))))] : []),
       ...(t.facts.length ? [el('ul', { className: 'holders-facts' }, ...t.facts.map((x) => el('li', { textContent: x })))] : []), el('p', { className: 'report-foot', textContent: t.foot }));
   }).catch((e) => { console.error(e); box.remove(); });
@@ -731,8 +746,8 @@ const LOAD_FLOWS = () => import('./flows.js');
 /** Who bought and who sold, under the report. */
 function flowsCard(f) {
   const box = el('div', { className: 'report holders flows' });
-  LOAD_FLOWS().then(({ tellFlows }) => {
-    const t = tellFlows(f), row = ([address, share, text]) => el('li', { className: 'check' }, el('span', { className: 'check-title', textContent: address }), el('span', { className: 'check-state', textContent: share }), el('p', { className: 'check-text', textContent: text }));
+  Promise.all([LOAD_FLOWS(), reportWordsHere()]).then(([{ tellFlows }, say]) => {
+    const t = tellFlows(f, say), row = ([address, share, text]) => el('li', { className: 'check' }, el('span', { className: 'check-title', textContent: address }), el('span', { className: 'check-state', textContent: share }), el('p', { className: 'check-text', textContent: text }));
     box.replaceChildren(el('p', { className: 'report-summary', textContent: t.line }), ...(t.facts.length ? [el('ul', { className: 'holders-facts' }, ...t.facts.map((x) => el('li', { textContent: x })))] : []),
       ...t.groups.flatMap(([name, rows]) => [el('h4', { className: 'flows-title', textContent: name }), el('ol', { className: 'checks' }, ...rows.map(row))]), ...(t.foot ? [el('p', { className: 'report-foot', textContent: t.foot })] : []));
   }).catch(() => box.remove());
@@ -762,7 +777,7 @@ async function whoHolds(m, from) {
   const c = chat, ctl = counting = new AbortController(), say = (t) => { from.textContent = t; };
   say(W.token.counting(0));
   try {
-    const x = await import('./holders.js'); tellHolders = x.tell;
+    const x = await loadHolders();
     m.holders = await x.readHolders(m.report.address, { rpcUrl: store.getSettings().rpcUrl, signal: ctl.signal, told: (blocks) => say(W.token.counting(blocks)) });
     await save(c); if (chat === c) paint(m);
   } catch (e) { say(W.token.who); if (!ctl.signal.aborted) { console.error(e); toast(W.token.rpcFailed, true); } } finally { counting = null; }
@@ -1075,8 +1090,9 @@ async function readAddress(m, token, signal, chatOf = chat) {
     if (m.report.checks.some((x) => x.id === 'code' && x.state === 'flag') && !m.report.name) m.report = await (await import('./xlayer-read.js')).readWallet(token, from).catch((e) => { if (signal?.aborted) throw e; return null; }) ?? m.report; // no contract there: then it is a wallet
     if (m.report.supply) try { const { lastBefore } = await import('./token-changes.js'), was = lastBefore([...await store.reportsOf(m.report.address), ...chatOf.messages.filter((o) => o !== m)], m.report); if (was) m.before = was; } catch (e) { console.error(e); } // the report counts without it
   }
+  await reportWordsHere(); // before it is shown
   const c = chatOf;
-  if (c.messages.length === 2) c.title = titleOf((m.report.kind ? (x) => `${x} ${token.slice(0, 6)}…${token.slice(-4)}` : W.token.titleFor)(m.report.name || `${token.slice(0, 6)}…${token.slice(-4)}`));
+  if (c.messages.length === 2) c.title = titleOf((m.report.kind ? (x) => `${x} ${token.slice(0, 6)}…${token.slice(-4)}` : W.token.titleFor)(inMine(m.report).name || `${token.slice(0, 6)}…${token.slice(-4)}`));
 }
 
 /* ---------- files: read here, and only the passages that fit go to the model ---------- */
@@ -1645,7 +1661,7 @@ function paintSummary(m, node) {
   const fix = async () => {
     const text = el('textarea', { rows: 12, value: m.content, maxLength: 8000 });
     const said = await openSheet({ title: S.edit, line: S.line, focus: () => text, body: (box) => el('div', {}, field(S.title(m.n), text), el('div', { className: 'get-row' }, button(S.save, () => { if (text.value.trim()) box.close('yes'); else text.focus(); }, 'btn btn-main'))) });
-    if (said === 'yes') { m.content = text.value.trim(); paint(m); again(); }
+    if (said === 'yes') { m.content = text.value.trim(); delete m.later; paint(m); again(); }
   };
   const gone = () => { if (waitFirst()) return; chat.messages.splice(chat.messages.indexOf(m), 1); node.remove(); save(chat); };
   node.replaceChildren(el('details', { className: 'sum-box' }, el('summary', { textContent: S.title(m.n) }), el('p', { className: 'help', textContent: S.line }),
@@ -1730,58 +1746,27 @@ async function correct(m) {
 
 async function drawSettings() { (await import('./settings-view.js')).drawSettings({ exportAll, importAll, clearAll, clearChats, showKeys }); }
 
-const savedGames = () => { try { const l = JSON.parse(local.get('kabto.games') || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
-/** Games from an export: what is here stays, the others come behind, as many as games-view.js keeps. */
-async function importGames(list) {
-  const { cleanGame } = await import('./games.js'), here = savedGames(), ids = new Set(here.map((g) => g?.id));
-  const more = list.map(cleanGame).filter((g) => g && !ids.has(g.id));
-  if (more.length) local.set('kabto.games', JSON.stringify([...here, ...more].slice(0, 24)));
-}
-
 async function exportAll() {
-  try {
-    const mine = (await listSkills()).filter((s) => s.source !== 'built-in').map(({ name, description, body: text, source, from, author, license, enabled }) => ({ name, description, body: text, source, from, author, license, enabled }));
-    const { withLibraryIn } = await import('./library.js');
-    download(`kabto-${new Date().toISOString().slice(0, 10)}.json`, await withLibraryIn(await store.exportAll({ tasks: await (await import('./agent-store.js')).exportJobs(), skills: mine, extensions: ext.exportExtensions(), about: store.getAbout().text, corrections: corrections().map(({ ask, answer }) => ({ ask, answer })), games: savedGames() })), 'application/json');
-    toast(W.toast.exportedAll);
-  } catch { toast(W.toast.exportFailed, true); }
+  try { await (await import('./copy.js')).exportAll(); } catch { toast(W.toast.exportFailed, true); }
 }
 
-// Every part goes through the same checks as when it is made by hand. Nothing in the file can turn something on.
 async function importAll(file) {
   try {
-    toast(W.settings.everything.reading);
-    const { openExport, readChats } = await import('./import-chats.js');
-    const { data: files, media } = await openExport(file), data = files[0];
-    if (data?.app !== 'kabto') { // from ChatGPT or Claude
-      const found = files.map(readChats);
-      if (!found.some(Boolean)) throw new Error('format');
-      if (await (await import('./import-view.js')).bringIn(found.flatMap((l) => l ?? []), media, drawChats) && chat && !run && !temporary && !chat.temporary) { // pictures came into chats that were here: the open one is read again
+    const got = await (await import('./copy.js')).importAll(file, drawChats);
+    if ('other' in got) { // from ChatGPT or Claude
+      if (got.other && chat && !run && !temporary && !chat.temporary) { // pictures came into chats that were here: the open one is read again
         const again = await store.getChat(chat.id);
         if (again && chat.id === again.id && !run) { store.hold(again); chat = again; drawThread(); go('settings'); }
       }
       await drawChats();
       return;
     }
-    const places = await store.importProjects(data.projects); // before the chats that name them
-    if (places) await loadProjects();
-    const chats = await store.importChats(data.chats);
-    let added = 0;
-    const list = (v) => (Array.isArray(v) ? v.slice(0, 500) : []);
-    for (const s of list(data.skills)) {
-      try { const made = await saveSkill({ name: s.name, description: s.description, body: s.body, source: 'imported', from: s.from, author: s.author, license: s.license }); await setSkillOn(made.id, false); added++; } catch { /* the same name is here already, or it is not a skill */ }
-    }
-    for (const x of list(data.extensions)) { try { ext.setEnabled(ext.addExtension({ name: x.name, url: x.url }).id, false); } catch { /* here already, or not allowed */ } }
-    for (const c of list(data.corrections).reverse()) if (typeof c?.ask === 'string' && typeof c.answer === 'string') learn(c.ask, c.answer);
-    if (typeof data.about === 'string' && !store.getAbout().text) { store.saveAbout({ text: data.about, on: false }); }
-    if (Array.isArray(data.games)) await importGames(list(data.games));
-    if (Array.isArray(data.tasks)) await (await import('./agent-store.js')).importJobs(data.tasks);
-    const documents = data.library ? await (await import('./library.js')).importLibrary(data.library) : 0;
+    await loadProjects();
     await loadSkills();
     await drawChats();
     drawLibraryChip();
     if (part === 'settings') await drawSettings(); // the text about you, the library and the space changed
-    if (store.unsaved()) toast(W.errors.storage, true); else toast(W.settings.everything.imported(chats, added, documents, places));
+    toast(got.said, got.bad);
   } catch (e) { console.error(e); toast(e?.name === 'LibraryError' ? libraryError(e.kind) : W.settings.everything.importFailed, true); }
 }
 

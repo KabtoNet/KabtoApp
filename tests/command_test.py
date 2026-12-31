@@ -115,6 +115,14 @@ def t_serve():
         t = time.time(); ask('/v1/completions', {'prompt': 'The', 'max_tokens': 5}); check(time.time() - t < 3, 'serve: people who leave free their place')
         with Started('serve', s.p.args[2], '--port', '0', '--key', 'secret') as k:
             p = int(re.search(r'localhost:(\d+)', k.said)[1]); check('secret' not in k.said and get(p, '/v1/models').status == 401 and get(p, '/v1/models', Authorization='Bearer secret').status == 200, 'serve: with a key')
+        f = pathlib.Path(d) / 'key.txt'; f.write_bytes(b'\xef\xbb\xbffrom a file\r\n'); model = s.p.args[2]
+        for how, word, more, env in (('a file', 'from a file', ('--key-file', f), {}), ('KABTO_KEY', 'from-outside', (), {'KABTO_KEY': 'from-outside'}), ('a file, before KABTO_KEY', 'from a file', ('--key-file', f), {'KABTO_KEY': 'other'})):
+            with Started('serve', model, '--port', '0', *more, env={**os.environ, **env}) as k:
+                p = int(re.search(r'localhost:(\d+)', k.said)[1]); shown = pathlib.Path(f'/proc/{k.p.pid}/cmdline'); seen = shown.read_bytes().decode() if shown.exists() else ' '.join(k.p.args)
+                check(word not in seen and word not in k.said and get(p, '/v1/models').status == 401 and get(p, '/v1/models', Authorization='Bearer other').status == 401 and get(p, '/v1/models', Authorization=f'Bearer {word}').status == 200, f'serve: a key from {how}, and the list of programs does not show it')
+        def refused(*a, **env): r = subprocess.run([KABTO, 'serve', model, '--port', '0', *map(str, a)], capture_output=True, text=True, timeout=10, env={**os.environ, **env}); return r.returncode == 1 and r.stderr.startswith('kabto: ')
+        empty = pathlib.Path(d) / 'empty'; empty.write_text('\n'); two = pathlib.Path(d) / 'two'; two.write_text('a\nb')
+        check(refused('--key-file', empty) and refused('--key-file', two) and refused('--key-file', 'none.txt') and refused(KABTO_KEY='') and refused('--key', 'a', '--key-file', f), 'serve: an empty key, two lines, no file, or two ways at once: it does not start without a key')
     r = run('serve', '/nothing.kbt'); check(r.returncode == 1 and 'nothing.kbt' in r.stderr, 'serve: a file that is not there')
 
 def t_files():

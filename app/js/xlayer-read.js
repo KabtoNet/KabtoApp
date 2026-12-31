@@ -4,11 +4,12 @@
 import { CHAIN, findAddress, findTx } from './address.js';
 import { CONTRACT as SEAL } from './seal.js';
 import { ChainError, QUOTES, cleanText, connect, decodeString, decodeUint, endpoints, formatUnits, toHex, word } from './chain.js';
+import { written } from './report-words.js';
 
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', APPROVAL = '0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925';
 const WAIT_MS = 25_000, MOST = 12, DEAD = /^0x0{36}(?:0000|dead)$/;
 const whole = (hex) => (typeof hex === 'string' && /^0x[0-9a-f]{1,64}$/i.test(hex) ? BigInt(hex) : null);
-const okb = (v) => `${formatUnits(v, 18)} OKB`, plural = (n, noun) => `${n.toLocaleString('en-US')} ${noun}${n === 1 ? '' : 's'}`;
+const okb = (v) => ['unit', ['n', formatUnits(v, 18)], 'OKB'], fact = (name, value) => (Array.isArray(value) ? [null, null, [[`facts.${name}`], value]] : [null, value, [[`facts.${name}`], null]]); // codes, see report-words.js
 const who = (topic) => (/^0x0{24}[0-9a-f]{40}$/i.test(topic ?? '') ? `0x${topic.slice(26).toLowerCase()}` : null);
 const isAddress = (v) => typeof v === 'string' && /^0x[0-9a-f]{40}$/i.test(v);
 
@@ -23,7 +24,7 @@ async function on(rpcUrl, signal, work) {
     return await work(c);
   } finally { clearTimeout(timer); signal?.removeEventListener('abort', stop); }
 }
-const empty = (address, more) => ({ address, chainId: CHAIN.id, block: null, name: null, symbol: null, decimals: null, supply: null, summary: '', checks: [], facts: [], readAt: Date.now(), ...more });
+const empty = (address, more) => ({ address, chainId: CHAIN.id, block: null, name: null, symbol: null, decimals: null, supply: null, summary: '', say: [], checks: [], facts: [], readAt: Date.now(), ...more });
 
 /** The names and decimals of some tokens: a Map from the address to [symbol, decimals]. They come from the tokens themselves. */
 async function tokens(rpc, list) {
@@ -36,19 +37,19 @@ export async function readTransaction(text, { rpcUrl, signal } = {}) {
   const hash = findTx(text);
   if (!hash) throw new ChainError('address', 'This is not a transaction: 0x and 64 characters are expected.');
   return on(rpcUrl, signal, async ({ rpc }) => {
-    const r = empty(hash, { kind: 'tx', name: 'Transaction' }), add = (id, title, state, words) => r.checks.push({ id, title, state, text: words });
+    const r = empty(hash, { kind: 'tx', name: 'Transaction' }), add = (id, title, state, ...say) => r.checks.push({ id, state, say: [`titles.${title}`, ...say] }), done = (...say) => { r.say = say; return written(r); };
     const [t, got] = await rpc([['eth_getTransactionByHash', [hash]], ['eth_getTransactionReceipt', [hash]]]);
     if (t.error) throw new ChainError('server', 'The RPC answered, but could not return this transaction.');
     if (!t.value) {
-      add('found', 'Transaction', 'flag', 'X Layer does not know this transaction. It may be on another chain, or it was never sent.');
-      r.summary = 'X Layer does not know this transaction.'; return r;
+      add('found', 'tx', 'flag', ['tx.unknown'], ['tx.unknownWhy']);
+      return done(['tx.unknown']);
     }
     const tx = t.value, to = isAddress(tx.to) ? tx.to.toLowerCase() : null, value = whole(tx.value) ?? 0n, input = typeof tx.input === 'string' ? tx.input.toLowerCase() : '0x';
-    r.facts.push(['From', isAddress(tx.from) ? tx.from.toLowerCase() : null], ['To', to ?? 'A new contract'], ['OKB sent', okb(value)]);
+    r.facts.push(fact('from', isAddress(tx.from) ? tx.from.toLowerCase() : null), fact('to', to ?? ['tx.newOne']), fact('sent', okb(value)));
     const receipt = got.value;
     if (!receipt) {
-      add('state', 'State', got.error ? 'unknown' : 'note', got.error ? 'The RPC did not say how it ended.' : 'It is not in a block yet.');
-      r.summary = got.error ? 'It was found, but not how it ended.' : 'It is waiting for its place in a block.'; return r;
+      add('state', 'state', got.error ? 'unknown' : 'note', [got.error ? 'tx.unsaid' : 'tx.notYet']);
+      return done([got.error ? 'tx.found' : 'tx.waits']);
     }
     const good = whole(receipt.status) === 1n, block = whole(receipt.blockNumber), logs = (Array.isArray(receipt.logs) ? receipt.logs : []).filter((l) => isAddress(l?.address) && Array.isArray(l.topics)).map((l) => ({ ...l, address: l.address.toLowerCase() }));
     const fee = (whole(receipt.gasUsed) ?? 0n) * (whole(receipt.effectiveGasPrice) ?? 0n);
@@ -56,26 +57,28 @@ export async function readTransaction(text, { rpcUrl, signal } = {}) {
     const moves = logs.filter((l) => l.topics[0] === TRANSFER && l.topics.length === 3), allows = logs.filter((l) => l.topics[0] === APPROVAL && l.topics.length === 3), others = logs.length - moves.length - allows.length;
     const list = [...new Set([...moves, ...allows].slice(0, MOST * 2).map((l) => l.address))].slice(0, 6);
     const [names, [time, code]] = await Promise.all([list.length ? tokens(rpc, list) : new Map(), rpc([['eth_getBlockByNumber', [toHex(block ?? 0n), false]], ['eth_getCode', [to ?? `0x${'0'.repeat(40)}`, 'latest']]])]);
-    const much = (l) => { const n = whole(l.data), [name, d] = names.get(l.address) ?? []; return n === null ? 'an unknown amount' : `${d === null || d === undefined ? `${n.toLocaleString('en-US')} base units` : formatUnits(n, d)} of ${name ? `“${name}”` : l.address}`; };
-    r.facts.push(['Network fee', okb(fee)], ['When', time.value ? new Date(Number(time.value) * 1000).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'medium' }) : null], ['Block', r.block?.toLocaleString('en-US') ?? null]);
+    const token = (l) => { const name = names.get(l.address)?.[0]; return name ? ['quote', name] : null; };
+    const much = (l) => { const n = whole(l.data), d = names.get(l.address)?.[1] ?? null; return n === null ? ['tx.someAmount'] : ['tx.much', d === null ? ['base', ['n', n.toLocaleString('en-US')]] : ['n', formatUnits(n, d)], token(l) ?? l.address]; };
+    r.facts.push(fact('fee', okb(fee)), fact('when', time.value ? ['date', Number(time.value) * 1000] : null), fact('block', r.block === null ? null : ['n', r.block.toLocaleString('en-US')]));
 
-    add('state', 'State', good ? 'note' : 'flag', good ? 'It went through.' : 'It failed. What it wanted to do did not happen, but the network fee was paid.');
+    if (good) add('state', 'state', 'note', ['tx.ok']); else add('state', 'state', 'flag', ['tx.failed'], ['tx.failedWhy']);
     const plain = code.value === '0x' && input === '0x';
-    if (to === SEAL.toLowerCase()) add('what', 'What it called', 'note', good ? 'The contract of Kabto Seal: this puts a seal on record, or ends a key.' : 'The contract of Kabto Seal.');
-    else if (!to) add('what', 'What it did', 'note', `It put a new contract on the chain${isAddress(receipt.contractAddress) ? `, at ${receipt.contractAddress.toLowerCase()}` : ''}.`);
-    else if (plain) add('what', 'What it did', 'note', value ? `It sent ${okb(value)} from one wallet to another.` : 'It sent nothing to a wallet.');
-    else if (code.value === '0x') add('what', 'What it did', 'note', 'It sent a message to a wallet. A wallet does nothing with it.');
-    else if (!code.error) add('what', 'What it called', 'note', `The contract at ${to}. Its name is not known here.`);
-    moves.slice(0, MOST).forEach((l, i) => { const a = who(l.topics[1]), b = who(l.topics[2]), made = a && /^0x0{40}$/.test(a), burnt = b && DEAD.test(b); add(`move-${i}`, burnt ? 'Burned' : made ? 'Made' : 'Moved', 'note', `${much(l)}${burnt ? `, from ${a}. Nobody can use it again.` : made ? `, new, for ${b}.` : `, from ${a} to ${b}.`}`); });
-    if (moves.length > MOST) add('more', 'More', 'note', `${plural(moves.length - MOST, 'more transfer')} not shown.`);
+    if (to === SEAL.toLowerCase()) add('what', 'called', 'note', [good ? 'tx.seal' : 'tx.sealOnly']);
+    else if (!to) add('what', 'did', 'note', ['tx.made', isAddress(receipt.contractAddress) ? receipt.contractAddress.toLowerCase() : null]);
+    else if (plain) add('what', 'did', 'note', value ? ['tx.plain', okb(value)] : ['tx.nothing']);
+    else if (code.value === '0x') add('what', 'did', 'note', ['tx.message']);
+    else if (!code.error) add('what', 'called', 'note', ['tx.contract', to]);
+    moves.slice(0, MOST).forEach((l, i) => { const a = who(l.topics[1]), b = who(l.topics[2]), made = a && /^0x0{40}$/.test(a), burnt = b && DEAD.test(b); add(`move-${i}`, burnt ? 'burnt' : made ? 'made' : 'moved', 'note', burnt ? ['tx.burnt', much(l), a] : made ? ['tx.minted', much(l), b] : ['tx.moved', much(l), a, b]); });
+    if (moves.length > MOST) add('more', 'more', 'note', ['tx.more', moves.length - MOST]);
     allows.slice(0, 4).forEach((l, i) => {
-      const n = whole(l.data), all = n !== null && n >= 1n << 200n, by = who(l.topics[2]);
-      add(`allow-${i}`, 'Permission', all ? 'flag' : 'note', n === 0n ? `${by} may no longer take ${names.get(l.address)?.[0] ? `“${names.get(l.address)[0]}”` : l.address} from this wallet.` : `${by} may now take ${all ? `every ${names.get(l.address)?.[0] ? `“${names.get(l.address)[0]}”` : `token of ${l.address}`}, now and later,` : much(l)} from ${who(l.topics[1])}.${all ? ' Take it back when you do not need it any more.' : ''}`);
+      const n = whole(l.data), all = n !== null && n >= 1n << 200n, by = who(l.topics[2]), from = who(l.topics[1]);
+      if (n === 0n) add(`allow-${i}`, 'allow', 'note', ['tx.mayNot', by, token(l) ?? l.address]);
+      else if (all) add(`allow-${i}`, 'allow', 'flag', ['tx.mayAll', by, token(l) ?? ['tx.tokenOf', l.address], from], ['tx.takeBack']);
+      else add(`allow-${i}`, 'allow', 'note', ['tx.may', by, much(l), from]);
     });
-    if (others) add('others', 'Other notes', 'note', `${plural(others, 'other note')} from contracts, not read here.`);
-    const sum = moves.length === 1 ? ` It moved ${much(moves[0])}.` : moves.length ? ` It moved tokens ${moves.length} times.` : plain && value ? ` It sent ${okb(value)}.` : '';
-    r.summary = `${good ? 'It went through.' : 'It failed.'}${good ? sum : ''}${names.size ? ' Names of tokens come from their makers and prove nothing.' : ''}`;
-    return r;
+    if (others) add('others', 'notes', 'note', ['tx.notes', others]);
+    const sum = moves.length === 1 ? [['tx.movedOne', much(moves[0])]] : moves.length ? [['tx.movedMany', moves.length]] : plain && value ? [['tx.sent', okb(value)]] : [];
+    return done([good ? 'tx.ok' : 'tx.failed'], ...(good ? sum : []), ...(names.size ? [['tx.names']] : []));
   });
 }
 
@@ -88,12 +91,11 @@ export async function readWallet(text, { rpcUrl, signal } = {}) {
     if (code.error || coins.error) throw new ChainError('server', 'The RPC answered, but could not read this address.');
     if (code.value !== '0x' && !(code.value.length === 48 && code.value.startsWith('0xef0100'))) return null;
     const r = empty(address, { kind: 'wallet', name: 'Wallet', block: Number(block) }), n = whole(sent.value), names = await tokens(rpc, QUOTES.map(([, a]) => a.toLowerCase()));
-    const has = QUOTES.flatMap(([name, a], i) => { const v = decodeUint(held[i].value), d = names.get(a.toLowerCase())?.[1] ?? null; return v && d !== null ? [[name, formatUnits(v, d)]] : []; });
-    r.facts.push(['OKB', formatUnits(whole(coins.value) ?? 0n, 18)], ...has, ['Transactions sent', n === null ? null : n.toLocaleString('en-US')], ['Block', r.block.toLocaleString('en-US')]);
-    r.checks.push({ id: 'wallet', title: 'Wallet', state: 'note', text: code.value === '0x' ? 'There is no contract at this address, so it is a wallet, or an address nobody has used yet.' : 'A wallet that lets a contract act for it (EIP-7702).' });
-    r.checks.push({ id: 'others', title: 'Other tokens', state: 'unknown', text: 'Only OKB and the usual money tokens are read here. The wallet may hold others.' });
-    r.checks.push({ id: 'owner', title: 'Owner', state: 'unknown', text: 'Nobody can see from the address whose wallet it is.' });
-    r.summary = `A wallet with ${formatUnits(whole(coins.value) ?? 0n, 18)} OKB${has.length ? ` and ${has.map(([name, v]) => `${v} ${name}`).join(', ')}` : ''}.`;
-    return r;
+    const has = QUOTES.flatMap(([name, a], i) => { const v = decodeUint(held[i].value), d = names.get(a.toLowerCase())?.[1] ?? null; return v && d !== null ? [[name, ['n', formatUnits(v, d)]]] : []; });
+    const own = ['n', formatUnits(whole(coins.value) ?? 0n, 18)], add = (id, state, ...say) => r.checks.push({ id, state, say: [`titles.${id}`, ...say] });
+    r.facts.push(...[['OKB', own], ...has].map(([name, v]) => [name, null, [null, v]]), fact('count', n === null ? null : ['n', n.toLocaleString('en-US')]), fact('block', ['n', r.block.toLocaleString('en-US')]));
+    add('wallet', 'note', [code.value === '0x' ? 'wallet.is' : 'wallet.helped']); add('others', 'unknown', ['wallet.others']); add('owner', 'unknown', ['wallet.owner']);
+    r.say = [['wallet.sum', ['unit', own, 'OKB'], has.length ? ['list', ...has.map(([name, v]) => ['unit', v, name])] : null]];
+    return written(r);
   });
 }

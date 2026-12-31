@@ -40,11 +40,11 @@ Check that the app is running and that its server is on. The steps in the app sh
 
 ## Where did my chats go?
 
-They live in one browser on one device. Another browser, a private window or cleared site data means no chats. In Settings, press **Export everything** to keep a copy, and **Load a saved file** to bring it back. Your launches, the models you taught and your Seal key are not in that file: Teach and Seal save their own. Settings also shows how much space is used, and can ask your browser to keep the data. A [temporary chat](chat.md#temporary-chat) is never saved.
+They live in one browser on one device. Another browser, a private window or cleared site data means no chats. In Settings, press **Export everything** to keep a copy, and **Load a saved file** to bring it back. Your launches and the models you taught are in it too. Downloaded models and your Seal key are not: Seal saves its own. When 30 chats changed since the last copy, a line below your chats says so. You can put it off, or switch it off there and in Settings. Settings also shows how much space is used, and can ask your browser to keep the data. A [temporary chat](chat.md#temporary-chat) is never saved.
 
 ## Can I bring my chats from ChatGPT or Claude?
 
-The text, yes. Pictures and files do not come over. See [Chat](chat.md#bring-your-chats-from-chatgpt-or-claude).
+The text, yes. From ChatGPT also pictures, and the text of files. The export of Claude does not hold them. See [Chat](chat.md#bring-your-chats-from-chatgpt-or-claude).
 
 ## Why does the model forget the beginning of a chat?
 
