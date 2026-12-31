@@ -1,7 +1,7 @@
 // token-now.js: the numbers and the two lists on the $KABTO page, read from X Layer by the browser of the visitor, again and again while it looks. It only reads.
 // The page already holds the numbers of the last check, with their date. They stay when the chain does not answer.
 import { TOKEN } from './settings.js';
-import { DEAD as BURN, hex, keep, kept, readSent, upTo } from './token-log.js';
+import { DEAD as BURN, START, hex, keep, kept, readSent, unpack, walk } from './token-log.js';
 
 const RPC = ['https://rpc.xlayer.tech', 'https://xlayerrpc.okx.com'], DEAD = '000000000000000000000000000000000000dead', ONE = 10n ** 18n;
 const right = (a) => /^0x[0-9a-fA-F]{40}$/.test(a ?? '');
@@ -57,38 +57,48 @@ function row({ tx, time: at, what, amount, isNew }) {
   cell(when); cell(what); cell(amount); cell(see); if (isNew) tr.className = 'is-new';
   return tr;
 }
-const lists = ['burns', 'wallet'].map((name) => { const box = document.querySelector(`[data-list="${name}"]`), body = box?.querySelector('tbody'); return body && { box, body, old: [...body.rows], open: false, said: '', drawn: null }; });
+const lists = ['burns', 'wallet'].map((name) => { const box = document.querySelector(`[data-list="${name}"]`), body = box?.querySelector('tbody'); return body && { box, body, old: [...body.rows], open: false, said: '', drawn: null, whole: false }; });
 /** The rows of the page stay under the live ones. What was not there a moment ago lights up. */
 function fill(list, live, again) {
   const fresh = live.filter((r) => !list.old.some((o) => o.querySelector('a').href.endsWith(r.tx))), said = fresh.map((r) => `${r.id} ${r.time}`).join(); if (said === list.said) return; list.said = said;
-  const rows = [...fresh.map((r) => row({ ...r, isNew: list.drawn && !list.drawn.has(r.id) })), ...list.old]; list.drawn = new Set(fresh.map((r) => r.id));
-  rows.forEach((r, i) => { r.hidden = !list.open && i >= FEW; }); list.body.replaceChildren(...rows);
+  const rows = [...fresh.map((r) => row({ ...r, isNew: list.whole && !list.drawn.has(r.id) })), ...list.old]; list.drawn = new Set(fresh.map((r) => r.id));
+  rows.forEach((r, i) => { r.hidden = !list.open && i >= FEW; }); const held = list.body.contains(document.activeElement) && document.activeElement.href; list.body.replaceChildren(...rows);
+  if (held) rows.map((r) => r.querySelector('a')).find((x) => x.href === held)?.focus({ preventScroll: true }); // the keyboard stays where it was
   if (rows.length <= FEW || list.open) return;
   list.more ??= Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn-s btn-line token-more', onclick() { list.open = true; const at = list.body.rows[FEW]; for (const r of list.body.rows) r.hidden = false; list.more.remove(); at.querySelector('a').focus(); again(); } });
   list.more.textContent = `Show all ${rows.length}`; if (!list.more.isConnected) list.box.append(list.more);
 }
 const signed = (n) => `${n < 0n ? '−' : '+'}${whole(n < 0n ? -n : n)}`;
-let log = kept(TOKEN.address), sent = null, counted = -1n, busy = false;
+let log = null, sent = null, counted = -1n, busy = false;
 async function readLists(numbers) {
   if (busy || !lists.every(Boolean)) return; busy = true;
-  const [, block, , burned, , , , count] = numbers, rpc = (m, p) => post(server, m, p), wallet = TOKEN.wallet.toLowerCase(), fees = TOKEN.fees.toLowerCase(), head = Number(block), again = () => { readLists(numbers); };
-  try {
-    const told = (part) => { if (!lists[0].drawn) put('burns-line', `Reading the newer burns from X Layer: ${Math.round(part * 100)}%`); };
-    log = await upTo((list) => many(server, list), head, { token: TOKEN.address, wallet, old: log, sells: count !== counted, told });
-    if (count !== counted) { sent = await readSent(rpc, { wallet, head }); counted = count; }
-    const burns = log.rows.filter((m) => m.to === BURN), ours = log.rows.filter((m) => m.from === wallet || m.to === wallet);
-    // The time of a row is the time of its block: asked for once, and only for rows that are seen.
-    const need = [...burns.slice(0, lists[0].open ? 800 : FEW), ...ours.slice(0, lists[1].open ? 800 : FEW)].filter((m) => !m.time);
-    const work = async () => { for (let m; (m = need.shift());) try { m.time = Number((await rpc('eth_getBlockByNumber', [hex(m.block), false])).timestamp) * 1000 || 0; } catch { /* next time */ } };
-    await Promise.all(Array.from({ length: 6 }, work));
-    keep(TOKEN.address, head, log.rows);
+  const [, block, , burned, , , , count] = numbers, rpc = (m, p) => post(server, m, p), wallet = TOKEN.wallet.toLowerCase(), fees = TOKEN.fees.toLowerCase(), head = Number(block), again = () => { if (log) draw(log); };
+  /** The time of a row is the time of its block: asked for once, and only for rows that are seen. */
+  const draw = async (state) => {
+    const burns = state.rows.filter((m) => m.to === BURN), ours = state.rows.filter((m) => m.from === wallet || m.to === wallet), need = [...burns.slice(0, lists[0].open ? 2000 : FEW), ...ours.slice(0, lists[1].open ? 2000 : FEW)].filter((m) => !m.time);
+    while (need.length) { const part = need.splice(0, 10), got = await many(server, part.map((m) => ['eth_getBlockByNumber', [hex(m.block), false]])); part.forEach((m, k) => { m.time = Number(got[k]?.timestamp) * 1000 || 0; }); }
+    keep(TOKEN.address, state);
     fill(lists[0], burns.map((m) => ({ ...m, what: m.from === fees ? 'From the fees' : m.from === wallet ? 'By the project wallet' : `By ${short(m.from)}`, amount: whole(m.amount) })), again);
-    const moved = new Set(ours.map((m) => m.tx));
-    const others = (sent?.list ?? []).filter((t) => !moved.has(t.tx)).map((t) => ({ ...t, id: t.tx, what: !t.to ? 'Put a contract on X Layer' : t.to === SEAL ? 'Recorded a seal' : t.to === wallet ? 'Changed a setting of the wallet' : t.value && t.plain ? `Sent ${okb(t.value)} to ${short(t.to)}` : `Used the contract ${short(t.to)}${t.value ? `, with ${okb(t.value)}` : ''}`, amount: '0' }));
-    fill(lists[1], [...ours.map((m) => ({ ...m, what: m.to === BURN ? 'Burned' : m.from === wallet ? `Sold, or sent to ${short(m.to)}` : `Bought, or got from ${short(m.from)}`, amount: signed(m.from === wallet ? -m.amount : m.amount) })), ...others].sort((a, b) => b.block - a.block), again);
-    const all = (burns.length + lists[0].old.length).toLocaleString('en-US'), gap = burned - BEFORE * ONE - burns.reduce((n, m) => n + m.amount, 0n), off = gap < 0n ? -gap : gap;
-    put('burns-line', off < 10n * ONE ? `All ${all} burns, newest first. Together they are the number above.` : `${all} burns, newest first. The number above differs by ${whole(off)} from this list.`);
-    put('wallet-line', `Live, newest first. The wallet has sent ${count.toLocaleString('en-US')} transactions in all.${sent ? '' : ' Newer ones that moved no $KABTO could not be read here: see the explorer.'}`);
+    const moved = new Set(ours.map((m) => m.tx)), list = ours.map((m) => ({ ...m, what: m.to === BURN ? 'Burned' : `Bought, or got from ${short(m.from)}`, amount: signed(m.from === wallet ? -m.amount : m.amount) }));
+    for (const t of sent?.list ?? []) {
+      for (const m of t.moves) list.push({ ...m, time: t.time, what: `Sold, or sent to ${short(m.to)}`, amount: signed(-m.amount) });
+      if (!moved.has(t.tx) && !t.moves.length) list.push({ ...t, id: t.tx, what: !t.to ? 'Put a contract on X Layer' : t.to === SEAL ? 'Recorded a seal' : t.to === wallet ? 'Changed a setting of the wallet' : t.value && t.plain ? `Sent ${okb(t.value)} to ${short(t.to)}` : `Used the contract ${short(t.to)}${t.value ? `, with ${okb(t.value)}` : ''}`, amount: '0' });
+    }
+    fill(lists[1], list.sort((a, b) => b.block - a.block), again);
+    const part = (state.to - state.low + 1) / (state.to - START), all = (burns.length + lists[0].old.length).toLocaleString('en-US'), gap = burned - BEFORE * ONE - burns.reduce((n, m) => n + m.amount, 0n), off = gap < 0n ? -gap : gap;
+    if (part === 1) for (const l of lists) l.whole = true; // from here on, a row that was not there is new
+    put('burns-line', part < 1 ? `Reading them from X Layer, newest first: ${Math.floor(part * 100)}% done.` : off < 10n * ONE ? `All ${all} burns, newest first. Together they are the number above.` : `${all} burns, newest first. The number above differs by ${whole(off)} from this list.`);
+    put('wallet-line', `Live, newest first. The wallet has sent ${count.toLocaleString('en-US')} transactions in all.${sent ? '' : ' Newer ones could not be read here: see the explorer.'}`);
+  };
+  try {
+    if (!log) {
+      const mine = kept(TOKEN.address), copy = await fetch('burns.json').then((r) => r.json()).then((o) => unpack(o, TOKEN.address), () => null), better = !mine || (copy && copy.low <= START + 1 && (mine.low > START + 1 || mine.to < copy.to));
+      log = (better ? copy : mine) ?? { to: head, low: head + 1, rows: [] }; if (log.to > head) log = { to: head, low: head + 1, rows: [] };
+    }
+    if (count !== counted) { sent = await readSent(rpc, { token: TOKEN.address, wallet, head }); counted = count; }
+    if (log.rows.length) await draw(log);
+    await walk((list) => many(server, list), head, { token: TOKEN.address, wallet, state: log, seen: draw });
+    await draw(log);
   } catch (e) { console.warn(`token-now: ${e.message}`); if (!lists[0].drawn) put('burns-line', 'X Layer did not say which burns are newer. This list goes up to 31 December 2026, 05:22 UTC. All of them are in the number above.'); }
   busy = false;
 }
