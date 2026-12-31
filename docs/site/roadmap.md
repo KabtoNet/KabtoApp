@@ -73,6 +73,7 @@ If one of these fails for you, that is useful to know.
 - Signed files, and automatic updates for them
 - Searching a scanned PDF in the library
 - An outside security review
+- What a 1.0 still needs is in [our list](https://github.com/KabtoNet/KabtoApp/blob/main/docs/V1.md)
 
 ## Next
 

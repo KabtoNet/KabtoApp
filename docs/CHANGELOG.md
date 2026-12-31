@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0
+
+- **An answer that failed names its next step**, as a button: paste your key, another model, a new chat, or try again.
+- **Better on a phone.** The first download is in sight, the name of a model is no longer cut, and Send keeps its place.
+- **Seven languages, about 430 more sentences in each.** Made by a machine, not checked by native speakers. Token reports are still in English.
+- **Your chats are safer.** The browser is asked to keep them. Kabto never says "Loaded" when the browser refused to write. An older app keeps messages it does not know. Saved games are in the export.
+- **The kabto command leaves no program behind**, and a slow caller no longer holds its place. The install script follows redirects only over https.
+- A page of the docs says what a 1.0 still needs: [docs/V1.md](V1.md).
+
 ## 0.8.0
 
 - **Check it yourself.** One click on the site opens a sealed example: the real file, one with a changed letter, one under a false name. Every check shows how it was made, step by step. No account, no wallet, no model.
