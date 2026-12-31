@@ -103,6 +103,10 @@ for (const [name, run] of Object.entries(tests)) { try { run(); console.log('ok 
   const twice = Object.entries(where).filter(([k, v]) => k === 'kabto.memory' && v.size > 1); assert.deepEqual(twice, []);
   const M = await import('../app/js/memory.js'), words12 = 'legal winner thank year wave sausage worth useful legal winner thank yellow';
   for (const t of ['5'.repeat(87), `[${Array(64).fill(17).join(', ')}]`, words12.replace(/\b[a-z]/g, (c) => c.toUpperCase()), words12.split(' ').map((w, i) => `${i + 1}. ${w}`).join(' '), 'AKIAIOSFODNN7EXAMPLE']) assert.equal(M.looksSecret(t), true, t.slice(0, 30));
+  // Only made-up ones. Joined here, so that no search for lost keys stops at this file.
+  const A = 'abcdefghijklmnopqrstuvwxyz0123456789', j = (...p) => p.join('');
+  for (const t of [j('github', '_pat_', A), j('gsk', '_', A), j('sk', '_live_', A), j('xai', '-', A), j('eyJhbGciOiJI', '.eyJzdWIiOiIx', '.dozjgNryP4J3'), j('123456789', ':', 'A'.repeat(35)), `xprv${'9s21'.repeat(27)}`, `L${'1aW4'.repeat(12)}abc`, 'мой пароль qwerty', 'パスワードは hunter2', '密码是 hunter2', 'card 4111 1111 1111 1111', '378282246310005', words12.replaceAll(' ', '-')]) assert.equal(M.looksSecret(t), true, t.slice(0, 30));
+  for (const t of ['Call me at +33 6 12 34 56 78 or +49 1512 3456 7890 12', 'My order is 4111 1111 1111 1112', 'I live at 12 rue de la Paix, 75002 Paris', 'My sister-in-law makes state-of-the-art bread']) assert.equal(M.looksSecret(t), false, t);
   for (const t of ['I am vegetarian and live near the station with two cats and one very old dog', 'My meeting is every Monday at 9']) assert.equal(M.looksSecret(t), false, t);
   console.log('ok    Memory has its own place, and refuses the usual forms of a key');
 }

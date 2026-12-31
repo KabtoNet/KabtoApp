@@ -40,15 +40,20 @@ const SECRET = [
   /(?<![0-9A-Za-z])[1-9A-HJ-NP-Za-km-z]{86,88}(?![0-9A-Za-z])/, /\[\s*(?:\d{1,3}\s*,\s*){63}\d{1,3}\s*\]/, // a key of Solana, as letters and as numbers
   /\bA(?:KIA|SIA)[0-9A-Z]{16}\b/,
   /\b(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}|\bhf_[A-Za-z0-9]{16,}|\bgh[pousr]_[A-Za-z0-9]{20,}|\bAIza[0-9A-Za-z_-]{30,}|\bxox[abprs]-[A-Za-z0-9-]{10,}/,
+  /\b(?:github_pat|glpat|gsk|npm|nvapi|xai|pplx|r8|[sr]k_(?:live|test)|whsec)[_-][A-Za-z0-9_-]{16,}|\beyJ[\w-]{8,}\.eyJ[\w-]{8,}\.[\w-]{8,}|\b\d{8,10}:[A-Za-z0-9_-]{35}(?![\w-])/, // more services, a signed login, a bot of Telegram
+  /\b[xyz]prv[1-9A-HJ-NP-Za-km-z]{100,}|(?<![0-9A-Za-z])(?:5[1-9A-HJ-NP-Za-km-z]{50}|[KL][1-9A-HJ-NP-Za-km-z]{51})(?![0-9A-Za-z])/, // keys of Bitcoin
   /\b(?:password|passwd|passcode|mot de passe|contraseña|senha|passwort|seed phrase|recovery phrase|secret phrase|private key|clé privée)\b/i,
+  /парол[ьяюе]|сид[- ]фраз|приватн\S* ключ|パスワード|秘密鍵|密码|密碼|私钥|助记词/i, // \b knows only Latin letters
 ];
 const PLAIN = new Set(['the', 'and', 'for', 'from', 'with', 'your', 'their', 'are', 'was', 'not', 'but', 'our', 'its', 'has', 'who', 'une', 'des', 'les', 'pour', 'qui', 'que', 'con', 'para', 'los', 'las']);
+// The number of a payment card: its last figure fits the others.
+const isCard = (t) => (t.match(/(?<![\d+])\d(?:[ -]?\d){14,15}(?!\d)/g) ?? []).some((n) => [...n.replace(/\D/g, '')].reverse().reduce((sum, d, i) => sum + (i % 2 ? (d * 2 > 9 ? d * 2 - 9 : d * 2) : +d), 0) % 10 === 0);
 export function looksSecret(text) {
   const t = String(text ?? '').normalize('NFKC');
-  if (SECRET.some((r) => r.test(t))) return true;
+  if (SECRET.some((r) => r.test(t)) || isCard(t)) return true;
   // Twelve words of a phrase or more, also numbered or with capitals. With a common word among them it is a sentence. launch.js asks the same.
   let run = 0;
-  for (const w of t.toLowerCase().replace(/\d+\s*[.):]?/g, ' ').split(/[\s,;:]+/)) { if (!w) continue; run = /^[a-z]{3,8}$/.test(w) && !PLAIN.has(w) ? run + 1 : 0; if (run >= 12) return true; }
+  for (const w of t.toLowerCase().replace(/\d+\s*[.):]?/g, ' ').split(/[\s,;:_|/-]+/)) { if (!w) continue; run = /^[a-z]{3,8}$/.test(w) && !PLAIN.has(w) ? run + 1 : 0; if (run >= 12) return true; }
   return false;
 }
 
