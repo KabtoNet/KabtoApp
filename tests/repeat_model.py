@@ -51,8 +51,9 @@ with sync_playwright() as p:
     g.get_by_role('button', name='Seal an answer of an AI').click(timeout=30_000); g.fill('#repeat-ask', ASKS[0]); expect(g.locator('#repeat-size')).to_contain_text('367 MB'); g.screenshot(path=str(shots / 'repeat-ask.png'))
     g.get_by_role('button', name='Get the answer').click(); g.get_by_role('button', name='Seal this answer').click(); expect(g.locator('#seal-words-part')).to_contain_text('This answer waits for you'); g.screenshot(path=str(shots / 'repeat-wait.png'))
     g.locator('#seal-words-part').get_by_role('button', name='Make a key').click(); g.fill('#pass-1', 'ten letters or more'); g.fill('#pass-2', 'ten letters or more'); g.get_by_role('button', name='Make the key').click()
-    with g.expect_download(timeout=60_000): g.locator('dialog .btn-main').last.click()
-    g.locator('dialog .btn:not(.btn-main)').last.click(); g.locator('#seal-answer-form button').click(timeout=30_000); expect(g.locator('#sealed-answer h3')).to_have_text('The answer is sealed', timeout=30_000); g.screenshot(path=str(shots / 'repeat-sealed.png'))
+    # By name: the dialog for the password stays open under the one for the backup, and its button is off for as long.
+    with g.expect_download(timeout=60_000): g.get_by_role('button', name='Save the file').click(timeout=60_000)
+    g.get_by_role('button', name='I have the file').click(timeout=30_000); g.get_by_role('button', name='Seal this answer').click(timeout=30_000); expect(g.locator('#sealed-answer h3')).to_have_text('The answer is sealed', timeout=30_000); g.screenshot(path=str(shots / 'repeat-sealed.png'))
     said = g.evaluate("async()=>(await (await import('./js/sealed.js')).all())[0].said"); link = g.evaluate("async()=>{const B=await import('./js/sealed.js'),L=await import('./js/seal-link.js'),S=await import('./js/seal.js');const o=(await B.all())[0];return L.sealLink(await S.readSeal(o.text),null,location.origin+'/app/check.html',o.said)}")
     step('Paris' in said and len(link) < 16000, f'asked and sealed, a link of {len(link)} letters')
     h = person((390, 844)); h.goto(link); expect(h.locator('.repeat-text')).to_contain_text('Paris', timeout=20_000); expect(h.locator('#seal-result .seal-card')).to_have_attribute('data-state', 'ok', timeout=20_000); print('     the seal says:', h.locator('#seal-result h3').inner_text())

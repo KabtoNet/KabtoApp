@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """End-to-end test of the app in dist/, in Chromium, against local stand-ins for a model server and an MCP server.
 python3 tests/app_test.py [part of a test name]   Nothing here talks to a real service."""
-import base64, io, zipfile, json, os, re, sys, tempfile, threading, time, traceback
+import base64, hashlib, io, zipfile, json, os, re, sys, tempfile, threading, time, traceback
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler, BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -365,6 +365,85 @@ def t_repeat_page(p): # a sealed answer that wants to look like more: a model wi
     p.goto(good); expect(card).to_have_attribute('data-state', 'ok'); expect(text).to_contain_text('Answer of evil/SmolLM2-360M-Instruct'); expect(text).not_to_contain_text('cannot be seen'); expect(p.locator('#repeat-check')).to_contain_text('nothing shows that it said this'); expect(p.locator('#check-link')).to_contain_text('it can tell the model what to say')
     p.goto('about:blank'); p.goto(odd); expect(card).to_have_attribute('data-state', 'ok'); expect(text).to_contain_text('letters that cannot be seen'); expect(text).to_contain_text('the\\u{200b} capital')
     p.goto('about:blank'); p.goto(wrong); expect(card).to_have_attribute('data-state', 'bad'); expect(p.locator('#check-link')).not_to_contain_text('sealed')
+# The answers others can check, with the real worker of the app. Only what does the sums is a stand-in: a library of a few lines and a hub with tiny files. A real model: tests/repeat_model.py
+REPEAT_LIB = """const wait=(ms)=>new Promise((r)=>setTimeout(r,ms)),SAY=%s,SEED=%s,WAIT=%s,words=SAY.match(/\\s*\\S+/g)??[];
+export const env={backends:{onnx:{wasm:{}}}},LogLevel={ERROR:0};
+export const AutoTokenizer={from_pretrained:async()=>({all_special_ids:[9],get_chat_template:()=>'',encode:()=>[1],apply_chat_template:()=>({input_ids:{dims:[1,2]}}),decode:(ids)=>ids.map((i)=>words[i]).join('')})};
+export const AutoModelForCausalLM={from_pretrained:async()=>({forward:async(n)=>({logits:{data:new Float32Array([n,SEED,n*2,1]),dims:[1,1,4]}}),
+  async generate({max_new_tokens:most,do_sample,streamer,stopping_criteria:c}){if(do_sample)throw new Error('by chance');const ids=[];for(let i=0;i<Math.min(most,words.length)&&!c.stop;i++){await this.forward(i);ids.push(i);streamer.say(words[i]);await wait(WAIT)}return{tolist:()=>[[0,0,...ids]]}}})};
+export class InterruptableStoppingCriteria{stop=false;interrupt(){this.stop=true}}
+export class TextStreamer{constructor(t,o){this.say=o.callback_function}}
+export const AutoProcessor=0,AutoModelForImageTextToText=0,AutoModelForSpeechSeq2Seq=0;"""
+def repeat_world(c, say='The capital of France is Paris.', seed=1, wait=1):
+    way = {'say': say, 'seed': seed, 'wait': wait, 'hub': 'ok', 'first': '', 'asked': [], 'held': []}; head = {'access-control-allow-origin': '*'}
+    def hub(r):
+        way['asked'].append(r.request.url)
+        if way['hub'] == 'off': r.abort(); return
+        if way['hub'] == 'refused': r.fulfill(status=403, body='no', headers=head); return
+        if '/tree/' in r.request.url: r.fulfill(json=[{'path': f, 'size': 1, 'oid': hashlib.sha1(b'blob 1\0x').hexdigest()} for f in ('config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'onnx/model_quantized.onnx')], headers=head); return
+        if way['hub'] == 'stuck': way['held'].append(r); return # it never comes
+        r.fulfill(body='x', headers={**head, 'content-type': 'application/octet-stream'})
+    c.route('https://huggingface.co/**', hub)
+    c.route('**/vendor/transformers.min.js', lambda r: r.fulfill(body=REPEAT_LIB % (json.dumps(way['say']), way['seed'], way['wait']), headers={'content-type': 'text/javascript'}))
+    c.route('**/js/browser-worker.js', lambda r: r.fulfill(body=way['first'] + (ROOT / 'dist/app/js/browser-worker.js').read_text(), headers={'content-type': 'text/javascript', 'cross-origin-embedder-policy': 'credentialless', 'cross-origin-resource-policy': 'same-origin'}))
+    c.route(re.compile(r'https://(rpc\.xlayer\.tech|xlayerrpc\.okx\.com)/?'), lambda r: r.abort()); return way
+def repeat_free(way): # what never came is let go, or the browser cannot be closed in peace
+    for r in way['held']:
+        try: r.abort()
+        except Exception: pass # stopped by the app before
+def repeat_key(p):
+    p.fill('#pass-1', 'ten letters or more'); p.fill('#pass-2', 'ten letters or more'); p.get_by_role('button', name='Make the key').click()
+    with p.expect_download(): p.get_by_role('button', name='Save the file').click(timeout=20000)
+    p.get_by_role('button', name='I have the file').click()
+press = lambda p, name, **k: p.get_by_role('button', name=name, exact=True).click(**k)
+def repeat_fits(p, name): # at both widths: nothing beside the screen, and a picture to look at
+    for w, h in ((1280, 900), (390, 844)):
+        p.set_viewport_size({'width': w, 'height': h}); p.wait_for_timeout(450); assert p.evaluate('document.documentElement.scrollWidth') <= w, (name, w); p.screenshot(path=str(ROOT / f'tests/shots/repeat_{name}_{w}.png'), full_page='check' in name)
+    p.set_viewport_size({'width': 1280, 'height': 900})
+def t_repeat_ask(p): # from the menu under an answer: the sheet, focus, Escape, stop twice, another question
+    way = repeat_world(p.context); connect(p); mode['v'] = 'text'; ask(p, 'What is the capital of France?'); idle(p); ways, box, go, out = p.locator('.msg-ways').last, p.locator('dialog.repeat-sheet'), p.get_by_role('button', name='Get the answer'), p.locator('#repeat-out')
+    ways.click(); p.locator('.menu-item', has_text='An answer others can check').click(); expect(box).to_contain_text('fake a screenshot'); expect(p.locator('#repeat-ask')).to_have_value('What is the capital of France?'); expect(p.locator('#repeat-ask')).to_be_focused(); expect(box.locator('[aria-current=step]')).to_contain_text('You ask')
+    expect(p.locator('#repeat-size')).to_contain_text('367 MB'); assert not way['asked'], 'something was fetched before the person said so'; repeat_fits(p, 'sheet'); p.keyboard.press('Escape'); expect(box).to_have_count(0); expect(ways).to_be_focused()
+    ways.click(); p.locator('.menu-item', has_text='An answer others can check').click(); p.fill('#repeat-ask', '  '); go.click(); expect(p.locator('#repeat-ask')).to_be_focused(); assert not way['asked']; p.fill('#repeat-ask', 'What is the capital of France?')
+    way['hub'] = 'stuck'; go.click(); expect(out).to_contain_text('Downloading the model'); expect(p.get_by_role('button', name='Stop', exact=True)).to_be_focused(); expect(go).to_be_disabled(); repeat_fits(p, 'loading'); p.keyboard.press('Enter'); expect(out).to_contain_text('Stopped. Nothing was sealed'); expect(go).to_be_focused(); expect(p.locator('#repeat-ask')).to_have_value('What is the capital of France?')
+    way.update(hub='ok', wait=400); go.click(); expect(p.locator('.repeat-stream')).to_contain_text('The capital'); press(p, 'Stop'); expect(out).to_contain_text('Stopped'); expect(p.locator('.repeat-stream')).to_have_text('') # half an answer is none
+    p.wait_for_timeout(600); go.click(); expect(p.locator('.repeat-text')).to_contain_text('The capital of France is Paris.', timeout=15000); expect(p.get_by_role('button', name='Seal this answer')).to_be_focused(); expect(go).to_be_hidden(); expect(box.locator('[aria-current=step]')).to_contain_text('You seal'); repeat_fits(p, 'answer')
+    press(p, 'Ask something else'); expect(go).to_be_visible(); expect(p.locator('#repeat-ask')).to_be_focused(); expect(p.locator('#repeat-size')).to_contain_text('in this browser already'); go.click(); expect(p.locator('.repeat-stream')).to_contain_text('The'); p.keyboard.press('Escape'); expect(box).to_have_count(0); expect(ways).to_be_focused() # closed while it answers
+    p.wait_for_timeout(600); ask(p, 'Still there?'); idle(p); expect(answer(p)).to_contain_text('Hello'); repeat_free(way)
+def t_repeat_trouble(p): # no line, refused, no room, another tab, a silent model, no place for files, no room for the list
+    way = repeat_world(p.context); go, out = p.get_by_role('button', name='Get the answer'), p.locator('#repeat-out')
+    def fresh(q=p, **more): way.update(first='', hub='ok'); way.update(more); q.goto('about:blank'); q.goto(URL + '#v=seal'); press(q, 'Seal an answer of an AI'); q.fill('#repeat-ask', 'Hi'); press(q, 'Get the answer')
+    fresh(hub='off'); expect(out.locator('.is-error')).to_contain_text('Check your connection'); expect(go).to_be_enabled(); fresh(hub='refused'); expect(out.locator('.is-error')).to_contain_text('not available'); repeat_fits(p, 'error')
+    fresh(first='navigator.storage.estimate=async()=>({quota:1,usage:1});'); expect(out.locator('.is-error')).to_contain_text('not enough free disk space')
+    q = p.context.new_page(); q.set_default_timeout(6000); fresh(q, hub='stuck'); expect(q.locator('#repeat-out')).to_contain_text('Downloading'); fresh(hub='ok'); expect(out.locator('.is-error')).to_contain_text('Another tab is already downloading'); q.close(); repeat_free(way); go.click(); expect(p.locator('.repeat-text')).to_contain_text('Paris')
+    fresh(say=''); expect(out.locator('.is-error')).to_contain_text('no answer that can be sealed'); way['say'] = 'Yes.'
+    fresh(); press(p, 'Seal this answer'); p.locator('#seal-words-part').get_by_role('button', name='Make a key').click(); repeat_key(p); expect(p.locator('#seal-answer-form')).to_be_visible(); p.evaluate("IDBObjectStore.prototype.put=function(){throw new DOMException('full','QuotaExceededError')};0"); press(p, 'Seal this answer'); expect(p.locator('#sealed-answer h3')).to_have_text('The answer is sealed'); expect(p.locator('#toast')).to_have_attribute('data-state', 'error') # not kept here, and that is said: the link is still there
+    p.context.add_init_script("if(self.StorageManager)StorageManager.prototype.getDirectory = () => Promise.reject(new DOMException('no', 'SecurityError'))"); p.goto('about:blank'); p.goto(URL + '#v=seal'); press(p, 'Seal an answer of an AI'); expect(go).to_be_disabled(); assert len(p.locator('#repeat-size').inner_text()) > 20
+def t_repeat_seal(p): # an answer waits through a reload, is sealed, stands in the list; its link says the same, other numbers, another answer, an unknown model, another engine
+    way = repeat_world(p.context); p.context.add_init_script("if(navigator.clipboard)navigator.clipboard.writeText=async(t)=>{window.copied=t}"); p.goto('about:blank'); p.goto(URL + '#v=seal'); part = p.locator('#seal-words-part')
+    def get(): press(p, 'Seal an answer of an AI'); p.fill('#repeat-ask', 'What is the capital of France?'); press(p, 'Get the answer'); press(p, 'Seal this answer')
+    get(); expect(part).to_contain_text('This answer waits for you'); expect(part.get_by_role('button', name='Make a key')).to_be_focused(); p.reload(); expect(part).to_contain_text('This answer waits for you'); repeat_fits(p, 'waits')
+    press(p, 'Do not seal it'); expect(part).to_contain_text('Seal your words'); p.reload(); expect(part).to_contain_text('Seal your words'); expect(part).not_to_contain_text('waits'); get()
+    part.get_by_role('button', name='Make a key').click(); repeat_key(p); press(p, 'Seal this answer'); expect(p.locator('#sealed-answer h3')).to_have_text('The answer is sealed'); expect(part.locator('[aria-current=step]')).to_contain_text('You send the link'); expect(p.locator('#seal-book .row-name')).to_have_text('“What is the capital of France?”'); expect(p.locator('#seal-book .row-line').first).to_contain_text('Answer of an AI'); repeat_fits(p, 'sealed')
+    p.locator('#sealed-answer').get_by_role('button', name='Link to check it').click(); p.get_by_role('button', name='Copy the link').click(); p.wait_for_function('window.copied'); link = p.evaluate('window.copied').split('#')[1]; repeat_fits(p, 'list'); p.locator('#seal-book').screenshot(path=str(ROOT / 'tests/shots/repeat_book.png'))
+    p.click('[data-go=chat]'); p.click('[data-go=seal]'); expect(p.locator('#seal-words')).to_be_visible(); said = p.evaluate("async()=>(await (await import('/app/js/sealed.js')).all())[0].said"); base = URL + 'check.html#'
+    sealed = lambda text: p.evaluate("""async(said)=>{const S=await import('/app/js/seal.js'),M=await import('/app/js/maker.js'),L=await import('/app/js/seal-link.js');const me=await M.me(),file=await S.sha256(S.utf8(said)),note=S.makeNote({name:'answer.json',kind:'text'}),signature=await M.sign(await S.sealMessage(me.id,file,await S.sha256(S.utf8(note))));
+        return L.sealLink(await S.readSeal(S.writeSeal({file,size:S.utf8(said).length,note,key:me.key,backup:me.backup,signature,maker:me.id})),null,'',said).split('#')[1]}""", text)
+    o = json.loads(said); write = lambda **x: json.dumps({**o, **x}, separators=(',', ':'), ensure_ascii=False); strange, engine = sealed(write(model='somebody/else')), sealed(write(engine='0' * 64)); assert json.loads(said) == json.loads(write())
+    b, h, again = p.context.browser, None, 'Ask the model again'; c = b.new_context(viewport={'width': 390, 'height': 844}, service_workers='block'); q = c.new_page(); q.set_default_timeout(8000); there = repeat_world(c); seal, model = q.locator('#seal-result h3').first, q.locator('#repeat-result h3')
+    def open_(l, **more): there.update(more); q.goto('about:blank'); q.goto(base + l); expect(q.locator('.repeat-text')).to_contain_text('What is the capital of France?')
+    try: # somebody else, on a phone, with nothing of ours
+        open_(link); expect(q.locator('h1')).to_have_text('Did an AI really say this?'); expect(q.locator('.repeat-said')).to_have_text('The capital of France is Paris.'); expect(seal).to_have_text('No, nobody changed a word', timeout=15000); expect(q.locator('.seal-more')).not_to_have_attribute('open', ''); assert not there['asked'], 'fetched before the click'; repeat_fits(q, 'check')
+        there['hub'] = 'stuck'; press(q, again); expect(q.locator('#repeat-result')).to_contain_text('Downloading'); expect(q.get_by_role('button', name='Stop', exact=True)).to_be_focused(); q.keyboard.press('Enter'); expect(q.locator('#repeat-result')).to_contain_text('Stopped'); expect(q.get_by_role('button', name=again)).to_be_focused(); there['hub'] = 'refused'; repeat_free(there); press(q, again); expect(q.locator('#repeat-result .is-error')).to_contain_text('not available'); there['hub'] = 'ok'
+        press(q, again); expect(model).to_have_text('Yes, the same answer'); expect(q.locator('#repeat-result .seal-card')).to_be_focused(); expect(q.locator('#repeat-result .seal-card')).to_have_attribute('data-state', 'ok'); repeat_fits(q, 'check_same')
+        open_(link, seed=2); press(q, again); expect(model).to_have_text('The same words, other numbers'); repeat_fits(q, 'check_words')
+        open_(link, seed=1, say='The capital of France is Lyon.'); press(q, again); expect(model).to_have_text('No, another answer'); expect(q.locator('.repeat-here')).to_have_text('The capital of France is Lyon.'); expect(q.locator('#repeat-result')).to_contain_text('at letter 26'); expect(q.locator('#repeat-result .seal-card')).to_have_attribute('data-state', 'bad'); repeat_fits(q, 'check_other')
+        open_(strange, say='The capital of France is Paris.'); expect(q.locator('#repeat-check')).to_contain_text('cannot run the model'); expect(q.locator('#repeat-check')).not_to_contain_text('Ask it again'); expect(q.get_by_role('button', name=again)).to_have_count(0); repeat_fits(q, 'check_unknown')
+        open_(engine); expect(q.locator('#repeat-check')).to_contain_text('another version of the engine'); press(q, again); expect(model).to_have_text('Yes, the same answer')
+        lie = base64.urlsafe_b64encode(said.replace('Paris', 'Lyon').encode()).decode().rstrip('='); open_(link.split('&w=')[0] + '&w=' + lie); expect(seal).to_have_text('Yes, this is not what was sealed', timeout=15000); expect(q.locator('.seal-more')).to_have_attribute('open', ''); repeat_fits(q, 'check_changed')
+        q.goto(base.rstrip('#')); expect(q.locator('h1')).to_have_text('Check a file')
+    except Exception: q.screenshot(path=str(ROOT / 'tests/shots/fail_repeat_other.png'), full_page=True); raise
+    finally: c.close()
 def t_seal_example(p): # somebody without a file, a key or a wallet: why it is made like this, and a check that says yes, then no
     p.route(re.compile(r'https://(rpc\.xlayer\.tech|xlayerrpc\.okx\.com)/?'), lambda r: r.fulfill(json={'jsonrpc': '2.0', 'id': 1, 'result': '0x' if json.loads(r.request.post_data)['method'] == 'eth_getCode' else '0x' + '0' * 63 + '1'}))
     p.click('[data-go=seal]'); expect(p.locator('.seal-why')).to_be_in_viewport(); expect(p.locator('.seal-why')).to_contain_text(re.compile('quantum computer.*X Layer')); expect(p.locator('.seal-why a')).to_have_attribute('href', 'xlayer.html')

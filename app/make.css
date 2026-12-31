@@ -232,9 +232,30 @@ body.alone .page { padding-block: var(--sp-8); }
 .launch.in-chat > .btn { justify-self: start; }
 
 .sealed-words { margin: var(--sp-4) 0; padding: var(--sp-4) var(--sp-5); border-inline-start: 3px solid var(--text); font-size: 1.35em; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
-.repeat-text { margin: var(--sp-4) 0; padding: var(--sp-4) var(--sp-5); border: 1px solid var(--line); border-radius: var(--radius, 12px); overflow-wrap: anywhere; white-space: pre-wrap; }
-.repeat-text p:not(.label, .where) { margin: 0 0 var(--sp-4); font-size: 1.1em; line-height: 1.5; }
-.repeat-text > :last-child { margin-bottom: 0; }
-.repeat-stream { white-space: pre-wrap; overflow-wrap: anywhere; }
+.repeat-text { display: grid; gap: var(--sp-4); margin: var(--sp-4) 0; padding: var(--sp-4) var(--sp-5); border: 1px solid var(--line-strong); border-radius: var(--r-lg); overflow-wrap: anywhere; }
+.repeat-text p:not(.label, .where) { white-space: pre-wrap; line-height: 1.5; }
+.repeat-text .where { margin-block-start: var(--sp-2); }
+.repeat-ask { padding-block-end: var(--sp-4); border-block-end: 1px solid var(--line); }
+.repeat-said { font-size: var(--fs-lg); }
+.repeat-here { font-size: var(--fs-lg); }
+.repeat-steps { display: grid; gap: var(--sp-2); margin: 0 0 var(--sp-5); padding: 0; list-style: none; counter-reset: step; font-size: var(--fs-sm); color: var(--text-2); }
+.repeat-steps li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--sp-3); counter-increment: step; }
+.repeat-steps li::before { content: counter(step); display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--line-strong); border-radius: 50%; font-size: var(--fs-xs); color: var(--text-2); }
+.repeat-steps li.is-done::before { content: "✓" / ""; }
+.repeat-steps li[aria-current] { color: var(--text); }
+.repeat-steps li[aria-current]::before { border-color: var(--text); background: var(--inverse); color: var(--inverse-text); font-weight: 600; }
+.part > div > .repeat-steps { margin-block-start: var(--sp-4); }
+#repeat-size { margin-block-start: 6px; }
+.repeat-live { margin-block-start: var(--sp-4); }
+.repeat-live progress { appearance: none; display: block; width: 100%; height: 6px; margin-block-start: var(--sp-3); border: 0; border-radius: 3px; overflow: hidden; background: var(--line); }
+.repeat-live progress[hidden] { display: none; }
+.repeat-live progress::-webkit-progress-bar { background: var(--line); }
+.repeat-live progress::-webkit-progress-value { background: var(--text); }
+.repeat-live progress::-moz-progress-bar { background: var(--text); }
+.repeat-stream { margin-block-start: var(--sp-3); white-space: pre-wrap; overflow-wrap: anywhere; }
+#repeat-lead { margin-block-start: var(--sp-6); }
+#repeat-lead + #seal-result .seal-card { margin-block-start: var(--sp-3); }
+#repeat-check > .help { margin-block-start: var(--sp-2); }
+#check #repeat-check { margin-block-start: var(--sp-6); }
 .repeat-offer { margin-top: var(--sp-5); }
 #seal-words-form { margin-block-start: var(--sp-4); }
