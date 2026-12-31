@@ -2047,15 +2047,17 @@ try {
   drawWords();
   // Back from openrouter.ai: this comes before anything reads the address or the settings.
   const login = await finishLogin().catch((e) => (e instanceof OpenRouterError ? e : { message: W.errors.unknown }));
-  const known = Promise.all([loadSkills(), loadProjects()]); // a first message does not wait for them, a link to one does
-  if (location.hash || location.search) await known;
+  // A first message does not wait for the skills and projects, a link to one does. Without a link the list of skills is read once
+  // the box can be typed in: it is not needed for that, and on a slow line it made the start later.
+  const linked = !!(location.hash || location.search), places = loadProjects(), known = linked ? Promise.all([loadSkills(), places]) : places;
+  if (linked) await known;
   if (/^#v=/.test(location.hash) && $('more-list').querySelector(`[data-go="${CSS.escape(new URLSearchParams(location.hash.slice(1)).get('v') ?? '')}"]`)) more = true; // a link to a part shows where it is
   try { input.value ||= sessionStorage.getItem(DRAFT) || ''; } catch { /* blocked */ }
   keepDraft();
   setSidebar(undefined);
   probe();
   if (!await openLink()) { drawPart(); await drawChats(); input.focus(); }
-  known.then(() => { if (!skill) { suggest(input.value); drawChip(); } });
+  (linked ? known : loadSkills()).then(() => { if (!skill) { suggest(input.value); drawChip(); } });
   if (login?.connected) await showConnected(login.model);
   else if (login) toast(login.message, true);
   try { if (sessionStorage.getItem('kabto.cleared')) { sessionStorage.removeItem('kabto.cleared'); toast(W.toast.clearedAll); } } catch { /* blocked */ }
