@@ -35,7 +35,7 @@ import { WEB, allowSite, linksIn, newWebQuestion } from './web-tools.js';
 
 const MODERN = '2026-07-28';
 const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']; // the last one: some servers still name it here
-const CLIENT = { name: 'Kabto', version: '0.9.0' };
+const CLIENT = { name: 'Kabto', version: '0.7.0' };
 
 const STATE_KEY = 'kabto.extensions';
 const TOKEN_KEY = 'kabto.extensions.tokens';
