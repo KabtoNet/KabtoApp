@@ -2016,6 +2016,11 @@ export default {
     title: "Updates",
     line: (version) => `${version ? `Das ist Version ${version}. ` : ""}Diese App aktualisiert sich nicht selbst. Sie fragt GitHub nur nach der neuesten Version, wenn du den Knopf drückst. Installiere eine neue Version über diese: Deine Chats bleiben.`,
     look: "Nach Update suchen", looking: "Suche läuft", out: (v) => `Version ${v} ist da. Öffne die Download-Seite und installiere sie über diese.`, same: "Du hast die neueste Version.", none: "Keine Antwort. Prüfe deine Verbindung und versuche es noch einmal.",
+    // When the window can put a new version in place itself.
+    lineNow: (version) => `${version ? `Das ist Version ${version}. ` : ""}Ein Klick auf „Jetzt aktualisieren“ holt die neue Version von GitHub, prüft die Signatur von Kabto und installiert sie. Ihre Chats bleiben.`,
+    open: "Beim Öffnen eine neue Version melden. Kabto fragt dann GitHub, das Ihre IP-Adresse sieht.",
+    now: "Jetzt aktualisieren", ready: (v) => `Version ${v} ist da. Kabto schließt sich kurz und öffnet sich wieder. Ihre Chats bleiben.`, getting: (n) => `Neue Version wird geladen: ${n} %`, installing: "Wird installiert. Kabto öffnet sich von selbst wieder.",
+    failed: "Die Aktualisierung hat nicht geklappt, und nichts wurde geändert. Versuchen Sie es noch einmal oder öffnen Sie die Download-Seite.",
     page: "Download-Seite öffnen",
     first: "Für die erste Antwort braucht es ein Modell. Dieses Fenster kann selbst keines behalten: Stelle deine Frage, und Kabto sucht mit dir nach Ollama, Jan oder LM Studio oder nutzt einen Onlinedienst.",
     models: "Du brauchst nur eines. Beginne mit einer App auf deinem Computer oder einem Onlinedienst.",

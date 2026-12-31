@@ -2457,6 +2457,11 @@ export const W = {
     title: "Updates",
     line: (version) => `${version ? `This is version ${version}. ` : ""}This app does not update by itself. It asks GitHub for the newest version only when you press the button. Install a new version over this one: your chats stay.`,
     look: "Look for an update", looking: "Looking for an update", out: (v) => `Version ${v} is out. Open the download page and install it over this one.`, same: "You have the newest version.", none: "No answer. Check your connection and try again.",
+    // When the window can put a new version in place itself.
+    lineNow: (version) => `${version ? `This is version ${version}. ` : ""}A click on Update fetches the new version from GitHub, checks the signature of Kabto and puts it in place. Your chats stay.`,
+    open: "Tell me about a new version when Kabto opens. It then asks GitHub, which sees your IP address.",
+    now: "Update now", ready: (v) => `Version ${v} is out. Kabto closes for a moment and opens again. Your chats stay.`, getting: (n) => `Fetching the new version: ${n}%`, installing: "Installing. Kabto opens again by itself.",
+    failed: "The update did not work, and nothing changed. Try again, or open the download page.",
     page: "Open the download page",
     // When a model cannot run in the window itself.
     first: "The first answer needs a model. This window cannot keep one itself: ask your question, and Kabto looks for Ollama, Jan or LM Studio with you, or uses a service online.",

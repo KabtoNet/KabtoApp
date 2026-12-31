@@ -1986,6 +1986,11 @@ export default {
     title: "更新",
     line: (version) => `${version ? `当前版本是 ${version}。` : ""}这个应用不会自动更新。只有按下按钮时，它才会向 GitHub 查询最新版本。在现有版本上安装新版本即可：对话保留。`,
     look: "检查更新", looking: "正在检查", out: (v) => `版本 ${v} 已发布。请打开下载页面，在现有版本上安装。`, same: "您用的是最新版本。", none: "没有回应。请检查网络后重试。",
+    // When the window can put a new version in place itself.
+    lineNow: (version) => `${version ? `这是版本 ${version}。` : ""}点击“立即更新”会从 GitHub 获取新版本，核对 Kabto 的签名并安装。你的聊天会保留。`,
+    open: "打开 Kabto 时告诉我有新版本。这时它会询问 GitHub，GitHub 会看到你的 IP 地址。",
+    now: "立即更新", ready: (v) => `版本 ${v} 已发布。Kabto 会关闭片刻，然后重新打开。你的聊天会保留。`, getting: (n) => `正在获取新版本：${n}%`, installing: "正在安装。Kabto 会自动重新打开。",
+    failed: "更新没有成功，什么都没有改变。请再试一次，或打开下载页面。",
     page: "打开下载页面",
     first: "第一次回答需要一个模型。这个窗口无法自己存放模型：提出你的问题，Kabto 会和你一起查找 Ollama、Jan 或 LM Studio，或使用在线服务。",
     models: "只需要一个。从电脑上的应用或在线服务开始。",
