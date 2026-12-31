@@ -40,7 +40,7 @@ function explain(e, step) {
     return new Problem('bad', 'This site or this browser does not allow a model to run here (WebAssembly is blocked). Use another choice in settings.', 'unsupported');
   }
   if (step === 'start' && /Failed to fetch|dynamically imported module|importing a module|NetworkError|Load failed|both async and sync fetching/i.test(text)) {
-    return new Problem('offline', 'A part of the app did not load. Check your connection, then try again. The model files are kept.');
+    return new Problem('offline', 'A part of the app did not load. Check your connection, then try again. The model files are kept.', 'parts');
   }
   if (/out of memory|OOM\b|bad_alloc|allocation failed|failed to allocate|could not allocate|memory access out of bounds|invalid (typed )?array length|RangeError|OperationError.*size|buffer size/i.test(text)) {
     return new Problem('limit', 'There is not enough memory for this model. Close other tabs, or choose a smaller model.', 'memory');

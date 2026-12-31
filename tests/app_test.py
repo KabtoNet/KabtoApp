@@ -1702,6 +1702,52 @@ def t_pages_languages(p): # the pages beside the app speak the language of the p
             if lang: said = p.locator('main .page-line').first.inner_text(); assert 'Forge one' not in said and 'Did it' not in said, (lang, page, said)
             if page == 'prize.html': expect(p.locator('main')).to_contain_text('KABTO: TRY TO BREAK IT') # the text of the challenge is the same for everybody
 
+# Works without a network: the app, then a model that is on this device. The line is cut twice: the browser is offline, and the
+# server of the app drops every connection, so only what this device keeps can answer. The files of the model are put where a
+# download leaves them (tests/start_test.py downloads for real), and a stand-in for the model library reads them from there.
+net = {'down': False, 'files': {}}; served = App.do_GET
+def offline_get(s):
+    if net['down']: s.close_connection = True; s.connection.close(); return
+    body = net['files'].get(s.path.split('?')[0])
+    if body is None: return served(s)
+    s.send_response(200); s.send_header('Content-Type', 'text/javascript'); s.send_header('Content-Length', str(len(body))); s.end_headers(); s.wfile.write(body)
+App.do_GET = offline_get
+MODEL_LIB = b"""const tok={apply_chat_template:()=>({input_ids:{dims:[1,9]}})};
+export const env={backends:{onnx:{wasm:{}}}},LogLevel={ERROR:0};
+const need=async(u)=>{const r=await fetch(u);if(!r.ok)throw new TypeError('Failed to fetch '+u);await r.arrayBuffer()};
+const read=async(repo,o,f)=>{const r=await env.fetch(`${env.remoteHost}${repo}/resolve/${o.revision}/${f}`);if(r.status!==200)throw new Error('missing '+f);return r.text()};
+export const AutoTokenizer={from_pretrained:async(repo,o)=>{await read(repo,o,'tokenizer.json');return tok}},AutoProcessor=AutoTokenizer;
+export class InterruptableStoppingCriteria{interrupt(){}} export class TextStreamer{constructor(t,o){this.o=o}}
+export const AutoModelForCausalLM={from_pretrained:async(repo,o)=>{const w=env.backends.onnx.wasm.wasmPaths;await need(w.mjs);await need(w.wasm);const said=await read(repo,o,'onnx/model_quantized.onnx');
+  return {forward:async()=>{},generate:async({streamer})=>{for(const x of ['From ','the ',said]){streamer.o.callback_function(x);await new Promise(r=>setTimeout(r,20))}}}}},AutoModelForImageTextToText=AutoModelForCausalLM;"""
+def put_model(p, id='smollm2-360m', mb=0, whole=True): # what a finished download leaves in the private files of the browser; whole=False: one that stopped
+    p.evaluate("""async([id,mb,whole])=>{const {BROWSER_MODELS}=await import('/app/js/browser.js'),m=BROWSER_MODELS.find(o=>o.id===id),root=await(await navigator.storage.getDirectory()).getDirectoryHandle('kabto-models',{create:true});
+      const dir=await root.getDirectoryHandle(`${m.id}@${m.revision.slice(0,12)}`,{create:true}),done={};
+      const put=async(n,x)=>{const w=await(await dir.getFileHandle(n,{create:true})).createWritable();await w.write(x);await w.close()};
+      for(const f of m.files){const x=f.endsWith('.onnx')?new Blob(['model on this device.',new Uint8Array(mb*1e6)]):new Blob(['{"test":true}']);await put(f.replaceAll('/','__'),x);done[f]=x.size}if(whole)await put('done.json',JSON.stringify(done))}""", [id, mb, whole])
+def controlled(p): # the service worker keeps the app
+    p.evaluate('navigator.serviceWorker.ready.then(()=>1)'); [p.wait_for_timeout(100) for _ in range(100) if not p.evaluate('!!navigator.serviceWorker.controller')]; assert p.evaluate('!!navigator.serviceWorker.controller')
+def cut(p, off=True): net['down'] = off; p.context.set_offline(off)
+def t_offline_model(p): # downloaded once, then no line at all: the app opens and the model answers
+    net['files'] = {'/app/vendor/transformers.min.js': MODEL_LIB}
+    try:
+        controlled(p); put_model(p); p.evaluate("localStorage['kabto.settings']=JSON.stringify({provider:'browser',model:'smollm2-360m'})"); p.reload(); controlled(p)
+        expect(p.locator('#connection')).to_contain_text('SmolLM2 360M'); ask(p, 'Hi'); expect(answer(p)).to_contain_text('From the model on this device.', timeout=20000); idle(p)
+        cut(p); p.reload(); expect(p.locator('#input')).to_be_visible(timeout=15000); assert p.evaluate("fetch('build.json').then(()=>'line',()=>'none')") == 'none'; expect(p.locator('#connection')).to_contain_text('SmolLM2 360M')
+        p.click('#new-chat'); ask(p, 'Still there?'); expect(answer(p)).to_contain_text('From the model on this device.', timeout=20000); idle(p)
+        expect(p.locator('.chat-item')).to_have_count(2); p.screenshot(path=str(ROOT / 'tests/shots/offline_chat.png'))
+    finally: cut(p, False); net['files'] = {}
+SHELLS = "caches.keys().then(n=>n.filter(x=>x.startsWith('kabto-shell-')))"
+def t_offline_after_update(p): # a new version of the app comes between the download and the day without a line: the model still starts
+    net['files'] = {'/app/vendor/transformers.min.js': MODEL_LIB}
+    try:
+        controlled(p); put_model(p); p.evaluate("localStorage['kabto.settings']=JSON.stringify({provider:'browser',model:'smollm2-360m'})"); p.reload(); controlled(p)
+        ask(p, 'Hi'); expect(answer(p)).to_contain_text('From the model on this device.', timeout=20000); idle(p); before = p.evaluate(SHELLS)
+        sw = (ROOT / 'dist/app/sw.js').read_text(); net['files']['/app/sw.js'] = re.sub(r"const VERSION = '([^']+)'", r"const VERSION = '\1-next'", sw).encode()
+        p.reload(); [p.wait_for_timeout(100) for _ in range(150) if p.evaluate(SHELLS) == before or len(p.evaluate(SHELLS)) != 1]; assert p.evaluate(SHELLS) != before and len(p.evaluate(SHELLS)) == 1, p.evaluate(SHELLS)
+        cut(p); p.reload(); expect(p.locator('#input')).to_be_visible(timeout=15000); p.click('#new-chat'); ask(p, 'Still there?'); expect(answer(p)).to_contain_text('From the model on this device.', timeout=20000); idle(p)
+    finally: cut(p, False); net['files'] = {}
+
 errs_ok = []
 os.makedirs(ROOT / 'tests/shots', exist_ok=True); bad = 0; only = [a for a in sys.argv[1:] if not a.startswith('-')]
 nth, of = map(int, next((a[7:] for a in sys.argv if a.startswith('--part=')), '1/1').split('/')); assert 1 <= nth <= of
@@ -1711,7 +1757,7 @@ with sync_playwright() as pw:
     for name, fn in todo:
         # Nothing of the test before: each has to pass alone, in any part and in any order.
         seen.clear(); mcp_seen.clear(); errs_ok.clear(); mode['v'] = 'text'; [mode.pop(k, None) for k in ('n', 'wait', 'odd', 'refuses')]; began = time.time()
-        c = b.new_context(viewport={'width': 1280, 'height': 800}, service_workers='block'); c.add_init_script("try { localStorage['kabto.more'] ??= 'open'; } catch {}"); p = c.new_page(); p.set_default_timeout(6000); errs = []
+        c = b.new_context(viewport={'width': 1280, 'height': 800}, service_workers='allow' if name.startswith('offline') else 'block'); c.add_init_script("try { localStorage['kabto.more'] ??= 'open'; } catch {}"); p = c.new_page(); p.set_default_timeout(6000); errs = []
         p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Content Security' in m.text else None)
         try: p.goto(URL); p.wait_for_timeout(300); fn(p); errs = [e for e in errs if not any(x in e for x in errs_ok)]; assert not errs, errs; print('ok   ', name, f'{time.time() - began:.0f} s', flush=True)
         except Exception as e:

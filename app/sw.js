@@ -185,9 +185,32 @@ self.addEventListener('install', (event) => {
     await cache.addAll([...SHELL].map((url) => new Request(url, { cache: 'no-cache' })));
     // The same before and after: no new version came in between, so all files are of one build.
     if (before && before === await buildNow()) await cache.put(MADE, new Response(before));
+    await carry(cache).catch(() => {});
     await self.skipWaiting();
   })());
 });
+
+// The engine of a model and a language were kept because the person used them. A new version keeps them too, or a model
+// downloaded before the update would not start without a network. Each copy is asked about once: unchanged, it is moved;
+// changed, the new file is kept; no answer, the old copy is moved, as it is better than none.
+const extra = (url) => (url.startsWith(VENDOR) || url.startsWith(LANGS)) && !new URL(url).search;
+async function carry(cache) {
+  for (const name of await caches.keys()) {
+    if (!name.startsWith(PREFIX) || name === CACHE) continue;
+    const old = await caches.open(name);
+    for (const request of await old.keys()) {
+      if (!extra(request.url) || request.url.startsWith(LANGS) || await cache.match(request.url)) continue;
+      const copy = await old.match(request);
+      const ask = {};
+      if (copy?.headers.get('ETag')) ask['If-None-Match'] = copy.headers.get('ETag');
+      else if (copy?.headers.get('Last-Modified')) ask['If-Modified-Since'] = copy.headers.get('Last-Modified');
+      let fresh = null;
+      try { fresh = await fetch(request.url, { cache: 'no-cache', headers: ask }); } catch { /* no line: the copy */ }
+      if (fresh?.status === 200 && fresh.type === 'basic' && !fresh.redirected && !/^text\/html/i.test(fresh.headers.get('Content-Type') ?? '')) await cache.put(request.url, fresh);
+      else { await fresh?.body?.cancel(); if (copy && (!fresh || fresh.status === 304)) await cache.put(request.url, copy); }
+    }
+  }
+}
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {

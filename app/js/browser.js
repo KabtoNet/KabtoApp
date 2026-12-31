@@ -8,7 +8,8 @@
 // - load(id, {onProgress, signal}): onProgress gets {phase, loaded, total} in bytes.
 //   phase 'download' then 'check' (compares with the published checksum) then 'start' (no numbers).
 // - chat({model, messages, tools, signal}) yields the raw text of the model, calls included. A model that is on disk but not started is started first.
-// - Errors are LlmError. `e.reason` says more: 'unsupported' 'memory' 'storage' 'busy' 'missing' 'crash' 'long' 'length'.
+// - Errors are LlmError. `e.reason` says more: 'unsupported' 'memory' 'storage' 'busy' 'missing' 'crash' 'long' 'length'
+//   'parts' (a file of the app that runs the model is not on this device, and there is no network).
 //   'long': the question does not fit. 'length': the text already yielded is good, only cut.
 // - When `signal` is aborted both throw a DOMException named 'AbortError'.
 import { LlmError } from './llm.js';
@@ -274,7 +275,7 @@ function start() {
     // Before its first message, the worker's own file did not load. After it, the model crashed.
     kill(heard
       ? fail('server', 'The model stopped with an error. Try again.', 'crash')
-      : fail('offline', 'A part of the app did not load. Check your connection, then try again. The model files are kept.'));
+      : fail('offline', 'A part of the app did not load. Check your connection, then try again. The model files are kept.', 'parts'));
   };
   return worker;
 }

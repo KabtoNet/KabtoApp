@@ -267,6 +267,8 @@ export const W = {
       storage: "Not enough free disk space for this model. Free some space, then go on. What was downloaded is kept.",
       busy: "Another tab is downloading this model. Wait for it, or close that tab.",
       crash: "The model stopped. Try again, or choose a smaller model.",
+      // The model is on this device, but a part of the app that runs it is not, and there is no network.
+      parts: "A part of the app that runs the model is not on this device yet. Connect once, then retry. The model files are kept.",
       remove: "Delete this model",
       removed: "Model deleted",
       // What each model is good for, what it needs, and why a browser cannot run one.

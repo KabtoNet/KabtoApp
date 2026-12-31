@@ -1134,6 +1134,7 @@ export default {
       storage: "Pas assez de place sur le disque pour ce modèle. Libérez de la place, puis continuez. Ce qui est téléchargé est gardé.",
       busy: "Un autre onglet télécharge ce modèle. Attendez-le, ou fermez cet onglet.",
       crash: "Le modèle s'est arrêté. Réessayez, ou choisissez un modèle plus petit.",
+      parts: "Une partie de l'appli qui fait tourner le modèle n'est pas encore sur cet appareil. Connectez-vous une fois, puis réessayez. Les fichiers du modèle sont gardés.",
       remove: "Supprimer ce modèle",
       removed: "Modèle supprimé",
       good: {
