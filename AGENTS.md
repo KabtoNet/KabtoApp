@@ -22,6 +22,7 @@ python3 tests/command_test.py            # open, doctor, serve, train and damage
 cargo run --release -p kabto-engine --example speed   # before and after a change of the engine: the same sum is the same result
 python3 site/build_docs.py               # docs/site/*.md become site/docs/*.html; header and footer of the other pages too
 python3 site/shots.py                    # the pictures of the app on the site, after a build; needs Playwright and Pillow
+python3 site/repeat_shot.py folder        # the picture of an answer that others can check; needs a small real model, see the file
 python3 tests/links.py                   # every link of the site and the docs in dist/, no network
 python3 tests/site_test.py               # the site in Chromium, after a build
 ```

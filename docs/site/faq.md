@@ -44,7 +44,7 @@ They live in one browser on one device. Another browser, a private window or cle
 
 ## Can I bring my chats from ChatGPT or Claude?
 
-The text, yes. Pictures and files do not come over. See [Chat](chat.md#bring-your-chats-from-chatgpt-or-claude).
+The text, yes. From ChatGPT also pictures, and the text of files. The export of Claude does not hold them. See [Chat](chat.md#bring-your-chats-from-chatgpt-or-claude).
 
 ## Why does the model forget the beginning of a chat?
 
