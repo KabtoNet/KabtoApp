@@ -47,7 +47,7 @@ function show([chain, block, supply, burned, ours, fees, coins]) {
 }
 
 /* ---------- the two lists ---------- */
-const FEW = 7, BEFORE = 24_146_562n, SEAL = '0x2f9d654c82d59c041d2d51049933100b12747b1c'; // BEFORE: what the burns in the HTML add up to
+const FEW = 7, BEFORE = 24_146_562n, SEAL = '0x2f9d654c82d59c041d2d51049933100b12747b1c', POOL = '0x2f145f6d38016d762b1f9b50325905330fa83e44'; // BEFORE: what the burns in the HTML add up to. POOL: where $KABTO is traded, so a move from it is a purchase
 const time = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' });
 const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 function row({ tx, time: at, what, amount, isNew }) {
@@ -79,9 +79,9 @@ async function readLists(numbers) {
     while (need.length) { const part = need.splice(0, 10), got = await many(server, part.map((m) => ['eth_getBlockByNumber', [hex(m.block), false]])); part.forEach((m, k) => { m.time = Number(got[k]?.timestamp) * 1000 || 0; }); }
     keep(TOKEN.address, state);
     fill(lists[0], burns.map((m) => ({ ...m, what: m.from === fees ? 'From the fees' : m.from === wallet ? 'By the project wallet' : `By ${short(m.from)}`, amount: whole(m.amount) })), again);
-    const moved = new Set(ours.map((m) => m.tx)), list = ours.map((m) => ({ ...m, what: m.to === BURN ? 'Burned' : `Bought, or got from ${short(m.from)}`, amount: signed(m.from === wallet ? -m.amount : m.amount) }));
+    const moved = new Set(ours.map((m) => m.tx)), list = ours.map((m) => ({ ...m, what: m.to === BURN ? 'Burned' : m.from === POOL ? 'Bought' : `Got from ${short(m.from)}`, amount: signed(m.from === wallet ? -m.amount : m.amount) }));
     for (const t of sent?.list ?? []) {
-      for (const m of t.moves) list.push({ ...m, time: t.time, what: `Sold, or sent to ${short(m.to)}`, amount: signed(-m.amount) });
+      for (const m of t.moves) list.push({ ...m, time: t.time, what: m.to === POOL ? 'Sold' : `Sent to ${short(m.to)}`, amount: signed(-m.amount) });
       if (!moved.has(t.tx) && !t.moves.length) list.push({ ...t, id: t.tx, what: !t.to ? 'Put a contract on X Layer' : t.to === SEAL ? 'Recorded a seal' : t.to === wallet ? 'Changed a setting of the wallet' : t.value && t.plain ? `Sent ${okb(t.value)} to ${short(t.to)}` : `Used the contract ${short(t.to)}${t.value ? `, with ${okb(t.value)}` : ''}`, amount: '0' });
     }
     fill(lists[1], list.sort((a, b) => b.block - a.block), again);
