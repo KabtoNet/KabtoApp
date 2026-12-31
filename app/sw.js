@@ -120,6 +120,7 @@ const FILES = [
   'check.html',
   'js/learned.js',
   'js/files.js',
+  'js/read-files.js',
   'js/passages.js',
   'js/library.js',
   'js/library-worker.js',

@@ -1,7 +1,7 @@
 # Questions that the plain search finds hard: asked in another language than the document, or with other words than it has.
 # set | kind | document (- = the documents do not answer it) | words that stand in the right passage | question | words
-# words: what a STAND-IN for a model wrote. A person wrote them from the question alone, in the way a model translates its main
-# words, before the search with them was measured. No real model was asked. "tune" was looked at while building, "held" only measured.
+# words: a STAND-IN for what a model would write. They were written by hand with these questions, by someone who had read the
+# documents, before the search with them was measured: a good case, not an average one. No real model was asked. "tune" was looked at while building, "held" only measured.
 tune | language | mietvertrag.txt | Mietsicherheit von 150 Euro | What does the contract for the garage say about the deposit? | Garage, Vertrag, Mietvertrag, Kaution, Sicherheit, Anzahlung
 tune | language | piscine.txt | Le bonnet de bain est obligatoire | Do I need a swimming cap? | bonnet de bain, natation, piscine, obligatoire
 tune | language | fridge-manual.txt | five years on the compressor | Combien de temps dure la garantie du compresseur ? | warranty, guarantee, compressor, years, duration

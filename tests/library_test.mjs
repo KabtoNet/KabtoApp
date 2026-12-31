@@ -112,7 +112,7 @@ for (const [said, want] of [
   ['```\nsecurity deposit 1,880 [1]\n```', '```\nsecurity deposit 1,880 [1]\n```'],
   ['I did not find this in the documents.', 'I did not find this in the documents.'], ['', '']]) { const { text } = P.cite(said, three.map((p) => ({ file: 'a', ...p }))); ok(`the marks of: ${said}`, text === want, text); }
 
-/* ---------- search words from a model: found before, found after, with a person's words in the place of a model ---------- */
+/* ---------- search words from a model: found before, found after, with words written by hand in the place of a model ---------- */
 
 const S = await import('../app/js/search-words.js'), { languageOf } = await import('../app/js/answers.js');
 const hard = readFileSync(new URL('words.txt', HERE), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => { const [set, kind, doc, has, q, w] = l.split('|').map((x) => x.trim()); return { set, kind, doc: doc === '-' ? '' : doc, has, q, w: w.split(',').map((x) => x.trim()) }; });
@@ -127,7 +127,7 @@ const asked = (q, few) => {
   return { before: good(plain), after: good(after), saidBefore: plain.found, saidAfter: after.found, asks: !!why };
 };
 const both = (set, few) => { const l = hard.filter((q) => q.set === set).map((q) => ({ ...q, ...asked(q, few) })), n = (f) => l.filter(f).length, line = (k, name) => `${name}: ${n((q) => q.kind === k && q.before)} -> ${n((q) => q.kind === k && q.after)} of ${n((q) => q.kind === k)}`; return { l, text: `${line('language', 'another language')}   ${line('words', 'other words')}   no answer, said so: ${n((q) => !q.doc && !q.saidBefore)} -> ${n((q) => !q.doc && !q.saidAfter)} of ${n((q) => !q.doc)}`, found: n((q) => q.doc && q.after), before: n((q) => q.doc && q.before), of: n((q) => q.doc), none: n((q) => !q.doc && !q.saidAfter), empty: n((q) => !q.doc) }; };
-console.log('\nSearch words, written by a person as a STAND-IN for a model: given to a small model, before -> after');
+console.log('\nSearch words, written by hand as a STAND-IN for a model: given to a small model, before -> after');
 for (const few of [false, true]) for (const set of ['tune', 'held']) { const r = both(set, few); console.log(`${set}${few ? ', only two words' : ''}`.padEnd(22), r.text); if (process.argv.includes('--all')) for (const q of r.l) if (q.doc ? !q.after : q.saidAfter) console.log('   ', q.q, '|', q.asks ? 'asked' : 'not asked'); }
 { const a = both('held', false), few = both('held', true); ok('with search words nearly all of the hard questions find their passage', a.found >= a.of - 1 && a.found >= a.before * 2, `${a.before} ${a.found}`); ok('two words are better than none', few.found > few.before, few.found); ok('a question without an answer mostly still has none: 4 of 6 today, 5 of 6 before', a.none >= a.empty - 2 && few.none >= few.empty - 1, `${a.none} ${few.none}`); }
 { const easy = questions.filter((q) => q.doc && q.set !== 'cross').map((q) => { const d = shelf.find((x) => x.name === q.doc), own = shelf.filter((x) => x.lang === d.lang), g = P.search(own, q.q); return S.needsWords({ found: g.found, langs: [d.lang].filter(Boolean) }, q.q); }); ok('an ordinary question does not ask the model for words', easy.filter(Boolean).length <= easy.length * 0.1, `${easy.filter(Boolean).length} of ${easy.length}`); }

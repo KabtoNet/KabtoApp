@@ -182,6 +182,7 @@ app/check.html
 app/vendor/pqc.min.js
 app/js/learned.js
 app/js/files.js
+app/js/read-files.js
 app/js/passages.js
 app/js/library.js
 app/js/library-worker.js

@@ -1,6 +1,6 @@
 // scans.js: a PDF that holds pictures of pages and no text. Nothing in it can be searched, so its pages can go to a model that
 // looks at pictures, a few at a time. The screen says how many and where they go before anything is drawn. Loaded when such a file comes.
-import { openPdf } from './files.js';
+import { openPdf } from './read-files.js';
 import { W } from './words.js';
 import { button, el, field, openSheet } from './ui.js';
 

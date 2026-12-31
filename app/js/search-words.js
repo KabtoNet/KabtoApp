@@ -6,7 +6,7 @@
 //   prompt(question, langs)               the messages for the model
 //   readWords(said, question)             its answer -> at most 8 words, or [] when it is no list of words
 //   searchMore(docs, question, words)     like search() in passages.js, with these words
-// tests/library_test.mjs measures it with words that a person wrote in the place of a model.
+// tests/library_test.mjs measures it with words written by hand in the place of a model.
 import { languageOf } from './answers.js';
 import { alike, keyWords, search } from './passages.js';
 

@@ -25,7 +25,19 @@ Press **Ask in a chat**, or **Library** in the message box, and choose a collect
 
 The numbers come from the model, or Kabto adds one when most of the words of a sentence stand in a passage. That is a help for checking, not a proof. **What the model got** shows the other passages it read, those the answer does not name.
 
-When too little of your question is in the collection, Kabto says so and does not ask the model. You can then use other words, give the model the closest passages all the same, or ask without the library.
+When too little of your question is in the collection, the model helps with [other search words](#other-words-from-the-model). If that finds nothing either, Kabto says so and does not ask the model for an answer. You can then use other words, give the model the closest passages all the same, or ask without the library.
+
+## Other words from the model
+
+The search compares words. A question in English finds little in a German contract, and "vermin" does not find "rats". So when the search finds little, or when your question is in a language that none of the documents has, Kabto does one more step:
+
+1. The model you chose writes a few search words, in the language of the documents.
+2. Kabto searches the collection for them, on your device.
+3. Under the answer you see which words were used. When nothing was found, you see them as well.
+
+For the first step the model gets your question and the names of the languages, such as "German". It gets nothing of your documents. With a model online, that goes to its service. When the plain search finds enough, this step does not happen. In a project it happens only for another language.
+
+It takes one more short answer of the model. If the model writes no usable words, the plain search counts alone.
 
 ## Search without a model
 
@@ -37,7 +49,7 @@ In a database of this browser, on this device. It is not encrypted by the app. S
 
 ## How good is the search?
 
-It compares words, not meaning. It knows that "cancelled" and "cancel" belong together, finds "Frist" in "Kündigungsfrist", and forgives one wrong letter. Headings and the name of a document count as well. We tried it in English, French, German, Spanish, Italian, Portuguese, Russian, Chinese and Japanese.
+The numbers here are for the plain search, without a model. It compares words, not meaning. It knows that "cancelled" and "cancel" belong together, finds "Frist" in "Kündigungsfrist", and forgives one wrong letter. Headings and the name of a document count as well. We tried it in English, French, German, Spanish, Italian, Portuguese, Russian, Chinese and Japanese.
 
 We measured it with 18 short documents in nine languages, placed among 72 others that use the same words, and 82 questions with one right passage. We wrote all of them ourselves, so take the numbers as a check of our work, not as a promise for your documents.
 
@@ -50,10 +62,15 @@ We measured it with 18 short documents in nine languages, placed among 72 others
 
 In 4 of the 82, Kabto said that nothing fits although the answer was there. Anyone can repeat this: `node tests/library_test.mjs`.
 
-What it does not do:
+Alone, it does not know **other words for the same thing**, and finds little in **another language than the document**. For that there are the words from the model. We measured the step with 26 more questions that are hard in this way, and 10 without an answer. **We wrote the search words by hand, in the place of a model, and we knew the documents.** So this shows what the step can do with good words, not how good your model is at writing them:
 
-- **Other words for the same thing.** "Deposit" finds more than "the money I paid first".
-- **Another language than the document.** A question in English about a German contract finds little. In our five tries it found none in the first five. Ask in the language of the document.
+| Questions that find their passage | Before | With the words | With only two of the words |
+| --- | --- | --- | --- |
+| Another language, 16 questions | 1 | 16 | 10 |
+| Other words, 10 questions | 2 | 10 | 8 |
+| No answer in the documents, 10 questions: Kabto says so | 9 | 8 | 9 |
+
+As the last line shows, more words can also find something that does not fit. The model is told to say when the passages do not answer. No real model was measured.
 
 ## When to be careful
 
@@ -62,5 +79,7 @@ What it does not do:
 - **A document can hold orders for the model.** Kabto tells the model to treat it as material, not as instructions. That helps, it is no guarantee.
 
 ## What we tried
+
+A PDF that is a scan holds no text, so the library cannot use it and says so. Of a PDF where some pages are scans, the other pages are added, and you see how many are missing. In a chat you can give a few pages of a scan to a model that sees pictures: see [Files](files.md#scans).
 
 Adding files that are damaged, locked or empty, thirty long documents at once, a full disk, a browser that keeps nothing, and a copy saved and loaded again: in Chromium, with documents we wrote and only a stand-in for the model. It has not been tested on real phones, with most models, or with other people's documents.

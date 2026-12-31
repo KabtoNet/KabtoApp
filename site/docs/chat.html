@@ -183,8 +183,23 @@
 <li>In Kabto, open Settings and press <strong>Load a saved file</strong>. Choose that <code>.zip</code>. You do not have to unpack it.</li>
 <li>The chats are in your list, with their dates.</li>
 </ol>
-<p>The file is read on your device. <strong>Only the text comes over</strong>, not the pictures and not the files. From a ChatGPT chat you get the version that was shown last. Load the same file twice, and nothing is there twice.</p>
-<p>Neither format has an official description, and both can change. We tried it only with files we made in their shape, not with real exports. If yours does not load, tell us, without sending the file.</p>
+<p>The file is read on your device. From a ChatGPT chat you get the version that was shown last. Load the same file twice, and nothing is there twice.</p>
+<div class="table" tabindex="0"><table>
+<thead><tr><th scope="col">What</th><th scope="col">ChatGPT</th><th scope="col">Claude</th></tr></thead>
+<tbody>
+<tr><td>The text of the chats</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Pictures you sent, and pictures the model made</td><td>Yes, when the <code>.zip</code> holds them</td><td>No, only their names: Claude does not put them in the export</td></tr>
+<tr><td>Files you attached</td><td>Their name and their text, when the <code>.zip</code> holds them</td><td>The text Claude wrote down for them. Other files only by name</td></tr>
+<tr><td>What you said aloud</td><td>The words</td><td>-</td></tr>
+<tr><td>Sound, canvas pages, artifacts, projects, what the model thought to itself</td><td>No</td><td>No</td></tr>
+</tbody></table></div>
+<p>Afterwards Kabto says how many pictures and files came and how many are missing. In the chat, a name with a dashed line stands where one is missing.</p>
+<ul>
+<li><strong>Pictures are made smaller</strong>, as when you attach one: 1,280 pixels at most. Keep the <code>.zip</code> if you want the originals.</li>
+<li><strong>There is a limit</strong>, because a browser keeps only so much: about 200 million characters of pictures and text from one export, which is about a thousand pictures, or half of the room that is free. The newest chats come first. Ten pictures and ten files at most stay in one message, and one can have 40 MB.</li>
+<li><strong>Did you load your export before version 0.7?</strong> Load it again. The pictures go into the chats that are here.</li>
+</ul>
+<p>Neither format has an official description, and both can change. We know them from what others wrote about their exports. We tried it only with files we made in that shape, not with real exports. If yours does not load, tell us, without sending the file.</p>
 <h2 id="what-we-tried">What we tried</h2>
 <p>Speaking was tried with the real speech model and one English recording, 11 seconds long, in Chromium on a computer. It has not been tried with other languages, on phones or in the desktop app.</p>
 <p>All of this runs on every change, in Chromium, at the size of a computer, but only with a stand-in for the model. It has not been tested on real phones, or with most models. How good a summary is, and how well a model follows what you wrote about yourself, depends on the model.</p>
