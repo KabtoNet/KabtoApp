@@ -1,5 +1,5 @@
 # Builds the desktop app for Windows, macOS and Linux and puts the files in a DRAFT release.
-# A person makes the empty draft first and publishes it at the end, so the release carries their name. No personal token is used.
+# A person publishes it. Nothing here does that by itself, and no personal token is used.
 # Start: Actions > Release > Run workflow. Not by a tag: publishing the draft makes the tag, and that must not build again.
 # "only" rebuilds one system in a draft made from the same commit. "notes" builds nothing and writes the text of the draft again. A published release is never changed: raise the version.
 # No developer certificate is used, so Windows and macOS warn or refuse at first opening. See desktop/README.md.
@@ -200,8 +200,12 @@ jobs:
           [ "$ONLY" = notes ] || ls new/Kabto-* > /dev/null 2>&1 || stop "nothing was built"
           mkdir files notes
           state=$(gh release view "$TAG" --json isDraft,targetCommitish,assets,body 2> /dev/null || echo none)
-          # GitHub names the one who made the draft as the author, whoever publishes it. So a person makes the empty draft.
-          [ "$state" != none ] || stop "There is no draft for $TAG. Open https://github.com/$GH_REPO/releases/new?tag=$TAG&target=main, press Save draft, then run the failed job again. Nothing is built twice."
+          # No draft yet: an empty one is made here. One that a person made keeps their name as the author.
+          if [ "$state" = none ]; then
+            [ "$ONLY" != notes ] || stop "There is no draft for $TAG."
+            gh release create "$TAG" --draft --title "Kabto $TAG" --target "$GITHUB_SHA" --notes "The files follow."
+            state=$(jq -cn --arg c "$GITHUB_SHA" '{isDraft: true, targetCommitish: $c, assets: [], body: ""}')
+          fi
           [ "$(jq -r .isDraft <<< "$state")" = true ] || stop "$TAG is already published. Raise the version instead."
           same=$(jq -r --arg c "$GITHUB_SHA" '.targetCommitish == $c' <<< "$state")
           commit=$GITHUB_SHA
@@ -211,7 +215,7 @@ jobs:
             jq -r .body <<< "$state" | tr -d '\r' | sed -n '/^On the build machine, this run:$/,/^Not tested by this workflow/p' | grep '^- ' > notes/started-before.txt || true
           elif [ "$ONLY" != all ]; then
             [ "$same" = true ] || stop "The draft comes from another commit. Run again with: all."
-            gh release download "$TAG" --dir files
+            [ "$(jq '.assets | length' <<< "$state")" = 0 ] || gh release download "$TAG" --dir files
           else
             jq -r '.assets[].name' <<< "$state" | while read -r name; do gh release delete-asset "$TAG" "$name" --yes; done
           fi
