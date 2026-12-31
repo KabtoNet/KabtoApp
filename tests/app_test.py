@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """End-to-end test of the app in dist/, in Chromium, against local stand-ins for a model server and an MCP server.
-python3 tests/app_test.py [part of a test name]   Nothing here talks to a real service."""
+python3 tests/app_test.py [part of a test name] [--part=2/4]   Nothing here talks to a real service. --part runs every fourth
+test, from the second on: check.yml runs the four parts side by side, and together they are all tests."""
 import base64, io, zipfile, json, os, re, sys, tempfile, threading, time, traceback
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler, BaseHTTPRequestHandler
 from pathlib import Path
@@ -45,11 +46,15 @@ class Llm(Cors):
             elif mode['v'] == 'small': # a model with little room, that can also write summaries
                 delta(content='SUMMARY: the cat is called Minou.' if re.search('Write one summary|Summarize this conversation', last['content']) else 'Fine. ' + ' '.join(f'word{i}' for i in range(190)))
             elif mode['v'] == 'rich': delta(content='The area is $\\pi r^2$, for $5 to $10:\n\n$$x = \\frac{1}{2}$$\n\n$$\\nonsense{x}$$\n\n| Name | Price |\n|---|---|\n| Tea | -5 |\n| =HYPERLINK("x") | 7 |\n')
-            elif mode['v'] == 'script': # one entry for each answer, the last one stays: words, ('call', part of a name, arguments), ('cut', words) or ('slow', words)
+            elif mode['v'] == 'script': # one entry for each answer, the last one stays: words, ('call', part of a name, arguments), ('cut', words), ('hold', words) or ('slow', words)
                 step = mode['script'].pop(0) if len(mode['script']) > 1 else mode['script'][0]
                 if isinstance(step, str): [delta(content=w) for w in re.findall(r'\S+\s*', step)]
                 elif step[0] == 'call': delta(tool_calls=[{'index': 0, 'id': 'c1', 'type': 'function', 'function': {'name': next((t['function']['name'] for t in body.get('tools', []) if step[1] in t['function']['name']), step[1]), 'arguments': json.dumps(step[2])}}])
                 elif step[0] == 'cut': delta(content=step[1]); s.wfile.flush(); s.connection.close(); return
+                elif step[0] == 'hold': # all but the last word, which comes when the test says so: mode['go'] = True
+                    *some, end = re.findall(r'\S+\s*', step[1]); [delta(content=w) for w in some]; till = time.time() + 30
+                    while not mode.get('go') and time.time() < till: time.sleep(.02)
+                    delta(content=end)
                 else: [(delta(content=w), time.sleep(.15)) for w in re.findall(r'\S+\s*', step[1])]
             elif mode['v'] == 'slow':
                 for i in range(200): delta(content=f'word{i} '); time.sleep(.05)
@@ -104,6 +109,11 @@ def connect(p, port=A, key=''):
 def ask(p, text): p.fill('#input', text); p.keyboard.press('Enter')
 answer = lambda p: p.locator('.msg.assistant').last
 def idle(p): expect(p.locator('body[data-busy]')).to_have_count(0, timeout=15000)
+def until(p, true, ms=10000): # for what no expect() can see: a fixed wait is too short on a busy computer and too long on others
+    for _ in range(ms // 50):
+        if true(): return True
+        p.wait_for_timeout(50)
+    return bool(true())
 
 def t_chat(p):
     connect(p); mode['v'] = 'text'; ask(p, 'Hi'); expect(answer(p)).to_contain_text('Hello there'); idle(p)
@@ -738,7 +748,7 @@ def t_bad_answers(p): # a stand-in that fails the way small models do
 def t_other_ways(p): # shorter, longer, simpler, another model; and three questions, only when they are wanted
     connect(p); connect_two = f'http://127.0.0.1:{B}/v1'; mode.update(v='say', say='One two three. ' + ' '.join(f'word{i}' for i in range(77))); ask(p, 'Tell me about tea'); idle(p); ways = p.locator('.msg-ways'); ways.click(); p.screenshot(path=str(ROOT / 'tests/shots/ways.png')); p.locator('.menu-item', has_text='Shorter').click(); idle(p)
     assert posts()[-1][-1]['content'] == 'Tell me about tea\n\nAnswer in at most 40 words.', posts()[-1]; expect(last(p)).to_contain_text('2 of 2'); expect(last(p).locator('.msg-skill')).to_have_text('Shorter'); ways.click(); p.locator('.menu-item', has_text='Simpler').click(); idle(p); expect(last(p)).to_contain_text('3 of 3'); assert 'everyday words' in posts()[-1][-1]['content']; p.reload(); expect(last(p).locator('.msg-skill')).to_have_text('Simpler')
-    p.click('#sidebar [data-go=models]'); p.locator('#model-custom').evaluate('e => e.open = true'); p.fill('#custom-url', connect_two); p.click('#custom-use'); expect(p.locator('#connection')).to_contain_text('test-model'); p.wait_for_timeout(500); p.click('#back'); n = len(posts()); ways.click(); p.locator('.menu-item', has_text='Another model').click(); expect(p.locator('.menu-box')).to_contain_text('this chat goes there'); p.locator('.menu-item', has_text=f'localhost:{A}').click(); idle(p); expect(last(p)).to_contain_text('4 of 4'); assert len(posts()) == n + 1 and [x for x in seen if x[0] == 'POST'][-1][1] == A
+    p.click('#sidebar [data-go=models]'); p.locator('#model-custom').evaluate('e => e.open = true'); p.fill('#custom-url', connect_two); p.click('#custom-use'); expect(p.locator('.conn')).to_have_count(2); expect(p.locator('#connection')).to_contain_text('test-model'); p.click('#back'); n = len(posts()); ways.click(); p.locator('.menu-item', has_text='Another model').click(); expect(p.locator('.menu-box')).to_contain_text('this chat goes there'); p.locator('.menu-item', has_text=f'localhost:{A}').click(); idle(p); expect(last(p)).to_contain_text('4 of 4'); assert len(posts()) == n + 1 and [x for x in seen if x[0] == 'POST'][-1][1] == A
     assert 'NEXT:' not in json.dumps(posts()[-1]); p.click('#sidebar [data-go=settings]'); p.click('#set-next'); p.click('#back'); mode['say'] = 'Tea is a drink.\n\nNEXT: Where does it grow? | Is it healthy? | How do I make it?'; ask(p, 'And what is it?'); idle(p); assert 'NEXT:' in posts()[-1][0]['content']; expect(last(p).locator('.msg-body')).to_have_text('Tea is a drink.'); expect(last(p).locator('.msg-next button')).to_have_count(3); p.screenshot(path=str(ROOT / 'tests/shots/next.png'))
     n = len(posts()); p.locator('.msg-next button').nth(1).click(); expect(p.locator('#input')).to_have_value('Is it healthy?'); expect(p.locator('#input')).to_be_focused(); assert len(posts()) == n; p.keyboard.press('Enter'); idle(p); expect(p.locator('.msg-next')).to_have_count(1)
 def t_end_saved(p): # the page is loaded again in the very moment an answer ends: the new version is still there
@@ -986,7 +996,7 @@ def t_security_file_cannot_speak_as_another(p): # the marks of chat templates in
     sent = [x for x in seen if x[0] == 'POST'][-1][3]['messages'][-1]['content']; assert '[1]' in sent and '5 euros' in sent and '<|im_start|>' not in sent and '<tool_call>' not in sent, sent
 def t_key_stays_home(p):
     connect(p, A, 'sk-secret-123'); mode['v'] = 'text'; ask(p, 'Hi'); idle(p); assert any(x[1] == A and x[2] == 'Bearer sk-secret-123' for x in seen)
-    p.click('[data-go=models]'); d = p.locator('#model-custom'); d.evaluate('e => e.open = true'); p.fill('#custom-url', f'http://localhost:{B}/v1'); p.click('#custom-use'); p.wait_for_timeout(900)
+    p.click('[data-go=models]'); d = p.locator('#model-custom'); d.evaluate('e => e.open = true'); p.fill('#custom-url', f'http://localhost:{B}/v1'); p.click('#custom-use'); assert until(p, lambda: any(x[1] == B for x in seen)), 'the other address was never asked'; p.wait_for_timeout(900)
     assert not [x for x in seen if x[1] == B and x[2] and 'secret' in x[2]], 'the key went to another address'
     assert 'sk-secret' not in p.evaluate('JSON.stringify(localStorage)')
 class Service(Cors): # a service as the big ones are: a list, errors in their own words, and a limit that says how long
@@ -1025,9 +1035,9 @@ def t_providers_keys(p): # a key belongs to one address: not to another port, pa
     got = p.evaluate("""async(S)=>{const s=await import('/app/js/store.js'),at=(provider,baseUrl)=>s.getKey({provider,baseUrl});
       return [at('custom',`http://localhost:${S}/v1`),at('custom',`http://127.0.0.1:${S}/v1`),at('custom',`http://localhost:${S}/v2`),at('custom',`http://localhost:${S}`),at('jan',`http://localhost:${S}/v1`),at('custom',`http://localhost:${S}/v1.evil.example`)]}""", S)
     assert got == ['sk-service-000111', '', '', '', '', ''], got
-    p.fill('#custom-url', f'http://localhost:{B}/v1'); expect(p.locator('#custom-key')).to_have_value(''); p.click('#custom-use'); expect(p.locator('.conn')).to_have_count(3); assert auth(B) == {None}, auth(B)
+    p.fill('#custom-url', f'http://localhost:{B}/v1'); expect(p.locator('#custom-key')).to_have_value(''); p.click('#custom-use'); expect(p.locator('.conn')).to_have_count(3); assert auth(B) == {None}, auth(B); n = sum(x[1] == B for x in seen)
     p.locator('.conn').filter(has_text=f'localhost:{S}').get_by_role('button', name='Change').click(); expect(p.locator('#custom-key')).to_have_value('sk-service-000111') # it is still there, for its own place
-    p.fill('#custom-key', 'sk-typed-999'); p.fill('#custom-url', f'http://localhost:{B}/v1'); expect(p.locator('#custom-key')).to_have_value(''); p.click('#custom-use'); p.wait_for_timeout(500); assert auth(B) == {None}, auth(B)
+    p.fill('#custom-key', 'sk-typed-999'); p.fill('#custom-url', f'http://localhost:{B}/v1'); expect(p.locator('#custom-key')).to_have_value(''); p.click('#custom-use'); assert until(p, lambda: sum(x[1] == B for x in seen) > n), 'it was not asked again'; p.wait_for_timeout(500); assert auth(B) == {None}, auth(B)
     p.locator('.conn').filter(has_text=f'localhost:{S}').get_by_role('button', name='Forget').click(); expect(p.locator('.conn')).to_have_count(2); assert 'sk-service' not in p.evaluate('JSON.stringify([localStorage,sessionStorage])')
     p.locator('#custom-url').fill(f'http://localhost:{A}/v1'); p.fill('#custom-key', 'sk-to-export-12345'); p.click('#custom-use'); expect(p.locator('#custom-status')).to_contain_text('1 model'); expect(p.locator('#toast')).to_be_hidden(timeout=9000); switch(p, f'localhost:{B}')
     out = p.evaluate("async()=>{const s=await import('/app/js/store.js');await s.saveChat({messages:[{role:'user',content:'my key is sk-to-export-12345'}]});return s.exportAll()}"); assert 'sk-to-export' not in out and '[key removed]' in out, out # also the key of a connection that is not in use
@@ -1181,7 +1191,7 @@ def t_worked(p): # one line above an answer that took steps: what happens, then 
     out = p.evaluate("""async()=>JSON.parse(await (await import('./js/store.js')).exportAll())"""); w = [m['work'] for c in out['chats'] for m in c['messages'] if m.get('work')]; assert len(w) == 1 and [s['k'] for s in w[0]['steps'] if s['k'] == 'tool'] == ['tool'] and w[0]['ms'] >= 0, w
     add_mcp(p); mode['v'] = 'mcp'; p.click('#new-chat'); ask(p, 'Save a note'); go = p.get_by_role('button', name='Allow once'); expect(go).to_be_enabled(timeout=10000); live = p.locator('.work.is-live'); expect(live).to_contain_text('Waiting for your yes'); a = live.locator('.work-time').inner_text(); p.wait_for_timeout(2600); assert live.locator('.work-time').inner_text() == a, 'the clock went on while the person was asked'
     p.screenshot(path=str(ROOT / 'tests/shots/worked-ask.png')); go.click(); idle(p); line = p.locator('details.work'); assert 'less than' in line.locator('> summary').inner_text() or int(re.search(r'\d+', line.locator('> summary').inner_text())[0]) < 3; line.locator('> summary').click(); expect(line).to_contain_text('Waited for you'); expect(line).to_contain_text('not counted'); expect(line).to_contain_text('Used save_note'); p.set_viewport_size({'width': 390, 'height': 800}); p.wait_for_timeout(200); assert p.evaluate('document.documentElement.scrollWidth') <= 390; p.screenshot(path=str(ROOT / 'tests/shots/worked-390.png'))
-    p.set_viewport_size({'width': 1280, 'height': 800}); mode['v'] = 'slow'; p.click('#new-chat'); ask(p, 'Tell me'); expect(p.locator('.work.is-live')).to_contain_text('Writing'); expect(p.locator('.work.is-live .work-time')).to_have_text('2 s'); p.click('#stop'); idle(p); expect(p.locator('details.work > summary')).to_have_text(re.compile('^Stopped after 2 s')); mode['v'] = 'text'
+    p.set_viewport_size({'width': 1280, 'height': 800}); mode['v'] = 'slow'; p.click('#new-chat'); ask(p, 'Tell me'); expect(p.locator('.work.is-live')).to_contain_text('Writing'); expect(p.locator('.work.is-live .work-time')).to_have_text('2 s'); at = time.time(); p.click('#stop'); idle(p); most = 3 + int(time.time() - at); n = re.match(r'Stopped after (\d+) s', p.locator('details.work > summary').inner_text()); assert n and 2 <= int(n[1]) <= most, (n, most); mode['v'] = 'text'
 def task(p, text, *script): # opens the Agent and gives it a task
     mode['v'] = 'script'; mode['script'] = list(script); p.click('[data-go=agent]'); back = p.get_by_role('button', name='All tasks'); p.wait_for_timeout(150); back.click() if back.count() else None; p.fill('#agent-task', text)
 PLAN = '1. Multiply the numbers with the calculator\n2. Save a note\n3. Say it in words'
@@ -1264,13 +1274,13 @@ def t_launch_model(p): # the model fills in words, never an address; after the l
     system = [x for x in seen if x[0] == 'POST'][-1][3]['messages'][0]['content']; assert 'So11111111111111111111111111111111111111112' in system and 'Never promise' in system; p.set_viewport_size({'width': 390, 'height': 800}); p.wait_for_timeout(200); assert p.evaluate('document.documentElement.scrollWidth') <= 390; p.screenshot(path=str(ROOT / 'tests/shots/launch_phone.png'))
     p.set_viewport_size({'width': 1280, 'height': 800}); mode['v'] = 'text'; p.click('[data-go=chat]'); p.click('#new-chat'); ask(p, 'Launch $ROCK'); expect(p.locator('.launch-msg').last).to_contain_text('What is its name'); p.get_by_role('button', name='ask in the chat').click(); expect(p.locator('#input')).to_have_value('Launch $ROCK'); expect(p.locator('.launch-msg')).to_have_count(0); p.click('#send'); expect(answer(p)).to_contain_text('Hello')
 def t_launch_hurry(p): # leaves while the model answers, types meanwhile, presses a button with a field still open, only the keyboard
-    connect(p); p.evaluate(GO); rpc(p, down=True); say_ = lambda t: (p.fill('#launch-input', t), p.keyboard.press('Enter')); last = p.locator('.launch-msg').last; side = p.locator('#launch-side'); slow = lambda t: mode.update(v='script', script=[('slow', t)]); at = lambda: p.evaluate('document.activeElement.id'); kept = lambda: p.evaluate("JSON.parse(localStorage['kabto.launch'])")
+    connect(p); p.evaluate(GO); rpc(p, down=True); say_ = lambda t: (p.fill('#launch-input', t), p.keyboard.press('Enter')); last = p.locator('.launch-msg').last; side = p.locator('#launch-side'); slow = lambda t: mode.update(v='script', script=[('hold', t)], go=False); go = lambda: mode.update(go=True); at = lambda: p.evaluate('document.activeElement.id'); kept = lambda: p.evaluate("JSON.parse(localStorage['kabto.launch'])")
     p.click('#sidebar [data-go=launch]'); p.focus('#launch-name'); p.keyboard.type('Blue Shale'); p.keyboard.press('Tab'); expect(side.locator('h2')).to_have_text('Blue Shale'); assert at() == 'launch-ticker', at(); p.keyboard.type('shale'); p.keyboard.press('Tab'); expect(p.locator('#launch-ticker')).to_have_value('SHALE'); p.focus('#launch-pad'); p.keyboard.press('ArrowDown'); expect(side).to_contain_text('Who gets the creator fee'); assert at() == 'launch-pad', at()
     p.fill('#launch-about', 'A small stone.'); b = side.get_by_role('button', name='Check and launch'); b.scroll_into_view_if_needed(); r = b.bounding_box(); p.mouse.move(r['x'] + 9, r['y'] + 9); p.mouse.down(); p.wait_for_timeout(80); p.mouse.up(); expect(p.locator('#toast')).to_contain_text('Still missing: Picture'); assert kept()[0]['plan']['about'] == 'A small stone.'
-    slow('{"fields": {"name": "Flint", "about": "Another text.", "website": "https://evil.example", "tax": 0}, "say": "Here you are."}'); say_('Please find a better name'); expect(p.locator('#launch-stop')).to_be_visible(); p.click('#launch-about'); p.keyboard.press('End'); p.keyboard.type(' From'); expect(p.locator('.launch-msg.is-ai')).to_contain_text('Here you are.', timeout=9000); expect(p.locator('#launch-name')).to_have_value('Flint'); assert at() == 'launch-about', at(); p.keyboard.type(' home.'); expect(p.locator('#launch-about')).to_have_value('A small stone. From home.')
+    slow('{"fields": {"name": "Flint", "about": "Another text.", "website": "https://evil.example", "tax": 0}, "say": "Here you are."}'); say_('Please find a better name'); expect(p.locator('#launch-stop')).to_be_visible(); p.click('#launch-about'); p.keyboard.press('End'); p.keyboard.type(' From'); go(); expect(p.locator('.launch-msg.is-ai')).to_contain_text('Here you are.', timeout=9000); expect(p.locator('#launch-name')).to_have_value('Flint'); assert at() == 'launch-about', at(); p.keyboard.type(' home.'); expect(p.locator('#launch-about')).to_have_value('A small stone. From home.')
     p.click('#launch-input'); expect(side.locator('#launch-about')).to_have_value('A small stone. From home.'); assert kept()[0]['plan']['about'] == 'A small stone. From home.', kept()[0]['plan']; assert [kept()[0]['plan'][k] for k in ('website', 'tax')] == ['', '']
-    slow('{"fields": {"name": "Wrong"}, "say": "Too late, too late, too late."}'); say_('Another name, please'); expect(p.locator('#launch-stop')).to_be_visible(); p.get_by_role('button', name='New launch').click(); expect(p.locator('.launch-msg')).to_have_count(2); p.wait_for_timeout(1500); expect(p.locator('.launch-msg')).to_have_count(2); expect(p.locator('#launch-name')).to_have_value(''); expect(p.locator('#launch-send')).to_be_visible(); assert kept()[0]['plan']['name'] == 'Flint' and 'Another name' in kept()[0]['talk'][-1]['text']
-    slow('{"fields": {"name": "Wrong"}}'); say_('Find me a name about stones'); expect(p.locator('#launch-stop')).to_be_visible(); p.click('#launch-stop'); expect(last).to_contain_text('What is its name'); expect(p.locator('#launch-name')).to_have_value(''); expect(p.locator('#launch-input')).to_be_focused()
+    slow('{"fields": {"name": "Wrong"}, "say": "Too late, too late, too late."}'); say_('Another name, please'); expect(p.locator('#launch-stop')).to_be_visible(); p.get_by_role('button', name='New launch').click(); expect(p.locator('.launch-msg')).to_have_count(2); go(); p.wait_for_timeout(1500); expect(p.locator('.launch-msg')).to_have_count(2); expect(p.locator('#launch-name')).to_have_value(''); expect(p.locator('#launch-send')).to_be_visible(); assert kept()[0]['plan']['name'] == 'Flint' and 'Another name' in kept()[0]['talk'][-1]['text']
+    slow('{"fields": {"name": "Wrong"}}'); say_('Find me a name about stones'); expect(p.locator('#launch-stop')).to_be_visible(); p.click('#launch-stop'); go(); expect(last).to_contain_text('What is its name'); expect(p.locator('#launch-name')).to_have_value(''); expect(p.locator('#launch-input')).to_be_focused()
     mode.update(v='say', say='Post: 0x' + 'cd' * 19 + 'ce'); p.evaluate("o=>localStorage['kabto.launch']=JSON.stringify([o])", {'id': 'live', 'plan': {'name': 'Stone', 'ticker': 'STONE'}, 'token': {'address': '0x' + 'cd' * 20, 'pad': 'xeno'}, 'step': 'live'}); p.reload(); expect(side.locator('code')).to_have_text('0x' + 'cd' * 20); say_('Write a post'); expect(last).to_contain_text('not the one of your token')
     p.set_viewport_size({'width': 390, 'height': 800}); assert side.locator('.launch-top > div').bounding_box()['width'] > 140; p.set_viewport_size({'width': 1280, 'height': 800})
     side.get_by_role('button', name='Change something').click(); expect(side.locator('code')).to_have_count(0); expect(p.locator('#launch-name')).to_have_value('Stone'); mode['v'] = 'text'
@@ -1308,7 +1318,7 @@ def t_first_phone(p): # 360 x 740: the button of the first answer is in sight, n
     p.set_viewport_size({'width': 360, 'height': 740}); whole = lambda q: p.locator(q).evaluate('o => o.scrollWidth <= o.clientWidth')
     seen_ = lambda q: p.locator(q).evaluate("o => { const r = o.getBoundingClientRect(), c = document.querySelector('#composer').getBoundingClientRect(); return r.top > 56 && r.bottom <= c.top; }")
     p.evaluate("document.documentElement.dataset.size='larger'"); b = p.locator('#composer').bounding_box(); assert b['y'] + b['height'] <= 740, 'the largest letters push the message box out'; p.evaluate("delete document.documentElement.dataset.size")
-    assert whole('#connection span'), 'the name of the model is cut'; p.fill('#input', 'What is the difference between a virus and a bacterium?'); p.click('#send'); expect(p.locator('#download-model')).to_be_visible(); p.wait_for_timeout(500); assert seen_('#download-model'), 'the one button is out of sight'
+    assert whole('#connection span'), 'the name of the model is cut'; p.fill('#input', 'What is the difference between a virus and a bacterium?'); p.click('#send'); expect(p.locator('#download-model')).to_be_visible(); assert until(p, lambda: seen_('#download-model')), 'the one button is out of sight'; p.wait_for_timeout(500); assert seen_('#download-model'), 'the one button went out of sight'
     p.evaluate("localStorage['kabto.settings']=JSON.stringify({provider:'custom',baseUrl:'http://localhost:1/v1',model:'x',saved:[]})"); p.goto(URL); p.reload(); p.set_input_files('#attach-file', {'name': 'rental agreement 2026 final version.txt', 'mimeType': 'text/plain', 'buffer': b'The deposit is 1,880 euros. ' * 9})
     expect(p.locator('#file-chips .chip')).to_contain_text('rental'); a, b = p.locator('#attach').bounding_box(), p.locator('#send').bounding_box(); assert abs(a['y'] + a['height'] / 2 - b['y'] - b['height'] / 2) < 6, 'Send fell into a row of its own'
     p.click('#menu'); p.click('[data-go=models]'); expect(p.locator('.get-model').first).to_contain_text('Suggested for this device'); expect(p.locator('.get-model').first.locator('input')).to_be_checked()
@@ -1335,15 +1345,18 @@ def t_launch_languages(p): # every part opens in every language that has sentenc
 
 errs_ok = []
 os.makedirs(ROOT / 'tests/shots', exist_ok=True); bad = 0; only = [a for a in sys.argv[1:] if not a.startswith('-')]
+nth, of = map(int, next((a[7:] for a in sys.argv if a.startswith('--part=')), '1/1').split('/')); assert 1 <= nth <= of
+every = [(k[2:], v) for k, v in list(globals().items()) if k.startswith('t_')]; todo = [(k, v) for k, v in every[nth - 1::of] if not only or any(o in k for o in only)]
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-    for name, fn in [(k[2:], v) for k, v in list(globals().items()) if k.startswith('t_')]:
-        if only and not any(o in name for o in only): continue
+    for name, fn in todo:
+        # Nothing of the test before: each has to pass alone, in any part and in any order.
+        seen.clear(); mcp_seen.clear(); errs_ok.clear(); mode['v'] = 'text'; [mode.pop(k, None) for k in ('n', 'wait', 'odd', 'refuses')]; began = time.time()
         c = b.new_context(viewport={'width': 1280, 'height': 800}, service_workers='block'); c.add_init_script("try { localStorage['kabto.more'] ??= 'open'; } catch {}"); p = c.new_page(); p.set_default_timeout(6000); errs = []
         p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Content Security' in m.text else None)
-        try: p.goto(URL); p.wait_for_timeout(300); fn(p); errs = [e for e in errs if not any(x in e for x in errs_ok)]; assert not errs, errs; print('ok   ', name)
+        try: p.goto(URL); p.wait_for_timeout(300); fn(p); errs = [e for e in errs if not any(x in e for x in errs_ok)]; assert not errs, errs; print('ok   ', name, f'{time.time() - began:.0f} s', flush=True)
         except Exception as e:
-            bad += 1; print('FAIL ', name, f'(line {traceback.extract_tb(e.__traceback__)[:2][-1].lineno})', '\n      ', str(e)[:500].replace('\n', '\n       ')); p.screenshot(path=str(ROOT / f'tests/shots/fail_{name}.png'))
+            bad += 1; print('FAIL ', name, f'(line {traceback.extract_tb(e.__traceback__)[:2][-1].lineno})', '\n      ', str(e)[:500].replace('\n', '\n       '), flush=True); p.screenshot(path=str(ROOT / f'tests/shots/fail_{name}.png'))
         c.close()
     b.close()
-print('FAILED' if bad else 'all passed', bad or ''); sys.exit(bool(bad))
+print('FAILED' if bad else 'all passed', bad or '', f'{len(todo)} of {len(every)} tests'); sys.exit(bool(bad) or not todo)
