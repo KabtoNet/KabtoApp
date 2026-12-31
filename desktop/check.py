@@ -30,6 +30,10 @@ version = conf['version']
 for file, find in (('Cargo.toml', r'^name = "kabto"\nversion = "(.+?)"'), ('Cargo.lock', r'name = "kabto"\nversion = "(.+?)"')):
     m = re.search(find, (ROOT / 'desktop' / file).read_text(), re.M)
     check(m and m[1] == version, f'{file}: version is not {version}')
+# The command and the engine have their version in the workspace, and the app tells its own to extension servers.
+for file, find in (('Cargo.toml', r'^\[workspace\.package\]\nversion = "(.+?)"'), ('Cargo.lock', r'name = "kabto-cli"\nversion = "(.+?)"'), ('app/js/extensions.js', r"CLIENT = \{ name: 'Kabto', version: '(.+?)'"), ('.github/workflows/release.yml', r'^ +default: v(\d.*)$')):
+    m = re.search(find, (ROOT / file).read_text(), re.M)
+    check(m and m[1] == version, f'{file}: version is {m[1] if m else "missing"}, not {version}')
 if len(sys.argv) > 1: check(sys.argv[1] == 'v' + version, f'the tag {sys.argv[1]} does not match version {version} in desktop/')
 for icon in conf['bundle']['icon']: check((ROOT / 'desktop' / icon).is_file(), f'missing desktop/{icon}')
 for cap in (ROOT / 'desktop/capabilities').glob('*.json'):
