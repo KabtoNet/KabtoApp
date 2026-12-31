@@ -3,7 +3,6 @@ import * as store from './store.js';
 import { LlmError, converse, fitMessages, wayOf } from './llm.js';
 import { another, cutAt, languageFor, longest, loopAt, summaryRules, tidy } from './answers.js';
 import { BROWSER_MODELS, STARTERS, remove as removeModel, support } from './browser.js';
-import { OpenRouterError, finishLogin } from './openrouter.js';
 import { letters, wish } from './tuning.js';
 import { CHAIN, findAddress, findToken, findTx } from './address.js';
 import { clean, patch, render, write } from './markdown.js';
@@ -2107,7 +2106,7 @@ try {
   if (inTauri) document.querySelector('.brand').removeAttribute('href'); // there is no site around the desktop app
   drawWords();
   // Back from openrouter.ai: this comes before anything reads the address or the settings.
-  const login = await finishLogin().catch((e) => (e instanceof OpenRouterError ? e : { message: W.errors.unknown }));
+  const login = /[?&](code|error)=/.test(location.search) ? await import('./openrouter.js').then((o) => o.finishLogin()).catch((e) => (e?.name === 'OpenRouterError' ? e : { message: W.errors.unknown })) : null;
   const known = Promise.all([loadSkills(), loadProjects()]); // a first message does not wait for them, a link to one does
   if (location.hash || location.search) await known;
   if (/^#v=/.test(location.hash) && $('more-list').querySelector(`[data-go="${CSS.escape(new URLSearchParams(location.hash.slice(1)).get('v') ?? '')}"]`)) more = true; // a link to a part shows where it is

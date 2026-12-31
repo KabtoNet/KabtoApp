@@ -20,7 +20,6 @@
 import { saveSettings, setKey } from './store.js';
 
 const SITE = 'https://openrouter.ai';
-export const KEYS_PAGE = `${SITE}/settings/keys`; // where the user deletes keys
 const PENDING = 'kabto.openrouter';
 const CODE_LIFE = 10 * 60_000; // theirs, from the moment the code is issued
 const LOGIN_LIFE = 60 * 60_000; // ours: signing up and adding a payment can take a while

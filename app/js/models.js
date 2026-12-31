@@ -2,12 +2,13 @@
 import * as store from './store.js';
 import { LlmError, listModels, supportsImages, supportsTools, tellLocal } from './llm.js';
 import { BROWSER_MODELS, support, line, load, cached, downloaded, remove, unload } from './browser.js';
-import { KEYS_PAGE, OpenRouterError, startLogin, listModels as openRouterModels } from './openrouter.js';
 import { TABLE, hostOf, isBridge, isFixed, isLocal, known, more, nameOf, provider as entry } from './providers.js';
 import { CLOSED, MAKERS, familyOf } from './open-models.js';
 import { isTuned } from './tuning.js';
 import { W } from './words.js';
 import { $, app, button, catchFocus, copy, el, field, inTauri, isAbort, local, onPhone, openMenu, openSheet, say, toast } from './ui.js';
+
+const openRouter = () => import('./openrouter.js'); // only for those who use it
 
 const B = W.connect.browser;
 const F = W.first;
@@ -504,7 +505,7 @@ async function modelsOf(d, signal) {
   if (/[^\x21-\x7e]/.test(d.key)) throw new LlmError('auth', W.errors.auth);
   await checkKey(d.key, signal);
   const names = W.connect.openrouter;
-  return (await openRouterModels({ signal })).map((m) => ({ id: m.id, label: m.name, group: m.free ? names.free : names.paid }));
+  return (await (await openRouter()).listModels({ signal })).map((m) => ({ id: m.id, label: m.name, group: m.free ? names.free : names.paid }));
 }
 
 function keepSetup(d) {
@@ -626,7 +627,7 @@ function providerRow(p) {
       app.modelChanged();
     } catch (e) {
       if (mine !== testing || isAbort(e)) return;
-      if (e instanceof OpenRouterError) { setStatus('error', e.message); return; }
+      if (e?.name === 'OpenRouterError') { setStatus('error', e.message); return; }
       if (!(e instanceof LlmError)) { setStatus('error', e.code ? e.message : W.errors.unknown); return; }
       const hint = !isLocal(d.baseUrl) || inTauri ? '' : onPhone ? W.connect.phoneNote : p === 'custom' ? '' : W.connect.browserNote; // custom: the bridge is the way
       const badAddress = e.kind === 'bad' && !/^https?:\/\/[^/]/.test(d.baseUrl);
@@ -672,11 +673,11 @@ function providerRow(p) {
   if (p === 'openrouter' && !inTauri) {
     const connect = button(own.connect, async () => {
       setStatus('checking', own.connecting);
-      try { await startLogin(); } catch (e) { setStatus('error', e instanceof OpenRouterError ? e.message : W.errors.unknown); }
+      try { await (await openRouter()).startLogin(); } catch (e) { setStatus('error', e?.name === 'OpenRouterError' ? e.message : W.errors.unknown); }
     }, 'btn');
     connect.id = 'openrouter-connect';
     account = el('div', { className: 'field' }, connect, el('p', { className: 'help', textContent: own.keyNote }),
-      el('p', { className: 'help' }, el('a', { href: KEYS_PAGE, target: '_blank', rel: 'noopener noreferrer', textContent: own.keysPage })));
+      el('p', { className: 'help' }, el('a', { href: 'https://openrouter.ai/settings/keys', target: '_blank', rel: 'noopener noreferrer', textContent: own.keysPage })));
   }
   const node = el('details', { className: 'row', id: `model-${p}` },
     el('summary', {}, el('span', { className: 'row-name', textContent: own.name }), state, el('span', { className: 'row-line', textContent: own.line })),
