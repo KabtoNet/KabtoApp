@@ -952,6 +952,19 @@ def t_token_flows(p): # who bought and who sold, kept with the chat, and the rep
     p.get_by_role('button', name='Who buys, who sells').click(); p.locator('.menu-item', has_text='The last hour').click(); f = p.locator('.flows'); expect(f).to_contain_text('1 purchase for 3 WOKB, and 1 sale for 11 WOKB', timeout=20000); expect(f.locator('.check').first).to_contain_text(BOB); expect(f).to_contain_text('Sold 9,000 for about 11 WOKB')
     f.scroll_into_view_if_needed(); p.wait_for_timeout(300); p.screenshot(path=str(ROOT / 'tests/shots/flows.png')); p.set_viewport_size({'width': 360, 'height': 740}); p.wait_for_timeout(200); assert p.evaluate('document.documentElement.scrollWidth') <= 360; p.set_viewport_size({'width': 1280, 'height': 800}); p.reload(); expect(p.locator('.flows')).to_contain_text('Bought 2,000')
     p.get_by_role('button', name='Seal this report').click(); part = p.locator('#seal-words-part'); expect(part).to_contain_text('These words wait for you'); expect(part.locator('pre')).to_contain_text('Token report by Kabto: Kabto (KABTO)'); expect(part.locator('pre')).to_contain_text('1 sale for 11 WOKB'); p.wait_for_timeout(300); p.screenshot(path=str(ROOT / 'tests/shots/seal-report.png'))
+def t_token_changes(p): # the same token read again: what is different since the report that is kept here
+    T, W, one, now = '0x' + '7' * 40, 'e538905cf8410324e03a5a23c1c177a474d59b2b', 10 ** 18, {'block': 10000, 'supply': 1000, 'okb': 50}; pad = lambda v: f'{v:x}'.rjust(64, '0'); s = lambda t: '0x' + pad(32) + pad(len(t)) + t.encode().hex().ljust(64, '0')
+    def answer(q):
+        m, a = q['method'], q['params'][0] if q['params'] else None; d = a.get('data', '') if isinstance(a, dict) else ''
+        if m == 'eth_call': r = {'0x06fdde03': s('Gold'), '0x95d89b41': s('GLD'), '0x313ce567': '0x' + pad(18), '0x18160ddd': '0x' + pad(now['supply'] * one), '0xe6a43905': '0x' + pad(int('b' * 40, 16) if W in d else 0), '0x0902f1ac': '0x' + pad(9 * one) + pad(now['okb'] * one) + pad(1)}.get(d[:10], '0x' + pad(0))
+        else: r = {'eth_chainId': '0xc4', 'eth_blockNumber': hex(now['block']), 'eth_getCode': '0x6001' if a == T else '0x', 'eth_getStorageAt': '0x' + pad(0), 'eth_getLogs': []}.get(m); r = {'timestamp': hex(int(time.time()))} if r is None else r
+        return {'jsonrpc': '2.0', 'id': q['id'], 'result': r}
+    def rpc(r): q = r.request.post_data_json; r.fulfill(json=[answer(x) for x in q] if isinstance(q, list) else answer(q), headers={'Access-Control-Allow-Origin': '*'})
+    p.context.route(re.compile(r'https://(rpc\.xlayer\.tech|xlayerrpc\.okx\.com)'), rpc); ask(p, T); expect(p.locator('.report-head h3')).to_have_text('Gold', timeout=20000); idle(p); expect(p.locator('.changes')).to_have_count(0)
+    now.update(block=12000, supply=1500, okb=10); p.click('#new-chat'); ask(p, T); box = p.locator('.changes'); expect(box).to_contain_text('Since your last report', timeout=20000); idle(p)
+    for t in ('at block 10,000', 'from block 12,000', 'It was 1,000 tokens and is 1,500 tokens (up 50.00%)', '50 WOKB before, 10 WOKB now (down 80.00%)', 'does not watch it'): expect(box).to_contain_text(t)
+    box.scroll_into_view_if_needed(); p.wait_for_timeout(200); p.screenshot(path=str(ROOT / 'tests/shots/token-changes.png')); p.set_viewport_size({'width': 360, 'height': 740}); p.wait_for_timeout(200); assert p.evaluate('document.documentElement.scrollWidth') <= 360; p.set_viewport_size({'width': 1280, 'height': 800})
+    p.reload(); expect(p.locator('.changes')).to_contain_text('is 1,500 tokens'); now.update(block=12500); ask(p, T); idle(p); expect(p.locator('.changes').last).to_contain_text('Nothing that could be compared is different', timeout=20000)
 def t_token_transaction(p): # a transaction of X Layer, pasted alone: read without a model, and kept with the chat
     h, one = '0x' + 'ab' * 32, 10 ** 18
     def rpc(r):

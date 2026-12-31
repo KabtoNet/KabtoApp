@@ -2559,6 +2559,7 @@ export const W = {
     ask: () => "Ask about this report",
     copyAddress: "Copy address",
     who: "Who holds it",
+    changes: "Since your last report",
     flows: "Who buys, who sells",
     flowsWhen: "How far back",
     hours: (n) => (n === 1 ? "The last hour" : `The last ${n} hours`),

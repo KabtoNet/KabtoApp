@@ -274,7 +274,19 @@ async function read(token, urls, signal) {
   add('holders', 'Holders', 'unknown', 'Not checked yet. A public RPC has no list of holders. Who holds it, under this report, adds up every transfer of a young token.', 'Until then, this report cannot say whether a few wallets hold most of the supply.');
   poolCheck(add, pools, report.decimals);
   lockCheck(add, pools);
+  keepNumbers(report, { rawSupply, ownerAddress, impl, burned: [burn0, burn1].map((b) => decodeUint(b.value)), pools });
   return done();
+}
+
+/** The bare numbers behind the sentences, for token-changes.js: they are compared with those of the next report. null: not known. */
+function keepNumbers(report, { rawSupply, ownerAddress, impl, burned, pools: { pools, total, unanswered } }) {
+  report.rawSupply = rawSupply === null ? null : String(rawSupply);
+  report.owner = ownerAddress === null ? null : ownerAddress.toLowerCase();
+  report.runs = impl ? impl.toLowerCase() : null; // the code behind a proxy
+  report.rawBurned = burned.includes(null) ? null : String(burned[0] + burned[1]);
+  const held = new Map(), sure = !unanswered && total === pools.length && pools.every((p) => p.theirs !== null && p.decimals !== null && p.decimals <= 36n);
+  if (sure) for (const p of pools) held.set(p.quote, { d: p.decimals, sum: (held.get(p.quote)?.sum ?? 0n) + p.theirs });
+  report.pooled = sure ? [...held].map(([q, h]) => `${q}:${h.d}:${h.sum}`).join(' ') : null; // '' when there is no pool
 }
 
 /* ---------- slower reads ---------- */
