@@ -248,7 +248,8 @@ jobs:
           } > notes.md
           cat notes.md
 
-          # Only a draft is filled here, never published.
-          gh release edit "$TAG" --draft --title "Kabto $TAG" --target "$commit" --notes-file notes.md
+          # Only a draft is filled here, never published. GitHub refuses a commit whose workflows differ from those on main now.
+          text() { gh release edit "$TAG" --draft --title "Kabto $TAG" --notes-file notes.md "$@"; }
+          text --target "$commit" || { echo "::warning::GitHub refused the commit $commit. Choose it by hand as the target before publishing."; text; }
           [ "$ONLY" = notes ] || gh release upload "$TAG" files/* --clobber
           echo "Draft ready. Read it, try the files, then publish it by hand on the Releases page." >> "$GITHUB_STEP_SUMMARY"

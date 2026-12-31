@@ -168,7 +168,7 @@ def again():
     start(); wait('#connection', 'example-model'); wait('#chat-list', 'Hello from the window')
     d.execute_script("document.querySelector('#chat-list button').click()"); wait('.msg.assistant .msg-body', 'You said: Hello')
     go('library'); wait('#view-library', 'lease-flat-12', 20)
-    go('seal'); wait('#view-seal', 'a.txt', 20); assert find('.maker-code').text
+    go('seal'); wait('#view-seal', 'a.txt', 20); wait('.maker-code', '-', 20)
     go('game'); press('My games', 60); wait('.menu-box', 'Kart'); picture('again'); find('body').send_keys(Keys.ESCAPE)
 
 
