@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0
+
+- **Check it yourself.** One click on the site opens a sealed example: the real file, one with a changed letter, one under a false name. Every check shows how it was made, step by step. No account, no wallet, no model.
+- **Many files under one seal** say more: which file changed, is missing, is extra or only has another name.
+- **What changed since your last report.** Read the same X Layer token again, and Kabto compares supply, owner, burn, liquidity, holders and warnings, with both blocks. The older report comes from your own chats.
+- **Who holds, who buys, told with more care.** Bundles, taxes, liquidity put in or taken out in the same transaction, pools Kabto does not read and contracts are named as what they are.
+- Seal writes out hidden letters and letters that turn the text around. A post cut inside an emoji no longer fails.
+
 ## 0.7.0
 
 - **Your ChatGPT pictures come with you.** Load the .zip of ChatGPT: the pictures and the text of attached files are now in the chats, and Kabto says what is missing. The export of Claude holds no files, only the text of attachments and names.

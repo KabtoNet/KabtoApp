@@ -32,6 +32,8 @@ What works, what needs more testing, and what does not exist. State on 31 Decemb
 - [Answer options](chat.md): length, context, wording and thinking, tried only with stand-ins for the services
 - Listening to an answer: tried with a stand-in for the voices of a device
 - Who buys, who sells, and sealing a report: tried on one real token, the rest with a stand-in for the chain, the seal with the real contract in a real EVM
+- What changed since your last report, and the newer rules for who holds and who buys: tried with made-up trades
+- The examples of Seal that anyone can check: the signatures are real, the check by X Layer was a stand-in for the newest ones
 - Reading a transaction or a wallet on X Layer: tried with one real transaction, the rest with a stand-in for the chain
 - Speaking instead of typing: tried with the real model and one recording in English, not in other languages or on phones
 - Recording a seal on X Layer itself: the contract is on the chain since 31 December 2026, and the first seal was recorded on that day. Short links and ending a key are untried there
