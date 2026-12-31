@@ -355,6 +355,16 @@ export default {
     },
   },
 
+  copy: {
+    line: (n) => `${plural(n, "discussion n'a", "discussions n'ont")} pas de copie. Elles ne sont que dans ce navigateur.`,
+    save: "Enregistrer une copie",
+    later: "Pas maintenant",
+    never: "Ne plus me le rappeler",
+    off: "Plus de rappels. Vous pouvez les réactiver dans les Réglages.",
+    setting: "Me rappeler d'enregistrer une copie",
+    hint: "Une ligne sous vos discussions, quand 30 d'entre elles ont changé depuis la dernière copie.",
+  },
+
   confirm: {
     cancel: "Annuler",
     deleteChat: { title: "Supprimer cette discussion ?", text: "Elle est retirée de ce navigateur. On ne peut pas annuler.", yes: "Supprimer" },
@@ -1649,6 +1659,7 @@ export default {
   },
 
   launch: {
+    fromFile: "Ce lancement vient d'un fichier enregistré. Ses adresses de portefeuille n'ont pas été reprises. Tapez-les à nouveau avant de continuer.",
     title: "Lancer un token",
     line: "Parlez-en à Kabto. Le formulaire se remplit, et vous signez sur le launchpad avec votre propre portefeuille.",
     talk: "Discussion sur votre token",
@@ -2389,13 +2400,15 @@ export default {
     clearHint: "Les retire de ce navigateur. Les modèles, projets, skills et réglages restent. On ne peut pas annuler.",
     everything: {
       export: "Tout exporter",
-      exportHint: "Enregistre un fichier avec vos discussions, projets, skills, votre bibliothèque, ce que vous avez écrit sur vous et les adresses de vos extensions. Aucune clé ni jeton n'y est.",
-      exportNot: "Vos jeux enregistrés y sont aussi. N'y sont pas : vos lancements, les modèles que vous avez entraînés, les modèles téléchargés, ni votre clé Seal et sa liste. Teach et Seal peuvent enregistrer les leurs.",
+      exportHint: "Enregistre un fichier avec vos discussions, projets, skills, votre bibliothèque, vos lancements, les modèles que vous avez entraînés, ce que vous avez écrit sur vous et les adresses de vos extensions. Aucune clé ni jeton n'y est.",
+      exportNot: "Vos jeux enregistrés y sont aussi. N'y sont pas : les modèles téléchargés, ni votre clé Seal et sa liste. Seal peut enregistrer les siennes.",
       import: "Charger un fichier",
-      importHint: "Ajoute à ce qui est ici les discussions, projets, skills, corrections et documents d'un export Kabto. Les extensions reviennent désactivées.",
+      importHint: "Ajoute à ce qui est ici le contenu d'un export Kabto. Les extensions reviennent désactivées, et les lancements sans leurs adresses de portefeuille : vous les tapez à nouveau.",
       importOther: "Vous venez de ChatGPT ou de Claude ? Demandez vos données dans leurs réglages, puis chargez ici le fichier .zip. Le texte de vos discussions est repris. Les images et les fichiers le sont quand ils sont dans le fichier .zip : c'est le cas pour ChatGPT, pas pour Claude. Le fichier est lu sur cet appareil.",
       reading: "Lecture du fichier",
       imported: (chats, skills, documents = 0, projects = 0) => `Chargé : ${plural(chats, "discussion", "discussions")}, ${plural(skills, "skill", "skills")}${projects ? `, ${plural(projects, "projet", "projets")}` : ""}${documents ? `, ${plural(documents, "document", "documents")}` : ""}`,
+      importedMore: (launches, models, left = 0) => `${launches ? `, ${plural(launches, "lancement", "lancements")}` : ""}${models ? `, ${plural(models, "modèle entraîné", "modèles entraînés")}` : ""}${left ? `. Pas de place pour ${plural(left, "lancement", "lancements")}` : ""}`,
+      importedHuge: (n) => `. Trop gros pour être chargé : ${plural(n, "élément", "éléments")}`,
       importFailed: "Ce n'est ni un fichier enregistré par Kabto, ni un export de ChatGPT ou Claude que Kabto sait lire. Rien n'a été changé.",
       clear: "Tout supprimer",
       clearHint: "Retire de ce navigateur vos discussions, projets, skills, bibliothèque, jeux, extensions, réglages, modèles téléchargés, modèles entraînés, et votre clé Seal avec sa liste. On ne peut pas annuler.",

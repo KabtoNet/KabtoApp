@@ -22,7 +22,7 @@ We have no partnership with them. We read their rules on 30 December 2026. When 
 
 ## What is kept, and what leaves
 
-- The plan, the talk and a small copy of the picture are kept in this browser, up to 8 launches. **Export everything** does not include them. **Delete everything** removes them.
+- The plan, the talk and a small copy of the picture are kept in this browser, up to 8 launches. **Export everything** includes them, and **Load a saved file** brings them back without the wallet addresses: a file can come from somebody else, so you type those again. **Delete everything** removes them.
 - With a model chosen, what you write and the form go to that model. Without one, nothing does.
 - **Connect wallet** reads the address of your wallet. For X Layer, a public X Layer server is asked for its balance and, once you paste it, about your token.
 

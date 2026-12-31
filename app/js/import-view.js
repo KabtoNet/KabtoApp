@@ -7,8 +7,8 @@ import { W } from './words.js';
 import { button, el, openSheet, toast } from './ui.js';
 
 const I = W.imported;
-// Characters of pictures and text that one export may add. "Export everything" writes one text, and a browser has a limit for that.
-const MOST = 200_000_000;
+// Characters of pictures and text that one export may add. "Export everything" writes piece by piece and has no such limit.
+const MOST = 1_000_000_000;
 
 /** chats: from readChats(). media: from openExport(). True when a chat that was here already got its pictures. */
 export async function bringIn(chats, media, redraw = () => {}) {

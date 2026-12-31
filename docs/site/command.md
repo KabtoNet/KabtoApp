@@ -109,7 +109,13 @@ It answers at `http://localhost:8410/v1` in the OpenAI format: the list of model
 
 These are very small models: 0.2 to 2 million weights, about a thousand times fewer than a small chat model. They go on writing in the way of your text. They do not answer questions and do not follow instructions. In a chat, the model goes on from your last message and does not see the others.
 
-Whoever can run programs on your computer can ask it, and it may repeat lines of the text it learned from. With `--key` and a word of your choice, only programs that send this word get an answer.
+Whoever can run programs on your computer can ask it, and it may repeat lines of the text it learned from. With a key, only programs that send it get an answer. Put it in a file, or in the variable `KABTO_KEY`:
+
+```
+kabto serve notes.kbt --key-file key.txt
+```
+
+`--key` and the key itself works too, but everyone on this computer can see it in the list of running programs. An empty key is refused: the server does not start without one by mistake.
 
 ## Who can call
 

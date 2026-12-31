@@ -20,9 +20,10 @@ let ui = null, busy = null, purse = null, report = null;
 
 /* ---------- what is kept, on this device ---------- */
 
-/** What is kept here, also by another tab. Every line is read again: it may be damaged, or from an older version. */
-function read() {
-  let raw = null; try { raw = JSON.parse(local.get(KEY) ?? ''); } catch { /* nothing yet */ }
+/** What is kept here, also by another tab. */
+function read() { let raw = null; try { raw = JSON.parse(local.get(KEY) ?? ''); } catch { /* nothing yet */ } return sound(raw); }
+/** Every line is read again: it may be damaged, from an older version or from a file. */
+function sound(raw) {
   const text = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
   return (Array.isArray(raw) ? raw : []).slice(0, MOST).filter((x) => x && typeof x === 'object' && typeof x.id === 'string').map((x) => {
     const plan = blank(), p = x.plan ?? {};
@@ -43,7 +44,26 @@ function keep() {
   while (all.length > MOST) { const old = all.findLast((x) => x !== now && !x.token) ?? all.findLast((x) => x !== now); all = all.filter((x) => x !== old); } // a plan goes before a token that exists
   write();
 }
-const write = () => local.set(KEY, all.length ? JSON.stringify(all.map((x) => ({ ...x, skipped: [...x.skipped], talk: x.talk.slice(-TALK) }))) : '');
+const asKept = (list) => list.map((x) => ({ ...x, skipped: [...x.skipped], talk: x.talk.slice(-TALK) }));
+const write = () => local.set(KEY, all.length ? JSON.stringify(asKept(all)) : '');
+/** For "Export everything": the launches that are kept. */
+export const exportLaunches = () => asKept(local.get(KEY) !== null ? read() : all);
+/** Launches from such a file. What is here stays, the others come behind while there is room: {added, left}. A file can come from
+ *  anybody, and the creator fee goes to these wallets: their addresses are left out, and the launch cannot go on before they are typed. */
+export function importLaunches(list) {
+  const here = (local.get(KEY) !== null ? read() : all).map((x) => (x.id === now?.id ? now : x)), ids = new Set(here.map((x) => x.id)), more = [];
+  for (let i = 0; i < list.length; i += MOST) for (const x of sound(list.slice(i, i + MOST))) if (!ids.has(x.id)) { ids.add(x.id); more.push(x); }
+  for (const x of more) if (x.plan.wallets.some((w) => w.address)) {
+    for (const w of x.plan.wallets) w.address = '';
+    if (x.step === 'hand') x.step = 'plan';
+    x.talk.push({ who: 'kabto', text: T.fromFile });
+  }
+  all = [...here, ...more.slice(0, Math.max(0, MOST - here.length))]; write();
+  if (now && !all.includes(now)) now = null; // an empty one, never kept
+  const kept = new Set(read().map((x) => x.id)), added = more.filter((x) => kept.has(x.id)).length;
+  if (added < more.length) all = read().map((x) => (x.id === now?.id ? now : x)); // the browser had no room for all of them
+  return { added, left: more.length - added };
+}
 /** Another launch, or a new one. What the model or the chain still answers belongs to the old one and is dropped. */
 function turn(to) { busy?.abort(); busy = null; now = to; picture = null; report = null; }
 const fresh = () => ({ id: store.newId(), plan: blank(), talk: [], skipped: new Set(), asked: '', token: null, facts: [], step: 'plan', small: '', at: Date.now() });

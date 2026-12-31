@@ -1094,6 +1094,7 @@ export default {
   },
 
   launch: {
+    fromFile: "Dieser Launch kommt aus einer gespeicherten Datei. Seine Wallet-Adressen wurden weggelassen. Tippe sie neu ein, bevor du weitermachst.",
     title: "Token starten",
     line: "Erzähl Kabto davon. Das Formular füllt sich, und du signierst auf dem Launchpad mit deinem eigenen Wallet.",
     talk: "Gespräch über deinen Token",
@@ -2387,13 +2388,15 @@ export default {
     clearHint: "Entfernt sie aus diesem Browser. Modelle, Projekte, Skills und Einstellungen bleiben. Das lässt sich nicht rückgängig machen.",
     everything: {
       export: "Alles exportieren",
-      exportHint: "Speichert eine Datei mit deinen Chats, Projekten, Skills, deiner Bibliothek, dem, was du über dich geschrieben hast, und den Adressen deiner Erweiterungen. Kein Schlüssel oder Token ist darin.",
-      exportNot: "Deine gespeicherten Spiele sind auch darin. Nicht darin: deine Launches, die Modelle, die du trainiert hast, heruntergeladene Modelle und dein Seal-Schlüssel mit seiner Liste. Teach und Seal können ihre selbst speichern.",
+      exportHint: "Speichert eine Datei mit deinen Chats, Projekten, Skills, deiner Bibliothek, deinen Launches, den Modellen, die du trainiert hast, dem, was du über dich geschrieben hast, und den Adressen deiner Erweiterungen. Kein Schlüssel oder Token ist darin.",
+      exportNot: "Deine gespeicherten Spiele sind auch darin. Nicht darin: heruntergeladene Modelle und dein Seal-Schlüssel mit seiner Liste. Seal kann das selbst speichern.",
       import: "Gespeicherte Datei laden",
-      importHint: "Fügt Chats, Projekte, Skills, Korrekturen und Dokumente eines Kabto-Exports zum Vorhandenen hinzu. Erweiterungen kommen ausgeschaltet zurück.",
+      importHint: "Fügt den Inhalt eines Kabto-Exports zum Vorhandenen hinzu. Erweiterungen kommen ausgeschaltet zurück, Launches ohne ihre Wallet-Adressen: Die tippst du neu ein.",
       importOther: "Kommst du von ChatGPT oder Claude? Fordere in den Einstellungen dort deine Daten an und lade dann die .zip-Datei hier. Der Text deiner Chats kommt mit. Bilder und Dateien kommen mit, wenn sie in der .zip-Datei sind. Bei ChatGPT ist das so, bei Claude nicht. Die Datei wird auf diesem Gerät gelesen.",
       reading: "Datei wird gelesen",
       imported: (c, skills, documents = 0, projects = 0) => `Geladen: ${chats(c)}, ${plural(skills, "Skill", "Skills")}${projects ? `, ${plural(projects, "Projekt", "Projekte")}` : ""}${documents ? `, ${docs(documents)}` : ""}`,
+      importedMore: (launches, models, left = 0) => `${launches ? `, ${plural(launches, "Launch", "Launches")}` : ""}${models ? `, ${plural(models, "trainiertes Modell", "trainierte Modelle")}` : ""}${left ? `. Kein Platz für ${plural(left, "Launch", "Launches")}` : ""}`,
+      importedHuge: (n) => `. Zu groß zum Laden: ${plural(n, "Eintrag", "Einträge")}`,
       importFailed: "Das ist keine Datei, die Kabto gespeichert hat, und kein Export von ChatGPT oder Claude, den Kabto lesen kann. Nichts wurde geändert.",
       clear: "Alles löschen",
       clearHint: "Entfernt deine Chats, Projekte, Skills, Bibliothek, Spiele, Erweiterungen, Einstellungen, geladenen Modelle, angelernten Modelle und deinen Seal-Schlüssel mit seiner Liste aus diesem Browser. Das lässt sich nicht rückgängig machen.",
@@ -2459,6 +2462,16 @@ export default {
     reads: (n) => `Stopp. ${n} % gelesen`,
     seal: "Diesen Bericht versiegeln",
     changes: "Seit deinem letzten Bericht",
+  },
+
+  copy: {
+    line: (n) => `${plural(n, "Chat hat", "Chats haben")} keine Kopie. Es gibt sie nur in diesem Browser.`,
+    save: "Kopie speichern",
+    later: "Nicht jetzt",
+    never: "Nicht mehr erinnern",
+    off: "Keine Erinnerungen mehr. In den Einstellungen kannst du sie wieder einschalten.",
+    setting: "An eine Kopie erinnern",
+    hint: "Eine Zeile unter deinen Chats, wenn sich 30 davon seit der letzten Kopie geändert haben.",
   },
 
   confirm: {

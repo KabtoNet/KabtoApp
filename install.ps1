@@ -29,8 +29,7 @@
     Remove-Item Env:KABTO_UNINSTALL
     if (-not (Test-Path "$bin\kabto.exe") -and -not (Test-Path $dist)) { Write-Host "There is no kabto in $home_. Nothing was removed."; return }
     try {
-      if (Test-Path "$bin\kabto.exe") { Remove-Item -Force "$bin\kabto.exe" }
-      if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
+      foreach ($at in "$bin\kabto.exe", $dist) { foreach ($end in '.new', '.old', '') { if (Test-Path "$at$end") { Remove-Item -Recurse -Force "$at$end" } } }
     } catch { Write-Host 'kabto: a file is in use. Close the windows in which kabto runs, then try again.'; return }
     foreach ($d in $bin, $home_) { if ((Test-Path $d) -and -not (Get-ChildItem -Force $d)) { Remove-Item $d } }
     if ($parts -contains $bin) { Set-UserPath @($parts | Where-Object { $_ -ne $bin }) }
@@ -62,13 +61,47 @@
     $version = & (Join-Path $new 'kabto.exe') version
     if ($LASTEXITCODE -ne 0) { Write-Host 'kabto: the program does not run on this system. Nothing was installed.'; return }
     New-Item -ItemType Directory -Force $bin | Out-Null
-    try { Copy-Item -Force (Join-Path $new 'kabto.exe') "$bin\kabto.exe" } catch { Write-Host 'kabto: the old program is in use. Close the windows in which kabto runs, then try again.'; return }
-    Write-Host "$version is in $bin"
-    if (Test-Path (Join-Path $new 'dist\app\index.html')) {
-      if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
-      Copy-Item -Recurse (Join-Path $new 'dist') $dist
-      Write-Host "The app is in $dist. To open it: kabto open"
+    # Where each new thing goes -> where it is now.
+    $put = [ordered]@{}
+    $put[(Join-Path $bin 'kabto.exe')] = Join-Path $new 'kabto.exe'
+    if (Test-Path (Join-Path $new 'dist\app\index.html')) { $put[$dist] = Join-Path $new 'dist' }
+
+    # The new ones are copied beside the old ones first. Only then the names change: two for each, and no byte is copied.
+    # An error or Ctrl+C on the way gives the old ones their names back. tests/install_test.py runs these lines, up to "end".
+    $begun = @()
+    $done = $false
+    try {
+      foreach ($at in $put.Keys) {
+        # The computer went off between the two names, some time ago: the old one is still there.
+        if ((Test-Path -LiteralPath "$at.old") -and -not (Test-Path -LiteralPath $at)) { Rename-Item -LiteralPath "$at.old" -NewName (Split-Path -Leaf $at) }
+        if (Test-Path -LiteralPath "$at.old") { Remove-Item -Recurse -Force -LiteralPath "$at.old" }
+        if (Test-Path -LiteralPath "$at.new") { Remove-Item -Recurse -Force -LiteralPath "$at.new" }
+        Copy-Item -Recurse -LiteralPath $put[$at] -Destination "$at.new"
+      }
+      foreach ($at in $put.Keys) {
+        $begun += $at
+        if (Test-Path -LiteralPath $at) { Rename-Item -LiteralPath $at -NewName (Split-Path -Leaf "$at.old") }
+        Rename-Item -LiteralPath "$at.new" -NewName (Split-Path -Leaf $at)
+      }
+      $done = $true
+    } catch {
+      Write-Host "kabto: the new files could not be put in place. The ones from before stay. Close the windows in which kabto runs, then try again. Windows says: $_"
+    } finally {
+      foreach ($at in $put.Keys) {
+        try {
+          if (-not $done -and ($begun -contains $at)) {
+            if ((Test-Path -LiteralPath $at) -and -not (Test-Path -LiteralPath "$at.new")) { Rename-Item -LiteralPath $at -NewName (Split-Path -Leaf "$at.new") }
+            if (Test-Path -LiteralPath "$at.old") { Rename-Item -LiteralPath "$at.old" -NewName (Split-Path -Leaf $at) }
+          }
+          if (Test-Path -LiteralPath "$at.new") { Remove-Item -Recurse -Force -LiteralPath "$at.new" }
+          if ((Test-Path -LiteralPath "$at.old") -and (Test-Path -LiteralPath $at)) { Remove-Item -Recurse -Force -LiteralPath "$at.old" }
+        } catch { $null = $_ } # an old program that still runs cannot be deleted: the next time does it
+      }
     }
+    # end
+    if (-not $done) { return }
+    Write-Host "$version is in $bin"
+    if ($put.Contains($dist)) { Write-Host "The app is in $dist. To open it: kabto open" }
     if ($parts -notcontains $bin) { Set-UserPath ($parts + $bin) }
     Write-Host 'Open a new terminal, then type: kabto help'
   } finally { Remove-Item -Recurse -Force $dir }
