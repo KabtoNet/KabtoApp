@@ -1026,7 +1026,7 @@ def t_import_chat(p): # the export where people put it first: into a chat, the l
     p.set_input_files('#attach-file', file); sheet.get_by_role('button', name='Bring my chats here').click(); expect(p.locator('#toast')).to_contain_text('here already'); expect(rows).to_have_count(1)
 def t_first_ways(p): # the other ways to get a model open where one looks, not below the message box
     ask(p, 'Hi'); more = p.locator('.get-more'); more.locator('summary').click(); expect(more).to_have_attribute('open', '')
-    first = more.locator('.get-model:visible, .btn:visible').first; assert until(p, lambda: (first.bounding_box() or {'y': 9999, 'height': 0})['y'] + 40 < p.locator('#composer').bounding_box()['y'], 3000), 'it opened out of sight'
+    near = lambda: p.locator('#look-near').bounding_box() or {'y': 9999, 'height': 0}; assert until(p, lambda: near()['y'] + near()['height'] < p.locator('#composer').bounding_box()['y'], 3000), 'it opened out of sight'
     p.screenshot(path=str(ROOT / 'tests/shots/first-ways.png'))
 def t_backup_whole(p): # out, everything deleted, in again, out again: the second file says the same as the first
     pic = 'data:image/png;base64,iVBORw0KGgo='; U = lambda i, **k: {'id': i, 'role': 'user', 'content': 'question ' + i, 'ts': 5, **k}; A = lambda i, **k: {'id': i, 'role': 'assistant', 'content': 'answer \u00e9 \U0001F642 ' + i, 'ts': 6, 'model': 'm', **k}
