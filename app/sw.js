@@ -39,6 +39,7 @@ const FILES = [
   'js/answers.js',
   'js/read-calls.js',
   'js/device-tools.js',
+  'js/table-tool.js',
   'js/tables.js',
   'js/tables-ask.js',
   'js/tables-view.js',

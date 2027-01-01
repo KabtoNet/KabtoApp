@@ -30,7 +30,7 @@
 import { findTx } from './address.js';
 import { DEVICE_TOOLS } from './device-tools.js';
 import { getSettings, newId } from './store.js';
-import { TABLES, giveTables } from './tables.js';
+import { TABLES, giveTables } from './table-tool.js';
 import { WEB, allowSite, linksIn, newWebQuestion } from './web-tools.js';
 
 const MODERN = '2026-07-28';

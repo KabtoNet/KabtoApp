@@ -28,7 +28,7 @@ import { cutAt, languageFor, loopAt } from './answers.js';
 import { inventedIn, lookUp, namedIn, onlyPromised, sourceOf } from './agent-check.js';
 import { defuse } from './extensions.js';
 import { cleanPages } from './store.js';
-import { cleanTables } from './tables.js';
+import { cleanTables } from './table-tool.js';
 
 export const LIMITS = { steps: 10, calls: 20, minutes: 15 };
 export const MOST = { steps: 60, calls: 300, minutes: 480 }; // as far as a person can raise them

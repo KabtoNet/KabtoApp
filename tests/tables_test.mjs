@@ -1,8 +1,13 @@
 // The table calculator: reading tables, exact results, what is left out and said, and which questions get no answer.
 // node tests/tables_test.mjs
+import * as tool from '../app/js/table-tool.js';
+import * as all from '../app/js/tables.js';
 import { strict as assert } from 'node:assert';
 import { TABLES, amount, calculate, cleanResult, cleanTables, column, dayOf, formatKind, giveTables, listTables, openTable, ranges, sheetCell, sheetFrom, shown, tableFrom, toText } from '../app/js/tables.js';
 import { answerFrom, forModel } from '../app/js/tables-ask.js';
+
+// The light file of the start names the same remarks as the full one.
+if (String(Object.keys(all.WHY)) !== String(tool.WHYS) || String(Object.keys(all.NOTE)) !== String(tool.NOTES)) throw new Error('table-tool.js and tables.js name other remarks');
 
 let bad = 0;
 const test = async (name, work) => { try { await work(); console.log(`ok    ${name}`); } catch (e) { bad++; console.log(`FAIL  ${name}\n      ${String(e.stack).split('\n').slice(0, 6).join('\n      ')}`); } };

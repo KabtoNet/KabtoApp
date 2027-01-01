@@ -6,17 +6,18 @@
 //   openTable(source)        reads one: its header, its rows, and which rows are totals
 //   column(table, i)         reads one column: numbers, dates or text, and how its numbers are written
 //   calculate(table, query)  the result, as plain data: tables-view.js shows it, toText() writes it for a model
-//   TABLES, giveTables()     the built-in tool, see extensions.js
+//   runTable(files, args)    the built-in tool, which table-tool.js describes. Only that small file is there at the start
 //
 // Two rules. What cannot be read for sure is left out and said, never guessed. And nothing here can take long: a table has
 // a largest size, a calculation has a longest time.
-import { Wrong, decimal, frac, guarded, roundTo, schema, show, text, wrong } from './device-tools.js';
+import { Wrong, decimal, frac, guarded, roundTo, show, wrong } from './device-tools.js';
+import { HIDDEN, MOST, OPS, PERIODS, TESTS } from './table-tool.js';
 
-const MOST = { text: 5_000_000, rows: 100_000, columns: 200, cells: 1_500_000, groups: 20_000, filters: 8, shown: 50, ms: 3000 };
+
 
 /* ---------- small things ---------- */
 
-const HIDDEN = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g;
+
 const plain = (v, max = 80) => show(String(v ?? '').replace(HIDDEN, ''), max);
 /** Two cells with the same key hold the same words: capitals and spaces do not count. */
 export const keyOf = (t) => String(t).normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -52,16 +53,6 @@ export function sheetFrom(rows, at) {
     lines.push(line);
   }
   return { at, text: lines.join('\n'), typed: true };
-}
-
-/** For store.js and agent.js: nothing but such tables gets through. */
-export function cleanTables(v) {
-  let left = MOST.text * 2;
-  return (Array.isArray(v) ? v : []).slice(0, 40).filter((t) => t && typeof t === 'object' && typeof t.text === 'string').map((t) => {
-    const large = t.large === true || t.text.length > Math.min(left, MOST.text);
-    if (!large) left -= t.text.length;
-    return { at: String(t.at ?? '').slice(0, 80), text: large ? '' : t.text, ...(t.typed === true ? { typed: true } : {}), ...(t.tabs === true ? { tabs: true } : {}), ...(large ? { large: true } : {}) };
-  });
 }
 
 /* ---------- a cell of an Excel sheet ---------- */
@@ -228,7 +219,7 @@ export function dayOf(cell) {
   return null;
 }
 const iso = (t) => { const d = new Date(t); return `${pad(d.getUTCFullYear(), 4)}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
-export const PERIODS = ['day', 'month', 'quarter', 'year'];
+
 const periodOf = (t, p) => { const s = iso(t); return p === 'year' ? s.slice(0, 4) : p === 'month' ? s.slice(0, 7) : p === 'quarter' ? `${s.slice(0, 4)} Q${Math.ceil(+s.slice(5, 7) / 3)}` : s; };
 
 /* ---------- opening a table ---------- */
@@ -443,8 +434,8 @@ function usualMark(T, not) {
 
 /* ---------- the calculation ---------- */
 
-export const OPS = ['sum', 'average', 'median', 'min', 'max', 'count', 'distinct', 'rows'];
-export const TESTS = ['=', 'not', 'contains', '>', '<', '>=', '<=', 'from', 'until'];
+
+
 
 /** rows 2, 3, 4 and 7 as "2-4, 7". Not more than `most` pieces. */
 export function ranges(list, most = 24) {
@@ -622,7 +613,7 @@ const IS = { '=': 'is', not: 'is not', from: 'from', until: 'until' };
 function title({ op, column: c, by, period, where, top, order }) {
   return [`${OP[op]}${!c ? '' : op === 'rows' ? `, sorted by "${c}"` : op === 'count' ? ` with a value in "${c}"` : ` of "${c}"`}`, by && `for each ${period ? `${period} of "${by}"` : `"${by}"`}`, where.length && `where ${where.map((w) => `"${w.column}" ${IS[w.is] ?? w.is} "${w.value}"`).join(' and ')}`, top && op !== 'rows' && `the ${top} ${order === 'asc' ? 'smallest' : 'largest'}`].filter(Boolean).join(', ');
 }
-const NOTE = {
+export const NOTE = {
   guess: (n) => `Numbers like ${n.eg} in "${n.column}" can be read in two ways, and nothing in the table decides. They were read as ${n.as}. Say so in the answer.`,
   like: (n) => `Numbers like ${n.eg} in "${n.column}" were read as ${n.as}, because other columns write their decimals that way.`,
   both: (n) => `"${n.column}" writes numbers in two ways, so numbers like ${n.eg} were left out.`,
@@ -636,7 +627,7 @@ const NOTE = {
   maybe: (n) => `Row ${n.row} ("${n.name}") may be a total. It was counted as an ordinary row.`,
   each: () => 'Each row was counted as one.',
 };
-const WHY = { total: (s) => `${rowsOf(s.n)} with a total`, header: (s) => `${rowsOf(s.n)} that repeat the header`, uneven: (s) => `${rowsOf(s.n)} with more cells than the header`, empty: (s) => `${rowsOf(s.n)} without a value`, unreadable: (s) => `${rowsOf(s.n)} that cannot be read${s.eg ? `, such as "${s.eg}"` : ''}` };
+export const WHY = { total: (s) => `${rowsOf(s.n)} with a total`, header: (s) => `${rowsOf(s.n)} that repeat the header`, uneven: (s) => `${rowsOf(s.n)} with more cells than the header`, empty: (s) => `${rowsOf(s.n)} without a value`, unreadable: (s) => `${rowsOf(s.n)} that cannot be read${s.eg ? `, such as "${s.eg}"` : ''}` };
 
 /** The result for a model: what was worked out, the rows it comes from, and what was left out. */
 export function toText(R) {
@@ -656,20 +647,6 @@ export function toText(R) {
   return out.join('\n');
 }
 
-/** A result that was kept with a message. An imported chat may hold anything. */
-export function cleanResult(v) {
-  const isObject = (x) => x !== null && typeof x === 'object' && !Array.isArray(x), str = (x, max = 200) => (typeof x === 'string' ? x.replace(HIDDEN, '').slice(0, max) : ''), int = (x) => (Number.isSafeInteger(x) && x > 0 ? x : 0), list = (x, max) => (Array.isArray(x) ? x.slice(0, max) : []);
-  const cells = (x) => list(x, 12).map((y) => str(y, 90));
-  if (!isObject(v) || !isObject(v.what) || !OPS.includes(v.what.op)) return null;
-  return {
-    file: str(v.file), what: { op: v.what.op, column: str(v.what.column), by: str(v.what.by), period: PERIODS.includes(v.what.period) ? v.what.period : '', where: list(v.what.where, 8).filter(isObject).map((w) => ({ column: str(w.column), is: TESTS.includes(w.is) ? w.is : '=', value: str(w.value) })), top: int(v.what.top), order: v.what.order === 'asc' ? 'asc' : v.what.order === 'desc' ? 'desc' : '' },
-    head: cells(v.head), rows: list(v.rows, MOST.shown).map(cells), groups: int(v.groups), ties: int(v.ties), total: str(v.total), exact: v.exact !== false, used: int(v.used), all: int(v.all), out: int(v.out), rowList: str(v.rowList, 600),
-    sample: isObject(v.sample) ? { head: cells(v.sample.head), rows: list(v.sample.rows, 20).map(cells) } : null,
-    skipped: list(v.skipped, 8).filter((s) => isObject(s) && Object.hasOwn(WHY, s.why)).map((s) => ({ why: s.why, n: int(s.n), rows: str(s.rows), eg: str(s.eg) })),
-    notes: list(v.notes, 12).filter((n) => isObject(n) && Object.hasOwn(NOTE, n.k)).map((n) => ({ k: n.k, ...Object.fromEntries(['column', 'eg', 'as', 'unit', 'units', 'name', 'rows'].filter((k) => typeof n[k] === 'string').map((k) => [k, str(n[k])])), n: int(n.n), row: int(n.row) })),
-  };
-}
-
 /* ---------- the tables of a chat ---------- */
 
 /** files: [{name, tables}]. The same table twice counts once, and two with one name get numbers. */
@@ -683,9 +660,6 @@ export function listTables(files) {
   }
   return out.map((t, i) => { const same = out.filter((o) => o.label === t.label); return same.length > 1 ? { ...t, label: `${t.label} (${same.indexOf(out[i]) + 1})` } : t; });
 }
-
-let now = []; // the tables of the question that is being answered
-export const giveTables = (files = []) => { now = files.some((f) => f.tables?.length) ? listTables(files) : []; };
 
 function find(list, name, what, all) { // a name as a model writes it: whole, without its accents, or a part that only one has
   const want = keyOf(name).replace(/^"|"$/g, ''), low = fold(want);
@@ -704,6 +678,9 @@ function describe(T) {
 }
 
 const say = (v) => (v === undefined || v === null ? '' : typeof v === 'object' ? wrong('Write names and values as text or numbers.') : String(v).trim());
+let now = []; // the tables of the question that is being answered
+/** The tool of table-tool.js. files: those of the question. */
+export const runTable = (files, args) => { now = listTables(files); return run(args); };
 const run = guarded((args) => inTime(() => {
   if (!now.length) wrong('No table is attached to this chat.');
   const op = keyOf(say(args.do) || 'columns').replace(/^(total|add)$/, 'sum').replace(/^(avg|mean)$/, 'average').replace(/^(list|sort)$/, 'rows');
@@ -726,22 +703,5 @@ const run = guarded((args) => inTime(() => {
   return toText(calculate(T, { op, c: at(args.column), by: at(args.by), period, where, order, top }));
 }));
 
-export const TABLES = {
-  id: 'tables', name: 'Table calculator', idle: () => !now.length, // without a table in the chat the model does not hear of it
-  tools: [{
-    name: 'table_calc',
-    description: 'Works out numbers on the real cells of a CSV or Excel table attached to this chat, and says which rows it used. Use it for every sum, average, count or ranking of a table: never add up cells yourself. Start with do = "columns" when you do not know the names of the columns.',
-    inputSchema: schema({
-      do: text('What to work out. columns: lists the tables and their columns. count: rows. distinct: different values. rows: shows rows, sorted by column.', { enum: ['columns', ...OPS] }),
-      column: text('The column to work on, such as Amount.'),
-      by: text('One column to group by, such as Country.'),
-      period: text('When "by" is a column of dates: group by day, month, quarter or year.', { enum: PERIODS }),
-      where: { type: 'array', description: 'Filters. A row must fit all of them.', items: schema({ column: text('Column.'), is: text('from and until are for dates.', { enum: TESTS }), value: text('Such as Spain, 1234.5, 2026-03-31 or 2026-03.') }, ['column', 'is', 'value']) },
-      order: text('Sort by the result: desc is the largest first.', { enum: ['desc', 'asc'] }),
-      top: { type: 'integer', description: 'Only the first ones, 1 to 50.' },
-      table: text('Which table, when there are several.'),
-    }, ['do']),
-    run,
-  }],
-};
-export { Wrong };
+export { OPS, PERIODS, TESTS, Wrong };
+export { TABLES, cleanResult, cleanTables, giveTables } from './table-tool.js';

@@ -95,6 +95,7 @@ app/js/llm.js
 app/js/answers.js
 app/js/read-calls.js
 app/js/device-tools.js
+app/js/table-tool.js
 app/js/tables.js
 app/js/tables-ask.js
 app/js/tables-view.js

@@ -13,7 +13,7 @@
 //   'bad-provider' | 'bad-url' | 'insecure-url' | 'bad-model' | 'bad-key' | 'bad-chat' | 'storage'
 
 import { TABLE, isBridge, isFixed } from './providers.js';
-import { cleanResult, cleanTables } from './tables.js';
+import { cleanResult, cleanTables } from './table-tool.js';
 
 const DB_NAME = 'kabto';
 const STORES = ['chats', 'heads', 'projects'];
