@@ -287,3 +287,10 @@ body.alone .page { padding-block: var(--sp-8); }
 body.alone.shell { display: flex; height: 100vh; height: var(--room, 100dvh); min-height: 0; overflow: hidden; }
 body.alone.shell .alone-scroll { flex: 1; min-height: 0; overflow-y: auto; }
 body.alone.shell .page { padding-block-start: var(--sp-7); }
+/* The first visit of Seal: three steps, once */
+.seal-tour { border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-5); background: var(--surface); }
+.seal-tour-steps { counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); margin-block: var(--sp-4); padding: 0; list-style: none; }
+.seal-tour-steps li { counter-increment: step; min-width: 0; color: var(--text-2); overflow-wrap: anywhere; }
+.seal-tour-steps li::before { content: counter(step); display: block; margin-block-end: var(--sp-2); font-size: var(--fs-md); font-weight: 600; color: var(--text); }
+.seal-tour-again { margin-block-start: var(--sp-4); }
+@media (max-width: 640px) { .seal-tour-steps { grid-template-columns: minmax(0, 1fr); } }

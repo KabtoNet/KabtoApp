@@ -122,9 +122,9 @@ function wordsPart() {
   const head = [el('h2', { textContent: T.wordsTitle }), el('p', { className: 'part-line', textContent: T.wordsLine })];
   if (!mine && saying) return [...head, el('p', { className: 'where', textContent: T.wordsWait }), el('div', { className: 'get-row' }, button(T.keyMake, makeKey, 'btn btn-main')), el('pre', { className: 'text', tabIndex: 0, textContent: saying })];
   const text = el('textarea', { id: 'seal-words', rows: saying ? 10 : 3, maxLength: WORDS_MOST, value: saying }); saying = '';
-  const go = el('button', { type: 'submit', className: 'btn', textContent: T.wordsSeal }), out = el('div', { id: 'sealed-words' });
-  const once = button(T.once, () => sealWords(true), 'btn'), onceLine = el('p', { className: 'help', id: 'seal-once', textContent: T.onceLine });
-  const form = el('form', { id: 'seal-words-form' }, field(T.wordsLabel, text, T.wordsHint), el('div', { className: 'get-row' }, go, once), onceLine);
+  const go = el('button', { type: 'submit', className: mine ? 'btn btn-main' : 'btn', textContent: T.wordsSeal }), out = el('div', { id: 'sealed-words' });
+  const once = button(T.once, () => sealWords(true), mine ? 'btn' : 'btn btn-main'), onceLine = el('p', { className: 'help', id: 'seal-once', textContent: T.onceLine });
+  const form = el('form', { id: 'seal-words-form' }, field(T.wordsLabel, text, T.wordsHint), el('div', { className: 'get-row' }, ...(mine ? [go, once] : [once, go])), onceLine);
   for (const n of [once, onceLine]) { n.dataset.once = ''; n.hidden = !!mine; }
   async function sealWords(one) {
     const said = text.value.trim().replace(/\p{Cs}/gu, '');
@@ -326,6 +326,17 @@ async function endKey() {
   });
 }
 
+
+/* ---------- the first visit: three steps, once ---------- */
+const TOUR = 'kabto.seal-tour';
+function tourPart() {
+  const box = el('section', { className: 'part seal-tour', id: 'seal-tour' }), again = button(T.tourAgain, () => { box.hidden = false; again.hidden = true; box.querySelector('button')?.focus(); }, 'btn seal-tour-again');
+  const close = () => { local.set(TOUR, 'seen'); box.hidden = true; again.hidden = false; };
+  box.append(el('h2', { textContent: T.tourTitle }), el('ol', { className: 'seal-tour-steps' }, ...T.tourSteps.map((t) => el('li', { textContent: t }))),
+    el('div', { className: 'get-row' }, button(T.tourTry, () => { close(); const t = $('seal-words'); t?.scrollIntoView({ block: 'center' }); t?.focus({ preventScroll: true }); }, 'btn btn-main'), button(T.tourOk, () => { close(); catchFocus(again); }, 'btn')));
+  const seen = local.get(TOUR) === 'seen'; box.hidden = seen; again.hidden = !seen;
+  return [box, again];
+}
 /* ---------- the view ---------- */
 function drawMakers() {
   const list = Object.entries(known());
@@ -340,7 +351,7 @@ export async function drawSeal() {
     const ours = example(c.take, c.fail), take = (...a) => { ours.clear(); c.take(...a); };
     const first = el('section', { className: 'part', id: 'seal-look' }, el('h2', { textContent: T.checkTitle }), el('p', { className: 'part-line', textContent: T.checkLine }), picker(T.choose, 'seal-check', take, T.chooseHint), ours.node, ui.result, el('p', { className: 'help' }, `${T.checkGoes} `, el('a', { href: 'check.html', target: '_blank', rel: 'noopener', textContent: T.checkAlone })));
     dropZone(first, take, c.fail);
-    $('view-seal').replaceChildren(el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: T.title }), el('p', { className: 'page-line', textContent: T.line }), el('p', { className: 'part-line seal-why' }, `${T.why} `, el('a', { href: 'xlayer.html', target: '_blank', rel: 'noopener', textContent: T.whyMore })), ui.todo, first, ui.words, ui.make, ui.book, ui.key, ui.makers));
+    $('view-seal').replaceChildren(el('div', { className: 'page' }, el('h1', { tabIndex: -1, textContent: T.title }), el('p', { className: 'page-line', textContent: T.line }), el('p', { className: 'part-line seal-why' }, `${T.why} `, el('a', { href: 'xlayer.html', target: '_blank', rel: 'noopener', textContent: T.whyMore })), ...tourPart(), ui.todo, ui.words, first, ui.make, ui.book, ui.key, ui.makers));
     drawMakers();
   }
   if (saying || answering || ui.words.querySelector('#sealed-answer .seal-card')) ui.words.replaceChildren(); // a sealed answer is in the list: the words come back
