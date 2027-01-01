@@ -10,6 +10,8 @@ import { listSkills, parseSkillMd, saveSkill, toSkillMd } from './skills.js';
 import { $, button, el, field } from './ui.js';
 import { landed, send, wallet, walletAddress } from './wallet.js';
 import { DATES, W, sayPage } from './words.js';
+import { shell } from './shell.js';
+shell('skills'); // the sidebar of the app around this page
 
 const T = W.market, urls = CHAIN.rpcUrls, page = $('market'), PAGE = 12;
 const out = (href, text) => el('a', { href, target: '_blank', rel: 'noopener noreferrer', textContent: text }), txLink = (tx) => out(`${CHAIN.explorer}/tx/${tx}`, W.seal.seeIt);
