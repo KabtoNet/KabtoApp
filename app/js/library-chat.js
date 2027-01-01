@@ -107,7 +107,7 @@ export async function readLibrary(chat, room, along = () => null, suggest = null
 }
 
 /** For the model: a document cannot write the marks that begin a turn of the user, of the system or a tool call. */
-export const harmless = (passages) => passages.map((p) => ({ ...p, file: defuse(p.file), at: defuse(p.at ?? ''), text: defuse(p.text) }));
+export const harmless = (passages) => passages.map((p) => ({ ...p, file: defuse(p.file), at: defuse(p.at ?? ''), text: defuse(p.text), ...(p.rest === undefined ? {} : { rest: defuse(p.rest) }) }));
 
 function numbered(question, passages, read, ref, words = []) {
   return {

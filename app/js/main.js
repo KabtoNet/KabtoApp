@@ -154,6 +154,9 @@ function address() {
   history.pushState(null, '', hash || location.pathname + location.search);
 }
 
+// The door for somebody who comes from ChatGPT or Claude. It goes away with the first chat.
+async function bringChats() { try { (await import('./import-view.js')).askForFile(importAll); } catch (e) { console.error(e); toast(W.app.partFailed, true); } }
+
 async function drawChats() {
   const list = await store.listChats();
   const rest = shown < list.length ? list.length - shown : 0;
@@ -167,6 +170,7 @@ async function drawChats() {
   if (rest) rows.push(el('li', {}, button(W.sidebar.older(rest), () => { shown += MOST_ROWS; drawChats(); }, 'chat-open')));
   // Drawn again while the focus is in it: the same chat keeps it.
   const at = $('chat-list').contains(document.activeElement) ? document.activeElement : null, id = at?.closest('.chat-item')?.dataset.id, kind = at?.classList[0];
+  if (!list.length) { const bring = button(W.sidebar.bring, bringChats, 'btn-text'); bring.id = 'bring'; rows.push(el('li', { className: 'no-chats' }, el('p', { textContent: W.sidebar.empty }), bring)); }
   $('chat-list').replaceChildren(...rows);
   if (at) ($('chat-list').querySelector(id ? `[data-id="${CSS.escape(id)}"] .${kind}` : '.chat-open') ?? $('new-chat')).focus({ preventScroll: true });
   if (list.length >= 30 || $('copy-note')) import('./copy.js').then((m) => m.remind(list, exportAll)).catch(() => {}); // many chats, and perhaps no copy of them
@@ -1149,9 +1153,22 @@ function drawFiles() {
   }), ...(reading ? [el('span', { className: 'chip', textContent: W.files.reading(reading) })] : []));
 }
 
+// The chats of ChatGPT or Claude are no document to ask about. True: the file is dealt with.
+async function oldChats(f) {
+  if (!/\.zip$|^conversations.*\.json$/i.test(f.name)) return false;
+  const zip = /\.zip$/i.test(f.name);
+  try {
+    if (!await (await import('./import-chats.js')).isExport(f)) return false;
+    if (!await (await import('./import-view.js')).wanted()) return zip; // a .json file can still be read as text
+  } catch (e) { console.error(e); return false; }
+  await importAll(f);
+  return true;
+}
+
 async function attach(files) {
   if (launching()) { (await import('./launch-view.js')).takePicture(files[0]); return; } // the picture of the token
   for (const f of files) {
+    if (await oldChats(f)) continue;
     const picture = isPicture(f);
     if (picture ? attached.filter((x) => x.url).length >= 4 : attached.filter((x) => x.parts).length >= 5) { toast(picture ? W.files.manyPictures : W.files.many, true); continue; }
     reading = f.name;
@@ -1776,12 +1793,13 @@ async function exportAll() {
 }
 
 async function importAll(file) {
+  const was = part;
   try {
     const got = await (await import('./copy.js')).importAll(file, drawChats);
     if ('other' in got) { // from ChatGPT or Claude
       if (got.other && chat && !run && !temporary && !chat.temporary) { // pictures came into chats that were here: the open one is read again
         const again = await store.getChat(chat.id);
-        if (again && chat.id === again.id && !run) { store.hold(again); chat = again; drawThread(); go('settings'); }
+        if (again && chat.id === again.id && !run) { store.hold(again); chat = again; drawThread(); if (was !== 'chat') go(was); }
       }
       await drawChats();
       return;
@@ -1876,6 +1894,7 @@ input.addEventListener('paste', (e) => { const files = [...(e.clipboardData?.fil
 /* ---------- the rest of the page ---------- */
 
 Object.assign(app, {
+  oldChats,
   webPanel,
   followPages() { panel?.follow(book()); },
   openPage: async (m, i) => (await webPanel()).open(book(), m, i),

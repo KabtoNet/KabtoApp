@@ -1,7 +1,7 @@
 // Exports of ChatGPT and Claude with pictures and files, made here in the shape that import-chats.js describes: node tests/import_test.mjs
 // They are not real exports. The drawing of a picture needs a browser: t_import in app_test.py.
 import { deflateRawSync } from 'node:zlib';
-import { bring, nothingYet, openExport, readChats } from '../app/js/import-chats.js';
+import { aboutOf, bring, isExport, nothingYet, openExport, readChats } from '../app/js/import-chats.js';
 import { pixelsOf, readFile } from '../app/js/files.js';
 
 let bad = 0;
@@ -85,6 +85,15 @@ for (const [what, swap] of [['a picture that opens into more than it says', [Buf
   check((await take(zip([['conversations.json', JSON.stringify(loop)]]))).chats[0].messages.length === 6, 'a chat that goes round in a circle, with odd things in it');
 }
 for (const [what, file] of [['no .zip', new File(['PK and then nothing'], 'a.zip')], ['no chats', zip([['user.json', '{}']])], ['a list that points outside', new File([Buffer.concat([Buffer.from('PK'), Buffer.alloc(100), u32(0x06054b50), u32(0), u16(1), u16(1), u32(500), u32(4_000_000_000), u16(0)])], 'a.zip')]]) check(await openExport(file).then(() => false, (e) => e instanceof Error), `${what}: refused`);
+
+/* ---------- an export in a chat, and what ChatGPT knew about the person ---------- */
+
+for (const [name, file, want] of [['an export', zip([['conversations.json', '[]']]), true], ['another .zip', zip([['holiday.jpg', 'x']]), false], ['conversations (1).json', new File(['[]'], 'conversations (1).json'), true], ['notes.json', new File(['[]'], 'notes.json'), false], ['a damaged .zip', new File(['PK and then nothing'], 'a.zip'), false]]) check(await isExport(file) === want, `is it an export? ${name}`);
+const told = (id, at, content, metadata = {}) => ({ id, update_time: at, mapping: Object.fromEntries([node('p', null, 'user', { content_type: 'user_editable_context', ...content }, { metadata })]) });
+const older = told('o', 1, { user_profile: 'I was a pupil', user_instructions: '' }), newer = told('n', 2, { user_profile: 'The user said this about themselves:\n```I am a nurse in Lyon```', user_instructions: 'Answer briefly' });
+check(aboutOf([[older], [newer]]) === 'I am a nurse in Lyon\n\nAnswer briefly', 'what the person told ChatGPT, from the newest chat, without the sentences around it', aboutOf([[older], [newer]]));
+check(aboutOf([[told('m', 3, { user_profile: 'x' }, { user_context_message_data: { about_user_message: 'I bake', about_model_message: null } })]]) === 'I bake', 'the plain words, where the export has them');
+check(aboutOf([gpt, [{ chat_messages: [] }, null]]) === '', 'nobody told anything');
 
 /* ---------- how large a picture says it is ---------- */
 
