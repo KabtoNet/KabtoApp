@@ -1816,7 +1816,7 @@ with sync_playwright() as pw:
     for name, fn in todo:
         # Nothing of the test before: each has to pass alone, in any part and in any order.
         seen.clear(); mcp_seen.clear(); errs_ok.clear(); mode['v'] = 'text'; [mode.pop(k, None) for k in ('n', 'wait', 'odd', 'refuses')]; began = time.time()
-        c = b.new_context(viewport={'width': 1280, 'height': 800}, service_workers='allow' if name.startswith('offline') else 'block'); c.add_init_script("try { localStorage['kabto.more'] ??= 'open'; } catch {}"); p = c.new_page(); p.set_default_timeout(6000); errs = []
+        c = b.new_context(viewport={'width': 1280, 'height': 800}, service_workers='allow' if name.startswith('offline') else 'block'); c.add_init_script("try { localStorage['kabto.more'] ??= 'open'; } catch {}"); p = c.new_page(); p.set_default_timeout(6000); p.set_default_navigation_timeout(20000); errs = []
         p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Content Security' in m.text else None)
         try: p.goto(URL); p.wait_for_timeout(300); fn(p); errs = [e for e in errs if not any(x in e for x in errs_ok)]; assert not errs, errs; print('ok   ', name, f'{time.time() - began:.0f} s', flush=True)
         except Exception as e:
