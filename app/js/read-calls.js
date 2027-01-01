@@ -250,6 +250,102 @@ export function findCalls(text, tools = []) {
 }
 const json = (text, closed) => { try { return loose(text, closed).value; } catch { return text.trim() || '{'; } };
 
+/**
+ * For the Agent only, where nobody asks for an example of a call: one that stands at the very end, after some words, without a
+ * mark. "I add them up:" and then JSON, a block of code, name(a=1), or Action and Action Input. What comes after a made-up
+ * "Observation:" is thrown away. The names have to be those of tools that exist.
+ */
+export function lastCall(text, tools = []) {
+  const s = String(text ?? '').trim().slice(-20_000), names = tools.map((t) => t?.function?.name).filter(Boolean);
+  const act = /(?:^|\n)[*_\s]*Action[*_]*\s*:[*_\s]*([\w.-]+)[^\S\n]*\n+[*_\s]*Action Input[*_]*\s*:[*_]*[^\S\n]*([\s\S]+?)(?=\n[*_\s]*(?:Observation|Thought|Final Answer)[*_]*\s*:|$)/i.exec(s);
+  if (act && names.includes(act[1])) return [call(act[1], act[2].replace(/^```\w*\s*|\s*```$/g, '').trim())];
+  const fence = /```\w*[ \t]*\n([\s\S]*?)\n?```$/.exec(s), body = fence ? fence[1].trim() : s, lines = body.split('\n');
+  let at = body.length;
+  for (let i = lines.length - 1; i >= 0; i--) {
+    at -= lines[i].length + (i < lines.length - 1 ? 1 : 0);
+    const from = body.slice(at).trim(), one = /^`?([\w.-]+)\(\s*(["'])([\s\S]*)\2\s*\)`?$/.exec(from);
+    if (one && names.includes(one[1]) && !one[3].includes(one[2])) return [call(one[1], one[3])]; // calculate("3*9")
+    if (!/^[[{`\w]/.test(from)) continue;
+    const got = findCalls(from.replace(/^`|`$/g, ''), tools);
+    if (got.length) return got;
+  }
+  return [];
+}
+
+/* ---------- a call that is nearly right ---------- */
+
+/** Arguments that are not quite JSON, or undefined. Not for a call that may have been cut. */
+export function looseArgs(text) {
+  const s = String(text ?? '').replace(/^\s*```\w*\s*|\s*```\s*$/g, '');
+  try { const { value, end } = loose(s, false); return /^[\s;}]*$/.test(s.slice(end)) ? value : undefined; } catch { return undefined; }
+}
+const bare = (v) => String(v).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const typesOf = (p) => (Array.isArray(p?.type) ? p.type : p?.type ? [p.type] : []);
+const kind = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v);
+const suits = (v, p) => { const t = typesOf(p), k = kind(v); return !t.length || t.includes(k) || (k === 'integer' && t.includes('number')); };
+
+// The same value in the form the tool wants: "5" for a number, 5 for a text. Nothing that changes what it says.
+function shaped(v, p) {
+  if (isObject(p) && Array.isArray(p.enum) && typeof v === 'string' && !p.enum.includes(v)) { const same = p.enum.filter((e) => bare(e) === bare(v)); return same.length === 1 ? same[0] : v; }
+  if (suits(v, p)) return v;
+  const t = typesOf(p), wants = (k) => t.includes(k);
+  if (typeof v === 'string') {
+    const s = v.trim();
+    if ((wants('number') || wants('integer')) && /^[+-]?\d{1,15}(\.\d+)?$/.test(s) && (wants('number') || !s.includes('.'))) return Number(s);
+    if (wants('boolean') && /^(true|false)$/i.test(s)) return s.toLowerCase() === 'true';
+    if (wants('array') || wants('object')) { const o = /^[[{]/.test(s) ? strict(s) : undefined; if (o !== undefined && suits(o, p)) return o; }
+  }
+  if (wants('string') && ['number', 'boolean'].includes(typeof v)) return String(v);
+  if (wants('array') && v !== null && !Array.isArray(v) && (!p.items || suits(v, p.items))) return [v];
+  return v;
+}
+
+/**
+ * Puts a call right where only one meaning is possible, by the description of the tool: another way to write a name, a value
+ * as text, all of it one level too deep. For the tools of Kabto also the only field there is under another name ({"expr": ...}
+ * for expression). For a tool of an added server nothing is guessed: it may change something, and its data is shown to the person as it is after this.
+ * Gives {name, args, fixed} and `error`, the sentence for the model, when something is still missing.
+ */
+export function mend(name, args, tools) {
+  const all = tools.map((t) => t?.function).filter((f) => f?.name);
+  let f = all.find((x) => x.name === name), fixed = false;
+  if (!f && bare(name)) {
+    let near = all.filter((x) => bare(x.name) === bare(name));
+    if (!near.length) near = all.filter((x) => !x.name.startsWith('ext_') && bare(name).length >= 5 && (bare(x.name).startsWith(bare(name).slice(0, 7)) && Math.abs(bare(x.name).length - bare(name).length) <= 4)); // calculator, calculation
+    if (near.length === 1) { [f] = near; fixed = true; }
+  }
+  if (!f) return { name, args, fixed: false };
+  const own = !f.name.startsWith('ext_'), p = isObject(f.parameters) ? f.parameters : {}, props = isObject(p.properties) ? p.properties : {}, keys = Object.keys(props), must = (Array.isArray(p.required) ? p.required : []).filter((k) => Object.hasOwn(props, k));
+  const only = must.length === 1 ? must[0] : must.length === 0 && keys.length === 1 ? keys[0] : '';
+  if (!isObject(args)) {
+    if (own && only && ['string', 'number'].includes(typeof args) && String(args).trim() && suits('', props[only])) { args = { [only]: String(args).trim() }; fixed = true; } else return { name: f.name, args, fixed };
+  }
+  const outer = Object.keys(args);
+  if (outer.length && outer.every((k) => !Object.hasOwn(props, k) && ['arguments', 'parameters', 'args', 'input', 'name', 'tool'].includes(k)) && keys.length) { // the whole call once more inside
+    const within = outer.map((k) => args[k]).filter(isObject);
+    if (within.length === 1) { [args] = within; fixed = true; }
+  }
+  const out = {};
+  for (const [k, v] of Object.entries(args)) {
+    const near = Object.hasOwn(props, k) ? [] : keys.filter((x) => bare(x) === bare(k) && !Object.hasOwn(args, x)), to = near.length === 1 ? near[0] : k;
+    if (v === null && Object.hasOwn(props, to) && !must.includes(to) && !suits(null, props[to])) { fixed = true; continue; } // null for "left out"
+    const good = Object.hasOwn(props, to) ? shaped(v, props[to]) : v;
+    if (to !== k || good !== v) fixed = true;
+    put(out, to, good);
+  }
+  let missing = must.filter((k) => !Object.hasOwn(out, k));
+  const extra = Object.keys(out).filter((k) => !Object.hasOwn(props, k));
+  if (own && missing.length === 1 && only && extra.length === 1 && suits(shaped(out[extra[0]], props[only]), props[only])) {
+    const v = shaped(out[extra[0]], props[only]);
+    delete out[extra[0]];
+    put(out, only, v);
+    fixed = true; missing = [];
+  }
+  if (!missing.length) return { name: f.name, args: out, fixed };
+  const example = JSON.stringify(Object.fromEntries(must.map((k) => [k, out[k] ?? `<${typesOf(props[k])[0] ?? 'value'}>`])));
+  return { name: f.name, args: out, fixed, error: `The call was not run: ${missing.map((k) => `"${k}"`).join(' and ')} ${missing.length === 1 ? 'is' : 'are'} missing. Call ${f.name} again with arguments like ${example.length > 600 ? missing.join(', ') : example}.` };
+}
+
 /* ---------- while the answer comes in ---------- */
 
 // Shows an answer piece by piece and holds back what may be a call. push(text) and end() return what can be shown now;
