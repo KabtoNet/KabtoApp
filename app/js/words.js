@@ -2052,7 +2052,8 @@ https://www.kabto.cloud/app/prize`,
     // The door in the empty list of chats, and an export that was put into a chat
     bringTitle: "Bring your chats",
     bringLine: "From ChatGPT or Claude to this browser. Nothing is sent.",
-    steps: ["Open the settings of ChatGPT or Claude and look for \"Export data\".", "You get a link to a .zip file, often by mail. It can take some hours.", "Download the file and choose it here, without unpacking it. If it was unpacked by itself, choose conversations.json."],
+    // Read on 1 January 2027: help.openai.com/en/articles/7260999 and privacy.claude.com/en/articles/9450526
+    steps: ["In ChatGPT: Settings, Data controls, Export data. In Claude, on a computer: Settings, Privacy, Export data.", "A link comes, usually by mail. ChatGPT can take up to 7 days. The link works for 24 hours, so download the .zip file soon.", "Choose the file here, without unpacking it. If it was unpacked by itself, choose conversations.json."],
     comes: "The text of your chats comes over. Pictures and files come over from ChatGPT, not from Claude, whose file does not hold them.",
     choose: "Choose the .zip file",
     found: "These are chats from ChatGPT or Claude",
