@@ -54,11 +54,15 @@ Only take the files from this page or from [kabto.cloud](https://www.kabto.cloud
 
 | | |
 | --- | --- |
+| **An Agent that checks itself** | A number or a link that it cannot find in your task, your files or its tools goes back to the model once. What stays is shown to you. It can also ask you a question. Not yet tried with real models. |
+| **Seal in seconds** | Your own words, a key for one time, no password and no wallet. See at once what others see. |
 | **Answers others can check** | Seal an answer of a small open model and send the link. Whoever opens it asks the same model again and sees if it says the same. |
-| **Your ChatGPT pictures** | Load the .zip of ChatGPT: the pictures and the text of attached files come into the chats, and Kabto says what is missing. |
+| **Come from ChatGPT or Claude** | Put the export into a chat. From ChatGPT, the pictures and the text of attached files come into the chats, and Kabto says what is missing. |
 | **A library that finds more** | When a search finds little, the model writes a few search words, and you see which ones. |
 | **Safer chats** | Games, launches, notes and taught models are in the export too, and Kabto says when the browser refused to write. |
-| **Models at a glance** | Each one has the sign of its maker, where Kabto has it. |
+| **Models at a glance** | What each one is for, its size, and the sign of its maker, where Kabto has it. |
+
+0.8 is in the browser now. The files for Windows, macOS and Linux follow.
 
 [All the notes of 0.8](docs/releases/v0.8.0.md)
 

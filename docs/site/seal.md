@@ -156,7 +156,6 @@ Each of these is a test. On 30 December 2026 all of them passed, on a test chain
 
 What a seal cannot stop: a thief who has your key can sign until you end it. And a person can seal a file that somebody else made.
 
-Do you want to try the signature itself? [Try to break it](prize.md).
 
 ## Look for yourself
 

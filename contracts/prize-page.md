@@ -1,12 +1,12 @@
 # Try to break it
 
-[Seal](seal.md) rests on one kind of signature. It is called ML-DSA-65, and a quantum computer is not expected to forge it. You do not have to believe that. You can try.
+[Seal](../docs/site/seal.md) rests on one kind of signature. It is called ML-DSA-65, and a quantum computer is not expected to forge it. You do not have to believe that. You can try.
 
 ## The challenge
 
 Forge one signature. A contract on X Layer checks it and pays by itself. Nobody has to agree, we included.
 
-[The page of the challenge](../app/prize.html) reads the contract while you look. It says whether the contract is on the chain, and how much $KABTO lies in it. **If it says that the contract is not there yet, do not send anything.**
+[The page of the challenge](https://www.kabto.cloud/app/prize) reads the contract while you look. It says whether the contract is on the chain, and how much $KABTO lies in it. **If it says that the contract is not there yet, do not send anything.**
 
 ## Why nobody has the key
 
@@ -14,7 +14,7 @@ Normally somebody makes a secret key, and the public key follows from it. Here t
 
 ## How to win
 
-1. Open [the page](../app/prize.html) and write your address on X Layer. You get the message that has to be signed. It names you, so nobody can take your signature and use it.
+1. Open [the page](https://www.kabto.cloud/app/prize) and write your address on X Layer. You get the message that has to be signed. It names you, so nobody can take your signature and use it.
 2. Find a signature of 3,309 bytes that fits the key and the message.
 3. Bring it to the page. X Layer checks it for free. Your wallet opens only when it fits.
 

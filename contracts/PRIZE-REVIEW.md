@@ -103,3 +103,9 @@ address is refused. There is no fallback.
 6. Only then send the rest. It cannot come back: no key exists, and nothing in the contract can move the tokens out
    except a signature that fits or the burn after 7 January 2027 00:00 UTC.
 7. Say in public what you did in step 3 and step 5, and that this review is an inside reading and not an audit.
+
+## Put the page back in the docs
+
+Nothing on the site links to the prize while the contract is not on the chain. When it is there and the tokens lie in it: move
+`contracts/prize-page.md` to `docs/site/prize.md`, put 'prize' after 'check-answers' in `site/build_docs.py`, run it, and link to it from
+`docs/site/index.md`, `docs/site/seal.md` and the part about Seal in `site/index.html`.
