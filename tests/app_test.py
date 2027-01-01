@@ -1010,6 +1010,24 @@ def export(p):
     with p.expect_download() as d: p.click('#set-export')
     return json.loads(Path(d.value.path()).read_bytes())
 def wipe(p): p.evaluate("()=>{localStorage.clear();sessionStorage.clear();return indexedDB.databases().then(l=>l.forEach(x=>indexedDB.deleteDatabase(x.name)))}"); p.goto('about:blank'); p.goto(URL); expect(p.locator('.chat-item')).to_have_count(0)
+def t_import_chat(p): # the export where people put it first: into a chat, the library, or by the door in the empty list. Nothing comes without a yes
+    node = lambda i, up, role, content: (i, {'id': i, 'parent': up, 'children': [], 'message': {'id': i, 'author': {'role': role}, 'create_time': 1.7e9, 'recipient': 'all', 'content': content, 'metadata': {}}}); text = lambda t: {'content_type': 'text', 'parts': [t]}
+    chat = {'id': 'g7', 'title': 'Sourdough', 'create_time': 1.7e9, 'update_time': 1.7e9, 'current_node': 'c', 'mapping': dict([node('a', None, 'user', {'content_type': 'user_editable_context', 'user_profile': 'I am a <b>nurse</b>', 'user_instructions': 'Answer briefly'}), node('b', 'a', 'user', text('Why does it smell?')), node('c', 'b', 'assistant', text('It is hungry.'))])}
+    box = io.BytesIO()
+    with zipfile.ZipFile(box, 'w') as z: z.writestr('conversations.json', json.dumps([chat]))
+    file = {'name': 'export.zip', 'mimeType': 'application/zip', 'buffer': box.getvalue()}; sheet = p.locator('dialog.sheet'); rows = p.locator('.chat-item')
+    p.set_input_files('#attach-file', file); expect(sheet).to_contain_text('chats from ChatGPT or Claude'); sheet.get_by_role('button', name='Not now').click(); expect(sheet).to_have_count(0); expect(rows).to_have_count(0); expect(p.locator('#file-chips .chip')).to_have_count(0)
+    p.set_input_files('#attach-file', {**file, 'name': 'conversations.json', 'buffer': json.dumps([chat]).encode()}); sheet.get_by_role('button', name='Not now').click(); expect(p.locator('#file-chips .chip')).to_contain_text('conversations.json'); p.locator('#file-chips .cross').click()
+    p.click('[data-go=library]'); p.locator('#view-library input[type=file]').first.set_input_files(file); expect(sheet).to_contain_text('chats from ChatGPT or Claude'); sheet.get_by_role('button', name='Not now').click(); expect(p.locator('#view-library')).not_to_contain_text('cannot read'); p.click('[data-go=chat]')
+    p.click('#bring'); expect(sheet).to_contain_text('Export data'); p.screenshot(path=str(ROOT / 'tests/shots/import-door.png')); sheet.locator('input[type=file]').set_input_files(file)
+    expect(sheet).to_contain_text('1 chat loaded'); expect(sheet).to_contain_text('I am a <b>nurse</b>'); expect(p.locator('#bring')).to_be_hidden(); expect(p.locator('#toast')).to_have_text(''); p.screenshot(path=str(ROOT / 'tests/shots/import-about.png')); assert not p.evaluate("localStorage['kabto.about']"), 'used without a yes'
+    sheet.get_by_role('button', name='Use it in my chats').click(); expect(sheet).to_contain_text('Kept.'); sheet.get_by_role('button', name='Open the newest one').click(); expect(answer(p)).to_contain_text('It is hungry.')
+    connect(p); mode['v'] = 'text'; ask(p, 'Hi'); idle(p); assert 'I am a <b>nurse</b>\n\nAnswer briefly' in [x for x in seen if x[0] == 'POST'][-1][3]['messages'][0]['content']
+    p.set_input_files('#attach-file', file); sheet.get_by_role('button', name='Bring my chats here').click(); expect(p.locator('#toast')).to_contain_text('here already'); expect(rows).to_have_count(1)
+def t_first_ways(p): # the other ways to get a model open where one looks, not below the message box
+    ask(p, 'Hi'); more = p.locator('.get-more'); more.locator('summary').click(); expect(more).to_have_attribute('open', '')
+    first = more.locator('.get-model:visible, .btn:visible').first; assert until(p, lambda: (first.bounding_box() or {'y': 9999, 'height': 0})['y'] + 40 < p.locator('#composer').bounding_box()['y'], 3000), 'it opened out of sight'
+    p.screenshot(path=str(ROOT / 'tests/shots/first-ways.png'))
 def t_backup_whole(p): # out, everything deleted, in again, out again: the second file says the same as the first
     pic = 'data:image/png;base64,iVBORw0KGgo='; U = lambda i, **k: {'id': i, 'role': 'user', 'content': 'question ' + i, 'ts': 5, **k}; A = lambda i, **k: {'id': i, 'role': 'assistant', 'content': 'answer \u00e9 \U0001F642 ' + i, 'ts': 6, 'model': 'm', **k}
     chats = [{'id': 'one', 'title': 'All of it', 'skill': '', 'pinned': True, 'project': 'pro', 'createdAt': 3, 'updatedAt': 9000, 'pages': [{'url': 'https://a.example/', 'title': 'P', 'text': 'words', 'links': [], 'at': 4, 'cut': False, 'by': 'page'}], 'messages': [U('a', images=[{'name': 'n', 'url': pic, 'w': 1, 'h': 1}], files=[{'name': 'f.txt', 'parts': [{'at': '', 'text': 'inside'}]}]),

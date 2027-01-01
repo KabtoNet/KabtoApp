@@ -90,6 +90,7 @@ function docLine(d) {
 
 // coll '' is the first collection, which is made when the first file comes.
 async function add(coll, items, name = L.mine) {
+  if (items.length === 1 && items[0].file && await app.oldChats(items[0].file)) return;
   if (!items.length) { toast(L.nothingThere, true); return; }
   try {
     const id = coll || (await createCollection(name)).id;

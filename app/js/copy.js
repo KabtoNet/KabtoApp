@@ -59,11 +59,11 @@ export async function importAll(file, redraw) {
   let parts = () => readParts(file);
   if (await isOurs(file)) { for await (const part of parts()) void part; } // read once to the end before anything is written: a damaged file changes nothing
   else {
-    const { openExport, readChats } = await import('./import-chats.js'), { data: files, media } = await openExport(file), data = files[0];
+    const { aboutOf, openExport, readChats } = await import('./import-chats.js'), { data: files, media } = await openExport(file), data = files[0];
     if (data?.app !== 'kabto') {
       const found = files.map(readChats);
       if (!found.some(Boolean)) throw new Error('format');
-      return { other: await (await import('./import-view.js')).bringIn(found.flatMap((l) => l ?? []), media, redraw) };
+      return { other: await (await import('./import-view.js')).bringIn(found.flatMap((l) => l ?? []), media, redraw, aboutOf(files)) };
     }
     parts = () => Object.entries(data).flatMap(([k, v]) => (Array.isArray(v) ? v.map((x) => [k, x]) : [[k, v]]));
   }

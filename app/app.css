@@ -112,6 +112,10 @@ html:not([lang="en"]) #private > span { position: absolute; width: 1px; height: 
 .side-label { flex: none; margin-block-start: var(--sp-3); border-block-start: 1px solid var(--line); padding: var(--sp-3) 10px var(--sp-1); font-size: var(--fs-xs); font-weight: 500; color: var(--text-3); }
 #chat-list { position: relative; flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
 #chat-list:empty::before { content: attr(data-empty); display: block; padding: var(--sp-1) 10px; font-size: var(--fs-sm); color: var(--text-3); }
+#bring { flex: none; align-self: start; margin-block-end: auto; padding-inline: 10px; text-align: start; }
+#sidebar:has(#bring:not([hidden])) #chat-list { flex: none; }
+.import-report ol { list-style: decimal; padding-inline-start: var(--sp-5); }
+.import-about { max-height: 10em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-2); }
 /* The reminder to make a copy: below the chats, quiet */
 #copy-note { flex: none; margin-block-start: var(--sp-2); padding: var(--sp-2) 10px 0; border-block-start: 1px solid var(--line); font-size: var(--fs-sm); color: var(--text-2); }
 #copy-note div { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: var(--sp-2); }

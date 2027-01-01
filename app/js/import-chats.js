@@ -103,6 +103,25 @@ async function inflate(body, full) {
   return new Blob(parts);
 }
 
+/** Are these the chats of ChatGPT or Claude? Looks at the name, and in a .zip at its list: nothing is unpacked. */
+export async function isExport(file) {
+  if (/^conversations[-\d() ]*\.json$/i.test(file.name)) return true;
+  try { return (await entries(file)).some((e) => NAME.test(e.name)); } catch { return false; } // no .zip, or a damaged one
+}
+
+/** What the person had told ChatGPT about themselves and about how to answer: from the newest chat that has it, '' when none has. */
+export function aboutOf(data) {
+  const chats = data.flatMap((d) => (Array.isArray(d) ? d : [d])).filter((c) => isObject(c) && isObject(c.mapping)).sort((a, b) => (b.update_time || 0) - (a.update_time || 0));
+  const plain = (t) => (typeof t === 'string' ? (/```\n?([\s\S]*?)\n?```/.exec(t)?.[1] ?? t).trim() : ''); // ChatGPT puts its own sentences around the words of the person
+  for (const c of chats) for (const n of Object.values(c.mapping)) {
+    const m = n?.message, own = m?.metadata?.user_context_message_data;
+    if (m?.content?.content_type !== 'user_editable_context') continue;
+    const said = [plain(own?.about_user_message ?? m.content.user_profile), plain(own?.about_model_message ?? m.content.user_instructions)].filter(Boolean).join('\n\n');
+    if (said) return said;
+  }
+  return '';
+}
+
 /** Parsed JSON -> chats, or null when it is no export we know. */
 export function readChats(data) {
   const list = Array.isArray(data) ? data : [data];

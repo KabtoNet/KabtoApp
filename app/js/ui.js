@@ -18,6 +18,7 @@ export const app = {
   agentTurn() {},     // agentTurn(title, halt): the Agent takes its turn with the model, see main.js
   room: () => 10_000, // how many characters the model in use can read at once
   useSkill() {},      // useSkill(id, example): puts a skill, and a first line, in the message box
+  oldChats: async () => false, // oldChats(file): an export of ChatGPT or Claude goes to the chats, after a yes
   useLibrary() {},    // useLibrary({id, name}): a new chat that asks this collection
   openProject() {},   // openProject(id): the page of a project, '' for the list
   book() { return null; },  // the web pages of the task that is open in the Agent, set by agent-view.js
