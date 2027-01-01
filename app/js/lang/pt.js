@@ -313,6 +313,8 @@ export default {
         "granite-4.0-1b": "Novo aqui, ainda pouco testado. Feito pela IBM para resumos e perguntas sobre um texto.",
         "qwen2.5-coder-1.5b": "Novo aqui, ainda pouco testado. Para código: funções curtas e explicações.",
         "bonsai-1.7b": "Novo aqui, ainda pouco testado. Um modelo de 1,7 bilhão de pesos, feito pela Prism ML com um bit para cada um, por isso o download é pequeno. Espere erros.",
+        "lfm3-1.7b": "Novo aqui, ainda não testado num chip gráfico real. Feito pela Liquid AI para 16 idiomas, e pode usar extensões. Espere erros.",
+        "lfm2.5-350m": "Novo aqui, ainda não testado num navegador real. Um modelo pequeno da Liquid AI, em 9 idiomas. Não precisa de chip gráfico. Para tarefas curtas, não para fatos ou código.",
       },
       needs: {
         plain: "Um navegador recente em um computador, cerca de 2,5 GB de memória livre. Não precisa de chip gráfico. Lento.",
@@ -576,7 +578,7 @@ export default {
     title: "Modelos",
     line: "Você só precisa de um. A primeira opção basta para começar: nada para instalar, sem conta.",
     easy: { best: "O melhor para este dispositivo", more: "Mais modelos neste navegador", big: "Modelos maiores online", bigLine: "Uma conta grátis no OpenRouter, com um número limitado de perguntas por dia. O OpenRouter e a empresa que roda o modelo veem suas mensagens.",
-      uses: { anywhere: "Funciona em qualquer lugar", everyday: "Perguntas do dia a dia", careful: "Respostas mais cuidadosas", pictures: "Vê imagens", strongest: "O mais forte aqui", smallest: "O menor, sem chip gráfico", texts: "Resumos de um texto", code: "Código", light: "O menor download" }, freeHere: "Grátis, sem conta. Suas mensagens ficam neste aparelho.", free: "Também grátis", isFree: "Grátis", computer: "Um app neste computador", computerLine: "Ollama, LM Studio ou Jan. Sem conta. As mensagens ficam neste computador, a menos que você escolha lá um modelo na nuvem.", isLimited: "Grátis, com limites", paid: "Custa dinheiro", costs: "Pago", others: "GPT, Claude, Gemini, Grok", othersLine: "Uma conta com crédito no OpenRouter. O OpenRouter e o criador do modelo, ou quem o hospeda, veem suas mensagens."},
+      uses: { anywhere: "Funciona em qualquer lugar", everyday: "Perguntas do dia a dia", careful: "Respostas mais cuidadosas", pictures: "Vê imagens", strongest: "O mais forte aqui", smallest: "O menor, sem chip gráfico", texts: "Resumos de um texto", code: "Código", light: "O menor download", languages: "Muitos idiomas", small: "Pequeno, muitos idiomas" }, freeHere: "Grátis, sem conta. Suas mensagens ficam neste aparelho.", free: "Também grátis", isFree: "Grátis", computer: "Um app neste computador", computerLine: "Ollama, LM Studio ou Jan. Sem conta. As mensagens ficam neste computador, a menos que você escolha lá um modelo na nuvem.", isLimited: "Grátis, com limites", paid: "Custa dinheiro", costs: "Pago", others: "GPT, Claude, Gemini, Grok", othersLine: "Uma conta com crédito no OpenRouter. O OpenRouter e o criador do modelo, ou quem o hospeda, veem suas mensagens."},
     groups: {
       browser: { title: "Neste navegador", line: "Grátis, sem conta. Aperte Baixar, espere e converse. Suas mensagens ficam neste aparelho." },
       computer: { title: "No seu computador", line: "Grátis, sem conta, para modelos maiores. Você instala um destes apps, e o Kabto fala com ele. As mensagens ficam neste computador, a menos que você escolha lá um modelo na nuvem." },
@@ -2118,7 +2120,7 @@ ${data}`,
         airtable: { line: "Lê e muda suas bases do Airtable.", data: "Vai para api.airtable.com, com sua chave. Dê a essa chave só as bases que ela deve ver." },
       },
     },
-    needsTools: "O modelo precisa aceitar ferramentas. Dos que rodam neste navegador, só os Qwen3.5 aceitam. Você ainda pode colar o endereço de um token sem modelo nenhum.",
+    needsTools: "O modelo precisa aceitar ferramentas. Dos que rodam neste navegador, só os Qwen3.5 e o LFM3 1.7B aceitam. Você ainda pode colar o endereço de um token sem modelo nenhum.",
     noTools: (model) => `${model} não consegue usar ferramentas, então suas extensões não são usadas. Escolha outro modelo para usá-las.`,
     unknownTools: (model) => `Não sabemos se ${model} consegue usar ferramentas. Teste: se nada acontecer, escolha outro modelo.`,
     add: {

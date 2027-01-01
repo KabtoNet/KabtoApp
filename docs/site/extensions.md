@@ -4,7 +4,7 @@ An extension gives the model tools, such as a calculator or a search. Ten are bu
 
 ## What you need
 
-A model that supports tools. Of those that run in this browser, only the Qwen3.5 ones do. Many larger ones do: choose one in [Models](models.md). If your model cannot use tools, the app says so.
+A model that supports tools. Of those that run in this browser, only the Qwen3.5 ones and LFM3 1.7B do. Many larger ones do: choose one in [Models](models.md). If your model cannot use tools, the app says so.
 
 Some models write their request for a tool as plain text, or slightly wrong. Kabto reads the shapes that common open models use. A request that arrives cut or unclear is not guessed: the model is told, and can ask again.
 

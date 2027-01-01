@@ -89,6 +89,22 @@ export const BROWSER_MODELS = [
     files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'chat_template.jinja', 'onnx/model_q1.onnx', 'onnx/model_q1.onnx_data'],
     minMemoryGB: 4, maxPrompt: 4000, budgetChars: 6500, maxNew: 1024,
   },
+  // Two models of Liquid AI, under its own license (LFM Open License v1.0). Files, sizes and revisions read on huggingface.co on 1 January 2027.
+  // LFM3: short convolutions between its attention layers; it writes calls as <tool_call><function=…>, which read-calls.js knows. minBufferMB: its table of 128,000 words in 16 bits.
+  {
+    id: 'lfm3-1.7b', use: 'languages', name: 'LFM3 1.7B', sizeMB: 1107, gpu: true, minBufferMB: 525, tools: true,
+    needs: NEEDS.strong, license: 'LFM Open License v1.0', good: GOOD['lfm3-1.7b'],
+    repo: 'onnx-community/LFM3-1.7B-ONNX', revision: 'ab9fec4c681a25bec3b48b0b97a62fc2660a2985', dtype: 'q4f16',
+    files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'chat_template.jinja', 'onnx/model_q4f16.onnx', 'onnx/model_q4f16.onnx_data'],
+    minMemoryGB: 8, maxPrompt: 6000, budgetChars: 12000, maxNew: 1536,
+  },
+  {
+    id: 'lfm2.5-350m', use: 'small', name: 'LFM2.5 350M', sizeMB: 514, gpu: false,
+    needs: NEEDS.light, license: 'LFM Open License v1.0', good: GOOD['lfm2.5-350m'],
+    repo: 'onnx-community/LFM2.5-350M-ONNX', revision: '7dd4999565b0342c381ba90a3d8fc467d6df19c4', dtype: 'q8',
+    files: ['config.json', 'generation_config.json', 'tokenizer_config.json', 'tokenizer.json', 'chat_template.jinja', 'onnx/model_quantized.onnx', 'onnx/model_quantized.onnx_data'],
+    minMemoryGB: 4, maxPrompt: 3000, budgetChars: 4000, maxNew: 768,
+  },
 ];
 
 /* ---------- models that the person added from Hugging Face: see hub.js ---------- */

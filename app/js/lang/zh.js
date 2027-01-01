@@ -294,6 +294,8 @@ export default {
         "granite-4.0-1b": "新加入，尚未在很多电脑上试过。由 IBM 制作，用于摘要和针对文本的提问。",
         "qwen2.5-coder-1.5b": "新加入，尚未在很多电脑上试过。用于代码：短函数和解释。",
         "bonsai-1.7b": "新加入，尚未在很多电脑上试过。由 Prism ML 制作，有 17 亿个权重，每个只用一位，所以下载很小。可能会出错。",
+        "lfm3-1.7b": "新加入，尚未在真实显卡上试过。由 Liquid AI 制作，支持 16 种语言，可以使用扩展。可能会出错。",
+        "lfm2.5-350m": "新加入，尚未在真实浏览器中试过。Liquid AI 的小模型，支持 9 种语言。无需显卡。适合简短任务，不适合事实或代码。",
       },
       needs: {
         plain: "电脑上较新的浏览器，约 2.5 GB 可用内存。不需要显卡芯片。较慢。",
@@ -557,7 +559,7 @@ export default {
     title: "模型",
     line: "只需要一个。第一种方式就足够开始：无需安装，无需账号。",
     easy: { best: "最适合此设备", more: "此浏览器中的更多模型", big: "更大的在线模型", bigLine: "用 OpenRouter 的免费账号，每天可以问有限次数的问题。OpenRouter 和运行模型的公司会看到你的消息。",
-      uses: { anywhere: "到处可用", everyday: "日常问题", careful: "更仔细的回答", pictures: "能看图片", strongest: "这里最强", smallest: "最小，无需显卡", texts: "文本摘要", code: "代码", light: "下载最小" }, freeHere: "免费，无需账号。你的消息留在这台设备上。", free: "同样免费", isFree: "免费", computer: "这台电脑上的应用", computerLine: "Ollama、LM Studio 或 Jan。无需账号。消息留在这台电脑上，除非你在那里选择云端模型。", isLimited: "免费，有限额", paid: "需要付费", costs: "付费", others: "GPT、Claude、Gemini、Grok", othersLine: "需要在 OpenRouter 有余额的账号。OpenRouter 以及模型的开发方或托管方会看到你的消息。"},
+      uses: { anywhere: "到处可用", everyday: "日常问题", careful: "更仔细的回答", pictures: "能看图片", strongest: "这里最强", smallest: "最小，无需显卡", texts: "文本摘要", code: "代码", light: "下载最小", languages: "多种语言", small: "小巧，多种语言" }, freeHere: "免费，无需账号。你的消息留在这台设备上。", free: "同样免费", isFree: "免费", computer: "这台电脑上的应用", computerLine: "Ollama、LM Studio 或 Jan。无需账号。消息留在这台电脑上，除非你在那里选择云端模型。", isLimited: "免费，有限额", paid: "需要付费", costs: "付费", others: "GPT、Claude、Gemini、Grok", othersLine: "需要在 OpenRouter 有余额的账号。OpenRouter 以及模型的开发方或托管方会看到你的消息。"},
     groups: {
       browser: { title: "在这个浏览器里", line: "免费，无需账号。点击下载，稍等，然后对话。你的消息留在这台设备上。" },
       computer: { title: "在你的电脑上", line: "免费，无需账号，用于更大的模型。安装其中一个应用，Kabto 就能和它通信。消息留在这台电脑上，除非你在那里选择云端模型。" },
@@ -2091,7 +2093,7 @@ ${data}`,
         airtable: { line: "读取和修改你的 Airtable 数据库。", data: "会连同你的密钥发给 api.airtable.com。只给这把密钥它该看到的数据库。" },
       },
     },
-    needsTools: "模型必须支持工具。在本浏览器运行的模型中只有 Qwen3.5 支持。即使没有模型，也可以粘贴代币地址。",
+    needsTools: "模型必须支持工具。在本浏览器运行的模型中只有 Qwen3.5 和 LFM3 1.7B 支持。即使没有模型，也可以粘贴代币地址。",
     noTools: (model) => `${model} 不能使用工具，所以不会用到你的扩展。要使用它们请另选模型。`,
     unknownTools: (model) => `我们不确定 ${model} 能否使用工具。试一下：如果没有反应，请另选模型。`,
     add: {

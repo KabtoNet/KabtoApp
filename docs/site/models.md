@@ -68,14 +68,16 @@ In Models, **Pick for me** asks three questions and gives at most three open mod
 | Granite 4.0 1B, new | 1.3 GB | WebGPU, 8 GB of memory, a good graphics chip | Summaries and questions about a text |
 | Qwen 2.5 Coder 1.5B, new | 1.4 GB | WebGPU, 8 GB of memory, a good graphics chip | Code: short functions and explanations |
 | Bonsai 1.7B, new | 301 MB | WebGPU, about 3 GB of free memory | The smallest download: 1.7 billion weights with one bit each. Not tried on a real graphics chip. Expect mistakes. |
+| LFM3 1.7B, new | 1.1 GB | WebGPU, 8 GB of memory, a good graphics chip | 16 languages and extensions. Made by Liquid AI. Not tried on a real graphics chip. |
+| LFM2.5 350M, new | 514 MB | A computer with a recent browser. No graphics chip needed. | Short tasks in 9 languages. Not for facts or code. Not tried in a real browser. |
 
 The new ones have not been tried on many computers yet. If one fails, take another and tell us.
 
-All nine have the Apache-2.0 license. WebGPU lets a page use your graphics chip. The app checks what your device can run.
+Nine have the Apache-2.0 license. The two of Liquid AI have its own, the LFM Open License v1.0: free to use, but a company with more than 10 million dollars of revenue a year may not use them commercially. WebGPU lets a page use your graphics chip. The app checks what your device can run.
 
 The files come from huggingface.co. It sees your IP address and which model you take, not your messages. A paused download goes on from where it was, also after you closed the tab.
 
-The two Qwen3.5 models can use [extensions](extensions.md) and look at a picture. The others only read text.
+The two Qwen3.5 models can use [extensions](extensions.md) and look at a picture. LFM3 1.7B can use extensions, but only reads text. The others only read text.
 
 ## On your computer
 

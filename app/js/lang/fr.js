@@ -531,7 +531,7 @@ export default {
     title: "Modèles",
     line: "Un seul suffit. La première façon permet de commencer : rien à installer, pas de compte.",
     easy: { best: "Le mieux pour cet appareil", more: "Autres modèles dans ce navigateur", big: "Plus grands modèles en ligne", bigLine: "Un compte gratuit chez OpenRouter, avec un nombre limité de questions par jour. OpenRouter et la société qui fait tourner le modèle voient vos messages.",
-      uses: { anywhere: "Marche partout", everyday: "Questions de tous les jours", careful: "Réponses plus soignées", pictures: "Regarde les images", strongest: "Le plus fort ici", smallest: "Le plus petit, sans puce graphique", texts: "Résumés d'un texte", code: "Code", light: "Le plus petit téléchargement" }, freeHere: "Gratuit, sans compte. Vos messages restent sur cet appareil.", free: "Gratuit aussi", isFree: "Gratuit", computer: "Une appli sur cet ordinateur", computerLine: "Ollama, LM Studio ou Jan. Sans compte. Les messages restent sur cet ordinateur, sauf si vous y choisissez un modèle cloud.", isLimited: "Gratuit, limité", paid: "Payant", costs: "Payant", others: "GPT, Claude, Gemini, Grok", othersLine: "Un compte avec du crédit chez OpenRouter. OpenRouter et le créateur du modèle, ou son hébergeur, voient vos messages."},
+      uses: { anywhere: "Marche partout", everyday: "Questions de tous les jours", careful: "Réponses plus soignées", pictures: "Regarde les images", strongest: "Le plus fort ici", smallest: "Le plus petit, sans puce graphique", texts: "Résumés d'un texte", code: "Code", light: "Le plus petit téléchargement", languages: "Beaucoup de langues", small: "Petit, beaucoup de langues" }, freeHere: "Gratuit, sans compte. Vos messages restent sur cet appareil.", free: "Gratuit aussi", isFree: "Gratuit", computer: "Une appli sur cet ordinateur", computerLine: "Ollama, LM Studio ou Jan. Sans compte. Les messages restent sur cet ordinateur, sauf si vous y choisissez un modèle cloud.", isLimited: "Gratuit, limité", paid: "Payant", costs: "Payant", others: "GPT, Claude, Gemini, Grok", othersLine: "Un compte avec du crédit chez OpenRouter. OpenRouter et le créateur du modèle, ou son hébergeur, voient vos messages."},
     groups: {
       browser: { title: "Dans ce navigateur", line: "Gratuit, sans compte. Appuyez sur Télécharger, attendez, puis discutez. Vos messages restent sur cet appareil." },
       computer: { title: "Sur votre ordinateur", line: "Gratuit, sans compte, pour de plus grands modèles. Vous installez une de ces applis, et Kabto lui parle. Les messages restent sur cet ordinateur, sauf si vous y choisissez un modèle cloud." },
@@ -949,7 +949,7 @@ export default {
         airtable: { line: "Lit et modifie vos bases Airtable.", data: "Va à api.airtable.com, avec votre clé. Ne donnez à cette clé que les bases qu'elle doit voir." },
       },
     },
-    needsTools: "Le modèle doit savoir utiliser les outils. Parmi ceux de ce navigateur, seuls les Qwen3.5 le savent. Vous pouvez quand même coller une adresse de token sans aucun modèle.",
+    needsTools: "Le modèle doit savoir utiliser les outils. Parmi ceux de ce navigateur, seuls les Qwen3.5 et LFM3 1.7B le savent. Vous pouvez quand même coller une adresse de token sans aucun modèle.",
     noTools: (model) => `${model} ne peut pas utiliser d'outils, vos extensions ne servent donc pas. Choisissez un autre modèle pour les utiliser.`,
     unknownTools: (model) => `Nous ne savons pas si ${model} peut utiliser des outils. Essayez : si rien ne se passe, choisissez un autre modèle.`,
     add: {
@@ -1162,6 +1162,8 @@ export default {
         "granite-4.0-1b": "Nouveau ici, encore peu essayé. Fait par IBM pour les résumés et les questions sur un texte.",
         "qwen2.5-coder-1.5b": "Nouveau ici, encore peu essayé. Pour le code : petites fonctions et explications.",
         "bonsai-1.7b": "Nouveau ici, encore peu essayé. Un modèle de 1,7 milliard de poids, fait par Prism ML avec un bit pour chacun, donc le téléchargement est petit. Attendez-vous à des erreurs.",
+        "lfm3-1.7b": "Nouveau ici, pas encore essayé sur une vraie puce graphique. Fait par Liquid AI pour 16 langues, et il peut utiliser des extensions. Attendez-vous à des erreurs.",
+        "lfm2.5-350m": "Nouveau ici, pas encore essayé dans un vrai navigateur. Un petit modèle de Liquid AI, en 9 langues. Sans puce graphique. Pour des tâches courtes, pas pour des faits ou du code.",
       },
       needs: {
         plain: "Un navigateur récent sur un ordinateur, environ 2,5 Go de mémoire libre. Sans puce graphique. Lent.",

@@ -313,6 +313,8 @@ export default {
         "granite-4.0-1b": "Neu hier, noch wenig erprobt. Von IBM für Zusammenfassungen und Fragen zu einem Text.",
         "qwen2.5-coder-1.5b": "Neu hier, noch wenig erprobt. Für Code: kurze Funktionen und Erklärungen.",
         "bonsai-1.7b": "Neu hier, noch wenig erprobt. Ein Modell mit 1,7 Milliarden Gewichten, von Prism ML mit einem Bit für jedes gemacht, daher ist der Download klein. Rechne mit Fehlern.",
+        "lfm3-1.7b": "Neu hier, noch nicht auf einem echten Grafikchip erprobt. Von Liquid AI für 16 Sprachen gemacht, und es kann Erweiterungen nutzen. Rechne mit Fehlern.",
+        "lfm2.5-350m": "Neu hier, noch nicht in einem echten Browser erprobt. Ein kleines Modell von Liquid AI, in 9 Sprachen. Kein Grafikchip nötig. Für kurze Aufgaben, nicht für Fakten oder Code.",
       },
       needs: {
         plain: "Ein aktueller Browser auf einem Computer, etwa 2,5 GB freier Speicher. Kein Grafikchip nötig. Langsam.",
@@ -576,7 +578,7 @@ export default {
     title: "Modelle",
     line: "Du brauchst nur eines. Der erste Weg reicht zum Start: nichts zu installieren, kein Konto.",
     easy: { best: "Am besten für dieses Gerät", more: "Weitere Modelle in diesem Browser", big: "Größere Modelle online", bigLine: "Ein kostenloses Konto bei OpenRouter, mit einer begrenzten Zahl von Fragen am Tag. OpenRouter und die Firma, bei der das Modell läuft, sehen deine Nachrichten.",
-      uses: { anywhere: "Läuft überall", everyday: "Alltagsfragen", careful: "Sorgfältigere Antworten", pictures: "Sieht Bilder an", strongest: "Das stärkste hier", smallest: "Der kleinste, ohne Grafikchip", texts: "Zusammenfassungen", code: "Code", light: "Der kleinste Download" }, freeHere: "Kostenlos, ohne Konto. Deine Nachrichten bleiben auf diesem Gerät.", free: "Auch kostenlos", isFree: "Kostenlos", computer: "Eine App auf diesem Computer", computerLine: "Ollama, LM Studio oder Jan. Ohne Konto. Nachrichten bleiben auf diesem Computer, außer du wählst dort ein Cloud-Modell.", isLimited: "Kostenlos, mit Limit", paid: "Kostet Geld", costs: "Bezahlt", others: "GPT, Claude, Gemini, Grok", othersLine: "Ein Konto mit Guthaben bei OpenRouter. OpenRouter und der Hersteller oder sein Anbieter sehen deine Nachrichten."},
+      uses: { anywhere: "Läuft überall", everyday: "Alltagsfragen", careful: "Sorgfältigere Antworten", pictures: "Sieht Bilder an", strongest: "Das stärkste hier", smallest: "Der kleinste, ohne Grafikchip", texts: "Zusammenfassungen", code: "Code", light: "Der kleinste Download", languages: "Viele Sprachen", small: "Klein, viele Sprachen" }, freeHere: "Kostenlos, ohne Konto. Deine Nachrichten bleiben auf diesem Gerät.", free: "Auch kostenlos", isFree: "Kostenlos", computer: "Eine App auf diesem Computer", computerLine: "Ollama, LM Studio oder Jan. Ohne Konto. Nachrichten bleiben auf diesem Computer, außer du wählst dort ein Cloud-Modell.", isLimited: "Kostenlos, mit Limit", paid: "Kostet Geld", costs: "Bezahlt", others: "GPT, Claude, Gemini, Grok", othersLine: "Ein Konto mit Guthaben bei OpenRouter. OpenRouter und der Hersteller oder sein Anbieter sehen deine Nachrichten."},
     groups: {
       browser: { title: "In diesem Browser", line: "Kostenlos, ohne Konto. Drücke Download, warte, dann chatte. Deine Nachrichten bleiben auf diesem Gerät." },
       computer: { title: "Auf deinem Computer", line: "Kostenlos, ohne Konto, für größere Modelle. Du installierst eine dieser Apps, und Kabto spricht mit ihr. Nachrichten bleiben auf diesem Computer, außer du wählst dort ein Cloud-Modell." },
@@ -2118,7 +2120,7 @@ ${data}`,
         airtable: { line: "Liest und ändert deine Airtable-Basen.", data: "Geht an api.airtable.com, mit deinem Schlüssel. Gib diesem Schlüssel nur die Basen, die er sehen soll." },
       },
     },
-    needsTools: "Das Modell muss Werkzeuge können. Von denen, die in diesem Browser laufen, können das nur die Qwen3.5-Modelle. Eine Token-Adresse kannst du auch ohne Modell einfügen.",
+    needsTools: "Das Modell muss Werkzeuge können. Von denen, die in diesem Browser laufen, können das nur die Qwen3.5-Modelle und LFM3 1.7B. Eine Token-Adresse kannst du auch ohne Modell einfügen.",
     noTools: (model) => `${model} kann keine Werkzeuge nutzen, deine Erweiterungen werden also nicht genutzt. Wähle ein anderes Modell, um sie zu nutzen.`,
     unknownTools: (model) => `Wir wissen nicht, ob ${model} Werkzeuge nutzen kann. Probiere es: Wenn nichts passiert, wähle ein anderes Modell.`,
     add: {

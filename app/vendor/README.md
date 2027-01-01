@@ -20,6 +20,8 @@ License texts are in `licenses/`. The ONNX Runtime texts come from the `onnxrunt
 
 To update: `npm pack @huggingface/transformers`, copy `dist/transformers.min.js`, then take the four `ort-*` files from the exact `onnxruntime-web` version named in its `package.json`.
 
-Model files are not here. They are downloaded from huggingface.co by the user. All nine are Apache-2.0 according to their pages: Qwen/Qwen2.5-0.5B-Instruct, Qwen/Qwen3-0.6B, Qwen/Qwen3-1.7B, Qwen/Qwen3.5-0.8B, Qwen/Qwen3.5-2B and Qwen/Qwen2.5-Coder-1.5B-Instruct (the converted onnx-community repositories do not repeat a license), HuggingFaceTB/SmolLM2-360M-Instruct, onnx-community/granite-4.0-1b-ONNX-web (from ibm-granite/granite-4.0-1b), and onnx-community/Bonsai-1.7B-ONNX (from prism-ml/Bonsai-1.7B-unpacked, read on 31 December 2026).
+Model files are not here. They are downloaded from huggingface.co by the user. Nine are Apache-2.0 according to their pages: Qwen/Qwen2.5-0.5B-Instruct, Qwen/Qwen3-0.6B, Qwen/Qwen3-1.7B, Qwen/Qwen3.5-0.8B, Qwen/Qwen3.5-2B and Qwen/Qwen2.5-Coder-1.5B-Instruct (the converted onnx-community repositories do not repeat a license), HuggingFaceTB/SmolLM2-360M-Instruct, onnx-community/granite-4.0-1b-ONNX-web (from ibm-granite/granite-4.0-1b), and onnx-community/Bonsai-1.7B-ONNX (from prism-ml/Bonsai-1.7B-unpacked, read on 31 December 2026). Two are not Apache-2.0: onnx-community/LFM3-1.7B-ONNX and onnx-community/LFM2.5-350M-ONNX (from LiquidAI/LFM3-1.7B and LiquidAI/LFM2.5-350M) carry the LFM Open License v1.0 of Liquid AI, read on 1 January 2027. It allows commercial use only below 10 million dollars of revenue a year.
+
+LFM3 needs Transformers.js 4.3.2 or later, according to its page.
 
 Bonsai uses the dtype `q1`, one bit for each weight. Transformers.js has it since 4.1.0; the one here is 4.4.0. It runs only with WebGPU here.

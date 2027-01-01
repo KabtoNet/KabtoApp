@@ -284,6 +284,8 @@ export const W = {
         "granite-4.0-1b": "New here, and not tried on many computers yet. Made by IBM for summaries and questions about a text.",
         "qwen2.5-coder-1.5b": "New here, and not tried on many computers yet. For code: short functions and explanations.",
         "bonsai-1.7b": "New here, and not tried on many computers yet. A model of 1.7 billion weights, made by Prism ML with one bit for each, so the download is small. Expect mistakes.",
+        "lfm3-1.7b": "New here, and not tried on a real graphics chip yet. Made by Liquid AI for 16 languages, and it can use extensions. Expect mistakes.",
+        "lfm2.5-350m": "New here, and not tried in a real browser yet. A small model by Liquid AI, in 9 languages. No graphics chip needed. For short tasks, not for facts or code.",
       },
       needs: {
         plain: "Any recent browser on a computer, about 2.5 GB of free memory. No graphics chip needed. Slow.",
@@ -569,7 +571,7 @@ export const W = {
       free: "Also free", isFree: "Free", computer: "An app on this computer", computerLine: "Ollama, LM Studio or Jan. Messages stay on this computer, unless you choose a cloud model there.",
       big: "Larger models online", isLimited: "Free, with limits", bigLine: "A free account at OpenRouter. It and the company that runs the model see your messages.",
       paid: "Costs money", costs: "Paid", others: "GPT, Claude, Gemini, Grok", othersLine: "Credit at OpenRouter. It and the maker or its host see your messages.",
-      uses: { anywhere: "Works anywhere", everyday: "Everyday questions", careful: "More careful answers", pictures: "Looks at pictures", strongest: "The strongest here", smallest: "The smallest, no graphics chip", texts: "Summaries of a text", code: "Code", light: "The smallest download" } },
+      uses: { anywhere: "Works anywhere", everyday: "Everyday questions", careful: "More careful answers", pictures: "Looks at pictures", strongest: "The strongest here", smallest: "The smallest, no graphics chip", texts: "Summaries of a text", code: "Code", light: "The smallest download", languages: "Many languages", small: "Small, many languages" } },
     groups: {
       browser: { title: "In this browser", line: "Free, no account. Press Download, wait, then chat. Your messages stay on this device." },
       computer: { title: "On your computer", line: "Free, no account, for larger models. You install one of these apps, and Kabto talks to it. Messages stay on this computer, unless you choose a cloud model there." },
@@ -2554,7 +2556,7 @@ https://www.kabto.cloud/app/prize`,
         mongodb: { line: "Asks questions to a MongoDB database, without changing it.", data: "Goes to your database. What it finds goes to the model you chose. The usage statistics of the program are turned off." },
       },
     },
-    needsTools: "The model must support tools. Of those that run in this browser, only the Qwen3.5 ones do. You can still paste a token address without any model.",
+    needsTools: "The model must support tools. Of those that run in this browser, only the Qwen3.5 ones and LFM3 1.7B do. You can still paste a token address without any model.",
     noTools: (model) => `${model} cannot use tools, so your extensions are not used. Choose another model to use them.`,
     unknownTools: (model) => `We do not know if ${model} can use tools. Try it: if nothing happens, choose another model.`,
     add: {

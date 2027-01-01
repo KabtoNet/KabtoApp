@@ -180,6 +180,7 @@ With a model in your browser, or an app on your computer, your messages stay on 
 - It has not been tested on real phones, and most models have never been tried with it. Our tests use stand-ins for models.
 - The Agent has not been tried with real models, and its X Layer tools only with a stand-in for the chain.
 - Bonsai 1.7B, the 1-bit model, has not been tried on a real graphics card.
+- LFM3 1.7B and LFM2.5 350M, the two models of Liquid AI in the browser, have not been tried in a real browser. Their license is not Apache-2.0: see [Models](docs/site/models.md).
 - The translations are by a machine. No native speaker has checked them, and some sentences are still in English.
 - 3D reads English only. Games read English and French. In a chat, *Launch* orders are understood in English and French.
 - The library compares words, not meaning. For other words or another language, a model adds search words: tried only with words that we wrote in its place.

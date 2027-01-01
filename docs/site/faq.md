@@ -32,7 +32,7 @@ A skill is text: it tells the model how to work. An extension is a tool: it lets
 
 ## My extension is never used
 
-Check that it is turned on and connected, and that your model supports tools. In this browser, only the Qwen3.5 ones do. If both are fine, name the tool in your question.
+Check that it is turned on and connected, and that your model supports tools. In this browser, only the Qwen3.5 ones and LFM3 1.7B do. If both are fine, name the tool in your question.
 
 ## It cannot find Jan, Ollama or LM Studio
 
