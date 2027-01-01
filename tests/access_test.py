@@ -55,12 +55,13 @@ class Model(BaseHTTPRequestHandler):
         def say(**d): s.wfile.write(f"data: {json.dumps({'choices': [{'index': 0, 'delta': d, 'finish_reason': None}]})}\n\n".encode()); s.wfile.flush()
         last = q['messages'][-1]
         tool = next((t['function']['name'] for t in q.get('tools', []) if 'note' in t['function']['name']), None)
+        step = next((str(m['content']).split('Do step ')[1][0] for m in reversed(q['messages']) if 'Do step ' in str(m['content'])), None)
         try:
             if 'Save a note' in str(last['content']) and tool: say(tool_calls=[{'index': 0, 'id': 'c1', 'type': 'function', 'function': {'name': tool, 'arguments': '{"text": "hello"}'}}])
             elif 'Write a plan of' in str(last['content']): say(content='1. Work out the numbers with the calculator, for each of the three years\n2. Keep it as a note\n3. Say it in words')
             elif 'Do step 2' in str(last['content']) and tool: say(tool_calls=[{'index': 0, 'id': 'c1', 'type': 'function', 'function': {'name': tool, 'arguments': '{"text": "hello"}'}}])
-            elif 'Do step ' in str(last['content']): say(content='Done. ' * int(str(last['content']).split('Do step ')[1][0]) + ANSWER)
             elif 'Write the result for the user now' in str(last['content']): say(content=ANSWER + '\n\nNOT DONE:\n- The price of next year')
+            elif step: say(content='Done. ' * int(step) + ANSWER) # also when the Agent asks to correct it
             elif 'battery' in str(last['content']): say(content='A battery that is swollen, hot or smells sweet goes into the sand box outside at once. Never charge a battery that fell.')
             elif Model.slow:
                 for i in range(12): say(content=f'word{i} '); time.sleep(.06)

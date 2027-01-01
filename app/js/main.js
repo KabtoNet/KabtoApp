@@ -909,7 +909,7 @@ let asIs = ''; // a sentence that was sent to Launch once is a question the next
 async function submit() {
   if (!skills.length && input.value.startsWith('/')) await loadSkills();
   let text = input.value.trim();
-  if (reading) { toast(W.files.reading(reading)); return; }
+  if (reading) { held = text; toast(W.files.reading(reading)); return; } // it goes as soon as the file is read
   const images = attached.filter((f) => f.url), files = attached.filter((f) => f.parts);
   if (!text && attached.length) text = files.length ? W.files.noQuestion : W.files.noQuestionPicture;
   if (!text) return;
@@ -1120,7 +1120,7 @@ async function readAddress(m, token, signal, chatOf = chat) {
 /* ---------- files: read here, and only the passages that fit go to the model ---------- */
 
 let attached = [];
-let reading = '';
+let reading = '', held = null; // held: the question that was sent while a file was still being read
 let editing = null; // the question that the next message replaces, with everything after it
 
 /** Puts the last question back in the message box. Nothing in the chat changes before it is sent. */
@@ -1167,6 +1167,7 @@ async function oldChats(f) {
 
 async function attach(files) {
   if (launching()) { (await import('./launch-view.js')).takePicture(files[0]); return; } // the picture of the token
+  let broken = false;
   for (const f of files) {
     if (await oldChats(f)) continue;
     const picture = isPicture(f);
@@ -1177,11 +1178,13 @@ async function attach(files) {
       const got = await (picture ? readPicture(f) : readFile(f, { tables: true }));
       attached.push(got);
       if (got.blank > 1 || got.blank * 4 >= got.pages) toast(W.scan.some(got.name, got.blank, got.pages));
-    } catch (e) { if (e.kind === 'scan') await scan(f); else { if (!(e instanceof FileError)) console.error(e); toast(`${f.name}: ${W.files.errors[e.kind] ?? W.files.errors.broken}`, true); } }
+    } catch (e) { broken = true; if (e.kind === 'scan') await scan(f); else { if (!(e instanceof FileError)) console.error(e); toast(`${f.name}: ${W.files.errors[e.kind] ?? W.files.errors.broken}`, true); } }
     reading = '';
     drawFiles();
   }
   input.focus();
+  const text = held; held = null;
+  if (text !== null && !broken && !reading && part === 'chat' && text === input.value.trim()) submit(); // changed since, or a file that could not be read: the person decides
 }
 
 // A PDF without text: its pages can go to the model as pictures, when the person wants that.

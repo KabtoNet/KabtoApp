@@ -668,6 +668,12 @@ def lease(p):
     pg = p.context.new_page(); words = ' '.join(f'The gardener waters row {i} of the vegetables before noon.' for i in range(60))
     pages = [f'<h1>House rules</h1><p>{words}</p>', '<h1>Money</h1><p>The deposit is 1,450 euros. The owner gives it back within two months after the keys are returned.</p><p>' + words + '</p>'] + [f'<p>{words}</p>'] * 6
     pg.set_content(''.join(f'<div style="page-break-after:always">{x}</div>' for x in pages)); data = pg.pdf(); pg.close(); return data
+def t_files_wait(p): # a question that is sent while its file is still being read goes by itself, once, with the file. Not when it was changed since
+    connect(p); mode['v'] = 'text'; p.evaluate("() => { const real = File.prototype.arrayBuffer; for (const k of ['arrayBuffer', 'text']) { const was = Blob.prototype[k]; Blob.prototype[k] = async function () { await new Promise((y) => setTimeout(y, 1200)); return was.call(this); }; } }")
+    give = lambda n, t: p.set_input_files('#attach-file', {'name': n, 'mimeType': 'text/plain', 'buffer': t}); n = len(posts())
+    give('deposit.txt', b'The deposit is 1,880 euros.'); ask(p, 'How much is the deposit?'); expect(p.locator('#toast')).to_contain_text('Reading deposit.txt'); assert len(posts()) == n
+    expect(p.locator('.msg.assistant')).to_have_count(1); idle(p); assert len(posts()) == n + 1 and '1,880 euros' in posts()[-1][-1]['content'] and 'How much is the deposit?' in posts()[-1][-1]['content']
+    give('two.txt', b'Another file.'); ask(p, 'First words'); p.fill('#input', 'First words, and more'); expect(p.locator('#file-chips .chip')).to_contain_text('two.txt'); p.wait_for_timeout(1800); expect(p.locator('#input')).to_have_value('First words, and more'); assert len(posts()) == n + 1
 def t_files(p):
     connect(p); mode['v'] = 'text'; pdf = lease(p); before = len(seen)
     p.set_input_files('#attach-file', {'name': 'lease.pdf', 'mimeType': 'application/pdf', 'buffer': pdf}); expect(p.locator('#file-chips')).to_contain_text('lease.pdf', timeout=15000); expect(p.locator('#file-chips')).to_contain_text('pages')

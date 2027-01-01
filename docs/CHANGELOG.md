@@ -22,6 +22,7 @@
 <!-- PRIZE: take this line out of the comment only when https://www.kabto.cloud/app/prize says that the contract is on the chain and that the tokens lie in it. Compare the amount.
 - **Try to break it.** 10,000,000 $KABTO lie in a contract on X Layer. Forge one post-quantum signature and it pays you by itself. From 7 January 2027, 00:00 UTC, anybody can burn what is left. [How it works](site/prize.md).
 -->
+- A question that you send while its file is still being read goes by itself as soon as it is.
 - Questions about a table understand columns such as "Height (cm)". A short file goes to the model whole.
 - Memory refuses many more kinds of keys and card numbers. Loading a file never replaces your own corrections.
 - A finished answer could stay marked as being written in the list of chats. It no longer does.

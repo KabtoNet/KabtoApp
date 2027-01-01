@@ -812,7 +812,7 @@ body:not([data-view="thread"]) #hint { display: none; }
 .part > h2 + div:not([class]) { margin-block-start: var(--sp-2); }
 #suggestions .btn { max-width: 100%; padding-block: 6px; white-space: normal; }
 :root[data-size="larger"] .composer-row { flex-wrap: wrap; }
-@media (max-width: 560px) { #connection { flex: 0 1 auto; min-width: 72px; } } /* it gives way, so that Send stays in the same row */
+@media (max-width: 560px) { #connection { flex: 0 1 auto; min-width: 72px; } .composer-row:has(> #file-chips:not(:empty)) #connection { flex: 1 1 72px; } } /* it gives way, so that Send stays in the same row */
 
 /* Skills: find one, and what an imported one asks for */
 .skill-find { margin-block: var(--sp-5) 0; }
