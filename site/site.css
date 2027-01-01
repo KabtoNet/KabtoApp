@@ -510,6 +510,8 @@ kbd { display: grid; place-items: center; width: 24px; height: 24px; border: 1px
 .token-bar i:nth-child(3) { background: var(--edge); }
 .token-parts { display: flex; gap: 4px; margin-block: 24px 40px; }
 .token-parts > div { min-width: 0; }
+.token-goals > div, .token-goals > div:first-child { flex: 40; }
+.token-goals > div:last-child { flex: 20; }
 .token-parts dt { font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: -.03em; color: var(--head); }
 .token-parts dd { padding-inline-end: 24px; color: var(--t3); }
 .token-parts strong { display: block; margin-block: 4px; color: var(--t1); }
