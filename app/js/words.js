@@ -2705,7 +2705,7 @@ https://www.kabto.cloud/app/prize`,
     check: "A model wrote this. Check what matters.",
     // What Kabto held against the task, the files and the answers of the tools.
     seen: (n) => `Kabto looked up ${plural(n, "number or link", "numbers and links")} of this result. ${n === 1 ? "It stands" : "All of them stand"} in your task or in what the tools found, or can be worked out from it. That does not prove that the sentences around them are right.`,
-    unseen: (n, list) => `Not found in your task or in what the tools found: ${list.join(", ")}. The model may know this, or may have made it up. Check it first.${n > list.length ? ` The other ${plural(n - list.length, "number or link", "numbers and links")} ${n - list.length === 1 ? "was" : "were"} found.` : ""}`,
+    unseen: (n, list) => `Not found in your task or in what the tools found: ${list.join(", ")}. The model may know this, or may have made it up. Check it first.${n > list.length ? ` ${n - list.length === 1 ? "One other was" : `The other ${n - list.length} were`} found.` : ""}`,
     checks: {
       mended: (list) => `The model wrote the call in a wrong form. Kabto put it right: ${list.join(", ")}. The card shows what was used.`,
       again: () => "Kabto sent the first answer back, because something in it did not fit. This is the second one.",
