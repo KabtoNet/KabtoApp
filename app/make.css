@@ -283,3 +283,7 @@ body.alone .page { padding-block: var(--sp-8); }
 .repeat-offer { margin-top: var(--sp-5); }
 #seal-words-form { margin-block-start: var(--sp-4); }
 #seal-once { margin-block-start: var(--sp-3); }
+/* The pages that open alone, inside the sidebar of the app */
+body.alone.shell { display: flex; height: 100vh; height: var(--room, 100dvh); min-height: 0; overflow: hidden; }
+body.alone.shell .alone-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+body.alone.shell .page { padding-block-start: var(--sp-7); }

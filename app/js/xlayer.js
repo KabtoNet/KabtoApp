@@ -7,6 +7,8 @@ import { recordList } from './records.js';
 import { landed, send, wallet } from './wallet.js';
 import { W } from './words.js';
 import { $, button, el } from './ui.js';
+import { shell } from './shell.js';
+shell('seal'); // the sidebar of the app around this page
 
 const T = W.xlayer;
 const CHAINS = { 196: CHAIN, 1952: { id: 1952, name: 'X Layer testnet', rpcUrls: ['https://testrpc.xlayer.tech/terigon', 'https://xlayertestrpc.okx.com/terigon'], explorer: 'https://www.okx.com/web3/explorer/xlayer-test' } };

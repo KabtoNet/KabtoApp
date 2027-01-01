@@ -7,6 +7,8 @@ import { showText } from './seal-list.js';
 import { ANSWER_NAME, readAnswer } from './repeat.js';
 import { W, sayPage } from './words.js';
 import { $, el } from './ui.js';
+import { shell } from './shell.js';
+shell('seal'); // the sidebar of the app around this page
 
 sayPage(document.body); document.title = `${W.seal.checkTitle}, Kabto Seal`;
 const T = W.sealPage, page = $('check'), about = el('p', { className: 'where', id: 'check-link' }), out = el('div', { id: 'seal-result' }), again = el('div'), means = el('p', { className: 'part-line', textContent: T.means }), goes = el('p', { className: 'part-line', textContent: T.goes }), lead = el('h2', { id: 'repeat-lead', hidden: true, textContent: W.repeat.sealTitle }), head = page.querySelector('h1'), under = page.querySelector('.page-line'), plain = [head.textContent, under.textContent, document.title];

@@ -205,6 +205,7 @@ app/js/seal-example.js
 app/js/seal-work.js
 app/js/sealed.js
 app/js/check-page.js
+app/js/shell.js
 app/check.html
 app/vendor/pqc.min.js
 app/js/learned.js
