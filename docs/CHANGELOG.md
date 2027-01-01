@@ -3,13 +3,18 @@
 ## 0.8.0
 
 - **Answers others can check.** A small model answers one question on your device and always takes its most likely word. You seal the answer and send a link. Whoever opens it asks the same model again and sees if it says the same, down to the numbers behind the words. [How it works](site/check-answers.md).
+- **The Agent checks its own answer.** A number, a link or an address that is not in your task, in your files or in what the tools found goes back to the model once. What stays is shown to you. It can also ask you a question, and goes on from there. Tried with stand-ins, not with real models.
+- **Small models do more with tools.** A call that is written slightly wrong is put right, and you see the exact data before you say yes.
+- **Try Seal in seconds.** With your own words and a key for one time: no password, no wallet. Your device can also check every listed record of X Layer itself, and a small Python file checks a seal with OpenSSL.
+- **Coming from ChatGPT or Claude is one step.** Put the export into a chat, the Library or the empty list of chats. What you had told ChatGPT about yourself can come too, if you say yes.
+- **Smoother, and quicker to open.** Long lists and tables appear without jerks while a model writes them. On a slow line the second opening is much faster. On a phone the end of the chat stays in sight above the keyboard.
 - **Your ChatGPT pictures come with you.** Load the .zip of ChatGPT: the pictures and the text of attached files are now in the chats, and Kabto says what is missing. The export of Claude holds no files, only the text of attachments and names.
 - **A sealed example to break yourself.** One click on the site opens the real file, one with a changed letter and one under a false name. Every check shows how it was made, step by step. No account, no wallet, no model.
 - **Ask your library in your own words.** When a search finds little, or your question is in another language than your documents, the chosen model writes a few search words. You see which ones. It gets the question and nothing of your documents.
 - **What changed in a token since your last report.** Kabto compares supply, owner, burn, liquidity, holders and warnings, with both blocks. The older report comes from your own chats.
 - **Your chats are safer.** The browser is asked to keep them. Kabto never says "Loaded" when the browser refused to write. An older app keeps messages it does not know. Games, launches, notes of Memory and taught models are in the export, and a quiet reminder tells you to make a copy.
 - **An answer that failed names its next step**, as a button: paste your key, another model, a new chat, or try again.
-- **Choosing a model is easier to read.** Each one has the sign of its maker, in the message box, in the menu and in Models.
+- **Choosing a model is easier to read.** What each one is for, its size and the sign of its maker, in the message box, in the menu and in Models.
 - **Better on a phone.** The first download is in sight, the name of a model is no longer cut, and Send keeps its place.
 - **Scanned PDFs.** Kabto says that a PDF is only pictures of pages, and can give up to four pages at a time to a model that sees. It says first if they leave your device.
 - **Who holds, who buys, told with more care.** Bundles, taxes, liquidity put in or taken out in the same transaction, pools Kabto does not read and contracts are named as what they are.
@@ -17,6 +22,9 @@
 <!-- PRIZE: take this line out of the comment only when https://www.kabto.cloud/app/prize says that the contract is on the chain and that the tokens lie in it. Compare the amount.
 - **Try to break it.** 10,000,000 $KABTO lie in a contract on X Layer. Forge one post-quantum signature and it pays you by itself. From 7 January 2027, 00:00 UTC, anybody can burn what is left. [How it works](site/prize.md).
 -->
+- Questions about a table understand columns such as "Height (cm)". A short file goes to the model whole.
+- Memory refuses many more kinds of keys and card numbers. Loading a file never replaces your own corrections.
+- A finished answer could stay marked as being written in the list of chats. It no longer does.
 - Many files under one seal say more: which file changed, is missing, is extra or only has another name.
 - Seal writes out hidden letters and letters that turn the text around. A post cut inside an emoji no longer fails.
 - Cyrillic, Japanese, Chinese and Korean text files are read as they are. One damaged letter no longer spoils a whole file.
