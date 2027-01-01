@@ -332,7 +332,7 @@ export function modelPanel({ then, focus, sheet = false } = {}) {
   function drawCard(m) {
     const net = line(), rest = Math.max(0, m.sizeMB * 1e6 - (whole[m.id] ? m.sizeMB * 1e6 : have[m.id]));
     const fact = (name, value) => el('div', {}, el('dt', { textContent: name }), el('dd', { textContent: value }));
-    card.replaceChildren(el('p', { className: 'get-pick' }, el('b', { textContent: m.name }), m.id === can.recommended ? el('span', { textContent: B.proposed }) : null),
+    card.replaceChildren(el('p', { className: 'get-pick' }, el('b', {}, mark(m.id), m.name), m.id === can.recommended ? el('span', { textContent: B.proposed }) : null),
       el('dl', {}, ...(whole[m.id] ? [] : [fact(F.size, F.sizeOnce(m.sizeMB)), fact(F.time, net.mbit ? F.timeAt(rest * 8 / (net.mbit * 1e6), net.mbit, net.most) : F.timeUnknown)]),
         fact(F.expect, m.good), fact(F.where, F.whereHere)));
   }
@@ -527,6 +527,8 @@ function useConnection(c) {
   return false;
 }
 
+// The sign of a place where models run. Where the file has none, a plain one says if it is a computer or a service.
+const signOf = (p) => ({ ollama: 'ollama', openrouter: 'openrouter', huggingface: 'smollm' }[p] ?? (isHere(p) ? 'computer' : 'online'));
 const forms = new Map(); // provider -> {node, open(), draw(), test()}
 
 function providerRow(p) {
@@ -683,7 +685,7 @@ function providerRow(p) {
       el('p', { className: 'help' }, el('a', { href: 'https://openrouter.ai/settings/keys', target: '_blank', rel: 'noopener noreferrer', textContent: own.keysPage })));
   }
   const node = el('details', { className: 'row', id: `model-${p}` },
-    el('summary', {}, el('span', { className: 'row-name', textContent: own.name }), state, el('span', { className: 'row-line', textContent: own.line })),
+    el('summary', {}, el('span', { className: 'row-name' }, mark(signOf(p)), own.name), state, el('span', { className: 'row-line', textContent: own.line })),
     el('div', { className: 'row-body' }, where, el('ol', { className: 'row-steps' }, ...steps.map((s) => el('li', { textContent: s }))), account, W.connect[p] ? null : links(entry(p)),
       isFixed(p) ? null : field(W.settings.url, url), p === 'custom' && facts,
       field(W.settings.key, key, `${W.settings.keyHint} ${W.composer.never}`),
@@ -846,7 +848,7 @@ function drawReady() {
     const name = nameOf(c), on = isUsed(c), id = `${c.provider} ${c.baseUrl}`;
     const make = (text, what, run) => { const b = button(text, run, 'btn'); b.setAttribute('aria-label', `${text}: ${name}`); b.dataset.act = `${what} ${id}`; return b; };
     return el('li', { className: 'conn' },
-      el('span', { className: 'row-name', textContent: name }), el('span', { className: 'row-state', textContent: noKey(c) ? M.needsKey : on ? M.inUse : '' }),
+      el('span', { className: 'row-name' }, mark(c.model), name), el('span', { className: 'row-state', textContent: noKey(c) ? M.needsKey : on ? M.inUse : '' }),
       el('span', { className: 'row-line', textContent: c.model }),
       el('span', { className: 'conn-do' }, on ? null : make(M.switchTo, 'use', () => useConnection(c)), make(M.changeIt, 'change', () => openModels(c.provider, c)), make(M.forget, 'forget', () => {
         const had = !!store.getKey(c);
@@ -875,7 +877,7 @@ function moreRow(where) {
     none.hidden = ids.some((id) => !forms.get(id).node.hidden);
   };
   return el('details', { className: 'row more', id: `more-${where}` },
-    el('summary', {}, el('span', { className: 'row-name', textContent: M.more[where].title }), el('span', { className: 'row-state' }), el('span', { className: 'row-line', textContent: M.more[where].line })),
+    el('summary', {}, el('span', { className: 'row-name' }, mark('all'), M.more[where].title), el('span', { className: 'row-state' }), el('span', { className: 'row-line', textContent: M.more[where].line })),
     el('div', { className: 'row-body' }, ids.length > 5 && field(M.find, find), el('div', { className: 'more-list' }, ...ids.map((id) => forms.get(id).node)), none));
 }
 
@@ -927,7 +929,8 @@ export async function chooseModel(anchor, then = null) {
   const best = s.model ? null : mine.find((m) => m.id === can.recommended); // nothing chosen yet: say which one to take
   const entry = (m) => ({
     sign: [mark(m.id)],
-    name: E.uses[m.use] ?? m.name, whole: true, line: m.use ? `${m.name}. ${m.good}` : m.good, on: inUse(m.id), state: inUse(m.id) ? W.models.inUse : here(m) ? W.models.downloaded : B.size(m.sizeMB),
+    name: E.uses[m.use] ?? m.name, whole: true, line: m.use ? m.name : m.good, // what to expect stands beside the download
+    on: inUse(m.id), state: inUse(m.id) ? W.models.inUse : here(m) ? W.models.downloaded : B.size(m.sizeMB),
     act() {
       if (here(m) && !getting) {
         if (started && started !== m.id) { unload(); started = ''; }
@@ -955,7 +958,7 @@ export async function chooseModel(anchor, then = null) {
     ...(ready.length ? [{ title: W.models.ready.title, items: ready }] : []),
     ...(best ? [{ title: E.best, items: [entry(best)], note: E.freeHere }] : []),
     ...tiers,
-    { title: best ? E.more : G.browser.title, note: can.ok ? '' : inTauri ? B.desktop : can.reason || B.unsupported, items: mine.filter((m) => m !== best).map(entry) },
+    { title: best ? E.more : G.browser.title, note: can.ok ? E.note : inTauri ? B.desktop : can.reason || B.unsupported, items: mine.filter((m) => m !== best).map(entry) },
     // The other ways to connect have their place in Models: this list stays short.
     { title: '', items: [{ sign: [mark('tune')], name: W.settings.tuning.title, line: W.settings.tuning.menu, state: isTuned() ? W.settings.tuning.changed : '', act: () => import('./tuning-view.js').then((x) => openSheet({ title: W.settings.tuning.title, line: W.settings.tuning.line, body: () => x.tuningFields() })).catch((e) => { console.error(e); toast(W.app.partFailed, true); }) }, { sign: [mark('all')], name: W.composer.allModels, act: () => app.go('models') }] },
   ]);
