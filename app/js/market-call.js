@@ -3,7 +3,7 @@ import { CHAIN } from './chain.js';
 import * as S from './seal.js';
 
 export const MARKET = '0x24435d2219f4c50db23972987facc56e4e000e97', KABTO_PERCENT = 5, MOST_TEXT = 24_000;
-export const CALL = { offer: '2412e2f9', buy: '2afaca20', close: '0aebeb4e', look: '0b407b19', offers: '68d83aa7', textOf: '55c8866e', licenceOf: '1ca000d8', allowance: 'dd62ed3e', approve: '095ea7b3', balance: '70a08231' };
+export const CALL = { offer: '2412e2f9', buy: '2afaca20', close: '0aebeb4e', look: '0b407b19', offers: '68d83aa7', textOf: '55c8866e', licenceOf: '1ca000d8', licence: '21059fe0', allowance: 'dd62ed3e', approve: '095ea7b3', balance: '70a08231' };
 /** The coins that the page shows. An offer in any other coin is not shown: everybody can make a coin that is called like a good one. */
 export const COINS = [{ name: 'USDT', token: '0x779ded0c9e1022225f8e0630b35a9b54be713736', places: 6 }, { name: 'OKB', token: `0x${'0'.repeat(40)}`, places: 18 }];
 export const coinOf = (token) => COINS.find((c) => c.token === token.toLowerCase()) ?? null;
@@ -37,6 +37,10 @@ const ask = async (data, urls, to = MARKET) => { const r = await S.ask('eth_call
 const num = (b, i = 0) => BigInt(`0x${S.hex(b.subarray(i * 32, i * 32 + 32))}`), who = (b, i) => `0x${S.hex(b.subarray(i * 32 + 12, i * 32 + 32))}`;
 export const howMany = async (urls) => Number(num(await ask(call('offers'), urls)));
 export const licenceOf = async (owner, id, urls) => Number(num(await ask(call('licenceOf', address(owner), word(id)), urls)));
+/** Who has the licence with this number, for which offer, since when. null: X Layer does not know it. */
+export async function readLicence(n, urls) {
+  try { const b = await ask(call('licence', word(n)), urls); return b.length === 96 ? { number: n, offer: Number(num(b)), owner: who(b, 1), time: Number(num(b, 2)) } : null; } catch (e) { if (e?.kind === 'offline') throw e; return null; }
+}
 export const released = async (token, owner, urls) => num(await ask(call('allowance', address(owner), address(MARKET)), urls, token));
 export const coinsOf = async (token, owner, urls) => num(await ask(call('balance', address(owner)), urls, token));
 /** One offer with its text. The text is checked against its fingerprint on this device. null: it does not fit, so it is not shown. */

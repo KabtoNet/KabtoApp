@@ -1,132 +1,157 @@
-// market.js: the page market.html. Skills that people offer, read from X Layer. Everybody reads the whole text before paying, and can
-// use it for themselves for nothing. What is sold is the licence to use it at work. This page never holds money or a key of a wallet:
-// the person's own wallet pays the contract, which gives 95% to the maker and 5% to Kabto in the same transaction.
+// market.js: the page market.html. One sentence, "I need my AI to ...", and the skill that fits. Everybody reads the whole text before
+// paying, and can use it for themselves for nothing. What is sold is the licence to use it at work: market-pay.js. Selling: market-sell.js.
+// Addresses: #12 is an offer, #12-pay its sale, #licence-12 a licence, #sell the sheet of a seller, #put the contract, for the owner.
 import { CHAIN } from './chain.js';
-import { me, sign } from './maker.js';
-import { COINS, KABTO_PERCENT, MARKET, MOST_TEXT, approveCall, buyCall, closeCall, coinOf, coinsOf, howMany, licenceOf, offerCall, offerMessage, readOffer, readPrice, released, showPrice } from './market-call.js';
+import { me } from './maker.js';
+import { KABTO_PERCENT, MARKET, closeCall, coinOf, howMany, readOffer, showPrice } from './market-call.js';
+import { exampleOf, find, index, jobOf, title } from './market-find.js';
 import * as S from './seal.js';
 import { look } from './skill-check.js';
-import { listSkills, parseSkillMd, saveSkill, toSkillMd } from './skills.js';
-import { $, button, el, field } from './ui.js';
+import { parseSkillMd, saveSkill, setEnabled } from './skills.js';
+import { $, button, copy, el } from './ui.js';
 import { landed, send, wallet, walletAddress } from './wallet.js';
-import { DATES, W, sayPage } from './words.js';
+import { W } from './words.js';
 import { shell } from './shell.js';
 shell('skills'); // the sidebar of the app around this page
 
-const T = W.market, urls = CHAIN.rpcUrls, page = $('market'), PAGE = 12;
-const out = (href, text) => el('a', { href, target: '_blank', rel: 'noopener noreferrer', textContent: text }), txLink = (tx) => out(`${CHAIN.explorer}/tx/${tx}`, W.seal.seeIt);
-const p = (text, className = 'part-line') => el('p', { className, textContent: text }), row = (...kids) => el('div', { className: 'get-row' }, ...kids), part = (title, ...kids) => el('section', { className: 'part' }, el('h2', { textContent: title }), ...kids);
-const live = (className) => { const n = el('p', { className }); n.setAttribute('role', 'status'); return n; };
-const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`, cost = (o, c = coinOf(o.token)) => (o.price ? `${showPrice(o.price, c.places)} ${c.name}` : T.free);
-const why = (e) => (e?.code === 4001 ? T.no : T.why[e?.why] ?? (e?.message === 'chain' ? W.xlayer.wrongChain : e?.message === 'funds' ? T.funds(S.okb(e.fee), S.okb(e.balance)) : e?.kind === 'offline' ? W.xlayer.offline : e?.kind === 'missing' ? T.absent : `${W.xlayer.other} ${e?.detail ?? e?.message ?? ''}`));
+export const T = W.market, urls = CHAIN.rpcUrls;
+const page = $('market'), AT_ONCE = 6, FIRST = 24, LINES = 8;
+export const out = (href, text) => el('a', { href, target: '_blank', rel: 'noopener noreferrer', textContent: text }), txLink = (tx) => out(`${CHAIN.explorer}/tx/${tx}`, T.tx);
+export const p = (text, className = '') => el('p', { className, textContent: text }), row = (...kids) => el('div', { className: 'm-row' }, ...kids);
+export const live = (className = 'm-said') => { const n = el('p', { className }); n.setAttribute('role', 'status'); return n; };
+export const word = (text, act) => button(text, act, 'm-word');
+export const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`, cost = (o) => { const c = coinOf(o.token); return o.price ? `${showPrice(o.price, c.places)} ${c.name}` : T.free; };
+export const linkTo = (hash) => `https://www.kabto.cloud/app/market#${hash}`;
+export const why = (e) => (e?.code === 4001 ? T.no : T.why[e?.why] ?? (e?.message === 'chain' ? W.xlayer.wrongChain : e?.message === 'funds' ? T.funds(S.okb(e.fee), S.okb(e.balance)) : e?.kind === 'offline' ? W.xlayer.offline : e?.kind === 'missing' ? T.absent : `${W.xlayer.other} ${e?.detail ?? e?.message ?? ''}`));
 /** A button that keeps the focus while it works. */
-const worker = (text, act, className) => { const b = button(text, async () => { if (b.ariaDisabled === 'true') return; b.ariaDisabled = 'true'; try { await act(b); } finally { b.ariaDisabled = 'false'; } }, className); return b; };
-
-/** One transaction, with every step said. It resolves with its hash when it is done there, and throws when it is not. */
-async function pay(provider, to, data, said, value = 0n) {
-  const tx = await send(provider, to, data, { value, tell: (what, d) => { if (what === 'other') said.textContent = W.seal.switching; if (what === 'fee') said.textContent = W.seal.feeAsk(d.fee === null ? '' : S.okb(d.fee)); } });
+export const worker = (text, act, className) => { const b = button(text, async () => { if (b.ariaDisabled === 'true') return; b.ariaDisabled = 'true'; try { await act(b); } finally { b.ariaDisabled = 'false'; } }, className); return b; };
+/** One transaction, with every step said in one line: for selling and stopping. It throws when it is not done. */
+export async function pay(provider, to, data, said) {
+  const tx = await send(provider, to, data, { tell: (what, d) => { if (what === 'other') said.textContent = W.seal.switching; if (what === 'fee') said.textContent = W.seal.feeAsk(d.fee === null ? '' : S.okb(d.fee)); } });
   said.textContent = W.seal.waiting; said.append(' ', txLink(tx)); const ok = await landed(tx, urls);
   if (!ok) throw Object.assign(new Error('tx'), { detail: ok === null ? T.late : T.failed, tx }); return tx;
 }
-let mine = ''; // the address of the wallet, after the person gave it
-async function connect(from, said) {
-  const w = await wallet(from, W.xlayer.which); if (!w) { said.textContent = W.seal.noWallet; return null; }
-  said.textContent = W.seal.asking; mine = (await walletAddress(w) ?? '').toLowerCase(); if (!mine) throw new Error('tx'); return w;
+/** The wallet and its address, after a yes. null: there is none. */
+export async function connect(from) { const w = await wallet(from, W.xlayer.which); if (!w) return null; const at = (await walletAddress(w) ?? '').toLowerCase(); if (!at) throw new Error('tx'); return { w, at }; }
+
+/* ---------- the skills ---------- */
+
+const seen = new Map(); // id -> x: what the page knows of a skill. Those of the time before the market opens have negative numbers.
+let open = false, from = 0, maker = '', problem = '';
+function entry(o) { try { const s = parseSkillMd(o.text); return { o, s, id: o.id, name: title(s.name), job: jobOf(s), index: index(s), example: exampleOf(s.body), found: look(s) }; } catch { return null; } }
+const all = () => [...seen.values()].filter((x) => x.o.open).sort((a, b) => Math.abs(b.id) - Math.abs(a.id)); // the newest first
+async function more(n) {
+  while (from > 0 && n > 0) {
+    const ids = Array.from({ length: Math.min(AT_ONCE, from) }, (_, i) => from - i), got = await Promise.all(ids.map((id) => seen.get(id)?.o ?? readOffer(id, urls))); from -= ids.length;
+    for (const o of got) { const x = o?.open && coinOf(o.token) && !seen.has(o.id) ? entry(o) : null; if (x) { seen.set(o.id, x); n--; } }
+  }
 }
+/** One offer by its number, read again. undefined: there is none. */
+export async function one(id, again = false) { if (!again && seen.has(id)) return seen.get(id); const o = await readOffer(id, urls).catch((e) => { if (e?.why === 'noOffer') return null; throw e; }), x = o && coinOf(o.token) ? entry(o) : undefined; if (x) seen.set(id, x); return x; }
 
-/* ---------- the offers ---------- */
+/* ---------- one thing for one person: how will you use it? ---------- */
 
-const list = el('div', { className: 'market-list' }), state = live('where'), more = worker(T.more, () => next(), 'btn'), moreRow = row(more); moreRow.hidden = true;
-let from = 0, shown = 0;
-
-let maker = ''; // of this browser, when somebody seals here
-function skillOf(o) { try { return parseSkillMd(o.text); } catch { return null; } }
-const title = (name) => { const t = name.replace(/-+/g, ' ').trim(); return t ? t[0].toLocaleUpperCase() + t.slice(1) : name; }; // the format wants small letters and hyphens
-function offerRow(o, s) {
-  const code = S.codeOf(o.maker), said = live('where market-said'), acts = row(), sold = el('span'), body = el('div', { className: 'market-body' }), found = look(s);
-  const head = el('summary', {}, el('b', { textContent: title(s.name) }), el('span', { textContent: s.description }), sold, el('span', { className: 'market-price', textContent: cost(o) }));
-  const count = () => { sold.textContent = `${T.by(code, o.sold)}${found.warns.length ? `. ${T.flag}` : ''}`; }; count();
-  const have = (n) => { buy.hidden = true; said.textContent = T.yours(n); said.classList.add('market-mine'); };
-  const buy = worker(o.price ? T.buy(cost(o)) : T.buyFree, async (b) => {
-    said.textContent = W.xlayer.asking;
+let picks = 0;
+export function pick(legend, hidden, options, chosen, change) {
+  const name = `pick-${++picks}`;
+  return el('fieldset', { className: 'm-pick' }, el('legend', { textContent: legend, className: hidden ? 'sr-only' : '' }), ...options.map(([value, text, off]) => el('label', {}, el('input', { type: 'radio', name, value, checked: value === chosen, disabled: !!off, onchange: () => change(value) }), el('span', { textContent: text }))));
+}
+/** The example of the maker. Both answers lie on the same place, so nothing jumps. */
+export function compare(x) {
+  const e = x.example; if (!e) return p(T.noExample, 'm-soft');
+  const without = el('div', { className: 'm-answer m-plain', textContent: e.without }), withIt = el('div', { className: 'm-answer off', textContent: e.with });
+  return el('div', { className: 'm-compare' }, p(e.ask, 'm-ask'), pick(T.compare, true, [['no', T.without], ['yes', T.with]], 'no', (v) => { without.classList.toggle('off', v === 'yes'); withIt.classList.toggle('off', v === 'no'); $('said').textContent = v === 'yes' ? e.with : e.without; }),
+    el('div', { className: 'm-answers' }, without, withIt), p(T.example, 'm-small'));
+}
+/** Saves the skill on this device, turned off. Then one button turns it on, when nothing odd was found in it. */
+export function saver(x, license, label = T.add) {
+  const box = el('div', { className: 'm-take' }), said = live();
+  box.append(worker(label, async (b) => {
     try {
-      const w = await connect(b, said); if (!w) return;
-      const had = await licenceOf(mine, o.id, urls); if (had) { have(had); return; }
-      const coin = coinOf(o.token), native = coin.name === 'OKB';
-      if (!native && o.price) {
-        if (await coinsOf(o.token, mine, urls) < o.price) { said.textContent = T.coins(cost(o)); return; }
-        if (await released(o.token, mine, urls) < o.price) { said.textContent = T.release(cost(o)); await pay(w, o.token, approveCall(o.price), said); }
-      }
-      said.textContent = W.seal.asking; const tx = await pay(w, MARKET, buyCall(o.id, o.token, o.price), said, native ? o.price : 0n);
-      o.sold++; count(); have(await licenceOf(mine, o.id, urls)); said.append(' ', txLink(tx));
-    } catch (e) { said.textContent = why(e); if (e?.tx) said.append(' ', txLink(e.tx)); }
-  }, found.warns.length ? 'btn' : 'btn btn-main');
-  const add = worker(T.add, async () => {
-    try { await saveSkill({ name: title(s.name), description: s.description, body: s.body, author: s.author, license: T.licence(o.id), source: 'imported', from: `https://www.kabto.cloud/app/market#${o.id}`, maker: code, seal: 'good' }); said.textContent = T.added; said.append(' ', el('a', { href: './#v=skills', textContent: T.skills })); } catch (e) { said.textContent = e?.code === 'taken' || /already/.test(e?.message) ? T.taken : e?.message ?? W.errors.unknown; }
-  }, 'btn');
-  const stop = worker(T.stop, async (b) => { try { const w = await connect(b, said); if (!w) return; if (mine !== o.payTo) { said.textContent = T.notYours(short(o.payTo)); return; } await pay(w, MARKET, closeCall(o.id), said); said.textContent = T.stopped; buy.hidden = stop.hidden = true; } catch (e) { said.textContent = why(e); } }, 'btn btn-text');
-  acts.append(buy, add, ...(S.hex(o.maker) === maker ? [stop] : []));
-  body.append(found.warns.length ? el('div', { className: 'report' }, el('div', {}, ...found.warns.map((w) => el('div', { className: 'check' }, el('p', { className: 'check-title', textContent: W.skills.look.warns[w.kind] }), w.quote && el('p', { className: 'check-text', textContent: w.quote }))))) : p(W.skills.look.warnsNone, 'help'),
-    el('pre', { className: 'text', tabIndex: 0, textContent: s.body }), p(T.split(o.price ? cost(o) : '', KABTO_PERCENT), 'help'), acts, said);
-  const d = el('details', { className: 'market-offer', id: `offer-${o.id}` }, head, body); d.ontoggle = () => { if (d.open) history.replaceState(null, '', `#${o.id}`); }; return d;
+      const code = x.o.maker ? S.codeOf(x.o.maker) : '', saved = await saveSkill({ name: x.name, description: x.s.description, body: x.s.body, author: x.s.author, license, source: 'imported', from: x.id > 0 ? linkTo(x.id) : 'https://www.kabto.cloud/app/market', maker: code, seal: code ? 'good' : 'none' });
+      said.textContent = T.added; const next = x.found.warns.length ? el('a', { className: 'btn', href: './#v=skills', textContent: T.skills }) : button(T.on, () => { setEnabled(saved.id, true); said.textContent = T.isOn; const a = el('a', { className: 'btn btn-main', href: './', textContent: T.chat }); next.replaceWith(a); a.focus(); }, 'btn btn-main');
+      b.replaceWith(next); next.focus();
+    } catch (e) { said.textContent = e?.code === 'taken' ? T.taken : e?.message ?? W.errors.unknown; }
+  }, 'btn btn-main'), said); return box;
 }
-/** The next older ones. What is closed, in an unknown coin, or not a skill, is left out. */
-async function next() {
-  more.textContent = W.xlayer.asking; let added = 0;
-  try {
-    while (from > 0 && added < PAGE) {
-      const ids = Array.from({ length: Math.min(6, from) }, (_, i) => from - i); from -= ids.length;
-      for (const o of await Promise.all(ids.map((id) => readOffer(id, urls)))) { const s = o?.open && coinOf(o.token) ? skillOf(o) : null; if (s && !$(`offer-${o.id}`)) { list.append(offerRow(o, s)); added++; shown++; } }
-    }
-    state.textContent = ''; if (!shown) list.replaceChildren(el('p', { className: 'market-none', textContent: T.none }));
-  } catch (e) { state.textContent = why(e); }
-  more.textContent = T.more; moreRow.hidden = from <= 0;
-}
-/** One offer from a link, on top and open. */
-async function one(id) {
-  try { const o = await readOffer(id, urls), s = o && coinOf(o.token) && skillOf(o); if (!s || !o.open) { state.textContent = T.gone; return; } const d = offerRow(o, s); d.open = true; list.prepend(d); shown++; } catch { state.textContent = T.gone; }
+function skillView(x) {
+  const { o, s } = x, real = x.id > 0, act = el('div', { className: 'm-take' }), warns = x.found.warns, h = el('h2', { textContent: x.name, tabIndex: -1 });
+  const keep = saver(x, real ? T.licence(o.id) : ''), set = (v) => act.replaceChildren(v === 'me' ? keep : el('a', { className: 'btn btn-main', href: `#${o.id}-pay`, textContent: o.price ? T.buy(cost(o)) : T.buyFree })); set('me');
+  const whole = el('div', { className: 'm-whole', hidden: true }, warns.length ? null : p(T.clean, 'm-small'), x.s.license ? p(T.fileLicence(x.s.license), 'm-small') : null, el('pre', { className: 'text', tabIndex: 0, textContent: o.text.trim() }), real ? p(T.by(S.codeOf(o.maker), o.sold), 'm-small') : null, real ? p(T.signNote, 'm-small') : null);
+  const read = word(T.read, () => { whole.hidden = !whole.hidden; read.ariaExpanded = String(!whole.hidden); read.textContent = whole.hidden ? T.read : T.shut; }); read.ariaExpanded = 'false';
+  const side = el('div', { className: 'm-side' }, o.open && !x.over ? pick(T.use, false, [['me', T.self], ['work', !real ? T.workLater : o.price ? T.work(cost(o)) : T.workFree, !real]], 'me', set) : p(T.stoppedLine, 'm-soft'), act, read);
+  if (real && o.open && S.hex(o.maker) === maker) { const said = live(); side.append(worker(T.stop, async (b) => { try { said.textContent = W.seal.asking; const c = await connect(b); if (!c) { said.textContent = W.seal.noWallet; return; } if (c.at !== o.payTo) { said.textContent = T.notYours(short(o.payTo)); return; } await pay(c.w, MARKET, closeCall(o.id), said); said.textContent = T.stopped; o.open = false; b.hidden = true; } catch (e) { said.textContent = why(e); } }, 'm-word'), said); }
+  return el('div', { className: 'm-open', id: `offer-${o.id}` }, el('div', {}, el('div', { className: 'm-skill' }, el('div', {}, h, p(s.description, 'm-soft'),
+    warns.length ? el('div', { className: 'm-warns' }, el('p', { className: 'm-flag', textContent: T.flag }), ...warns.map((w) => el('div', {}, p(W.skills.look.warns[w.kind]), w.quote && p(w.quote, 'm-quote'))), p(T.flagLine, 'm-small')) : null, compare(x)), side), whole));
 }
 
-/* ---------- is the contract there? ---------- */
+/* ---------- the sentence ---------- */
 
-let J = null; const put = el('div');
+const ghost = el('span', { className: 'm-ghost' }), line = el('textarea', { id: 'market-need', rows: 1, maxLength: 120, autocomplete: 'off', autocapitalize: 'off', spellcheck: false, enterKeyHint: 'search' }), note = el('p', { id: 'market-note' }), clear = word(T.clear, () => restart()), under = el('div'); ghost.ariaHidden = 'true'; line.setAttribute('aria-describedby', 'market-note');
+const home = el('div', {}, el('h1', { className: 'm-sentence' }, el('label', { htmlFor: 'market-need', textContent: T.need }), ' ', el('span', { className: 'm-blank' }, ghost, line)), el('div', { className: 'm-beneath' }, note, clear), under);
+const other = el('div'), state = live('m-state'); let key = '', timer = 0, chosen = 0;
+const size = () => { ghost.textContent = `${line.value || line.placeholder}\u200b`; }, hint = (t) => { const tall = ghost.offsetHeight; line.placeholder = t; size(); if (t && ghost.offsetHeight > tall) { line.placeholder = ''; size(); } }; // never a second line: the list would move away under the finger
+function jobs(list) { return el('ul', { className: 'm-jobs' }, ...list.map((x) => { const a = button(x.job, () => choose(x)); a.onmouseenter = a.onfocus = () => { if (!line.value) hint(x.job); }; a.onmouseleave = a.onblur = () => hint(''); return el('li', {}, a); })); }
+function choose(x) { line.value = x.job; chosen = x.id; history.replaceState(null, '', x.id > 0 ? `#${x.id}` : location.pathname); draw(true); under.querySelector('h2')?.focus({ preventScroll: true }); scrollUp(); }
+function restart() { line.value = ''; chosen = 0; key = ''; hint(''); history.replaceState(null, '', location.pathname); draw(); line.focus(); scrollUp(); }
+export const scrollUp = () => { (document.querySelector('.alone-scroll') ?? document.documentElement).scrollTop = 0; };
+const show = (k, make) => { if (k === key) return; key = k; under.replaceChildren(...make()); };
+function older() { return from > 0 ? [worker(T.more, async () => { try { await more(FIRST); } catch (e) { state.textContent = why(e); } key = ''; draw(true); }, 'm-word')] : []; }
+function draw(now = false) {
+  size(); clearTimeout(timer); clear.hidden = !line.value; note.textContent = line.value ? T.stays : T.tap;
+  const top = chosen && seen.get(chosen), r = find(line.value, all()), list = top ? [top, ...r.list.filter((x) => x !== top && r.kind === 'found')] : r.list, ids = list.map((x) => x.id).join();
+  if (top || r.kind === 'found') { show(`found ${ids}`, () => [skillView(list[0]), ...(list.length > 1 ? [el('div', { className: 'm-others' }, el('h3', { textContent: T.others }), jobs(list.slice(1, 4)))] : []), ...older()]); if (!now) $('said').textContent = T.fits(list[0].name); }
+  else if (r.kind === 'start' && list.length) show(`start ${ids} ${from}`, () => [jobs(list.slice(0, line.value ? LINES : Math.max(LINES, list.length))), ...older()]);
+  else if (now || !list.length && !line.value) show('none', () => [el('div', { className: 'm-none' }, el('h2', { textContent: T.none, tabIndex: -1 }), p(T.noneLine, 'm-soft'), row(el('a', { className: 'btn btn-main', href: '#sell', textContent: T.write }), ...(line.value ? [word(T.see, restart)] : []))), ...older()]);
+  else timer = setTimeout(() => draw(true), 600);
+}
+line.oninput = () => { if (/\n/.test(line.value)) line.value = line.value.replace(/\s*\n\s*/g, ' '); if (chosen) { chosen = 0; history.replaceState(null, '', location.pathname); } draw(); };
+line.onkeydown = (e) => { if (e.isComposing) return; if (e.key === 'Enter') { e.preventDefault(); draw(true); const h = line.value && under.querySelector('h2, .m-jobs button'); if (h) h.focus(); } if (e.key === 'Escape' && line.value) restart(); };
+/** What the seller reads first is the end of the sentence that was typed. */
+export const typed = () => line.value.trim();
+
+/* ---------- where we are ---------- */
+
+const away = (kid) => { home.hidden = true; other.replaceChildren(kid); scrollUp(); other.querySelector('h1')?.focus({ preventScroll: true }); };
+export const back = () => { history.replaceState(null, '', location.pathname); route(); };
+let turn = 0;
+async function route() {
+  const mine = ++turn, h = location.hash.slice(1), m = /^(licence-)?([1-9]\d{0,8})(-pay)?$/.exec(h), still = () => mine === turn;
+  if (h === 'sell') { const x = await import('./market-sell.js'); if (still()) away(await x.sheet({ open, refresh })); return; }
+  if (h === 'put' && J && !open && !problem) { away(putView()); return; }
+  other.replaceChildren();
+  if (m && open) try {
+    if (m[1]) { const x = await import('./market-pay.js'), v = await x.licenceView(Number(m[2])); if (still()) away(v); return; }
+    const id = Number(m[2]), x = await one(id); if (!still()) return;
+    if (x && m[3]) { const v = (await import('./market-pay.js')).payView(x); if (still()) away(v); return; }
+    home.hidden = false; state.textContent = x ? '' : T.gone; if (x) { chosen = id; line.value = x.job; } key = ''; draw(true); if (x) under.querySelector('h2')?.focus({ preventScroll: true }); scrollUp(); return;
+  } catch (e) { if (still()) { home.hidden = false; state.textContent = why(e); draw(true); } return; }
+  home.hidden = false; key = ''; draw(true);
+}
+addEventListener('hashchange', route);
+
+let J = null;
+/** Reads the market again and shows its newest skills: after an offer, too. */
+export async function refresh() { maker = await me().then((m) => (m ? S.hex(m.id) : '')); from = await howMany(urls); seen.clear(); await more(FIRST); }
 async function start() {
-  state.textContent = W.xlayer.asking;
+  state.textContent = W.xlayer.asking; problem = '';
   try {
-    J ??= await (await fetch('market-contract.json')).json(); const code = await S.ask('eth_getCode', [MARKET, 'latest'], urls), there = code === J.deployed;
-    sell.hidden = !there; list.hidden = !there; if (!there) { state.textContent = code === '0x' ? T.absent : T.different; if (code === '0x' && !put.firstChild) put.append(row(putIt), putSaid); return; }
-    put.replaceChildren(); maker = await me().then((m) => (m ? S.hex(m.id) : '')); from = await howMany(urls); list.replaceChildren(); shown = 0; const id = Number(location.hash.slice(1)); if (Number.isSafeInteger(id) && id > 0 && id <= from) await one(id); await next();
-  } catch (e) { state.textContent = why(e); state.append(' ', button(W.xlayer.again, start, 'btn-text')); }
+    J ??= await (await fetch('market-contract.json')).json(); const code = await S.ask('eth_getCode', [MARKET, 'latest'], urls); open = code === J.deployed;
+    if (open) await refresh();
+    else if (code !== '0x') { problem = T.different; state.textContent = problem; return; }
+    else { (await (await fetch('market-first.json')).json()).forEach((text, i) => { const x = entry({ id: i - 99, text, open: true, sold: 0, price: 0n }); if (x) seen.set(x.id, x); }); }
+    state.textContent = open ? '' : `${T.absent} ${T.firstLine}`; page.dataset.open = String(open); await route(); if (!location.hash && matchMedia('(hover: hover)').matches) line.focus({ preventScroll: true });
+  } catch (e) { state.textContent = why(e); state.append(' ', button(W.xlayer.again, start, 'm-word')); }
 }
-const putSaid = live('where'), putIt = worker(W.xlayer.putTitle, async (b) => { try { const w = await connect(b, putSaid); if (!w) return; await pay(w, S.PROXY, `0x${'0'.repeat(64)}${J.bytecode.slice(2)}`, putSaid); await start(); } catch (e) { putSaid.textContent = why(e); } }, 'btn');
-
-/* ---------- offer a skill ---------- */
-
-const which = el('select', { id: 'market-which' }), price = el('input', { id: 'market-amount', type: 'text', inputMode: 'decimal', autocomplete: 'off', placeholder: '5' }), coin = el('select', { id: 'market-coin' }, ...COINS.map((c) => el('option', { value: c.name, textContent: c.name })));
-const right = el('input', { type: 'checkbox', id: 'market-right' }), sellSaid = live('where'), form = el('form', { className: 'market-sell' }), sell = part(T.sellTitle, p(T.sellLine(100 - KABTO_PERCENT, KABTO_PERCENT)), form); sell.hidden = true;
-const go = el('button', { type: 'submit', className: 'btn btn-main', textContent: T.sell }); let own = [], busy = false;
-async function drawSell() {
-  own = (await listSkills()).filter((s) => s.source === 'yours'); const m = await me();
-  if (!m) { form.replaceChildren(p(T.needKey), row(el('a', { className: 'btn', href: './#v=seal', textContent: T.makeKey }))); return; }
-  if (!own.length) { form.replaceChildren(p(T.needSkill), row(el('a', { className: 'btn', href: './#v=skills', textContent: T.writeOne }))); return; }
-  which.replaceChildren(...own.map((s) => el('option', { value: s.id, textContent: s.name })));
-  form.replaceChildren(field(T.which, which), el('div', { className: 'pairs' }, field(T.price, price, T.priceHint), field(T.coin, coin)), el('label', { className: 'market-right' }, right, el('span', { textContent: T.right })), p(T.signedBy(m.code), 'help'), row(go), sellSaid);
+function putView() {
+  const said = live(); return el('div', { className: 'm-screen' }, el('h1', { className: 'm-big', tabIndex: -1, textContent: T.put }), p(T.putLine, 'm-soft'), row(worker(T.put, async (b) => {
+    try { said.textContent = W.seal.asking; const c = await connect(b); if (!c) { said.textContent = W.seal.noWallet; return; } await pay(c.w, S.PROXY, `0x${'0'.repeat(64)}${J.bytecode.slice(2)}`, said); history.replaceState(null, '', location.pathname); seen.clear(); await start(); } catch (e) { said.textContent = why(e); } }, 'btn btn-main'), word(T.home, back)), said);
 }
-form.onsubmit = async (e) => {
-  e.preventDefault(); if (busy) return; const s = own.find((x) => x.id === which.value), c = COINS.find((x) => x.name === coin.value), amount = readPrice(price.value, c.places), text = S.utf8(toSkillMd(s));
-  if (amount === null) { sellSaid.textContent = T.badPrice(c.places); price.focus(); return; } if (text.length > MOST_TEXT) { sellSaid.textContent = T.long(MOST_TEXT); return; } if (!right.checked) { sellSaid.textContent = T.sayRight; right.focus(); return; }
-  busy = true; go.ariaDisabled = 'true'; sellSaid.textContent = W.xlayer.asking;
-  try {
-    const m = await me(), w = await connect(go, sellSaid); if (!w) return; sellSaid.textContent = W.xlayer.signing;
-    const o = { maker: m.id, text, payTo: mine, token: c.token, price: amount, number: Date.now() }, signature = await sign(await offerMessage(o));
-    sellSaid.textContent = W.seal.asking; const tx = await pay(w, MARKET, offerCall({ ...o, key: m.key, backup: m.backup, signature }), sellSaid);
-    await start(); sellSaid.textContent = T.offered; sellSaid.append(' ', txLink(tx)); right.checked = false;
-  } catch (err) { sellSaid.textContent = why(err); if (err?.tx) sellSaid.append(' ', txLink(err.tx)); } finally { busy = false; go.ariaDisabled = 'false'; }
-};
 
 /* ---------- the page ---------- */
 
-sayPage(page); document.title = T.title;
-page.append(state, put, list, moreRow, sell, part(T.termsTitle, el('ul', { className: 'market-terms' }, ...T.terms.map((t) => el('li', { textContent: t })))),
-  part(T.howTitle, el('ul', { className: 'market-terms' }, ...T.how(100 - KABTO_PERCENT, KABTO_PERCENT).map((t) => el('li', { textContent: t }))), row(out(`${CHAIN.explorer}/address/${MARKET}`, T.contract), out('https://github.com/KabtoNet/KabtoApp/blob/main/contracts/KabtoMarket.sol', T.source))));
-start(); drawSell(); document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy && !form.contains(document.activeElement)) drawSell(); });
+const points = (list) => el('ul', { className: 'm-points' }, ...list.map((t) => el('li', { textContent: t })));
+document.title = T.title; page.replaceChildren(state, home, other, el('footer', { className: 'm-foot' }, el('details', {}, el('summary', { textContent: T.print }), el('h3', { textContent: T.termsTitle }), points(T.terms), el('h3', { textContent: T.howTitle }), points(T.how(100 - KABTO_PERCENT, KABTO_PERCENT)),
+  row(out(`${CHAIN.explorer}/address/${MARKET}`, T.contract), out('https://github.com/KabtoNet/KabtoApp/blob/main/contracts/KabtoMarket.sol', T.source))), el('a', { className: 'm-word', href: '#sell', textContent: T.sellLink })));
+size(); note.textContent = T.tap; clear.hidden = true; start();
+export { copy, title };

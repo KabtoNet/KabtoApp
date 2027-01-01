@@ -1,5 +1,10 @@
 # Changelog
 
+## Next
+
+- **Kabto Market, before it opens.** One sentence, "I need my AI to ...", and the skill that fits. See the same request with and without it, read the whole text, and use it for yourself for nothing. Eight skills by Kabto are there to try. Licences for work open when the contract is on X Layer. Tried with stand-ins for X Layer and the wallets.
+- **Seal this work.** The Agent can seal a whole task: what was asked, every step and the result.
+
 ## 0.8.0
 
 - **Answers others can check.** A small model answers one question on your device and always takes its most likely word. You seal the answer and send a link. Whoever opens it asks the same model again and sees if it says the same, down to the numbers behind the words. [How it works](site/check-answers.md).
