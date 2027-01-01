@@ -1185,6 +1185,43 @@ export const W = {
     steps: (contract, ml, slh) => `ML-DSA-65, the check built into X Layer\n${ml}\neth_call with the public key (1952 bytes), the signature (3309) and the message, one after the other. The answer is 1 for good, 0 for bad.\n\nSLH-DSA-SHA2-128s, the check built into X Layer\n${slh}\neth_call with the public key (32 bytes), the message (32) and the signature (7856).\n\nThe contract of Kabto Seal\n${contract}\nlook(maker, file, note): since when a seal is on record, and whether the maker has ended.\ncheck(file, note, key, backup, signature): is this seal good? Free, nothing is written.`,
   },
 
+  // The page market.html.
+  market: {
+    title: "Kabto Market",
+    line: "Skills for your AI, written by people. Read each one before you pay.",
+    flag: "With a warning", free: "Free", more: "Show older ones", none: "No skills here yet. Offer the first one.", gone: "This offer is not there any more.",
+    absent: "The market is not open yet: its contract is not on X Layer. Do not send anything.", different: "Something else is at the address of the contract. Do not send anything.",
+    by: (code, n) => `Signed by ${code}. ${n === 0 ? "No licence sold yet" : n === 1 ? "1 licence sold" : `${n} licences sold`}`,
+    buy: (price) => `Buy a licence for ${price}`, buyFree: "Take a licence", add: "Use it for myself, free", stop: "Stop this offer",
+    split: (price, n) => `${price ? `The maker gets ${100 - n}% of ${price}, and Kabto ${n}%, in the same transaction. ` : ""}A sale on X Layer cannot be undone.`,
+    yours: (n) => `You have a licence for this skill: number ${n}.`, licence: (id) => `Kabto Market, offer ${id}: free for yourself, a licence for work`,
+    added: "Saved, and still turned off.", skills: "Open Skills", taken: "You already have a skill with this name.",
+    coins: (price) => `Your wallet does not have ${price} on X Layer.`, release: (price) => `Two steps: first allow the market to take ${price}, no more. Then buy.`,
+    funds: (fee, has) => `Not enough OKB for the price and the network fee: it takes about ${fee} OKB, and your wallet has ${has} on X Layer. Nothing was sent.`,
+    no: "You said no. Nothing was sent.", late: "X Layer did not answer yet. Look at the transaction before you try again.", failed: "X Layer refused it. Only the network fee was paid.",
+    why: { closed: "This offer was stopped.", ended: "The maker ended this key. Nothing can be sold with it any more.", had: "This wallet already has a licence.", price: "The price is not the one on this page. Reload it.", notPaid: "The coins could not be moved. Nothing was bought.", noOffer: "This offer is not there.", offered: "This offer is already there.", signature: "X Layer says that the signature is wrong.", address: "This wallet cannot be paid.", length: "This text does not fit.", notYours: "Only the wallet that is paid can stop it.", off: "X Layer could not check the signature." },
+    notYours: (a) => `Only the wallet ${a} can stop it.`, stopped: "Stopped. Licences that were sold stay good.",
+    sellTitle: "Offer a skill of yours", sellLine: (you, us) => `You keep ${you}% of every sale, and Kabto takes ${us}%. The money goes straight to your wallet.`,
+    needKey: "An offer carries your post-quantum signature. Make your key in Seal first, it takes a minute.", makeKey: "Make a key", needSkill: "You have no skills of your own yet.", writeOne: "Write a skill",
+    which: "Skill", price: "Price", priceHint: "0 for a free licence.", coin: "Coin", right: "I wrote this skill, or I may sell it. I know that everybody can read it, and that it stays on X Layer for good.",
+    signedBy: (code) => `Signed on this device by ${code}. The wallet that sends it is the one that is paid.`, sell: "Sign and offer", offered: "Your skill is offered.",
+    badPrice: (n) => `Write a price such as 5 or 4.50, with ${n} places at most.`, long: (n) => `This skill is too long. ${n.toLocaleString("en-GB")} bytes fit.`, sayRight: "Say first that you may sell it.",
+    termsTitle: "What a licence allows", terms: [
+      "Without a licence: read the skill, and use it for yourself, for nothing.",
+      "With a licence: use it at work and for your customers, for as long as you want. What the AI writes with it is yours.",
+      "One licence is for one person or one company, the one that owns the wallet. It cannot be moved or sold.",
+      "Nobody may sell the text again, or say that they wrote it.",
+      "The maker answers for the skill, not Kabto. The text comes as it is. Read it before you use it."],
+    howTitle: "How it works", how: (you, us) => [
+      "The text is on X Layer, in full. Nobody should give an AI instructions that they cannot see.",
+      "The signature of the maker covers the text, the price and the wallet that is paid. X Layer checks it with ML-DSA-65, which a quantum computer is not expected to break.",
+      "When a maker ends a stolen key in Seal, all its offers stop at once.",
+      `The contract never keeps money: ${you}% goes to the maker and ${us}% to Kabto in the same transaction. It has no owner, and nobody can change it.`,
+      "Your wallet signs a purchase in its usual way, not with a post-quantum signature.",
+      "We tested the contract ourselves. No outside firm has reviewed it."],
+    contract: "The contract on X Layer", source: "Its source",
+  },
+
   // The page prize.html.
   prize: {
     title: "Try to break it",
@@ -2777,6 +2814,7 @@ https://www.kabto.cloud/app/prize`,
     answerSend: "Answer and go on",
     decide: "Let the model decide",
     decided: "Decide yourself, and say in the result what you assumed.",
+    sealIt: "Seal this work", sealLine: "A seal shows that nobody changed the task, the steps or the result afterwards. It does not show that the result is right.",
     saveText: "Save as a text file",
     // Why the work stands still.
     why: {

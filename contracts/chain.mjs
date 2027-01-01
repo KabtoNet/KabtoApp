@@ -23,7 +23,7 @@ const block = () => ({ header: { number: height, timestamp: BigInt(clock()), coi
 await evm.stateManager.putAccount(A(PROXY), createAccount({ nonce: 1n })); await evm.stateManager.putCode(A(PROXY), hexToBytes(PROXY_CODE));
 const run = async (t, keep) => {
   const caller = A(t.from ?? `0x${'22'.repeat(20)}`); if (!keep) await evm.stateManager.checkpoint();
-  const r = await evm.runCall({ caller, to: t.to ? A(t.to) : undefined, data: hexToBytes(t.data ?? '0x'), gasLimit: 50_000_000n, block: block() }); if (!keep) await evm.stateManager.revert();
+  const r = await evm.runCall({ caller, to: t.to ? A(t.to) : undefined, data: hexToBytes(t.data ?? '0x'), value: BigInt(t.value ?? 0), skipBalance: true, gasLimit: 50_000_000n, block: block() }); if (!keep) await evm.stateManager.revert();
   return r;
 };
 // The stand-in for $KABTO, with the two calls that the contract of the prize makes, and one that makes tokens from nothing.
@@ -32,6 +32,11 @@ const standIn = async () => {
   const solc = createRequire(M ? `${M}/x.js` : import.meta.url)('solc'), content = 'pragma solidity 0.8.30; contract T { mapping(address=>uint) public balanceOf; function give(address a,uint n) external { balanceOf[a]+=n; } function transfer(address to,uint n) external returns(bool){ balanceOf[msg.sender]-=n; balanceOf[to]+=n; return true; } }';
   const c = JSON.parse(solc.compile(JSON.stringify({ language: 'Solidity', sources: { t: { content } }, settings: { evmVersion: 'paris', outputSelection: { '*': { '*': ['evm.deployedBytecode.object', 'evm.methodIdentifiers'] } } } }))).contracts.t.T.evm;
   GIVE = c.methodIdentifiers['give(address,uint256)']; return `0x${c.deployedBytecode.object}`;
+};
+const USDT = '0x779ded0c9e1022225f8e0630b35a9b54be713736', usdt = async () => {
+  const solc = createRequire(M ? `${M}/x.js` : import.meta.url)('solc'), content = 'pragma solidity 0.8.30; contract T { mapping(address=>uint) public balanceOf; mapping(address=>mapping(address=>uint)) public allowance; function give(address a,uint n) external { balanceOf[a]+=n; } function approve(address a,uint n) external returns(bool){ allowance[msg.sender][a]=n; return true; } function transferFrom(address f,address t,uint n) external returns(bool){ allowance[f][msg.sender]-=n; balanceOf[f]-=n; balanceOf[t]+=n; return true; } }';
+  const c = JSON.parse(solc.compile(JSON.stringify({ language: 'Solidity', sources: { t: { content } }, settings: { evmVersion: 'paris', outputSelection: { '*': { '*': ['evm.deployedBytecode.object', 'evm.methodIdentifiers'] } } } }))).contracts.t.T.evm;
+  return { give: c.methodIdentifiers['give(address,uint256)'], code: `0x${c.deployedBytecode.object}` };
 };
 const does = {
   eth_chainId: () => '0xc4', eth_blockNumber: () => `0x${height.toString(16)}`,
@@ -47,6 +52,10 @@ const does = {
   test_trust: ([input]) => { trust = input?.toLowerCase() ?? null; return true; },
   test_token: async () => { await evm.stateManager.putCode(A(TOKEN), hexToBytes(await standIn())); return true; },
   test_give: async ([to, amount]) => { const r = await run({ to: TOKEN, data: `0x${GIVE}${to.slice(2).toLowerCase().padStart(64, '0')}${amount.slice(2).padStart(64, '0')}` }, true); return !r.execResult.exceptionError; },
+  // A stand-in for USDT at its real address, and the market at its own.
+  test_usdt: async ([to, amount]) => { const c = await usdt(); await evm.stateManager.putCode(A(USDT), hexToBytes(c.code)); const r = await run({ to: USDT, data: `0x${c.give}${to.slice(2).toLowerCase().padStart(64, '0')}${amount.slice(2).padStart(64, '0')}` }, true); return !r.execResult.exceptionError; },
+  test_market: async () => { const m = JSON.parse(readFileSync(new URL('../app/market-contract.json', import.meta.url), 'utf8')); await does.eth_sendTransaction([{ to: PROXY, data: `0x${'0'.repeat(64)}${m.bytecode.slice(2)}` }]); return (await does.eth_getCode([m.address])) === m.deployed; },
+  test_coins: async ([a]) => `0x${((await evm.stateManager.getAccount(A(a)))?.balance ?? 0n).toString(16)}`,
   test_logs: ([n]) => { most = n ?? Infinity; return true; },
   eth_gasPrice: () => '0x1312d00', // 0.02 gwei, made up for the tests
   // The work, and the data at the price of EIP-7623, whichever is more.

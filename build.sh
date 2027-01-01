@@ -184,10 +184,15 @@ app/js/web-panel.js
 app/js/seal.js
 app/js/wallet.js
 app/js/xlayer.js
+app/js/market.js
+app/js/market-call.js
 app/js/prize.js
 app/js/prize-call.js
 app/js/records.js
 app/xlayer.html
+app/market.html
+app/market.css
+app/market-contract.json
 app/prize.html
 app/prize.css
 app/seal-contract.json

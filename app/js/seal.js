@@ -120,7 +120,8 @@ export class SealChainError extends Error { constructor(kind) { super(kind); thi
 
 /** The first bytes of the errors of the contract. */
 const REVERTS = { '5cd5d233': 'signature', '423311c0': 'already', '3cf43625': 'ended', d16e05e0: 'next', '6af0b963': 'since', '2b0bb828': 'off',
-  ecdd1c29: 'tooLate', '085de625': 'tooEarly', f9820cc1: 'nothing', '03d8158f': 'notMoved' }; // the second line: KabtoPrize.sol
+  ecdd1c29: 'tooLate', '085de625': 'tooEarly', f9820cc1: 'nothing', '03d8158f': 'notMoved', // KabtoPrize.sol
+  '34f62474': 'noOffer', '1bc36e2d': 'closed', '4a636d30': 'notYours', cb660619: 'had', f7760f25: 'price', '34e4a710': 'notPaid', '573248b6': 'offered', '32691b57': 'address', '5aed9cff': 'length' }; // KabtoMarket.sol
 /** One question to X Layer. The next address is tried when one does not answer. */
 export async function ask(method, params, urls = CHAIN.rpcUrls) {
   let last = new SealChainError('offline');
@@ -177,8 +178,8 @@ export async function checkRecord(r, verify, urls) {
 /* ---------- what a transaction costs ---------- */
 
 /** About what the wallet will take, in the smallest unit: gas, plus what the chain takes for the data, plus a fifth to be safe. */
-export async function feeFor({ from, to, data }, urls) {
-  const [gas, price, more] = await Promise.all([ask('eth_estimateGas', [{ from, to, data }], urls), ask('eth_gasPrice', [], urls),
+export async function feeFor({ from, to, data, value }, urls) {
+  const [gas, price, more] = await Promise.all([ask('eth_estimateGas', [value ? { from, to, data, value } : { from, to, data }], urls), ask('eth_gasPrice', [], urls),
     ask('eth_call', [{ to: ORACLE, data: `0xf1c7a58b${hex(number(data.length / 2 + 120))}` }, 'latest'], urls).then((r) => (/^0x[0-9a-f]{64}$/i.test(r) ? BigInt(r) : 0n)).catch(() => 0n)]);
   return (BigInt(gas) * BigInt(price) + more) * 6n / 5n;
 }

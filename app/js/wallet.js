@@ -1,5 +1,6 @@
 // wallet.js: the only place where Kabto speaks to a wallet, and the wallet is the person's own. Kabto never sees its key. It asks
-// for one transaction, with no money in it, to an address that is written in the code. The wallet shows it and asks the person.
+// for one transaction to an address that is written in the code. There is money in it only when somebody buys in Kabto Market, and
+// then the amount stands on the button. The wallet shows it and asks the person.
 import { CHAIN } from './chain.js';
 import { ask, balanceOf, feeFor } from './seal.js';
 import { openMenu } from './ui.js';
@@ -34,7 +35,7 @@ export async function solanaAddress() {
 /** Resolves with the hash of the transaction. Code 4001 is a no from the person, 'chain' a wallet that stays on another chain,
  *  'funds' (with fee and balance) one that cannot pay: said before the wallet is asked. tell(what, about) says what is going on:
  *  'other' the wallet is on another chain, 'fee' {fee, balance} right before the question, 'sent' {tx}. */
-export async function send(provider, to, data, { chain = CHAIN, urls = CHAIN.rpcUrls, tell = () => {} } = {}) {
+export async function send(provider, to, data, { chain = CHAIN, urls = CHAIN.rpcUrls, tell = () => {}, value = 0n } = {}) {
   const id = `0x${chain.id.toString(16)}`, onChain = async () => Number(await provider.request({ method: 'eth_chainId' })) === chain.id;
   const [from] = await provider.request({ method: 'eth_requestAccounts' }) ?? [];
   if (!/^0x[0-9a-f]{40}$/i.test(from)) throw new Error('tx');
@@ -46,12 +47,13 @@ export async function send(provider, to, data, { chain = CHAIN, urls = CHAIN.rpc
     }
     if (!await onChain()) throw new Error('chain');
   }
-  await ask('eth_call', [{ from, to, data }, 'latest'], urls); // a refusal costs nothing here
+  const coins = `0x${value.toString(16)}`, t = value ? { from, to, data, value: coins } : { from, to, data };
+  await ask('eth_call', [t, 'latest'], urls); // a refusal costs nothing here
   // The fee and the balance come from the chain, not from the wallet. When they cannot be read, the wallet will say it.
-  const [fee, balance] = await Promise.all([feeFor({ from, to, data }, urls).catch(() => null), balanceOf(from, urls).catch(() => null)]);
-  if (fee !== null && balance !== null && balance < fee) throw Object.assign(new Error('funds'), { fee, balance });
+  const [fee, balance] = await Promise.all([feeFor(t, urls).catch(() => null), balanceOf(from, urls).catch(() => null)]);
+  if (fee !== null && balance !== null && balance < fee + value) throw Object.assign(new Error('funds'), { fee: fee + value, balance });
   tell('fee', { fee, balance });
-  const tx = await provider.request({ method: 'eth_sendTransaction', params: [{ from, to, data, value: '0x0' }] });
+  const tx = await provider.request({ method: 'eth_sendTransaction', params: [{ from, to, data, value: coins }] });
   if (!/^0x[0-9a-f]{64}$/i.test(tx)) throw new Error('tx');
   tell('sent', { tx });
   return tx;

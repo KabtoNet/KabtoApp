@@ -1,0 +1,31 @@
+/* market.html: a list of skills with their prices, each one opens in its place. Colors and spaces come from tokens.css. */
+#market [hidden] { display: none; }
+#market .part > h2 + * { margin-block-start: var(--sp-3); }
+#market .part > * + :is(.part-line, .get-row, form) { margin-block-start: var(--sp-4); }
+#market a { color: var(--text); text-underline-offset: 3px; }
+#market [aria-disabled="true"] { opacity: .6; cursor: default; }
+
+.market-list { margin-block-start: var(--sp-6); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: clip; }
+.market-list > .market-none { padding: var(--sp-5); color: var(--text-2); }
+.market-offer + .market-offer { border-block-start: 1px solid var(--line); }
+.market-offer > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--sp-4); padding: var(--sp-4) var(--sp-5); cursor: pointer; list-style: none; }
+.market-offer > summary::-webkit-details-marker { display: none; }
+.market-offer > summary:focus-visible { outline-offset: -3px; border-radius: var(--r-lg); }
+.market-offer > summary b { font-size: var(--fs-md); font-weight: 600; overflow-wrap: anywhere; }
+.market-offer > summary > span:not(.market-price) { grid-column: 1; font-size: var(--fs-sm); color: var(--text-2); overflow-wrap: anywhere; }
+.market-price { grid-column: 2; grid-row: 1 / span 3; align-self: center; font-size: var(--fs-md); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.market-offer[open] > summary { background: var(--surface); }
+@media (hover: hover) { .market-offer > summary:hover { background: var(--surface); } }
+.market-body { padding: var(--sp-2) var(--sp-5) var(--sp-5); background: var(--surface); }
+.market-body > * + * { margin-block-start: var(--sp-4); }
+.market-body pre { max-height: 22rem; }
+.market-said:empty { display: none; }
+.market-mine { color: var(--text); }
+
+.market-terms { display: grid; gap: var(--sp-2); padding-inline-start: 1.2rem; list-style: disc; color: var(--text-2); font-size: var(--fs-sm); }
+.market-sell { display: grid; gap: var(--sp-4); }
+.market-sell .pairs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 9rem); gap: var(--sp-3); align-items: start; }
+.market-sell .pairs > * { margin: 0; }
+.market-sell label.market-right { display: flex; gap: var(--sp-3); align-items: flex-start; font-size: var(--fs-sm); color: var(--text-2); }
+.market-right input { margin-block-start: .25em; flex: none; }
+@media (max-width: 480px) { .market-offer > summary, .market-body { padding-inline: var(--sp-4); } }

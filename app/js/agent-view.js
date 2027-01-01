@@ -486,14 +486,16 @@ function resultOf(job) {
   const words = { copyLabel: W.thread.copyCode, copiedLabel: W.thread.copied, tableLabel: W.thread.copyTable };
   return el('section', { className: 'part agent-result' }, el('h2', { textContent: A.result }), el('div', { className: 'msg-body' }, render(r.text, words)), r.cut ? el('p', { className: 'help', textContent: A.cut }) : null,
     r.missing || own.length ? el('div', { className: 'agent-missing' }, el('h3', { textContent: A.missing }), r.missing ? el('div', { className: 'msg-body' }, render(r.missing, words)) : null, ...own.map((o) => el('p', { className: 'where', textContent: o }))) : null,
-    el('div', { className: 'get-row' }, act_(button(W.thread.copy, (e) => copy(all(), e.target), 'btn'), 'copy'), act_(button(A.saveText, () => saveText(job), 'btn'), 'save')), r.check ? el('p', { className: r.check.unseen.length ? 'where agent-unseen' : 'help agent-seen', textContent: r.check.unseen.length ? A.unseen(r.check.n, r.check.unseen) : A.seen(r.check.n) }) : null, el('p', { className: 'help', textContent: A.check }));
+    el('div', { className: 'get-row' }, act_(button(W.thread.copy, (e) => copy(all(), e.target), 'btn'), 'copy'), act_(button(A.saveText, () => saveText(job), 'btn'), 'save'), act_(button(A.sealIt, () => app.seal(textOf(job), 'text', ['Kabto Agent', job.model && modelName(job.model)].filter(Boolean).join(', ')), 'btn'), 'seal')), el('p', { className: 'help', textContent: A.sealLine }), r.check ? el('p', { className: r.check.unseen.length ? 'where agent-unseen' : 'help agent-seen', textContent: r.check.unseen.length ? A.unseen(r.check.n, r.check.unseen) : A.seen(r.check.n) }) : null, el('p', { className: 'help', textContent: A.check }));
 }
 
-function saveText(job) {
+/** The whole work as one text: the task, the result, what was checked, every step with its tools, the model and the day. */
+function textOf(job) {
   const r = job.result, used = (s) => s.turns.flatMap((t) => t.results.filter((x) => !x.again)).map((x) => W.work.call(x.call?.builtIn ? x.call.extension : [x.call?.tool || x.name, x.call?.host].filter(Boolean).join(', '), x.state === 'denied' ? 'denied' : x.isError ? 'failed' : ''));
   const steps = job.plan.map((s, i) => `${i + 1}. [${s.state === 'done' ? 'x' : ' '}] ${s.text} (${[A.stepState[s.state], s.ms && time(s.ms), ...used(s)].filter(Boolean).join('; ')})\n\n   ${s.out.replace(/\n/g, '\n   ')}`.trimEnd());
-  download(`${short(job.task, 50).replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'task'}.md`, [`# ${short(job.task)}`, job.task, r && `## ${A.result}\n\n${r.text}`, r?.missing && `## ${A.missing}\n\n${r.missing}`, r?.check?.unseen.length && A.unseen(r.check.n, r.check.unseen), job.remarks.length && `## ${A.said}\n\n${job.remarks.map((x) => `- ${x.q ? `${x.q} ` : ''}${x.text}`).join('\n')}`, `## ${A.plan}\n\n${W.work.done(W.work.total(job.used.ms))}\n\n${steps.join('\n\n')}`].filter(Boolean).join('\n\n'), 'text/markdown');
+  return new File([[`# ${short(job.task)}`, job.task, r && `## ${A.result}\n\n${r.text}`, r?.missing && `## ${A.missing}\n\n${r.missing}`, r?.check?.unseen.length && A.unseen(r.check.n, r.check.unseen), job.remarks.length && `## ${A.said}\n\n${job.remarks.map((x) => `- ${x.q ? `${x.q} ` : ''}${x.text}`).join('\n')}`, `## ${A.plan}\n\n${W.work.done(W.work.total(job.used.ms))}\n\n${steps.join('\n\n')}`, [job.model && A.model(modelName(job.model)), new Date(job.updatedAt ?? Date.now()).toISOString().slice(0, 10)].filter(Boolean).join('. ')].filter(Boolean).join('\n\n')], `${short(job.task, 50).replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'task'}.md`, { type: 'text/markdown' });
 }
+const saveText = (job) => { const f = textOf(job); download(f.name, f, 'text/markdown'); };
 
 /** The question of the model, and the place for the answer. With it the work goes on where it was. */
 function answerForm(job) {
