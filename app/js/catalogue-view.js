@@ -232,7 +232,7 @@ function drawList(box) {
     }, 'btn'), C.compareNamed(m.short));
     compare.setAttribute('aria-pressed', String(chosen.has(m.id)));
     const li = el('li', { className: 'cat-row' }, el('div', {}, nameNode(m), el('p', { className: 'cat-line', textContent: lineOf(m) }), el('p', { className: 'cat-price', textContent: priceOf(m) }), badges(m)),
-      el('div', { className: 'cat-do' }, named(button(C.use, () => useIt(m), 'btn btn-main'), C.useNamed(m.short)), canRun(m) ? named(button(C.run, () => runIt(m.home), 'btn'), C.runNamed(m.short)) : null, compare));
+      el('div', { className: 'cat-do' }, named(button(C.use, () => useIt(m), 'btn'), C.useNamed(m.short)), canRun(m) ? named(button(C.run, () => runIt(m.home), 'btn'), C.runNamed(m.short)) : null, compare));
     li.dataset.id = m.id;
     return li;
   }
@@ -266,7 +266,7 @@ function compareThem() {
   const th = (textContent, scope) => el('th', { textContent, scope });
   openSheet({ title: C.side, className: 'sheet cat-wide', body: (box) => {
     const table = el('div', { className: 'cat-table', tabIndex: 0 }, el('table', {},
-      el('thead', {}, el('tr', {}, th(T.model, 'col'), ...all.map((m) => th(m.short, 'col')))),
+      el('thead', {}, el('tr', {}, th(T.model, 'col'), ...all.map((m) => { const h = th('', 'col'); h.append(mark(m.id), m.short); return h; }))),
       el('tbody', {}, ...facts.map(([name, of]) => el('tr', {}, th(name, 'row'), ...all.map((m) => el('td', { textContent: of(m) })))),
         el('tr', {}, el('td'), ...all.map((m) => el('td', {}, named(button(C.use, () => { box.close(); useIt(m); }, 'btn'), C.useNamed(m.short))))))));
     table.setAttribute('role', 'region');
@@ -305,7 +305,7 @@ export function pickForMe(preset = null) {
       show.disabled = false;
       out.replaceChildren();
     }
-    const card = (name, maker, why, line, act, label, does) => el('div', { className: 'cat-pick' }, el('div', {}, el('p', { className: 'cat-name', textContent: name }, el('span', { textContent: maker })), el('p', { className: 'cat-line', textContent: why }), line && el('p', { className: 'cat-price', textContent: line })),
+    const card = (sign, name, maker, why, line, act, label, does) => el('div', { className: 'cat-pick' }, el('div', {}, el('p', { className: 'cat-name' }, mark(sign), name, el('span', { textContent: maker })), el('p', { className: 'cat-line', textContent: why }), line && el('p', { className: 'cat-price', textContent: line })),
       named(button(label, () => { box.close(); act(); }, 'btn'), does));
     async function find() {
       const mine = ++turn;
@@ -321,16 +321,16 @@ export function pickForMe(preset = null) {
       const { list } = await getList();
       const picks = pickOnline(list, { purpose: answers.purpose, free: answers.free === 'free' });
       if (!picks.length) return [el('p', { className: 'where', textContent: Z.none })];
-      return picks.map(({ model: m, why }) => card(m.short, m.maker, why === 'room' ? Z.why.room(wordsIn(m.context)) : Z.why[why], priceOf(m), () => useIt(m), C.use, C.useNamed(m.short)));
+      return picks.map(({ model: m, why }) => card(m.id, m.short, m.maker, why === 'room' ? Z.why.room(wordsIn(m.context)) : Z.why[why], priceOf(m), () => useIt(m), C.use, C.useNamed(m.short)));
     }
     async function here() {
       const has = memory(), { purpose } = answers;
       if (!has && !onPhone) { room.querySelector('select').focus(); return [el('p', { className: 'where', textContent: Z.memoryFirst })]; }
-      const cards = (onPhone ? [] : pickHere({ purpose, memory: has })).map((p) => card(p.ollama, p.maker, Z.why.here(p.gb, has), '', () => runIt(p), C.run, C.runNamed(p.ollama)));
+      const cards = (onPhone ? [] : pickHere({ purpose, memory: has })).map((p) => card(p.ollama, p.ollama, p.maker, Z.why.here(p.gb, has), '', () => runIt(p), C.run, C.runNamed(p.ollama)));
       if (cards.length < MOST) { // one that needs no program at all
         const can = await support();
         const m = can.ok && BROWSER_MODELS.filter((x) => can.models.includes(x.id) && (purpose !== 'pictures' || x.sees) && (purpose !== 'tools' || x.tools)).sort((a, b) => (b.id === can.recommended) - (a.id === can.recommended))[0];
-        if (m) cards.push(card(m.name, W.connect.browser.name, `${Z.why.browser(Z.browserSize(m.sizeMB))} ${m.good}`, '', () => wantModel(m.id), C.use, C.useNamed(m.name)));
+        if (m) cards.push(card(m.id, m.name, W.connect.browser.name, `${Z.why.browser(Z.browserSize(m.sizeMB))} ${m.good}`, '', () => wantModel(m.id), C.use, C.useNamed(m.name)));
       }
       if (!cards.length) return [el('p', { className: 'where', textContent: Z.noneHere })];
       return ['pictures', 'everyday'].includes(purpose) ? cards : [...cards, el('p', { className: 'help', textContent: Z.larger })];

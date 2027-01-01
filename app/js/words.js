@@ -560,10 +560,10 @@ export const W = {
     title: "Models",
     line: "You need only one. The first way is enough to start: nothing to install, no account.",
     // The menu of the message box: free first. Each line says free or paid, an account or not, and who sees the messages.
-    easy: { best: "Best for this device", more: "More models in this browser", freeHere: "Free, no account. Your messages stay on this device.",
-      free: "Also free", isFree: "Free", computer: "An app on this computer", computerLine: "Ollama, LM Studio or Jan. No account. Messages stay on this computer, unless you choose a cloud model there.",
-      big: "Larger models online", isLimited: "Free, with limits", bigLine: "A free account at OpenRouter, a limited number of questions a day. OpenRouter and the company that runs the model see your messages.",
-      paid: "Costs money", costs: "Paid", others: "GPT, Claude, Gemini, Grok", othersLine: "An account with credit at OpenRouter. OpenRouter and the maker or its host see your messages.",
+    easy: { note: "Small models make mistakes. Kabto says what to expect before you download one.", best: "Best for this device", more: "More models in this browser", freeHere: "Free, no account. Your messages stay on this device.",
+      free: "Also free", isFree: "Free", computer: "An app on this computer", computerLine: "Ollama, LM Studio or Jan. Messages stay on this computer, unless you choose a cloud model there.",
+      big: "Larger models online", isLimited: "Free, with limits", bigLine: "A free account at OpenRouter. It and the company that runs the model see your messages.",
+      paid: "Costs money", costs: "Paid", others: "GPT, Claude, Gemini, Grok", othersLine: "Credit at OpenRouter. It and the maker or its host see your messages.",
       uses: { anywhere: "Works anywhere", everyday: "Everyday questions", careful: "More careful answers", pictures: "Looks at pictures", strongest: "The strongest here", smallest: "The smallest, no graphics chip", texts: "Summaries of a text", code: "Code", light: "The smallest download" } },
     groups: {
       browser: { title: "In this browser", line: "Free, no account. Press Download, wait, then chat. Your messages stay on this device." },

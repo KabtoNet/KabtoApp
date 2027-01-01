@@ -223,10 +223,10 @@ export function openMenu(anchor, label, groups, closed = null) {
   }
   const place = () => {
     if (!anchor.isConnected) { close(); return; }
-    const a = anchor.getBoundingClientRect(), w = Math.min(360, innerWidth - 16);
+    const a = anchor.getBoundingClientRect(), phone = innerWidth < 480, w = phone ? innerWidth - 24 : 360; // on a phone it is as wide as the message box
     box.style.top = box.style.bottom = '';
     box.style.width = `${w}px`;
-    box.style.left = `${Math.max(8, Math.min(a.left, innerWidth - w - 8))}px`;
+    box.style.left = `${phone ? 12 : Math.max(8, Math.min(a.left, innerWidth - w - 8))}px`;
     const above = a.top - 16, below = innerHeight - a.bottom - 16;
     if (above >= below) { box.style.bottom = `${innerHeight - a.top + 8}px`; box.style.maxHeight = `${above}px`; }
     else { box.style.top = `${a.bottom + 8}px`; box.style.maxHeight = `${below}px`; }
@@ -259,5 +259,7 @@ export function openMenu(anchor, label, groups, closed = null) {
   room.observe(document.body);
   anchor.setAttribute('aria-expanded', 'true');
   openMenuBox = { anchor, close };
-  (box.querySelector('[aria-current]') || box.querySelector('button, input'))?.focus({ preventScroll: true });
+  const first = box.querySelector('[aria-current]') || box.querySelector('button, input');
+  first?.focus({ preventScroll: true });
+  if (first?.hasAttribute('aria-current')) first.scrollIntoView({ block: 'nearest', behavior: 'instant' }); // the one in use is in sight, also at the end of a long list
 }

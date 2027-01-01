@@ -3,6 +3,7 @@
 import { addModel, support } from './browser.js';
 import { HubError, look, one, read, search, versions } from './hub.js';
 import { offerModel, useHub } from './models.js';
+import { mark } from './marks.js';
 import { W } from './words.js';
 import { button, copy, el, isAbort } from './ui.js';
 
@@ -31,7 +32,7 @@ function row(m) {
   const body = el('div', { className: 'row-body' });
   const line = [H.by(m.by), m.size ? H.size(short(m.size)) : '', H.downloads(short(m.downloads))].filter(Boolean).join(' ');
   const node = el('details', { className: 'row' },
-    el('summary', {}, el('span', { className: 'row-name', textContent: m.name }), el('span', { className: 'row-state', textContent: m.here ? H.here : m.online ? H.online : m.gguf ? H.computer : '' }), el('span', { className: 'row-line', textContent: line })), body);
+    el('summary', {}, el('span', { className: 'row-name' }, mark(m.id), m.name), el('span', { className: 'row-state', textContent: m.here ? H.here : m.online ? H.online : m.gguf ? H.computer : '' }), el('span', { className: 'row-line', textContent: line })), body);
   node.ontoggle = () => { if (node.open && !body.firstChild) ways(m, body); };
   return node;
 }

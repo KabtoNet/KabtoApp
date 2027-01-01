@@ -626,7 +626,7 @@ function paint(m) {
           check.title = W.check.hint();
           actions.push(check);
           if (!m.reviewOf && !chat?.temporary) actions.push(button(W.correct.action, () => correct(m)));
-          if (isLast(m)) { const more = button(W.thread.another, () => retry(m)); more.title = W.thread.anotherHint; actions.push(more); if (!m.reviewOf) actions.push(waysButton(m)); }
+          if (isLast(m)) { const more = button(W.thread.another, () => retry(m)); more.title = W.thread.anotherHint; actions.push(el('span', { className: 'msg-again' }, more, m.reviewOf ? null : waysButton(m))); } // together, also where the row breaks
         }
         if (!chat?.temporary) { const copyChat = button(W.thread.branch, () => branch(m)); copyChat.title = W.thread.branchHint; actions.push(copyChat); }
         if (m.ms) actions.push(el('span', { className: 'msg-took', textContent: W.thread.took(m.ms / 1000, m.tokens, m.about), title: W.thread.tookHint(m.about) })); // an answer from before the line above it
@@ -1500,7 +1500,7 @@ function work(first, saved, job, c = chat, place = add) {
       await kept;
     }
     if (run?.chat !== mine.chat) live.delete(mine.chat.id);
-    if (chat !== mine.chat) drawChats();
+    drawChats(); // the list was drawn while this was being saved: the mark of a running answer goes away now
     readAgain();
     if (!mine.discard) next(mine.chat, good);
     else next(mine.chat, true);
