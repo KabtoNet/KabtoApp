@@ -136,5 +136,10 @@ if f'Sitemap: {DOMAIN}/sitemap.xml' not in (DIST / 'robots.txt').read_text(encod
 for name in site:
     if '{{' in (DIST / name).read_text(encoding='utf-8'): wrong(name, 'a {{placeholder}} is left')
 
+# The short address of every page of the app (/app/market) is served only when vercel.json names it.
+short = re.search(r'/app/:page\(([^)]*)\)', (ROOT / 'vercel.json').read_text(encoding='utf-8'))[1].split('|')
+for f in sorted((DIST / 'app').glob('*.html')):
+    if f.stem != 'index' and f.stem not in short: bad.append(f'vercel.json: /app/{f.stem} would say that the page does not exist')
+
 if bad: sys.exit('LINKS\n' + '\n'.join(f'  {b}' for b in bad) + f'\n{len(bad)} wrong, {count} links looked at')
 print(f'{count} links in {len(site)} pages, all there')

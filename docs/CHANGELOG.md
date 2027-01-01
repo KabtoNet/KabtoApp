@@ -1,9 +1,12 @@
 # Changelog
 
-## Next
+## 0.9.0
 
-- **Kabto Market, before it opens.** One sentence, "I need my AI to ...", and the skill that fits. See the same request with and without it, read the whole text, and use it for yourself for nothing. Eight skills by Kabto are there to try. Licences for work open when the contract is on X Layer. Tried with stand-ins for X Layer and the wallets.
+- **Kabto Market, before it opens.** One sentence, "I need my AI to ...", and the skill that fits. See the same request with and without it, read the whole text, and use it for yourself for nothing. Eight skills by Kabto are there to try. Licences for work, paid to the maker on X Layer, open when the contract is there.
+- **Seal in one step.** The first visit shows how it works in three steps. Your words come first, and one button seals them, with no password.
+- **Your name on your seals.** If you want: the wallet that records a seal burns 100,000 $KABTO, and links to its seals show the name that your key signed. It always says that nobody checked the name. Kabto keeps the burn the moment it is sent, so you are never asked to burn twice.
 - **Seal this work.** The Agent can seal a whole task: what was asked, every step and the result.
+- **The $KABTO page says more.** Where the half of the tax for the app goes, and what is planned. Nothing that is only planned is shown as ready.
 
 ## 0.8.0
 

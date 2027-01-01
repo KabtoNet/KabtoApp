@@ -29,7 +29,7 @@ const run = async (t, keep) => {
 // The stand-in for $KABTO, with the two calls that the contract of the prize makes, and one that makes tokens from nothing.
 const TOKEN = readFileSync(new URL('../app/js/prize-call.js', import.meta.url), 'utf8').match(/TOKEN = '(0x[0-9a-f]{40})'/)[1]; let GIVE = '';
 const standIn = async () => {
-  const solc = createRequire(M ? `${M}/x.js` : import.meta.url)('solc'), content = 'pragma solidity 0.8.30; contract T { mapping(address=>uint) public balanceOf; function give(address a,uint n) external { balanceOf[a]+=n; } function transfer(address to,uint n) external returns(bool){ balanceOf[msg.sender]-=n; balanceOf[to]+=n; return true; } }';
+  const solc = createRequire(M ? `${M}/x.js` : import.meta.url)('solc'), content = 'pragma solidity 0.8.30; contract T { event Transfer(address indexed a,address indexed b,uint n); mapping(address=>uint) public balanceOf; function give(address a,uint n) external { balanceOf[a]+=n; } function transfer(address to,uint n) external returns(bool){ balanceOf[msg.sender]-=n; balanceOf[to]+=n; emit Transfer(msg.sender,to,n); return true; } }';
   const c = JSON.parse(solc.compile(JSON.stringify({ language: 'Solidity', sources: { t: { content } }, settings: { evmVersion: 'paris', outputSelection: { '*': { '*': ['evm.deployedBytecode.object', 'evm.methodIdentifiers'] } } } }))).contracts.t.T.evm;
   GIVE = c.methodIdentifiers['give(address,uint256)']; return `0x${c.deployedBytecode.object}`;
 };

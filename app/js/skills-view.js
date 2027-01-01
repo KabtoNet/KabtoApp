@@ -62,6 +62,7 @@ export async function drawSkills() {
   page.replaceChildren(el('div', { className: 'page' },
     el('h1', { tabIndex: -1, textContent: S.title }), line('page-line', `${S.line} ${W.composer.skillHint}`),
     el('div', { className: 'get-row' }, button(S.create, () => edit(), 'btn btn-main'), button(S.import.title, importSkill, 'btn')),
+    el('p', { className: 'help' }, `${S.marketAsk} `, el('a', { href: 'market.html', textContent: S.market })),
     el('div', { className: 'teach-choices skill-find' }, field(S.search, box), field(S.group, group)), count, rows,
     line('help', `${S.auto} ${S.goes}`)));
 }

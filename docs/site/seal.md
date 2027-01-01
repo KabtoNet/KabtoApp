@@ -50,7 +50,7 @@ Say something now that nobody can change later, you included: a promise, a forec
 2. Press Record it on X Layer. Your wallet asks you first and pays a small network fee.
 3. Send the link. It shows the words, the key that signed them and since when they are on record.
 
-Only want to see it work? Press **Try it with a key for one time**. There is no password and no file, and the key is thrown away after this one seal. Then press **See what others see**. Such a seal shows that the words are unchanged, not that they are yours.
+Only want to see it work? Press **Seal it now, no password**. There is no password and no file, and the key is thrown away after this one seal. Then press **See what others see**. Such a seal shows that the words are unchanged, not that they are yours.
 
 You can also press **Link to check it**, then **Save as a picture**. The picture shows your words, the time and your key. Anybody can fake a picture, so it carries a code that opens the check. Very long words leave no room for the code.
 

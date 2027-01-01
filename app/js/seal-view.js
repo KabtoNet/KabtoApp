@@ -4,7 +4,7 @@ import * as S from './seal.js';
 import { getSettings } from './store.js';
 import { W } from './words.js';
 import { landed, send, wallet, walletAddress } from './wallet.js';
-import { NAME_BURN_WORDS, burnCall, burnOf, burnTo, burned, keepBurn, nameOf, senderOf } from './seal-name.js';
+import { NAME_BURN_WORDS, burnAge, burnCall, burnOf, burnState, burnTo, dropBurn, keepBurn, nameOf, senderOf } from './seal-name.js';
 import { answerSteps, answerText, cardOf, checker, dropZone, example, hashAll, kindOf, known, nameMaker, picker, problem, same, when } from './seal-check.js';
 import { leftOut, makeList, showText } from './seal-list.js';
 import { WORDS_MOST, WORDS_NAME, checkPage, makerLink, postUrl, sealLink, wordsFile } from './seal-link.js';
@@ -87,6 +87,8 @@ function drawMake() {
   const box = ui.make;
   if ((!mine && (saying || answering)) || !ui.words.querySelector('form')) ui.words.replaceChildren(...wordsPart()); // a text that somebody is writing stays
   for (const n of ui.words.querySelectorAll('#seal-words-form [data-once]')) n.hidden = !!mine;
+  for (const n of ui.words.querySelectorAll('#seal-words-form [data-own]')) n.hidden = !mine;
+  ui.words.querySelector('#seal-words-form button[type=submit]')?.classList.toggle('btn-main', !!mine);
   box.replaceChildren(el('h2', { textContent: T.makeTitle }), el('p', { className: 'part-line', textContent: T.makeLine }));
   if (!mine) { box.append(el('p', { className: 'where', textContent: T.keyNone }), el('div', { className: 'get-row' }, button(T.keyMake, makeKey, 'btn btn-main'), button(T.keyRestore, restore, 'btn'))); return; }
   const kind = el('select', { id: 'seal-kind' }, ...S.KINDS.map((k) => el('option', { value: k, textContent: T.kinds[k] }))), title = el('input', { type: 'text', id: 'seal-name', maxLength: 200, autocomplete: 'off' });
@@ -125,7 +127,7 @@ function wordsPart() {
   const text = el('textarea', { id: 'seal-words', rows: saying ? 10 : 3, maxLength: WORDS_MOST, value: saying }); saying = '';
   const go = el('button', { type: 'submit', className: mine ? 'btn btn-main' : 'btn', textContent: T.wordsSeal }), out = el('div', { id: 'sealed-words' });
   const once = button(T.once, () => sealWords(true), mine ? 'btn' : 'btn btn-main'), onceLine = el('p', { className: 'help', id: 'seal-once', textContent: T.onceLine });
-  const by = el('input', { type: 'text', id: 'seal-words-by', maxLength: 40, autocomplete: 'nickname', value: local.get('kabto.maker-name') || '' }), byField = field(T.wordsBy, by, T.wordsByHint); byField.hidden = !mine;
+  const by = el('input', { type: 'text', id: 'seal-words-by', maxLength: 40, autocomplete: 'nickname', value: local.get('kabto.maker-name') || '' }), byField = field(T.wordsBy, by, T.wordsByHint); byField.dataset.own = ''; byField.hidden = !mine;
   const form = el('form', { id: 'seal-words-form' }, field(T.wordsLabel, text, T.wordsHint), byField, el('div', { className: 'get-row' }, ...(mine ? [go, once] : [once, go])), onceLine);
   for (const n of [once, onceLine]) { n.dataset.once = ''; n.hidden = !!mine; }
   async function sealWords(one) {
@@ -260,21 +262,33 @@ async function nameSheet(one) {
     const say = (t, bad = false) => { said.textContent = t; said.classList.toggle('is-error', bad); };
     if (!s.says.by) say(T.nameNone, true); else if (!name) say(T.nameOdd, true); else if (!one.tx) say(T.nameNotRecorded, true);
     go.disabled = !name || !one.tx;
+    const see = (tx) => said.append(' ', el('a', { href: `${CHAIN.explorer}/tx/${tx}`, target: '_blank', rel: 'noopener noreferrer', textContent: T.seeIt }));
+    /** True when this wallet may burn now: no burn of it is done, on its way, or in doubt. */
+    const free = async (from) => {
+      const tx = burnOf(from); if (!tx) return true;
+      const is = await burnState(tx, from, urls());
+      if (is === 'refused' || (is === 'unknown' && burnAge(from) > 15 * 60_000)) { dropBurn(from); return true; }
+      say(is === 'good' ? T.nameHad : is === 'other' ? T.nameOther : T.nameLate, is === 'other'); see(tx); return false;
+    };
     go.onclick = async () => {
-      go.disabled = true;
+      go.disabled = true; let sent = null;
       try {
         const from = await senderOf(one.tx, urls());
-        if (from && burnOf(from) && await burned(burnOf(from), from, urls())) { say(T.nameHad); return; }
+        if (!from) { say(T.chainOfflineNow, true); return; }
+        if (!await free(from)) return;
         const provider = await wallet(go, T.chooseWallet);
         if (!provider) { say(T.noWallet, true); return; }
-        const me = String(await walletAddress(provider) ?? '').toLowerCase();
-        if (!from || me !== from) { say(T.nameWallet(from ?? ''), true); return; }
+        if (String(await walletAddress(provider) ?? '').toLowerCase() !== from) { say(T.nameWallet(from), true); return; }
         say(T.asking);
-        const tx = await send(provider, burnTo, burnCall(), { urls: urls(), tell: (what, d) => { if (what === 'fee') say(T.feeAsk(d.fee === null ? '' : S.okb(d.fee))); } });
-        say(T.waiting);
-        if (!await landed(tx, urls()) || !await burned(tx, from, urls())) { say(T.nameFailed, true); return; }
-        keepBurn(from, tx); say(T.nameDone); toast(T.nameDone);
-      } catch (e) { say(e?.code === 4001 ? T.refused : e?.message === 'chain' ? T.wrongChain : problem(e), true); } finally { go.disabled = false; }
+        sent = await send(provider, burnTo, burnCall(), { urls: urls(), tell: (what, d) => { if (what === 'fee') say(T.feeAsk(d.fee === null ? '' : S.okb(d.fee))); if (what === 'sent') keepBurn(from, d.tx); } });
+        say(T.waiting); await landed(sent, urls());
+        const is = await burnState(sent, from, urls());
+        if (is === 'refused') dropBurn(from);
+        say(is === 'good' ? T.nameDone : is === 'refused' ? T.nameFailed(NAME_BURN_WORDS) : is === 'other' ? T.nameOther : T.nameLate, is === 'refused' || is === 'other'); see(sent);
+      } catch (e) {
+        if (sent) { say(T.nameLate); see(sent); return; } // sent, and X Layer stopped answering: it is not lost, and not to be sent again
+        say(e?.code === 4001 ? T.nameNo : e?.message === 'chain' ? T.wrongChain : e?.message === 'funds' ? T.funds(S.okb(e.fee), S.okb(e.balance)) : e?.kind === 'offline' ? T.chainOfflineNow : e?.kind === 'refused' ? T.nameFailed(NAME_BURN_WORDS) : problem(e), true);
+      } finally { go.disabled = false; }
     };
     return el('div', {}, el('p', { className: 'part-line' }, el('strong', { textContent: name || s.says.by || '' })), said, el('div', { className: 'get-row' }, go));
   } });

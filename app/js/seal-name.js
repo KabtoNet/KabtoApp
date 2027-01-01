@@ -35,17 +35,24 @@ export async function senderOf(tx, urls) {
   const t = await S.ask('eth_getTransactionByHash', [tx], urls);
   return right(t?.from) ? t.from.toLowerCase() : null;
 }
-/** True when this transaction went through and burned at least NAME_BURN $KABTO from `from`. */
-export async function burned(tx, from, urls) {
-  if (!/^0x[0-9a-f]{64}$/i.test(tx ?? '') || !right(from)) return false;
+/** What became of a burn: 'good' it burned at least NAME_BURN $KABTO from `from`, 'refused' X Layer said no and nothing moved,
+ *  'other' it went through and did something else, 'waiting' X Layer has it and it is not done, 'unknown' X Layer does not know it. */
+export async function burnState(tx, from, urls) {
+  if (!/^0x[0-9a-f]{64}$/i.test(tx ?? '') || !right(from)) return 'other';
   const r = await S.ask('eth_getTransactionReceipt', [tx], urls);
-  if (r?.status !== '0x1' || !Array.isArray(r.logs)) return false;
-  return r.logs.some((l) => String(l.address).toLowerCase() === TOKEN && l.topics?.[0] === TRANSFER && l.topics[1]?.toLowerCase() === word(from)
-    && l.topics[2]?.toLowerCase() === word(DEAD) && /^0x[0-9a-f]{1,64}$/i.test(l.data ?? '') && BigInt(l.data) >= NAME_BURN);
+  if (!r) return await S.ask('eth_getTransactionByHash', [tx], urls) ? 'waiting' : 'unknown';
+  if (r.status !== '0x1') return 'refused';
+  return Array.isArray(r.logs) && r.logs.some((l) => String(l.address).toLowerCase() === TOKEN && l.topics?.[0] === TRANSFER && l.topics[1]?.toLowerCase() === word(from)
+    && l.topics[2]?.toLowerCase() === word(DEAD) && /^0x[0-9a-f]{1,64}$/i.test(l.data ?? '') && BigInt(l.data) >= NAME_BURN) ? 'good' : 'other';
 }
+/** True when this transaction went through and burned at least NAME_BURN $KABTO from `from`. */
+export const burned = async (tx, from, urls) => await burnState(tx, from, urls) === 'good';
 
 /* ---------- what this browser remembers: which wallet burned in which transaction ---------- */
 const store = { get: (k) => { try { return globalThis.localStorage?.getItem(k) ?? null; } catch { return null; } }, set: (k, v) => { try { globalThis.localStorage?.setItem(k, v); } catch { /* blocked: the name waits for the next burn */ } } };
 const all = () => { try { const o = JSON.parse(store.get(KEPT) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } };
-export const burnOf = (wallet) => (right(wallet) ? all()[wallet.toLowerCase()] ?? null : null);
-export const keepBurn = (wallet, tx) => { if (!right(wallet) || !/^0x[0-9a-f]{64}$/i.test(tx)) return; const o = all(); o[wallet.toLowerCase()] = tx.toLowerCase(); store.set(KEPT, JSON.stringify(o)); };
+// A burn is kept the moment the wallet sent it, before X Layer answers: nobody may be led to burn twice.
+export const burnOf = (wallet) => (right(wallet) ? all()[wallet.toLowerCase()]?.tx ?? null : null);
+export const burnAge = (wallet, now = Date.now()) => now - (all()[wallet.toLowerCase()]?.at ?? 0);
+export const keepBurn = (wallet, tx) => { if (!right(wallet) || !/^0x[0-9a-f]{64}$/i.test(tx)) return; const o = all(); o[wallet.toLowerCase()] = { tx: tx.toLowerCase(), at: Date.now() }; store.set(KEPT, JSON.stringify(o)); };
+export const dropBurn = (wallet) => { const o = all(); delete o[wallet.toLowerCase()]; store.set(KEPT, JSON.stringify(o)); };

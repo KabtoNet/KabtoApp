@@ -51,6 +51,19 @@
 
 Only take the files from this page or from [kabto.cloud](https://www.kabto.cloud/download).
 
+## New in 0.9
+
+| | |
+| --- | --- |
+| **Kabto Market, before it opens** | Say what you need your AI to do and get the skill that fits. Compare an answer with and without it. Eight skills are free to try. Licences open when the contract is on X Layer. |
+| **Seal in one step** | Your words, one button, no password. Three steps show how it works on the first visit. |
+| **Your name on your seals** | Burn 100,000 $KABTO, and links to your seals show the name that your key signed. Always shown as not verified. |
+| **Seal a task of the Agent** | What was asked, every step and the result, under one seal. |
+
+Files for Windows, macOS and Linux: [Releases](https://github.com/KabtoNet/KabtoApp/releases).
+
+[All the notes of 0.9](docs/releases/v0.9.0.md)
+
 ## New in 0.8
 
 | | |
@@ -63,8 +76,6 @@ Only take the files from this page or from [kabto.cloud](https://www.kabto.cloud
 | **Safer chats** | Games, launches, notes and taught models are in the export too, and Kabto says when the browser refused to write. |
 | **Works offline** | Download a model once and it answers without the internet. Models lists what is on your device, and its size. Tried in Chromium with a stand-in for the model. |
 | **Models at a glance** | What each one is for, its size, and the sign of its maker, where Kabto has it. |
-
-0.8 is in the browser. Files for Windows, macOS and Linux: [Releases](https://github.com/KabtoNet/KabtoApp/releases).
 
 [All the notes of 0.8](docs/releases/v0.8.0.md)
 

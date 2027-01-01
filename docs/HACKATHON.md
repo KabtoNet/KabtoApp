@@ -36,7 +36,8 @@ It lives inside [Kabto](https://www.kabto.cloud), a free and open-source app for
 The app and checking stay free for everyone. What can be paid, later:
 
 - a service for publishers and launchpads: a badge "sealed" for their pages, and checking at scale through an interface for their own systems;
-- help to set up sealing in a release process.
+- help to set up sealing in a release process;
+- [Kabto Market](https://www.kabto.cloud/app/market): licences to use a skill at work. The contract sends 95% of the price to the maker and 5% to Kabto. It is written and tested on a test chain, and not open yet.
 
 The $KABTO token is not the business model, and owning it gives no right to anything.
 
@@ -46,7 +47,7 @@ The app existed before. This is what was added during the event, all in [the his
 
 - **30 December:** every attack on the contract listed in [seal.md](site/seal.md#what-we-tried-against-it) passed as a test, on a test chain with the real contract.
 - **31 December:** the contract put on X Layer mainnet, and a page that compares it with its source; sealed skills (sealed, changed since, or falsely sealed); the Agent checks a seal on X Layer by itself; answers of an AI that others can check; version 0.7.0.
-- **1 January:** every record can be checked again on the device, and a seal with OpenSSL; words sealed without a password; version 0.8.0.
+- **1 January:** every record can be checked again on the device, and a seal with OpenSSL; words sealed without a password; version 0.8.0. Then [Kabto Market](https://www.kabto.cloud/app/market), with a contract that checks a post-quantum signature on every offer (not on X Layer yet), sealing in one step, and version 0.9.0.
 
 ## What it does not prove
 

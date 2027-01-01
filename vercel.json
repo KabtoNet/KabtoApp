@@ -118,7 +118,7 @@
       "destination": "/docs/:page.html"
     },
     {
-      "source": "/app/:page(check|xlayer)",
+      "source": "/app/:page(check|xlayer|market|prize)",
       "destination": "/app/:page.html"
     }
   ],
