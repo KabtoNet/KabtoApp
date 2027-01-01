@@ -162,18 +162,40 @@ def t_long_chat(p):
     n = pauses(p, lambda: (ask(p, 'And now?'), expect(answer(p)).to_contain_text('Fine, done'), idle(p))); tell('1,000 messages: longest pause of a question', n[0], 1500)
     p.locator('#thread').evaluate('(t) => { t.scrollTop = 0; }'); settle(p); expect(p.locator('.msg').first).to_contain_text('Text 0 of'); assert p.locator('.msg').count() == 1002
     assert p.locator('#thread').evaluate('(t) => t.scrollTop') < 3000, 'the top of the chat moved away'
+def t_keyboard_room(p): # the keyboard of a phone takes half of the page: the end of the chat stays in sight, and a place further up stays too
+    begin(p); give(p, [chat(1, 20, 60)]); p.set_viewport_size({'width': 390, 'height': 844}); p.goto(URL + '#c=chat-1'); p.reload(); expect(p.locator('.msg')).to_have_count(20); settle(p)
+    under = lambda: p.locator('#thread').evaluate('(t) => Math.round(t.scrollHeight - t.scrollTop - t.clientHeight)'); p.focus('#input'); p.set_viewport_size({'width': 390, 'height': 504}); settle(p); assert under() < 3, under()
+    p.keyboard.type('a long line that goes on and on ' * 5); settle(p); assert under() < 3, under()
+    p.locator('#thread').evaluate('(t) => { t.scrollTop = 900; }'); settle(p); p.set_viewport_size({'width': 390, 'height': 844}); settle(p); assert abs(p.locator('#thread').evaluate('(t) => t.scrollTop') - 900) < 3
 def t_long_answer(p):
     begin(p); slow(p); say['mode'] = 'long'; ask(p, 'Write'); expect(p.locator('body[data-busy]')).to_have_count(1); n = pauses(p, lambda: idle(p, 180000)); body = answer(p).locator('.msg-body')
     tell('200 KB answer: longest pause while it is written', n[0], 1500); tell('200 KB answer: pauses over 200 ms', n[1], 60, 'times')
     want = p.evaluate("async (t) => { const m = await import('/app/js/markdown.js'), b = document.createElement('div'); b.append(m.render(t, { copyLabel: 'x', copiedLabel: 'x', tableLabel: 'x' })); return [b.children.length, b.textContent.replace(/\\s|x/g, '').length]; }", long_answer(200_000))
     assert body.evaluate('(b) => b.children.length') == want[0], 'the blocks differ from a drawing in one go'
     assert body.evaluate("(b) => [...new Set([...b.querySelectorAll('h1, h2, h3')].map((h) => h.getAttribute('aria-level')))].join()") == '3', 'a heading has the wrong level for a screen reader'
+GROWS = [ # long blocks that grow at their end, and what can end them
+    'Steps:\n1. one\n2. two\n   more of two\n3. a | b\n|---|---|\n| 1 | 2 |\n4. four\n\n5. five\n\n   par\n\n6. six\n- other\n- list\nlazy line\n- c\n\nend\n',
+    '1. one\n2. ```js\n   a\n\nb\n   ```\n3. $$\n   x\n   $$\n4. # head\n   ## two\n5. - in\n   - in\n     - deep\n6) six\n* * *\n7. seven\n\n\nwords\n1. again\n2. $$\ny\n$$\n3. z\n',
+    'Text\n- a\n- b\n  1. c\n  2. d\n\n     e\n- f\n\n\n- g\n---\n- h\n+ i\n> q\n1. r\n\n- s\n\n1. t\n2. u\n',
+    '| a | b |\n|---|--:|\n| 1 | `x|y` |\n| 2 | **b** |\n3 | no edge\nplain\n\n| c | d |\n| - | - |\n| 1 | 2 |\n- x | y\n- z\n\na | b\n--|--\n1 | 2\n# end | x\n```\n| not |\n',
+    '```html\n<a>\u200b\n\n<b>\U000e0041x\n`` `\n~~~\n ```\nafter\n~~~ x\n1. a\n```\n~~~~\ntext\n```js\nlast',
+    '3. three\ntext\n1. one\n\n1. x\n\ny\n\n2. z\n\t- tab\n10. ten\n\n    code\n11. eleven\r\n12. twelve\r\n13. a\n',
+]
+def t_styles(p): # a new word in a long answer: the browser looks at the style of a few things, not of the whole page
+    begin(p); give(p, [{**chat(1), 'messages': [chat(1)['messages'][0], {'id': 'long', 'role': 'assistant', 'content': long_answer(20_000) + '\n\nend\n\n' + ''.join(f'{i}. step\n' for i in range(1, 300)), 'ts': NOW}]}]); p.goto(URL + '#c=chat-1'); p.reload(); expect(p.locator('.msg')).to_have_count(2); settle(p, 500)
+    k = p.context.browser.new_browser_cdp_session(); ev, over = [], []; k.on('Tracing.dataCollected', lambda e: ev.extend(e['value'])); k.on('Tracing.tracingComplete', lambda e: over.append(1)); k.send('Tracing.start', {'transferMode': 'ReportEvents', 'traceConfig': {'includedCategories': ['devtools.timeline']}})
+    p.evaluate("async () => { const ol = document.querySelector('.msg.assistant .msg-body > ol:last-child'); for (let i = 0; i < 12; i++) { const li = document.createElement('li'); li.textContent = 'new'; ol.append(li); document.querySelector('#thread').scrollTop = 1e9; await new Promise((r) => setTimeout(r, 20)); } }"); k.send('Tracing.end')
+    while not over: settle(p, 50)
+    seen = sorted(e['args'].get('elementCount', 0) for e in ev if e['name'] in ('UpdateLayoutTree', 'RecalculateStyles')); assert len(seen) >= 12, seen; tell('a new line in a long answer: elements that are styled again', seen[len(seen) // 2], 200, 'elements')
 def t_grow(p): # a text drawn piece by piece is the same as one drawn at once, at every length
     start(p); odd = '# A\n\ntext | more\n\n1. one\n\n   in it\n\n2. two\n\nend *of\n\nit*\n\n$$\nx = 1\n\ny = 2\n$$\n\nabc\n\n\\[ a\n\nb \\]\n\n> quote\n\nnext\n\n```js\na\n\nb\n~~~\n\n``\n```\n\n~~~~\n\nx\n```\n\ny\n~~~~\nlast | row\n|---|---|\n| 1 | 2 |\n\n- a\n\n  ```\n  in\n\nout\n  ```\n\nz\r\n\r\nw\n\n$$\nnever closed\n\nmore\n\n'
     # Lines that look like the end of a formula and are not: a code block that begins there, and a formula that begins there.
     formulas = '$$\n```$$ sh\n\nnpm test\n```\n\nafter\n\n\\[\n```\\] js\n\nlet a\n```\n\n$$\n$$ is it\n\n`$$\n\nend\n\n'
     bad = p.evaluate("""async (texts) => { const m = await import('/app/js/markdown.js'), o = { copyLabel: 'x', copiedLabel: 'x', tableLabel: 'x' }, bad = [];
-      for (const [t, step] of texts) { const a = document.createElement('div'); for (let i = 0; i <= t.length + step; i += step) { m.write(a, t.slice(0, i), o); const b = document.createElement('div'); b.append(m.render(t.slice(0, i), o)); if (a.innerHTML !== b.innerHTML) { bad.push([i, t.slice(Math.max(0, i - 60), i), a.innerHTML.slice(-200), b.innerHTML.slice(-200)]); break; } } m.write(a, 'other', o); if (a.innerHTML !== '<p>other</p>') bad.push(a.innerHTML); } return bad; }""", [[odd, 1], [odd * 3, 7], [long_answer(20_000), 97], [formulas, 1]]); assert not bad, bad
+      for (const [t, step] of texts) { const a = document.createElement('div'); for (let i = 0; i <= t.length + step; i += step) { m.write(a, t.slice(0, i), o); const b = document.createElement('div'); b.append(m.render(t.slice(0, i), o)); if (a.innerHTML !== b.innerHTML) { const x = a.innerHTML, y = b.innerHTML; let d = 0; while (x[d] === y[d]) d++; bad.push([i, x.slice(d - 60, d + 120), y.slice(d - 60, d + 120), t.slice(Math.max(0, i - 60), i)]); break; } } m.write(a, 'other', o); if (a.innerHTML !== '<p>other</p>') bad.push(a.innerHTML); } return bad; }""", [[odd, 1], [odd * 3, 7], [long_answer(20_000), 97], [formulas, 1], *[[t, n] for t in GROWS for n in (1, 13)]]); assert not bad, bad
+    # The start of a long block stays the same node while its end grows: it is not drawn again and again.
+    for name, text, first in (('code', '```js\n' + 'let a = 1;\n' * 300, 'code'), ('list', 'Steps:\n1. one\n' + ''.join(f'{i}. step {i}\n' for i in range(2, 300)), 'li'), ('table', '| a | b |\n|---|---|\n' + ''.join(f'| {i} | x |\n' for i in range(300)), 'tbody tr')):
+        kept = p.evaluate("async ([t, first]) => { const m = await import('/app/js/markdown.js'), a = document.createElement('div'), o = {}; m.write(a, t.slice(0, 200), o); const n = a.querySelector(first), x = n.firstChild; m.write(a, t.slice(0, 900), o); m.write(a, t, o); return a.querySelector(first) === n && n.firstChild === x; }", [text, first]); assert kept, f'{name}: drawn again as a whole'
 def t_pictures(p):
     begin(p); url = p.evaluate("() => { const c = document.createElement('canvas'); c.width = 1200; c.height = 900; const x = c.getContext('2d'), d = x.createImageData(1200, 900); for (let i = 0; i < d.data.length; i++) d.data[i] = i % 4 === 3 ? 255 : (i * 7919) % 251 * Math.random(); x.putImageData(d, 0, 0); return c.toDataURL('image/jpeg', .8); }")
     c = chat(1, 20)
@@ -193,7 +215,7 @@ def t_parts_first(p): # the box and the ideas are on the screen before the graph
     begin(p)
     for v, words in (('scene', 'a red cube'), ('game', 'a fox collects gems in the snow')):
         p.click(f'[data-go={v}]'); p.locator(f'#{v}-input').fill(words); p.keyboard.press('Enter'); expect(p.locator(f'#view-{v} .scene-said')).to_have_text(re.compile('red cube|Fox'), timeout=90000)
-        p.screenshot(path=str(ROOT / f'tests/shots/speed_{v}.png')); assert p.evaluate('window.__then')[v] >= 1, p.evaluate('window.__then')
+        p.screenshot(path=str(ROOT / f'tests/shots/speed_{v}.png')); assert v != 'game' or p.locator('.play-canvas').first.evaluate("(n) => getComputedStyle(n).position") == 'absolute', 'a game without its style'; assert p.evaluate('window.__then')[v] >= 1, p.evaluate('window.__then')
 def t_parts(p):
     begin(p); go = lambda to: p.click(f'[data-go={to}]'); marks = []
     for n in range(6):
@@ -255,9 +277,17 @@ def t_update(p): # a new version arrives while the tab is open: its files do not
     Net.dist = tmp; p.fill('#input', 'not sent yet'); p.click('[data-go=teach]'); expect(p.locator('#update')).to_contain_text('new version'); p.screenshot(path=str(ROOT / 'tests/shots/speed_update.png')); p.locator('#update').get_by_role('button', name='Reload').click(); expect(p.locator('#teach-text')).to_be_visible(); p.click('[data-go=chat]'); expect(p.locator('#input')).to_have_value('not sent yet'); shutil.rmtree(tmp)
 def t_worker(p): # the service worker does not come, or one of its files does not
     Net.bad = {'sw.js'}; begin(p); ask(p, 'Hi'); idle(p); expect(answer(p)).to_contain_text('Fine, done'); Net.bad = {'xlayer.html'}; p.reload(); settle(p, 3000); assert not p.evaluate('!!navigator.serviceWorker.controller'); ask(p, 'Hi'); idle(p)
-    Net.bad = set(); p.reload(); until(p, '!!navigator.serviceWorker.controller', ms=60000); settle(p, 800); Net.bad = {'main.js'}; p.reload(); settle(p, 1500); Net.bad = set(); expect(p.locator('#broken')).to_contain_text('did not load'); p.locator('#broken button').click(); expect(p.locator('.msg').first).to_be_visible()
+    Net.bad = set(); p.reload(); until(p, '!!navigator.serviceWorker.controller', ms=60000); settle(p, 800); Net.bad = {'main.js', 'build.json'}; p.reload(); settle(p, 1500); Net.bad = set(); expect(p.locator('#broken')).to_contain_text('did not load'); p.locator('#broken button').click(); expect(p.locator('.msg').first).to_be_visible()
     Net.off = True; p.reload(); expect(p.locator('.msg').first).to_be_visible(); p.click('[data-go=scene]'); expect(p.locator('#scene-input')).to_be_visible(); Net.off = False
 t_worker.worker = True
+def t_same_build(p): # nothing new on the site: the copy opens, with one question to the site. Something new: it is never hidden
+    start(p); until(p, '!!navigator.serviceWorker.controller', ms=60000); settle(p, 800); Net.hits = []; p.reload(); until(p, 'window.__w?.focus > 0'); asked_ = [h[0].split('/app/')[-1] for h in Net.hits if '/app/' in h[0]]; print('        asked for:', sorted(set(asked_)))
+    assert not [f for f in asked_ if f.endswith(('.css', 'main.js', 'store.js', 'index.html'))], asked_
+    tmp = Path(tempfile.mkdtemp()); shutil.copytree(DIST / 'app', tmp / 'app'); (tmp / 'app/build.json').write_text('{"id":"newer"}'); m = tmp / 'app/js/main.js'; m.write_text(m.read_text() + '\nwindow.__newer = 1;\n'); (tmp / 'app/index.html').write_text((tmp / 'app/index.html').read_text().replace('<title>', '<title data-newer="1">'))
+    Net.dist = tmp; p.reload(); until(p, 'window.__newer === 1'); assert p.locator('title[data-newer]').count() == 1; settle(p, 500)
+    Net.dist = DIST; p.reload(); until(p, 'window.__w?.focus > 0'); assert not p.evaluate('window.__newer'), 'back to the old build, and files of the newer one are used'; assert p.locator('title[data-newer]').count() == 0
+    Net.off = True; p.reload(); until(p, 'window.__w?.focus > 0'); Net.off = False; shutil.rmtree(tmp)
+t_same_build.worker = True
 def t_part_offline(p): # a part that was never loaded, without a network, then with one: no reload needed
     begin(p); Net.slow = True; p.click('[data-go=teach]'); expect(p.locator('#view-teach')).to_contain_text('Loading'); p.screenshot(path=str(ROOT / 'tests/shots/speed_loading.png')); expect(p.locator('#teach-text')).to_be_visible(); Net.slow = False; p.click('[data-go=chat]'); p.reload(); expect(p.locator('#connection')).to_contain_text('test-model-70b') # the app itself is there before the network goes
     Net.off = True; p.click('[data-go=teach]'); expect(p.locator('#toast')).to_contain_text('did not load'); p.click('[data-go=chat]'); Net.off = False; p.click('[data-go=teach]'); expect(p.locator('#teach-text')).to_be_visible()
