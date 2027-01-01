@@ -84,6 +84,7 @@ const FILES = [
   'js/agent-store.js',
   'js/agent-view.js',
   'js/agent-chain.js',
+  'js/agent-check.js',
   'js/openrouter.js',
   'js/browser.js',
   'js/open-models.js',

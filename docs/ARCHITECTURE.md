@@ -113,6 +113,12 @@ An answer has versions: `alts` on a message holds the other ones, with everythin
 
 A program on the computer has no address. `kabto bridge` (`crates/cli/src/bridge.rs`) gives it one, for this computer and for Kabto only. An example of a server: [docs/examples/mcp-extension](examples/mcp-extension/README.md).
 
+A call that is nearly right is put right by `mend()` in `read-calls.js`, from the description of the tool: another way to write its name, a number as text, a call inside a call. Only for the built-in tools a field under another name is taken for the only one there is. What is still missing is told to the model with an example. The card of the call shows the data after that, and that is what the person says yes to.
+
+## The Agent
+
+`agent.js` is the loop, `agent-view.js` the page. A model gets one step at a time. `agent-check.js` holds its answers against the task, the files and what the tools said. A step that was only announced, a named tool that nobody called, and a number or a link that stands nowhere go back to the model once. What stays is shown to the person. These are plain rules: a number that is found can still stand in the wrong sentence. With `ASK:` a model can ask the person, at most twice for one task. `tests/agent_bench.mjs` runs the loop against stand-ins, not against a real model.
+
 ## Library and files
 
 `read-files.js` takes the text out of a file on the page. It is loaded with the first file. `library-worker.js` keeps it, cuts it into passages, makes an index of words and searches it, away from the page. The search is in `passages.js`: it counts words (BM25) and asks no model. It knows forms of a word, not other words for the same thing. When it finds little, or no document is in the language of the question, `search-words.js` asks the chosen model for a few search words. The model gets the question and the names of the languages. `tests/library_test.mjs` measures both, the second with words written by hand in the place of a model.

@@ -16,7 +16,7 @@
 //   per call, then call buildMessages() and converse() again.
 
 import { hostOf, isLocal, known, provider as entry } from './providers.js';
-import { callFilter, findCalls } from './read-calls.js';
+import { callFilter, findCalls, lastCall, looseArgs, mend } from './read-calls.js';
 import { rules, sampling, tierOf } from './answers.js';
 
 // A local model may have to load from disk and read the whole prompt before its first byte.
@@ -273,11 +273,14 @@ export function supportsImages({ provider, baseUrl, model } = {}) {
 
 // Calls that a model wrote as text: every model in this browser does, and others when their server does not know their
 // format. read-calls.js knows the shapes. The answer has the form of a real call, see converse().
-export function readCalls(text, tools) {
+// atEnd: also one without a mark at the end of other words. Only for the Agent: in a chat it may be an example.
+export function readCalls(text, tools, { atEnd = false } = {}) {
   const filter = callFilter(tools);
   filter.push(text, true);
   const calls = callCollector();
-  calls.push(filter.held ? findCalls(filter.held, tools) : [], true);
+  let found = filter.held ? findCalls(filter.held, tools) : [];
+  if (!found.length && atEnd) found = lastCall(text, tools);
+  calls.push(found, true);
   return calls.finish(tools, false);
 }
 // Takes such calls out of the text of an answer while it comes in. Text that was held back and is no call is shown.
@@ -346,7 +349,7 @@ function callCollector() {
         if (d.extra_content) slot.extra = d.extra_content; // Gemini signs its calls and wants the signature back
       }
     },
-    // [{id, name, args, error?}]. Whatever the model wrote, args is a plain object.
+    // [{id, name, args, error?, fixed?}]. Whatever the model wrote, args is a plain object. fixed: mend() put something right.
     finish(tools, cut) {
       const names = tools.map((t) => t?.function?.name).filter(Boolean);
       const used = new Set();
@@ -354,20 +357,32 @@ function callCollector() {
         const call = { id: slot.id && !used.has(slot.id) ? slot.id : newCallId(), name: slot.name, args: {} };
         used.add(call.id);
         if (slot.extra) call.extra = slot.extra;
-        let args, broken = false;
+        let args, broken = false, fixed = false;
         try {
           args = slot.args.trim() ? JSON.parse(slot.args) : {};
           if (typeof args === 'string') args = JSON.parse(args); // written twice as JSON
         } catch { broken = true; }
         if (cut && i === slots.length - 1 && (broken || !slot.args.trim())) {
           call.error = 'The call was not run: it was cut because the space for the answer ran out. Send a shorter call.';
-        } else if (!names.includes(slot.name)) {
+          return call;
+        }
+        if (broken) {
+          const text = typeof args === 'string' ? args : slot.args, near = looseArgs(text);
+          if (near !== null && typeof near === 'object') { args = near; broken = false; fixed = true; } else if (!/^\s*[[{]/.test(text)) { args = text; } // perhaps the only field of the tool, without its name
+        }
+        const good = mend(slot.name, args, tools);
+        if (good.args !== null && typeof good.args === 'object' && !Array.isArray(good.args)) broken = false;
+        if (good.fixed || fixed) call.fixed = true;
+        call.name = good.name;
+        args = good.args;
+        if (!names.includes(good.name)) {
           call.error = `The call was not run: there is no tool named "${slot.name.slice(0, 80)}". The tools are: ${names.join(', ')}.`;
         } else if (broken) {
           call.error = 'The call was not run: its arguments are not valid JSON. Send the call again with one valid JSON object.';
         } else if (args === null || typeof args !== 'object' || Array.isArray(args)) {
           call.error = 'The call was not run: its arguments must be one JSON object with named values. Send the call again.';
-        } else call.args = args;
+        } else { call.args = args; if (good.error) call.error = good.error; }
+        if (call.error) delete call.fixed;
         return call;
       });
     },

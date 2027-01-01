@@ -264,7 +264,7 @@ async function work(job, how) {
   if (active === me) active = null;
   over();
   if (me.gone) { mark(''); return; }
-  const said = job.state === 'done' ? A.finished : job.state === 'review' ? A.ready : A.stands;
+  const said = job.why?.kind === 'ask' ? A.why.ask : job.state === 'done' ? A.finished : job.state === 'review' ? A.ready : A.stands;
   if (visible() && open === job) { say(said); mark(''); } else if (!['pause', 'stop'].includes(job.why?.kind)) { toast(said); mark('fresh'); } else mark('');
   draw();
 }
@@ -383,10 +383,11 @@ function drawJob() {
   const title = el('h1', { tabIndex: -1, textContent: short(job.task) });
   title.style.overflowWrap = 'anywhere'; // an address or a link in the task is one long word: on a phone it would run off the page
   const back = act_(button(A.back, leave, 'btn-text'), 'back');
+  const status = statusOf(job, busy);
   const kids = [back, title,
     job.task.length > 70 ? el('details', { className: 'agent-whole' }, el('summary', { textContent: A.whole }), el('p', { textContent: job.task })) : null,
     job.files.length || job.library || projectOf(job.project) ? el('p', { className: 'help', textContent: A.with([...(projectOf(job.project) ? [W.projects.using(projectOf(job.project).name)] : []), ...(job.library ? [A.using(job.library.name)] : []), ...job.files.map((f) => f.name)]) }) : null,
-    statusOf(job, busy)];
+    status];
   if (kids[2]) kids[2].dataset.key = 'whole';
   if (job.result) kids.push(resultOf(job));
   if (job.plan.length || change) {
@@ -397,8 +398,9 @@ function drawJob() {
   } else if (busy) kids.push(el('div', { className: 'agent-think' }, el('p', { className: 'agent-live' }, active.live)));
   // The words of the result come in here, before it is one.
   if (busy && job.state === 'working' && !job.plan.some(isOpen)) kids.push(el('section', { className: 'part' }, el('h2', { textContent: A.result }), el('p', { className: 'agent-live is-end', textContent: active.live })));
-  if (job.remarks.length) kids.push(el('section', { className: 'part' }, el('h2', { textContent: A.said }), el('ul', { className: 'agent-said' }, ...job.remarks.map((r) => el('li', {}, el('span', { textContent: r.text }), !r.seen && el('span', { className: 'help', textContent: A.unread }))))));
-  if (job.plan.length && !change && !(busy && active.asking)) kids.push(remarkForm(job, busy));
+  if (job.remarks.length) kids.push(el('section', { className: 'part' }, el('h2', { textContent: A.said }), el('ul', { className: 'agent-said' }, ...job.remarks.map((r) => el('li', {}, r.q ? el('span', { className: 'help', textContent: r.q }) : null, el('span', { textContent: r.text }), !r.seen && el('span', { className: 'help', textContent: A.unread }))))));
+  if (!busy && job.why?.kind === 'ask' && !change) kids.splice(kids.indexOf(status) + 1, 0, answerForm(job));
+  else if (job.plan.length && !change && !(busy && active.asking)) kids.push(remarkForm(job, busy));
   kids.push(barOf(job, busy, change));
   const top = root.scrollTop;
   root.replaceChildren(el('div', { className: 'page agent' }, ...kids.filter(Boolean)));
@@ -463,6 +465,7 @@ function stepRow(job, s, i, busy) {
     if (key !== 'look') d.querySelector('summary').append(el('span', { className: 'work-time', textContent: r.ms ? time(r.ms) : '' }));
     body.push(card);
   }
+  for (const c of s.checks ?? []) body.push(el('p', { className: 'help agent-check', textContent: A.checks[c.kind](c.list) }));
   if (!isOpen(s)) body.push(s.out ? el('div', { className: 'msg-body' }, render(s.out, { copyLabel: W.thread.copyCode, copiedLabel: W.thread.copied, tableLabel: W.thread.copyTable })) : el('p', { className: 'help', textContent: A.noWords }), s.cut ? el('p', { className: 'help', textContent: A.cut }) : '');
   if (now) {
     li.setAttribute('aria-current', 'step');
@@ -483,13 +486,29 @@ function resultOf(job) {
   const words = { copyLabel: W.thread.copyCode, copiedLabel: W.thread.copied, tableLabel: W.thread.copyTable };
   return el('section', { className: 'part agent-result' }, el('h2', { textContent: A.result }), el('div', { className: 'msg-body' }, render(r.text, words)), r.cut ? el('p', { className: 'help', textContent: A.cut }) : null,
     r.missing || own.length ? el('div', { className: 'agent-missing' }, el('h3', { textContent: A.missing }), r.missing ? el('div', { className: 'msg-body' }, render(r.missing, words)) : null, ...own.map((o) => el('p', { className: 'where', textContent: o }))) : null,
-    el('div', { className: 'get-row' }, act_(button(W.thread.copy, (e) => copy(all(), e.target), 'btn'), 'copy'), act_(button(A.saveText, () => saveText(job), 'btn'), 'save')), el('p', { className: 'help', textContent: A.check }));
+    el('div', { className: 'get-row' }, act_(button(W.thread.copy, (e) => copy(all(), e.target), 'btn'), 'copy'), act_(button(A.saveText, () => saveText(job), 'btn'), 'save')), r.check ? el('p', { className: r.check.unseen.length ? 'where agent-unseen' : 'help agent-seen', textContent: r.check.unseen.length ? A.unseen(r.check.n, r.check.unseen) : A.seen(r.check.n) }) : null, el('p', { className: 'help', textContent: A.check }));
 }
 
 function saveText(job) {
   const r = job.result, used = (s) => s.turns.flatMap((t) => t.results.filter((x) => !x.again)).map((x) => W.work.call(x.call?.builtIn ? x.call.extension : [x.call?.tool || x.name, x.call?.host].filter(Boolean).join(', '), x.state === 'denied' ? 'denied' : x.isError ? 'failed' : ''));
   const steps = job.plan.map((s, i) => `${i + 1}. [${s.state === 'done' ? 'x' : ' '}] ${s.text} (${[A.stepState[s.state], s.ms && time(s.ms), ...used(s)].filter(Boolean).join('; ')})\n\n   ${s.out.replace(/\n/g, '\n   ')}`.trimEnd());
-  download(`${short(job.task, 50).replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'task'}.md`, [`# ${short(job.task)}`, job.task, r && `## ${A.result}\n\n${r.text}`, r?.missing && `## ${A.missing}\n\n${r.missing}`, job.remarks.length && `## ${A.said}\n\n${job.remarks.map((x) => `- ${x.text}`).join('\n')}`, `## ${A.plan}\n\n${W.work.done(W.work.total(job.used.ms))}\n\n${steps.join('\n\n')}`].filter(Boolean).join('\n\n'), 'text/markdown');
+  download(`${short(job.task, 50).replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'task'}.md`, [`# ${short(job.task)}`, job.task, r && `## ${A.result}\n\n${r.text}`, r?.missing && `## ${A.missing}\n\n${r.missing}`, r?.check?.unseen.length && A.unseen(r.check.n, r.check.unseen), job.remarks.length && `## ${A.said}\n\n${job.remarks.map((x) => `- ${x.q ? `${x.q} ` : ''}${x.text}`).join('\n')}`, `## ${A.plan}\n\n${W.work.done(W.work.total(job.used.ms))}\n\n${steps.join('\n\n')}`].filter(Boolean).join('\n\n'), 'text/markdown');
+}
+
+/** The question of the model, and the place for the answer. With it the work goes on where it was. */
+function answerForm(job) {
+  if (!remarkBox) { remarkBox = el('textarea', { id: 'agent-remark', rows: 2, maxLength: 2000 }); act_(remarkBox, 'remark'); }
+  const go = (text) => {
+    if (active) { toast(A.busy, true); return; }
+    job.remarks.push({ text, seen: false, q: job.why.question });
+    remarkBox.value = '';
+    keep(job);
+    goOn(job);
+  };
+  const send = () => { const text = remarkBox.value.trim(); if (text) go(text); else remarkBox.focus(); };
+  remarkBox.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send(); } };
+  return el('div', { className: 'part agent-remark agent-question' }, el('p', { className: 'help', textContent: A.asksYou }), el('p', { className: 'agent-asked', textContent: job.why.question }), field(A.answer, remarkBox, A.answerHint),
+    el('div', { className: 'get-row' }, act_(button(A.answerSend, send, 'btn btn-main'), 'answer'), act_(button(A.decide, () => go(A.decided), 'btn'), 'decide')));
 }
 
 function remarkForm(job, busy) {
@@ -524,7 +543,7 @@ function barOf(job, busy, change) {
     const by = { steps: 5, calls: 10, minutes: 10 }[kind];
     if (by) list.push(main(A.more[kind], () => { job.limits[kind] = Math.min(MOST[kind], job.limits[kind] + by); work(job, 'work'); }, 'go'));
     else if (kind === 'noPlan') list.push(main(A.models, () => openModels(), 'models'), more(A.another, () => work(job, 'plan'), 'another'), more(A.own, () => { job.plan = makeSteps(['', '', '']); job.state = 'review'; delete job.why; keep(job); draw(); page().querySelector('.agent-step-text')?.focus(); }, 'own'));
-    else list.push(main(A.goOn, () => goOn(job), 'go'));
+    else if (kind !== 'ask') list.push(main(A.goOn, () => goOn(job), 'go'));
     if (kind === 'model' || kind === 'empty' || kind === 'repeat' || kind === 'same' || kind === 'plan') list.push(more(A.models, () => openModels(), 'models'));
     const next = job.plan.find(isOpen);
     if (next) list.push(more(A.skip, () => { next.state = 'failed'; next.out = A.skipped; keep(job); draw(); }, 'skip'), more(A.editSteps, () => { editing = true; draw(); page().querySelector('.agent-step-text')?.focus(); }, 'edit'));

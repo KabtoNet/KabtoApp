@@ -11,6 +11,26 @@ const names = (list) => list.map((c) => c.name);
 let passed = 0, failed = 0;
 async function test(name, run) { try { await run(); passed++; } catch (e) { failed++; console.error(`FAIL ${name}\n     ${e.stack}`); } }
 
+const need = (name, properties, required) => ({ type: 'function', function: { name, parameters: { type: 'object', properties, required } } });
+const REAL = [need('calculate', { expression: { type: 'string' } }, ['expression']), need('convert_units', { value: { type: 'number' }, from: { type: 'string' }, to: { type: 'string' } }, ['value', 'from', 'to']), need('count_text', { text: { type: 'string' }, change: { type: 'string', enum: ['upper', 'sort_lines'] } }, ['text']), need('ext_files_delete_ab12', { path: { type: 'string' }, tags: { type: 'array', items: { type: 'string' } }, force: { type: 'boolean' } }, ['path'])];
+const wrote = (name, args) => readCalls(`<tool_call>${JSON.stringify({ name, arguments: args })}</tool_call>`, REAL)[0];
+await test('a call that is nearly right is put right, and says so', () => {
+  for (const [name, args, to, want] of [['calculate', { expr: '3*9' }, 'calculate', { expression: '3*9' }], ['Calculator', { expression: '3*9' }, 'calculate', { expression: '3*9' }], ['calculate', '3*9', 'calculate', { expression: '3*9' }], ['convertUnits', { Value: '5', from: 'mi', to: 'km' }, 'convert_units', { value: 5, from: 'mi', to: 'km' }], ['calculate', { arguments: { expression: '1' } }, 'calculate', { expression: '1' }], ['count_text', { text: 5, change: 'Sort lines' }, 'count_text', { text: '5', change: 'sort_lines' }], ['count_text', { text: 'a', change: null }, 'count_text', { text: 'a' }], ['ext_files_delete_ab12', { Path: 'a', force: 'false', tags: 'x' }, 'ext_files_delete_ab12', { path: 'a', force: false, tags: ['x'] }]]) {
+    const c = wrote(name, args); assert.equal(c.error, undefined, c.error); assert.deepEqual([c.name, c.args, c.fixed], [to, want, true]);
+  }
+  const good = wrote('calculate', { expression: '1' }); assert.equal(good.fixed, undefined);
+});
+await test('what is not certain is not guessed: the model hears what is missing', () => {
+  assert.match(wrote('convert_units', { value: 5, from: 'mi' }).error, /"to" is missing\. Call convert_units again with arguments like \{"value":5,"from":"mi","to":"<string>"\}/);
+  assert.match(wrote('ext_files_delete_ab12', { file: 'a' }).error, /"path" is missing/); assert.match(wrote('ext_files_delete', { path: 'a' }).error, /no tool named/); assert.match(wrote('ext_files_delete_ab12', 'a').error, /not run/);
+  assert.match(wrote('calculate', { a: 1, b: 2 }).error, /"expression" is missing/); assert.match(wrote('google', { q: 1 }).error, /no tool named/);
+  assert.equal(wrote('convert_units', { value: 'five', from: 'a', to: 'b' }).args.value, 'five', 'the tool says what is wrong');
+});
+await test('a call after words counts only when it is asked for', () => {
+  const text = 'I add:\n{"name": "calculate", "arguments": {"expression": "3*9"}}'; assert.equal(readCalls(text, REAL).length, 0); assert.deepEqual(readCalls(text, REAL, { atEnd: true })[0].args, { expression: '3*9' });
+  assert.equal(readCalls(`${text}\nThat is how it works.`, REAL, { atEnd: true }).length, 0); assert.equal(readCalls('I add {"name": "calculate", "arguments": {"expr', REAL, { atEnd: true }).length, 0, 'cut'); assert.equal(readCalls('In general calculate("x") is a call.', REAL, { atEnd: true }).length, 0);
+});
+
 const PARIS = { city: 'Paris', days: 3 };
 const SHAPES = {
   'Hermes, Qwen': '<tool_call>\n{"name": "get_weather", "arguments": {"city": "Paris", "days": 3}}\n</tool_call>',
