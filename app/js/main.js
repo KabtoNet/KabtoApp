@@ -797,6 +797,9 @@ thread.addEventListener('scroll', () => {
   drawLatest();
 }, { passive: true });
 // The way back to the end, once the reader is about a screen away from it.
+// The keyboard of a phone, or a message box that grows, takes room from the chat: who reads the end still sees the end.
+let roomWas = 0;
+new ResizeObserver(() => { const now = thread.clientHeight; if (now && now !== roomWas && part === 'chat') { if (follow) toBottom(); else drawLatest(); } roomWas = now; }).observe(thread);
 function drawLatest() { $('latest').hidden = follow || thread.scrollHeight - thread.scrollTop - thread.clientHeight < thread.clientHeight * .6; }
 $('latest').onclick = () => { toBottom(true); (byFinger.matches ? thread : input).focus({ preventScroll: true }); };
 function toBottom(force) {

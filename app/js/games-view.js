@@ -27,8 +27,16 @@ export function showGames(on) { shown = on; if (on) setTimeout(name, 0); if (!pl
 function name() { if (shown && now) document.title = `${titleOf(now.raw)} | ${W.app.name}`; }
 const titleOf = (raw) => finish(raw).title;
 
+// The style of a game comes with this part, not with the start of the app. It goes where the others stand, before the last one.
+const styled = () => new Promise((resolve, reject) => {
+  if (document.querySelector('link[href="game.css"]')) { resolve(); return; }
+  const link = el('link', { rel: 'stylesheet', href: 'game.css', onload: resolve, onerror: () => { link.remove(); reject(new Error('game.css did not load')); } });
+  document.querySelector('link[href="motion.css"]').before(link);
+});
 export async function drawGames() {
   if (ui) return;
+  await styled();
+  if (ui) return; // opened twice meanwhile
   const stage = el('div', { className: 'game-stage' });
   const input = el('input', { id: 'game-input', type: 'text', placeholder: S.placeholder, autocomplete: 'off', maxLength: 400, enterKeyHint: 'go' });
   input.setAttribute('aria-label', S.label);

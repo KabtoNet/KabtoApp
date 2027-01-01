@@ -47,7 +47,7 @@ export function render(text, { copyLabel = 'Copy', copiedLabel = 'Copied', table
 // How far a text that still grows is finished: the start of its last block that follows an empty line, outside of code and
 // formulas. `from`: what this said before, for the same text.
 function settled(text, from) {
-  let at = from, fence = null, empty = false;
+  let at = from, fence = null, empty = false, listed = false; // listed: a list may be open since `at`
   for (let i = from, end; (end = text.indexOf('\n', i)) >= 0; i = end + 1) {
     const line = text.slice(i, end).trimEnd(), begin = line.trimStart();
     if (line.includes('\r')) return from;
@@ -57,8 +57,11 @@ function settled(text, from) {
       empty = false;
       continue;
     }
-    if (empty && /^[\p{L}#`~|]/u.test(line)) at = i;
     fence = fenceOf(line);
+    // A list begins a new part too, when no list is open: after an empty line, or where it ends a paragraph.
+    const item = fence ? null : itemOf(line), begins = item && !listed && !item.indent && !line.includes('|') && item.rest.trim() && (empty || !item.ordered || item.start === 1);
+    if (begins || (empty && /^[\p{L}#`~|]/u.test(line)) || fence?.indent === 0) { at = i; listed = false; }
+    listed ||= !!item;
     const close = begin.startsWith('$$') ? '$$' : begin.startsWith('\\[') ? '\\]' : '';
     if (close && !begin.slice(2).includes(close)) {
       const after = formulaEnd(text, i, close);
@@ -84,20 +87,90 @@ function formulaEnd(text, i, close) {
   return 0;
 }
 
-const drawn = new WeakMap(); // box -> {head, blocks}: the finished part of its text, and in how many nodes it is drawn
+// The last block of a text that still grows can be long: a whole program, a list of a hundred steps, a table. Then only its last
+// line, item or row is drawn again. grower() looks at a block that was just drawn and gives a function that takes the longer text of the
+// same block and shows it, or gives false when the block has to be drawn as a whole. What it shows is what render() would show.
+function grower(tail, box, blocks, make) {
+  const node = box.childNodes[blocks], first = tail.indexOf('\n') + 1, line = tail.slice(0, Math.max(0, first - 1));
+  if (!first || !node || tail.includes('\r')) return null;
+  const fence = fenceOf(line);
+  if (fence) return fence.indent || node.className !== 'md-code' || node.nextSibling ? null : codeGrower(node.querySelector('code'), fence, first);
+  if (line.includes('|')) {
+    const rule = tail.indexOf('\n', first) + 1, body = node.querySelector?.(':scope > .md-table > table > tbody');
+    if (!rule || !body || !tableAt([line, tail.slice(first, rule - 1)], 0)) return null;
+    return partGrower(tail, box, blocks, body, rule, tail.slice(0, rule), (l) => (l.includes('|') && !fenceOf(l) ? 'part' : 'end'), (part) => part.firstChild?.querySelector?.(':scope > .md-table > table > tbody'), make);
+  }
+  const item = isRule(line) ? null : itemOf(line), kind = item?.ordered ? 'OL' : 'UL';
+  if (!item || node.nodeName !== kind) return null;
+  let inner = Math.min(item.content, item.indent + 2);
+  return partGrower(tail, box, blocks, node, 0, '', (l) => {
+    if (!l.trim() || indentOf(l) >= inner) return 'more';
+    const next = isRule(l) ? null : itemOf(l);
+    if (next?.ordered !== item.ordered) return 'end';
+    inner = Math.min(next.content, next.indent + 2);
+    return 'part';
+  }, (part) => (part.firstChild?.nodeName === kind ? part.firstChild : null), make);
+}
+
+function codeGrower(code, fence, from) {
+  let at = from, kept = 0; // the lines before `at` are finished: `kept` letters on the page
+  return (tail) => {
+    const end = tail.lastIndexOf('\n') + 1, fresh = tail.slice(at);
+    if (fresh.includes('\r') || fresh.split('\n').some((l) => closesFence(l, fence))) return false;
+    if (!code.firstChild) code.append('');
+    const whole = tail.slice(at, end).replace(INVISIBLE, ''), now = whole + tail.slice(end).replace(INVISIBLE, ''), text = code.firstChild;
+    if (text.data.slice(kept) !== now) { // only what is new, so that a selection stays
+      const old = text.data.slice(kept);
+      if (now.startsWith(old)) text.appendData(now.slice(old.length)); else text.replaceData(kept, old.length, now);
+    }
+    at = end; kept += whole.length;
+    return true;
+  };
+}
+
+// now: the text that is on the page. lead: what has to stand before a part to read it alone. kindOf(line): it begins a 'part', belongs to it ('more') or ends the block.
+function partGrower(now, box, blocks, into, from, lead, kindOf, partsOf, make) {
+  let at = from, last = from, n = -1; // looked at up to `at`; the last part begins at `last` and is number `n`
+  const look = (tail) => { // false: the block has ended
+    for (let end; (end = tail.indexOf('\n', at)) >= 0; at = end + 1) {
+      const line = tail.slice(at, end), kind = line.includes('\r') ? 'end' : kindOf(line);
+      if (kind === 'end') return false;
+      if (kind === 'part') { last = at; n++; }
+    }
+    return true;
+  };
+  if (!look(now)) return null;
+  return (tail) => {
+    const start = last, first = n; // this part was the last one on the page: it can have become longer
+    if (!look(tail) || first < 1) return false;
+    const part = make(lead + tail.slice(start)), fresh = partsOf(part);
+    if (!fresh) return false;
+    const list = document.createDocumentFragment();
+    list.append(...fresh.childNodes);
+    part.firstChild.remove();
+    patch(into, list, first);
+    patch(box, part, blocks + 1);
+    return true;
+  };
+}
+
+const drawn = new WeakMap(); // box -> {head, blocks, tail, grow}: the finished part of its text, in how many nodes it is drawn, the rest, and how that grows
 /** Shows a text in `box`. While it grows, only its end is drawn again. options.ready(part): may change a part before it is shown. */
 export function write(box, raw, options) {
   const text = clean(raw), make = (t) => { const part = render(t, options); options.ready?.(part); return part; };
-  let { head, blocks } = drawn.get(box) ?? { head: '', blocks: 0 };
-  if (!text.startsWith(head) || box.childNodes.length < blocks) { head = ''; blocks = 0; }
+  let { head, blocks, tail, grow } = drawn.get(box) ?? { head: '', blocks: 0, tail: '', grow: null };
+  if (!text.startsWith(head) || box.childNodes.length < blocks) { head = ''; blocks = 0; grow = null; }
+  const rest = text.slice(head.length);
+  if (grow && box.childNodes.length > blocks && rest.startsWith(tail) && grow(rest)) { drawn.set(box, { head, blocks, tail: rest, grow }); return; }
   const to = settled(text, head.length);
   if (to > head.length) {
     patch(box, make(text.slice(head.length, to)), blocks);
     head = text.slice(0, to);
     blocks = box.childNodes.length;
   }
-  patch(box, make(text.slice(to)), blocks);
-  drawn.set(box, { head, blocks });
+  tail = text.slice(to);
+  patch(box, make(tail), blocks);
+  drawn.set(box, { head, blocks, tail, grow: grower(tail, box, blocks, make) });
 }
 
 /** Shows `next` in `box`, and leaves the blocks at the start that did not change: a selection or a scrolled table stays. `from`: how many are not looked at. */
@@ -406,7 +479,7 @@ function codeBlock(raw, info, labels) {
   code.textContent = source;
   pre.append(code);
 
-  head.append(lang, copyButton(labels.copyLabel, labels.copiedLabel, () => source, code));
+  head.append(lang, copyButton(labels.copyLabel, labels.copiedLabel, () => code.textContent, code));
   box.append(head, pre);
   return box;
 }
