@@ -1380,6 +1380,7 @@ def t_first_screen(p): # the line about the download stands under the title, and
     p.set_viewport_size({'width': 390, 'height': 844}); expect(p.locator('#ideas')).to_be_hidden(); t, f = p.locator('#home-title').bounding_box(), p.locator('#first').bounding_box(); assert f['y'] - t['y'] - t['height'] < 40, (t, f)
 def t_answer_row(p): # 'Try again' and its arrow stay in one line on a phone, and the answer stands near its question
     connect(p); mode['v'] = 'text'; p.set_viewport_size({'width': 390, 'height': 844}); ask(p, 'Tell me about tea'); idle(p); a, b = p.locator('.msg-again button').first.bounding_box(), p.locator('.msg-ways').bounding_box(); assert abs(a['y'] + a['height'] / 2 - b['y'] - b['height'] / 2) < 2, (a, b)
+    p.wait_for_timeout(700); expect(p.locator('.chat-item')).to_have_count(1); assert p.locator('.chat-item[data-state]').count() == 0, 'the answer is finished, and the list says it is being written'
     q, r = p.locator('.msg.user .msg-body').bounding_box(), p.locator('.msg-head').bounding_box(); assert r['y'] - q['y'] - q['height'] < 80, (q, r)
     expect(p.locator('#get-app')).to_have_attribute('href', 'https://github.com/KabtoNet/KabtoApp/releases/latest')
 def t_link(p):

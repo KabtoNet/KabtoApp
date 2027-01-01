@@ -1497,7 +1497,7 @@ function work(first, saved, job, c = chat, place = add) {
       await kept;
     }
     if (run?.chat !== mine.chat) live.delete(mine.chat.id);
-    if (chat !== mine.chat) drawChats();
+    drawChats(); // the list was drawn while this was being saved: the mark of a running answer goes away now
     readAgain();
     if (!mine.discard) next(mine.chat, good);
     else next(mine.chat, true);
