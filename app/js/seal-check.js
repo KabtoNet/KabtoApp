@@ -1,5 +1,6 @@
 // seal-check.js: a file, or a folder, and a seal go in, an answer comes out. Used by Seal in the app and by check.html.
 import { CHAIN } from './chain.js';
+import { NAME_BURN_WORDS, burned, nameOf, senderOf } from './seal-name.js';
 import * as S from './seal.js';
 import { compare, leftOut, showName, showText, FILES_MOST, SEAL_NAME } from './seal-list.js';
 import { fromParts } from './seal-link.js';
@@ -170,7 +171,7 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
       const r = await S.recordedIn(given.tx, urls()).catch(() => undefined);
       if (now !== turn) return;
       if (!r) { say(el('p', { className: 'part-line is-error', textContent: r === null ? T.linkNothing : T.linkOffline })); return; }
-      s = await fromParts({ ...r, note: given.note, list: given.list });
+      s = await fromParts({ ...r, note: given.note, list: given.list }); s.tx = given.tx; s.burn = given.burn ?? null;
       said.textContent = T.reading;
     }
     if (s.lost) { say(el('p', { className: 'part-line is-error', textContent: T.listLost(s.count) })); return; }
@@ -219,6 +220,19 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
     if (words === 'answer') { const rest = [...card.children].slice(1), more = el('details', { className: 'seal-names seal-more', open: !good }, el('summary', { textContent: W.repeat.sealMore }), ...rest); card.append(...(good || !fits ? [el('p', { className: 'part-line', textContent: good ? W.repeat.sealLine(code) : W.repeat.sealBadLine })] : []), more); }
     out.replaceChildren(card); card.focus({ preventScroll: true }); if (sample) sample.scrollIntoView({ block: 'start' }); else card.scrollIntoView({ block: 'nearest' });
     askChain(s, { card, head, chain, time, maker, good, fits, steps }, () => now === turn);
+    if (good) askName(s, maker, () => now === turn);
+  }
+
+  /** "Sealed by": the name in the signed note, shown only when the wallet that recorded the seal burned $KABTO, and never as checked. */
+  async function askName(s, maker, still) {
+    const name = s.tx && s.burn ? nameOf(s.says.by) : '';
+    if (!name) return;
+    try {
+      const from = await senderOf(s.tx, urls());
+      if (!from || !await burned(s.burn, from, urls()) || !still()) return;
+      const see = el('a', { href: `${CHAIN.explorer}/tx/${s.burn}`, target: '_blank', rel: 'noopener noreferrer', textContent: T.nameBurnt(NAME_BURN_WORDS) });
+      maker.before(el('div', { className: 'fact seal-by' }, el('dt', { textContent: T.sealedBy }), el('dd', {}, el('strong', { textContent: name }), el('span', { textContent: ` ${T.nameNotChecked} ` }), see)));
+    } catch { /* no name: the seal is the same without it */ }
   }
 
   /** X Layer comes last: the answer of this device does not wait for a server. */
@@ -240,6 +254,6 @@ export function checker({ out, urls = () => CHAIN.rpcUrls, me = async () => null
   return {
     take, fail,
     /** From a link: a seal that stays, or a maker to compare with. */
-    pin({ seal: s = null, tx = null, note = '', list = null, maker = null }) { turn++; stop(); held = null; expected = maker; seal = link = s ?? (tx ? { tx, note, list } : null); out.replaceChildren(); },
+    pin({ seal: s = null, tx = null, note = '', list = null, maker = null, burn = null }) { turn++; stop(); held = null; expected = maker; seal = link = s ?? (tx ? { tx, note, list, burn } : null); out.replaceChildren(); },
   };
 }

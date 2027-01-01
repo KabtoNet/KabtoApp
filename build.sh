@@ -210,6 +210,7 @@ app/js/seal-check.js
 app/js/repeat.js
 app/js/repeat-view.js
 app/js/seal-link.js
+app/js/seal-name.js
 app/js/seal-list.js
 app/js/seal-example.js
 app/js/seal-work.js

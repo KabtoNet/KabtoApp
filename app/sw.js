@@ -142,6 +142,7 @@ const FILES = [
   'js/repeat.js',
   'js/repeat-view.js',
   'js/seal-link.js',
+  'js/seal-name.js',
   'js/seal-list.js',
   'js/seal-example.js',
   'js/seal-work.js',

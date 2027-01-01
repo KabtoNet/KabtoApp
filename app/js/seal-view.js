@@ -3,7 +3,8 @@ import { CHAIN } from './chain.js';
 import * as S from './seal.js';
 import { getSettings } from './store.js';
 import { W } from './words.js';
-import { landed, send, wallet } from './wallet.js';
+import { landed, send, wallet, walletAddress } from './wallet.js';
+import { NAME_BURN_WORDS, burnCall, burnOf, burnTo, burned, keepBurn, nameOf, senderOf } from './seal-name.js';
 import { answerSteps, answerText, cardOf, checker, dropZone, example, hashAll, kindOf, known, nameMaker, picker, problem, same, when } from './seal-check.js';
 import { leftOut, makeList, showText } from './seal-list.js';
 import { WORDS_MOST, WORDS_NAME, checkPage, makerLink, postUrl, sealLink, wordsFile } from './seal-link.js';
@@ -124,12 +125,14 @@ function wordsPart() {
   const text = el('textarea', { id: 'seal-words', rows: saying ? 10 : 3, maxLength: WORDS_MOST, value: saying }); saying = '';
   const go = el('button', { type: 'submit', className: mine ? 'btn btn-main' : 'btn', textContent: T.wordsSeal }), out = el('div', { id: 'sealed-words' });
   const once = button(T.once, () => sealWords(true), mine ? 'btn' : 'btn btn-main'), onceLine = el('p', { className: 'help', id: 'seal-once', textContent: T.onceLine });
-  const form = el('form', { id: 'seal-words-form' }, field(T.wordsLabel, text, T.wordsHint), el('div', { className: 'get-row' }, ...(mine ? [go, once] : [once, go])), onceLine);
+  const by = el('input', { type: 'text', id: 'seal-words-by', maxLength: 40, autocomplete: 'nickname', value: local.get('kabto.maker-name') || '' }), byField = field(T.wordsBy, by, T.wordsByHint); byField.hidden = !mine;
+  const form = el('form', { id: 'seal-words-form' }, field(T.wordsLabel, text, T.wordsHint), byField, el('div', { className: 'get-row' }, ...(mine ? [go, once] : [once, go])), onceLine);
   for (const n of [once, onceLine]) { n.dataset.once = ''; n.hidden = !!mine; }
   async function sealWords(one) {
     const said = text.value.trim().replace(/\p{Cs}/gu, '');
     if (!said) { text.focus(); return; }
     if (!one && !mine) { await makeKey(); if (!mine) return; } // the key is made on the way, and the words stay
+    if (!one) local.set('kabto.maker-name', by.value.trim());
     go.disabled = once.disabled = true;
     try { await seal([{ file: wordsFile(said), path: WORDS_NAME }], false, { name: WORDS_NAME, kind: 'text', by: one ? '' : local.get('kabto.maker-name') || '', made: '', says: one ? T.onceSays : '' }, out, said, one ? await onceMaker() : null); } catch (err) { out.replaceChildren(el('p', { className: 'part-line is-error', textContent: problem(err) })); }
     go.disabled = once.disabled = false;
@@ -190,7 +193,8 @@ async function linkMenu(one, from) {
   const s = await S.readSeal(one.text);
   let tx = null; // short only when the transaction really holds this seal: some wallets wrap theirs
   if (one.time && one.tx) { const r = await S.recordedIn(one.tx, urls()).catch(() => null); if (r && same(r.signature, s.signature) && same(r.key, s.key)) tx = one.tx; }
-  const link = sealLink(s, tx, checkPage(), one.said || ''), r = readAnswer(one.said);
+  let burn = null; if (tx) { const from = await senderOf(tx, urls()).catch(() => null); burn = burnOf(from); }
+  const link = sealLink(s, tx, checkPage(), one.said || '', burn), r = readAnswer(one.said);
   if (!link) { toast(T.linkLong, true); return; }
   openMenu(from, T.link, [{ title: T.link, items: [
     { name: T.linkCopy, line: tx ? T.linkShort : T.linkIsLong(Math.round(link.length / 1000)), act: () => copy(link, from) },
@@ -236,6 +240,7 @@ function drawBook() {
     said.textContent = `${r ? W.repeat.book : kindOf(one.kind)}${one.count ? `, ${T.filesCount(one.count)}` : ''}${one.date ? `, ${one.date}` : ''}. ${one.time ? T.onRecord(when(one.time)) : one.tx ? T.waitingShort : T.notRecorded}${code}`;
     const more = button(T.more, () => openMenu(more, name, [{ title: name, items: [
       { name: T.save, act: () => saveSeal(one) }, { name: T.link, act: () => linkMenu(one, more) },
+      ...(one.time && one.tx ? [{ name: T.nameMenu, line: T.nameMenuLine, act: () => nameSheet(one, more) }] : []),
       ...(one.time ? [] : [{ name: T.record, act: async () => { more.disabled = true; const ok = await recordIt(one, more, said); more.disabled = false; drawTodo(); if (ok) { toast(T.onRecord(when(one.time))); drawBook(); } } }]),
       { name: T.drop, line: T.dropLine, act: async () => { await Book.drop(one.id); book = book.filter((o) => o !== one); drawBook(); drawTodo(); } }] }]), 'btn');
     more.setAttribute('aria-label', T.moreFor(name));
@@ -244,6 +249,35 @@ function drawBook() {
   const ask = button(T.askChain, () => refresh(book, ask), 'btn');
   ui.book.replaceChildren(...[el('h2', { textContent: T.bookTitle }), el('p', { className: 'part-line', textContent: book.length ? T.bookLine : T.bookNone }), ...rows,
     el('div', { className: 'get-row' }, !every && book.length > ROWS && button(T.showAll(book.length), () => { every = true; drawBook(); }, 'btn'), book.length > 0 && ask, book.length > 0 && button(T.bookSave, () => download('kabto-sealed.json', Book.write(book), 'application/json'), 'btn'), button(T.bookLoad, () => pick.click(), 'btn')), pick]);
+}
+
+/* ---------- "Sealed by": a name, unchecked, for the seals of one wallet ---------- */
+async function nameSheet(one) {
+  const s = await S.readSeal(one.text), name = nameOf(s.says.by);
+  await openSheet({ title: T.nameTitle, line: T.nameAbout(NAME_BURN_WORDS), body: (box) => {
+    const said = el('p', { className: 'where' }), go = el('button', { type: 'button', className: 'btn btn-main', textContent: T.nameBurn(NAME_BURN_WORDS) });
+    said.setAttribute('role', 'status');
+    const say = (t, bad = false) => { said.textContent = t; said.classList.toggle('is-error', bad); };
+    if (!s.says.by) say(T.nameNone, true); else if (!name) say(T.nameOdd, true); else if (!one.tx) say(T.nameNotRecorded, true);
+    go.disabled = !name || !one.tx;
+    go.onclick = async () => {
+      go.disabled = true;
+      try {
+        const from = await senderOf(one.tx, urls());
+        if (from && burnOf(from) && await burned(burnOf(from), from, urls())) { say(T.nameHad); return; }
+        const provider = await wallet(go, T.chooseWallet);
+        if (!provider) { say(T.noWallet, true); return; }
+        const me = String(await walletAddress(provider) ?? '').toLowerCase();
+        if (!from || me !== from) { say(T.nameWallet(from ?? ''), true); return; }
+        say(T.asking);
+        const tx = await send(provider, burnTo, burnCall(), { urls: urls(), tell: (what, d) => { if (what === 'fee') say(T.feeAsk(d.fee === null ? '' : S.okb(d.fee))); } });
+        say(T.waiting);
+        if (!await landed(tx, urls()) || !await burned(tx, from, urls())) { say(T.nameFailed, true); return; }
+        keepBurn(from, tx); say(T.nameDone); toast(T.nameDone);
+      } catch (e) { say(e?.code === 4001 ? T.refused : e?.message === 'chain' ? T.wrongChain : problem(e), true); } finally { go.disabled = false; }
+    };
+    return el('div', {}, el('p', { className: 'part-line' }, el('strong', { textContent: name || s.says.by || '' })), said, el('div', { className: 'get-row' }, go));
+  } });
 }
 
 /* ---------- the key ---------- */
