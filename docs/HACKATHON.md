@@ -15,7 +15,8 @@ It lives inside [Kabto](https://www.kabto.cloud), a free and open-source app for
 
 - The contract: [`0x2f9D654C82d59C041d2d51049933100b12747b1C`](https://web3.okx.com/explorer/x-layer/address/0x2f9D654C82d59C041d2d51049933100b12747b1C), on the chain since 31 December 2026. [This page](https://www.kabto.cloud/app/xlayer.html) compares the code on the chain with its source while you look.
 - The source and its tests: [contracts/](../contracts/README.md).
-- Records made with it: *(to fill in: transaction links of the seals put on record, and of a key ended with SLH-DSA)*.
+- Transactions: [the contract put on the chain](https://www.okx.com/web3/explorer/xlayer/tx/0x9ea6363b1f14a8a425ab959bdbee4078776da4cc37ca585829794befea852a78), [the first seal on record](https://www.okx.com/web3/explorer/xlayer/tx/0x1b3fdcac8844b76f97e8d079a76ade7896c14ddd90d11dfdf21c0eb1c968085f) (31 December) and [a seal of 1 January](https://www.okx.com/web3/explorer/xlayer/tx/0x3c65d5207f21c4da7d12b9cc373e71e0ffda0d319e6d285a3ad01b0baed19ebb). [This page](https://www.kabto.cloud/app/xlayer.html) lists the newest ones while you look.
+- Ending a key with SLH-DSA was tested, but not done on X Layer itself yet.
 
 ## How it uses post-quantum cryptography
 
@@ -44,8 +45,8 @@ The $KABTO token is not the business model, and owning it gives no right to anyt
 The app existed before. This is what was added during the event, all in [the history of the repository](https://github.com/KabtoNet/KabtoApp/commits/main) and in [the changelog](CHANGELOG.md):
 
 - **30 December:** every attack on the contract listed in [seal.md](site/seal.md#what-we-tried-against-it) passed as a test, on a test chain with the real contract.
-- **31 December:** the contract put on X Layer mainnet, and a page that compares it with its source; sealed skills (sealed, changed since, or falsely sealed); the Agent checks a seal on X Layer by itself; answers of an AI that others can check; versions 0.7.0 and 0.8.0.
-- **1 January:** every record can be checked again on the device, and a seal with OpenSSL; words sealed without a password.
+- **31 December:** the contract put on X Layer mainnet, and a page that compares it with its source; sealed skills (sealed, changed since, or falsely sealed); the Agent checks a seal on X Layer by itself; answers of an AI that others can check; version 0.7.0.
+- **1 January:** every record can be checked again on the device, and a seal with OpenSSL; words sealed without a password; version 0.8.0.
 
 ## What it does not prove
 
@@ -53,4 +54,4 @@ A seal shows which key signed a file and that nothing changed since. It does not
 
 ## Team
 
-*(to fill in)*
+Kabto is built by one person, KabtoNet ([@KabtoAI](https://x.com/KabtoAI) on X).
