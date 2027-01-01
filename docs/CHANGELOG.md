@@ -14,6 +14,9 @@
 - **What changed in a token since your last report.** Kabto compares supply, owner, burn, liquidity, holders and warnings, with both blocks. The older report comes from your own chats.
 - **Your chats are safer.** The browser is asked to keep them. Kabto never says "Loaded" when the browser refused to write. An older app keeps messages it does not know. Games, launches, notes of Memory and taught models are in the export, and a quiet reminder tells you to make a copy.
 - **An answer that failed names its next step**, as a button: paste your key, another model, a new chat, or try again.
+- **Works offline, like a music app.** Download a model once, and it keeps answering with no internet, also after Kabto updates itself. Models has a Downloads list: the size of each model on your device, the room left, and Remove. A quiet line says when you are offline, and what needs the internet says so.
+- **The first minute, calmer.** Before a download Kabto says if it fits in what this browser can keep. A download that goes silent says so and starts again by itself. When it ends while you are in another tab, the title of the tab tells you.
+- **Check a file and the X Layer page have the sidebar of the app**, so you can go on from there.
 - **Two new models in the browser, by Liquid AI.** LFM3 1.7B (1.1 GB, WebGPU) knows 16 languages and can use extensions. LFM2.5 350M (514 MB) needs no graphics chip and knows 9 languages. Their own license, the LFM Open License. Not tried in a real browser yet.
 - **Choosing a model is easier to read.** What each one is for, its size and the sign of its maker, in the message box, in the menu and in Models.
 - **Better on a phone.** The first download is in sight, the name of a model is no longer cut, and Send keeps its place.
