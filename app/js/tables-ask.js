@@ -38,11 +38,15 @@ const LONG = 4;
 
 // Parts of a column name that say nothing new: "Amount (EUR)" is the amount.
 const UNIT = list('eur usd gbp chf cad euro dollar in en $ € £ %'), VAGUE = list('total amount value unit name id no number num nr numero code ht ttc net gross ref');
+// "Height (cm)" is the height. Only what is a unit and stands in brackets: "Sales (2025)" is not simply the sales.
+const MEASURE = /[([]\s*(?:[mckd]?m[23²³]?|in|ft|[mkµ]?g|t|[mcd]?l|m?s|sec|min|h|hrs?|hours?|days?|years?|°? ?[cf]|k|k?pa|bar|k?wh?|m?[va]|k?hz|m?mol|ppm|km\/h|m\/s|mph|m?g\/l|pts?|points|\/ ?\d{1,3})\s*[)\]]\s*$/i;
 function columnFor(T, said) { // its place, -1 for none, null when several fit
-  const names = T.names.map((n) => wordsOf(n).map(base)), want = said.map(base).join(' ');
+  const names = T.names.map((n) => wordsOf(n).map(base)), want = said.map(base).join(' '), bare = T.names.map((n, i) => (MEASURE.test(n) ? wordsOf(n.replace(MEASURE, '')).map(base).join(' ') : names[i].join(' ')));
   for (const drop of [() => false, (w) => UNIT.has(w), (w) => UNIT.has(w) || w === 'total', (w) => UNIT.has(w) || VAGUE.has(w)]) {
     const hit = names.map((n, i) => (n.filter((w) => !drop(w)).join(' ') === want ? i : -1)).filter((i) => i >= 0);
     if (hit.length) return { c: hit.length === 1 ? hit[0] : null, whole: !drop('total') && !drop('eur') };
+    const inBrackets = bare.flatMap((n, i) => (n === want ? [i] : [])); // after the full names, before the looser ones: "Height (cm)" beside "Height (in)" is a choice
+    if (inBrackets.length) return { c: inBrackets.length === 1 ? inBrackets[0] : null, whole: false };
   }
   return { c: -1 };
 }

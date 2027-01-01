@@ -162,4 +162,9 @@ await test('the tables that came with the question count first', () => {
   assert.equal(answerFrom([U('hi', [a]), { role: 'assistant', content: '' }, U('total amount', [b])]).rows[0][1], '11'); assert.equal(answerFrom([U('hi', [a]), U('total amount')]).rows[0][1], '3'); assert.equal(answerFrom([U('hi', [a, b]), U('total amount')]), null);
   assert.match(forModel(answerFrom([U('total amount', [a])])), /^Computed result\..*\nWorked out by Kabto on the cells of "a\.csv"\. Sum of "Amount":\n3\nRows used: 2 of 2\. Row numbers: 2-3\.$/);
 });
+await test('a unit in brackets is no part of the name', () => {
+  const plants = file('Plant;Height (cm);Light\nBean;5,5;sun\nPea;8,5;shade\nBean;6,5;shade', 'plants.csv');
+  assert.equal(ask('What is the average height of the beans?', plants)?.rows[0][1], '6'); assert.deepEqual(ask('average height by plant', plants)?.rows.map((r) => r.slice(0, 2)), [['Bean', '6'], ['Pea', '8.5']]);
+  assert.equal(ask('average height', file('Plant,Height (cm),Height (in)\na,1,2\nb,3,4')), null, 'which of the two?'); assert.equal(ask('total sales', file('Shop,Sales (2025)\na,1\nb,2')), null, 'a year is no unit');
+});
 console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);
