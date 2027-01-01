@@ -12,7 +12,7 @@ For the person who does it. Nothing here happens by itself: a workflow fills a d
 ## The draft
 
 5. **Do you want your name as the author?** Then save an empty draft with the new tag first, on the Releases page, with the same commit as its target. Without it the author is `github-actions`.
-6. **Actions > Release > Run workflow**, on `main`, with the version. It takes about 15 minutes.
+6. **Actions > Release > Run workflow**, on `main`, with the version. It takes about 15 minutes. With a key for the update button the files are signed too: see [UPDATES.md](../desktop/UPDATES.md).
 7. **Is a system missing or red?** Run it again with `only` set to that system, from the same commit. If `main` has moved on, run it with `all`. `notes` writes only the text again.
 8. **Is the job `attest` green?** If not, the files have no statement of where they were built. Run the workflow again before you publish.
 

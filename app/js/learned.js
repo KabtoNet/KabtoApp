@@ -1,7 +1,7 @@
 // learned.js: the corrections you made to answers. They stay in this browser. When a new question looks like one that was
 // corrected, the correction goes to the model with it. The model itself is not changed, so this works with every model.
 const KEY = 'kabto.learned';
-const MOST = 200;
+export const MOST = 200;
 const MAX_ASK = 600;
 const MAX_ANSWER = 2000;
 

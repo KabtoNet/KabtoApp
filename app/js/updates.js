@@ -34,7 +34,7 @@ export function update(tell = () => {}, ask = () => { location.href = 'kabto-upd
     const hear = ({ detail: { how, share } }) => {
       wait();
       if (how === 'part') tell(share);
-      else if (how === 'install') tell('install');
+      else if (how === 'install') { clearTimeout(timer); tell('install'); } // the system may ask for a password first, and a person takes their time
       else if (how === 'same') end(done, 'same');
       else end(fail, new Error('the update did not work'));
     };

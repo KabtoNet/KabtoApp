@@ -2,6 +2,8 @@
 # A person publishes it. Nothing here does that by itself, and no personal token is used.
 # Start: Actions > Release > Run workflow. Not by a tag: publishing the draft makes the tag, and that must not build again.
 # "only" rebuilds one system in a draft made from the same commit. "notes" builds nothing and writes the text of the draft again. A published release is never changed: raise the version.
+# With the repository secret TAURI_SIGNING_PRIVATE_KEY the files are also signed for the update button, and latest.json tells an installed
+# Kabto about them once the draft is published. Without it nothing of that happens. See desktop/UPDATES.md.
 # No developer certificate is used, so Windows and macOS warn or refuse at first opening. See desktop/README.md.
 name: Release
 
@@ -35,12 +37,23 @@ jobs:
     timeout-minutes: 10
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      signed: ${{ steps.signed.outputs.signed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Tag, versions and policy agree
         run: python3 desktop/check.py "$TAG"
+      # Only whether there is a key, never the key.
+      - id: signed
+        name: Is there a key for the update button?
+        env:
+          HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+        run: |
+          pubkey=$(jq -r .plugins.updater.pubkey desktop/tauri.conf.json)
+          if [ "$HAS_KEY" = true ] && [ -z "$pubkey" ]; then echo "::error::There is the secret TAURI_SIGNING_PRIVATE_KEY, and no pubkey in desktop/tauri.conf.json. See desktop/UPDATES.md."; exit 1; fi
+          if [ "$HAS_KEY" != true ] && [ -n "$pubkey" ]; then echo "::warning::This version has an update button, and there is no secret TAURI_SIGNING_PRIVATE_KEY: no installed Kabto can update to it by itself. See desktop/UPDATES.md."; fi
+          echo "signed=$HAS_KEY" >> "$GITHUB_OUTPUT"
       - name: The site and the app are complete
         run: sh build.sh
       # The Mac file is made for both kinds of Mac. The Intel machines make it: the others were not free for hours.
@@ -107,6 +120,23 @@ jobs:
         continue-on-error: true
         run: $TAURI bundle --ci --bundles msi
 
+      # The only step that sees the key. Everything is compiled by now: this packs the same program once more and signs the packages, so
+      # no code of the hundreds of libraries runs beside the key. The version goes into each signature.
+      - name: Sign for the update button
+        if: ${{ needs.plan.outputs.signed == 'true' }}
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          sign() { $TAURI bundle --ci --config tauri.updates.json --bundles "$@"; }
+          case "$RUNNER_OS" in
+            Linux) sign deb,appimage ;;
+            macOS) sign app --target universal-apple-darwin ;;
+            Windows)
+              sign nsis
+              if ls target/release/bundle/msi/*.msi > /dev/null 2>&1; then sign msi || { rm -f target/release/bundle/msi/*; echo "::warning::The .msi could not be signed, so it is left out."; }; fi ;;
+          esac
+
       # The program and the app beside it, for: kabto open. The install scripts know this layout.
       - name: The kabto command
         working-directory: .
@@ -142,6 +172,13 @@ jobs:
           take 'target/universal-apple-darwin/release/bundle/dmg/*.dmg' Kabto-macos-universal.dmg
           take 'target/release/bundle/deb/*.deb' Kabto-linux-x64.deb
           take 'target/release/bundle/appimage/*.AppImage' Kabto-linux-x64.AppImage
+          # There only after the step that signs.
+          take 'target/release/bundle/nsis/*-setup.exe.sig' Kabto-windows-x64-setup.exe.sig
+          take 'target/release/bundle/msi/*.msi.sig' Kabto-windows-x64.msi.sig
+          take 'target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz' Kabto-macos-universal.app.tar.gz
+          take 'target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz.sig' Kabto-macos-universal.app.tar.gz.sig
+          take 'target/release/bundle/deb/*.deb.sig' Kabto-linux-x64.deb.sig
+          take 'target/release/bundle/appimage/*.AppImage.sig' Kabto-linux-x64.AppImage.sig
           ls -l out
           test -n "$(ls out)"
       - name: Does it start here?
@@ -220,7 +257,15 @@ jobs:
             jq -r '.assets[].name' <<< "$state" | while read -r name; do gh release delete-asset "$TAG" "$name" --yes; done
           fi
           rm -f files/SHA256SUMS.txt
-          if [ "$ONLY" != notes ]; then mv new/started-*.txt notes/ 2> /dev/null || true; mv -f new/Kabto-* files/; fi
+          if [ "$ONLY" != notes ]; then
+            mv new/started-*.txt notes/ 2> /dev/null || true
+            for f in new/Kabto-*; do rm -f "files/${f#new/}.sig"; done # a signature from the run before does not fit a new file
+            mv -f new/Kabto-* files/
+            python3 desktop/latest.py files "$TAG" "$GH_REPO"
+            if [ "$ONLY" != all ]; then # what no longer belongs to the draft leaves it: an old signature, an old latest.json
+              jq -r '.assets[].name' <<< "$state" | while read -r name; do [ -f "files/$name" ] || [ "$name" = SHA256SUMS.txt ] || gh release delete-asset "$TAG" "$name" --yes; done
+            fi
+          fi
           (cd files && sha256sum -- * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .)
 
           {
@@ -241,7 +286,8 @@ jobs:
             if [ -f "$text" ]; then sed '1,/^<!-- files -->$/d' "$text"; fi
             printf '\n## Not signed\n\n'
             echo 'These files carry no developer certificate. Windows SmartScreen warns; macOS refuses the first opening until you allow it in System Settings > Privacy & Security.'
-            echo 'SHA256SUMS.txt shows whether a file changed after the build. It does not prove who made it. There is no automatic update.'
+            echo 'SHA256SUMS.txt shows whether a file changed after the build. It does not prove who made it.'
+            if [ -f files/latest.json ]; then echo 'Kabto never updates by itself. Its button Update now takes a file only with the signature of Kabto.'; else echo 'There is no automatic update.'; fi
             printf '\n## Tested\n\nOn the build machine, this run:\n\n'
             cat notes/started-*.txt 2> /dev/null || echo '- nothing'
             printf '\nNot tested by this workflow: a clean install, an update over an older version, a real model.\n'

@@ -3,7 +3,7 @@
 import * as store from './store.js';
 import * as ext from './extensions.js';
 import { listSkills, saveSkill, setEnabled } from './skills.js';
-import { corrections, learn } from './learned.js';
+import { MOST as CORRECTIONS, corrections, learn } from './learned.js';
 import * as memory from './memory.js';
 import { isOurs, readParts } from './read-parts.js';
 import { $, button, download, el, local, toast } from './ui.js';
@@ -91,15 +91,18 @@ export async function importAll(file, redraw) {
     try { const made = await saveSkill({ name: s.name, description: s.description, body: s.body, source: 'imported', from: s.from, author: s.author, license: s.license }); await setEnabled(made.id, false); added++; } catch { /* the same name is here already, or it is not a skill */ }
   }
   for (const x of rest.extensions) { try { ext.setEnabled(ext.addExtension({ name: x.name, url: x.url }).id, false); } catch { /* here already, or not allowed */ } }
-  for (const c of rest.corrections.reverse()) if (typeof c.ask === 'string' && typeof c.answer === 'string') learn(c.ask, c.answer);
-  memory.bring(rest.memory);
+  // These go to the model from now on, and a file can come from anybody: what is here stays as it is, and the line at the end says how many came.
+  const own = new Set(corrections().map((c) => c.ask.trim().toLowerCase()));
+  let taught = 0;
+  for (const c of rest.corrections.slice(0, Math.max(0, CORRECTIONS - own.size)).reverse()) if (typeof c.ask === 'string' && typeof c.answer === 'string' && !own.has(c.ask.trim().slice(0, 600).toLowerCase()) && learn(c.ask, c.answer)) taught++;
+  const noted = memory.bring(rest.memory);
   if (about && !store.getAbout().text) store.saveAbout({ text: about, on: false });
   if (rest.games.length) await importGames(rest.games);
   if (rest.tasks.length) await (await import('./agent-store.js')).importJobs(rest.tasks);
   const launches = rest.launches.length ? (await import('./launch-view.js')).importLaunches(rest.launches) : { added: 0, left: 0 };
   if (first) keep({ at: Date.now() }); // the file is the copy of all that is here now
   const E = W.settings.everything;
-  return store.unsaved() ? { said: W.errors.storage, bad: true } : { said: E.imported(chats, added, documents, places) + E.importedMore(launches.added, models, launches.left) + (huge ? E.importedHuge(huge) : '') };
+  return store.unsaved() ? { said: W.errors.storage, bad: true } : { said: E.imported(chats, added, documents, places) + E.importedMore(launches.added, models, launches.left) + (huge ? E.importedHuge(huge) : '') + (noted || taught ? E.importedNotes(noted, taught) : '') };
 }
 
 /** Games from an export: what is here stays, the others come behind, as many as games-view.js keeps. */
