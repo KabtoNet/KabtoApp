@@ -138,6 +138,7 @@ app/js/agent.js
 app/js/agent-store.js
 app/js/agent-view.js
 app/js/agent-chain.js
+app/js/agent-check.js
 app/js/words.js
 app/js/lang/fr.js
 app/js/lang/es.js

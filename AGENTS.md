@@ -15,6 +15,7 @@ python3 tests/app_test.py                # the app in Chromium; needs Playwright
 python3 tests/speed_test.py              # slow network, slow processor, large chats, two tabs, a server that misbehaves
 python3 tests/access_test.py             # every screen at five sizes: names, touch targets, contrast, keyboard
 node tests/answers_bench.mjs             # 40 questions to a real model on your computer, old and new instructions side by side
+node tests/agent_bench.mjs                # the Agent against stand-ins with the mistakes of small models: what becomes of each
 cargo build --release && cargo test --release
 python3 tests/bridge_test.py             # the bridge, after cargo build
 python3 tests/web_test.py                # kabto web, after cargo build --release and sh build.sh
