@@ -61,9 +61,10 @@ Only take the files from this page or from [kabto.cloud](https://www.kabto.cloud
 | **Come from ChatGPT or Claude** | Put the export into a chat. From ChatGPT, the pictures and the text of attached files come into the chats, and Kabto says what is missing. |
 | **A library that finds more** | When a search finds little, the model writes a few search words, and you see which ones. |
 | **Safer chats** | Games, launches, notes and taught models are in the export too, and Kabto says when the browser refused to write. |
+| **Works offline** | Download a model once and it answers without the internet. Models lists what is on your device, and its size. Tried in Chromium with a stand-in for the model. |
 | **Models at a glance** | What each one is for, its size, and the sign of its maker, where Kabto has it. |
 
-0.8 is in the browser now. The files for Windows, macOS and Linux follow.
+0.8 is in the browser. Files for Windows, macOS and Linux: [Releases](https://github.com/KabtoNet/KabtoApp/releases).
 
 [All the notes of 0.8](docs/releases/v0.8.0.md)
 
@@ -78,7 +79,7 @@ Only take the files from this page or from [kabto.cloud](https://www.kabto.cloud
 | **A 1-bit model** | Bonsai 1.7B, 301 MB: about five times smaller than another model of the same size. |
 | **[The $KABTO page](https://www.kabto.cloud/token), live** | Every burn and every step of the project wallet, read from X Layer by your browser while you look, each with its proof. |
 
-**If you installed 0.7.0, take 0.7.1.** In 0.7.0, one setting could erase the notes in Memory. In the browser you already have the repair.
+**If you installed 0.7.0, take a newer one.** In 0.7.0, one setting could erase the notes in Memory. In the browser you already have the repair.
 
 ![Memory in Settings: every note can be read, changed or forgotten](docs/images/memory.webp)
 
