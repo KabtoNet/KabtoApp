@@ -8,7 +8,7 @@
 // The other exception hides nothing either: when build.json says that the site is the very build that the copy was made from,
 // the visit uses the copy, and forty files need not be asked for one by one.
 // desktop/check.py fails when a file in js/ is missing from the list.
-const VERSION = '82';
+const VERSION = '83';
 const PREFIX = 'kabto-shell-';
 const CACHE = PREFIX + VERSION;
 
