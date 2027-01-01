@@ -4,6 +4,7 @@ export const DOMAIN = 'https://www.kabto.cloud'; // the site's own address
 export const GITHUB = 'https://github.com/KabtoNet/KabtoApp'; // where the code is
 export const X = 'https://x.com/KabtoAI';
 export const TELEGRAM = 'https://t.me/KabtoAI';  // the public group
+export const HUGGINGFACE = 'https://huggingface.co/spaces/Kabto/KabtoAI'; // the app as a Space on Hugging Face
 export const CONTACT = '';   // an e-mail address, for privacy questions
 
 // $KABTO. Fill it in on the day of the launch, copied from the page of the token itself: live.js shows the rest by itself.
