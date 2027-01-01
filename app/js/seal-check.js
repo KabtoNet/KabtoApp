@@ -9,7 +9,8 @@ import { W } from './words.js';
 import { button, el, field, local, say as aloud } from './ui.js';
 
 const T = W.seal, KNOWN = 'kabto.makers', NAMES = 100;
-export const when = (s) => new Date(s * 1000).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' });
+/** With the time zone: a maker and the person who checks can be in different ones, and the time is what a record is for. */
+export const when = (s) => new Date(s * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
 export const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 export const kindOf = (k) => (Object.hasOwn(T.kinds, k ?? '') ? T.kinds[k] : '');
 export const problem = (e) => {
