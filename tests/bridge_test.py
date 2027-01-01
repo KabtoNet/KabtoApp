@@ -129,7 +129,7 @@ finally: p.terminate()
 # Programs that do not want to end: a child that never looks at its input, and one that shuts its output and goes on.
 if sys.platform != 'win32':
     def alive(f):
-        try: pid = int(open(f).read()); os.kill(pid, 0); return 'Z' not in subprocess.run(['ps', '-o', 'stat=', '-p', str(pid)], capture_output=True, text=True).stdout
+        try: pid = int(open(f).read()); os.kill(pid, 0); state = subprocess.run(['ps', '-o', 'stat=', '-p', str(pid)], capture_output=True, text=True).stdout.strip(); return bool(state) and 'Z' not in state # nothing: it went between the two questions
         except (OSError, ValueError): return False
     def wait(ok, s): end = time.time() + s; [time.sleep(.1) for _ in iter(lambda: time.time() < end and not ok(), False)]; return ok()
     who = os.path.join(tempfile.mkdtemp(), 'pid'); deaf = f"import os, time; open({who!r}, 'w').write(str(os.getpid())); time.sleep(120)"
