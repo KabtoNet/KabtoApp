@@ -318,6 +318,7 @@ export function modelPanel({ then, focus, sheet = false } = {}) {
   const card = answer && el('div', { className: 'get-card', hidden: true });
   const ways = answer && otherWays(then, sheet);
   const others = answer && el('details', { className: 'get-more', hidden: true }, el('summary', { textContent: F.others }), list, ways.other);
+  if (others) others.firstChild.onclick = () => setTimeout(() => { if (others.open) others.scrollIntoView({ block: 'start' }); }); // it opens below the message box, where nobody sees it
   const source = el('p', { className: 'help', textContent: `${B.source} ${B.honest}` });
   const node = answer
     ? el('div', { className: 'get' }, lead, card, reason, bar, count, row, others, source, ways.free)
