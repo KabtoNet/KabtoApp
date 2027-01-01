@@ -154,6 +154,9 @@ function address() {
   history.pushState(null, '', hash || location.pathname + location.search);
 }
 
+// The door for somebody who comes from ChatGPT or Claude. It goes away with the first chat.
+async function bringChats() { try { (await import('./import-view.js')).askForFile(importAll); } catch (e) { console.error(e); toast(W.app.partFailed, true); } }
+
 async function drawChats() {
   const list = await store.listChats();
   const rest = shown < list.length ? list.length - shown : 0;
@@ -167,8 +170,8 @@ async function drawChats() {
   if (rest) rows.push(el('li', {}, button(W.sidebar.older(rest), () => { shown += MOST_ROWS; drawChats(); }, 'chat-open')));
   // Drawn again while the focus is in it: the same chat keeps it.
   const at = $('chat-list').contains(document.activeElement) ? document.activeElement : null, id = at?.closest('.chat-item')?.dataset.id, kind = at?.classList[0];
+  if (!list.length) { const bring = button(W.sidebar.bring, bringChats, 'btn-text'); bring.id = 'bring'; rows.push(el('li', { className: 'no-chats' }, el('p', { textContent: W.sidebar.empty }), bring)); }
   $('chat-list').replaceChildren(...rows);
-  $('bring').hidden = !!list.length;
   if (at) ($('chat-list').querySelector(id ? `[data-id="${CSS.escape(id)}"] .${kind}` : '.chat-open') ?? $('new-chat')).focus({ preventScroll: true });
   if (list.length >= 30 || $('copy-note')) import('./copy.js').then((m) => m.remind(list, exportAll)).catch(() => {}); // many chats, and perhaps no copy of them
 }
@@ -2045,8 +2048,6 @@ function drawWords() {
   $('new-chat').querySelector('span').textContent = W.sidebar.newChat;
   $('chats-label').textContent = W.sidebar.chats;
   $('chat-list').dataset.empty = W.sidebar.empty;
-  $('bring').textContent = W.sidebar.bring;
-  $('bring').onclick = async () => { try { (await import('./import-view.js')).askForFile(importAll); } catch (e) { console.error(e); toast(W.app.partFailed, true); } };
   $('rename').title = W.sidebar.rename;
   $('home-title').textContent = W.home.title;
   input.placeholder = W.home.placeholder;
