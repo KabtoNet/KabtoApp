@@ -272,7 +272,8 @@ body[data-busy] #send { display: none; }
 .msg + .msg { margin-block-start: var(--sp-6); }
 /* In a long chat the browser lays out only what is in sight. */
 .msg:not(:nth-last-child(-n + 20)) { content-visibility: auto; contain-intrinsic-size: auto 160px; overflow-clip-margin: 12px; }
-.msg.assistant .msg-body > :not(:nth-last-child(-n + 40)) { content-visibility: auto; contain-intrinsic-size: auto 80px; }
+/* The names of the parts are there so that the items of a list and the rows of a table are not counted again with each new one. */
+.msg.assistant .msg-body > :is(p, div, ul, ol, blockquote, h1, h2, h3, h4, h5, h6):not(:nth-last-child(-n + 40)) { content-visibility: auto; contain-intrinsic-size: auto 80px; }
 .msg:has(+ .msg.tool) + .msg.tool, .msg.tool + .msg.assistant { margin-block-start: var(--sp-3); }
 .msg.user { display: flex; flex-direction: column; align-items: flex-end; }
 .msg.user .msg-body { max-width: min(85%, 560px); padding: 10px var(--sp-4); background: var(--surface-2); border-radius: var(--r-lg); white-space: pre-wrap; }
@@ -507,7 +508,7 @@ h3 + .row-pair { border-start-start-radius: var(--r-lg); border-start-end-radius
 .tool-name { font-size: var(--fs-sm); font-weight: 500; overflow-wrap: anywhere; }
 .tool:has(> .switch) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: var(--sp-4); }
 .tool > .switch { grid-column: 2; grid-row: 1 / span 9; margin-block-start: 3px; }
-.tool:has(> .switch) > :not(.switch) { grid-column: 1; }
+.tool > .switch ~ * { grid-column: 1; } /* not with :has() and :not(): that had the browser look at the whole page again with each new word of an answer */
 .call-pictures { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-2) 0 0 34px; }
 .call-pictures img { display: block; width: auto; height: auto; max-width: min(100%, 420px); max-height: 360px; border: 1px solid var(--line); border-radius: var(--r-sm); }
 .get-row > a { font-size: var(--fs-sm); color: var(--text-2); text-underline-offset: 3px; }

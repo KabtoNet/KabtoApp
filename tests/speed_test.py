@@ -181,6 +181,12 @@ GROWS = [ # long blocks that grow at their end, and what can end them
     '```html\n<a>\u200b\n\n<b>\U000e0041x\n`` `\n~~~\n ```\nafter\n~~~ x\n1. a\n```\n~~~~\ntext\n```js\nlast',
     '3. three\ntext\n1. one\n\n1. x\n\ny\n\n2. z\n\t- tab\n10. ten\n\n    code\n11. eleven\r\n12. twelve\r\n13. a\n',
 ]
+def t_styles(p): # a new word in a long answer: the browser looks at the style of a few things, not of the whole page
+    begin(p); give(p, [{**chat(1), 'messages': [chat(1)['messages'][0], {'id': 'long', 'role': 'assistant', 'content': long_answer(20_000) + '\n\nend\n\n' + ''.join(f'{i}. step\n' for i in range(1, 300)), 'ts': NOW}]}]); p.goto(URL + '#c=chat-1'); p.reload(); expect(p.locator('.msg')).to_have_count(2); settle(p, 500)
+    k = p.context.browser.new_browser_cdp_session(); ev, over = [], []; k.on('Tracing.dataCollected', lambda e: ev.extend(e['value'])); k.on('Tracing.tracingComplete', lambda e: over.append(1)); k.send('Tracing.start', {'transferMode': 'ReportEvents', 'traceConfig': {'includedCategories': ['devtools.timeline']}})
+    p.evaluate("async () => { const ol = document.querySelector('.msg.assistant .msg-body > ol:last-child'); for (let i = 0; i < 12; i++) { const li = document.createElement('li'); li.textContent = 'new'; ol.append(li); document.querySelector('#thread').scrollTop = 1e9; await new Promise((r) => setTimeout(r, 20)); } }"); k.send('Tracing.end')
+    while not over: settle(p, 50)
+    seen = sorted(e['args'].get('elementCount', 0) for e in ev if e['name'] in ('UpdateLayoutTree', 'RecalculateStyles')); assert len(seen) >= 12, seen; tell('a new line in a long answer: elements that are styled again', seen[len(seen) // 2], 200, 'elements')
 def t_grow(p): # a text drawn piece by piece is the same as one drawn at once, at every length
     start(p); odd = '# A\n\ntext | more\n\n1. one\n\n   in it\n\n2. two\n\nend *of\n\nit*\n\n$$\nx = 1\n\ny = 2\n$$\n\nabc\n\n\\[ a\n\nb \\]\n\n> quote\n\nnext\n\n```js\na\n\nb\n~~~\n\n``\n```\n\n~~~~\n\nx\n```\n\ny\n~~~~\nlast | row\n|---|---|\n| 1 | 2 |\n\n- a\n\n  ```\n  in\n\nout\n  ```\n\nz\r\n\r\nw\n\n$$\nnever closed\n\nmore\n\n'
     # Lines that look like the end of a formula and are not: a code block that begins there, and a formula that begins there.

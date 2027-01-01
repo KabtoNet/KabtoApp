@@ -141,7 +141,7 @@ Several workers train one model through shared memory. That exists only when the
 
 ## Service worker
 
-`app/sw.js` keeps the files of the app, so that it opens without a network. It asks the network first and uses its copy only when that fails, so it never hides a new version. It touches only the files in its list and `vendor/`, on our own address, and no request to a model. If one file of the list is missing, it does not install.
+`app/sw.js` keeps the files of the app, so that it opens without a network. It asks the network first and uses its copy only when that fails, so it never hides a new version. When `build.json` names the very build that the copy was made from, the whole visit uses the copy: one question instead of forty. It touches only the files in its list and `vendor/`, on our own address, and no request to a model. If one file of the list is missing, it does not install.
 
 ## Build
 
