@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://github.com/KabtoNet/KabtoApp/releases/latest"><img src="https://img.shields.io/github/v/release/KabtoNet/KabtoApp?label=release&color=f3f0ec&labelColor=151311" alt="Newest release"></a>
   <a href="https://github.com/KabtoNet/KabtoApp/actions/workflows/check.yml"><img src="https://github.com/KabtoNet/KabtoApp/actions/workflows/check.yml/badge.svg" alt="Checks"></a>
+  <a href="https://huggingface.co/spaces/Kabto/KabtoAI"><img src="https://img.shields.io/badge/Hugging%20Face-Space-f3f0ec?labelColor=151311" alt="Kabto on Hugging Face"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f3f0ec?labelColor=151311" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/engine-Rust-f3f0ec?labelColor=151311" alt="Engine written in Rust">
   <img src="https://img.shields.io/badge/framework-none-f3f0ec?labelColor=151311" alt="No framework">
