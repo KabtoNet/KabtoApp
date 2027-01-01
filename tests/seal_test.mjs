@@ -32,6 +32,19 @@ async function seal(who, content, about, list = null) {
 }
 const good = (s) => ml.verify(s.key, s.message, s.signature) && !s.badList && !s.lost;
 
+/* ---------- a record of the contract, checked once more on the device ---------- */
+{
+  const s = await S.readSeal(await seal(ana, 'a game', { name: 'a', kind: 'game' })), x = await S.readSeal(await seal(eve, 'a game', { name: 'a', kind: 'game' })), r = { maker: s.maker, file: s.file, note: s.noteHash, tx: `0x${'1'.repeat(64)}` }, was = globalThis.fetch, yes = async (q) => ml.verify(q.key, q.message, q.signature);
+  let t; globalThis.fetch = async () => { if (t === 'down') throw new Error('down'); return { json: async () => ({ result: t }) }; };
+  const says = async (to, input) => { t = { to, input }; return S.checkRecord(r, yes); };
+  ok(await says(S.CONTRACT, S.recordCall(s)) === 'good', 'a record: the device reads the signature from its transaction and finds it good');
+  const signature = s.signature.slice(); signature[9] ^= 1;
+  ok(await says(S.CONTRACT, S.recordCall({ ...s, signature })) === 'bad', '  one bit of it changed: not good, whatever the contract says');
+  ok(await says(S.CONTRACT, S.recordCall(x)) === 'bad', '  the good seal of somebody else in its place: not good');
+  ok(await says(`0x${'9'.repeat(40)}`, S.recordCall(s)) === 'other', '  through another contract: said to be not checked');
+  t = 'down'; ok(await S.checkRecord(r, yes) === 'silent', '  no answer: said, and not counted as good'); globalThis.fetch = was;
+}
+
 /* ---------- lists ---------- */
 const files = { 'readme.md': 'hello', 'lib/a.js': 'aaa', 'lib/b.js': 'bbb', 'lib/ünï çode.txt': 'ccc' };
 const rows = await Promise.all(Object.entries(files).map(async ([path, t]) => ({ path, hash: await sha(t) })));

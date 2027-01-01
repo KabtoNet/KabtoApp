@@ -3,6 +3,7 @@
 import * as S from './seal.js';
 import { codeOf, hex, unhex } from './seal.js';
 import { when } from './seal-check.js';
+import { crew } from './seal-work.js';
 import { W } from './words.js';
 import { button, el } from './ui.js';
 
@@ -57,10 +58,10 @@ export function reader(urls) {
 
 /** The part of the page. ask(there) draws it anew: there is false when the contract is not on this chain. */
 export function recordList(chain) {
-  const box = el('section', { className: 'part', id: 'records' }), about = el('p', { className: 'where' }), rows = el('div'), foot = el('div', { className: 'get-row' });
+  const box = el('section', { className: 'part', id: 'records' }), about = el('p', { className: 'where' }), rows = el('div'), foot = el('div', { className: 'get-row' }), again = el('div');
   let turn = 0;
   about.setAttribute('role', 'status');
-  box.append(el('h2', { textContent: T.title }), el('p', { className: 'part-line', textContent: T.line }), about, rows, foot);
+  box.append(el('h2', { textContent: T.title }), el('p', { className: 'part-line', textContent: T.line }), about, rows, foot, again);
   const say = (t) => { about.textContent = t; };
 
   function row(r) {
@@ -71,10 +72,25 @@ export function recordList(chain) {
     return el('div', { className: 'row learned' }, el('div', {}, el('p', { className: 'row-name' }, el('code', { textContent: code })), said),
       el('div', { className: 'record-links' }, link(`check.html#m=${hex(r.maker)}`, T.check, T.checkOf(code)), link(`${chain.explorer}/tx/${r.tx}`, T.tx, T.txOf(code), { target: '_blank', rel: 'noopener noreferrer' })));
   }
+  /** The device checks what the contract accepted. Asked for with a button: it reads one transaction for each record. */
+  function recheck(records, still) {
+    const said = el('p', { className: 'where' }), go = button(T.recheck, async () => {
+      go.disabled = true; said.classList.remove('is-error');
+      const { work, stop } = crew(), got = [];
+      try {
+        for (let i = 0; i < records.length && still(); i += 5) { said.textContent = T.rechecking(i, records.length); got.push(...await Promise.all(records.slice(i, i + 5).map((r) => S.checkRecord(r, async (s) => (await work('verify', s)).ok, chain.rpcUrls)))); }
+        const count = (what) => got.filter((x) => x === what).length, bad = records.filter((_, i) => got[i] === 'bad').map((r) => codeOf(r.maker));
+        said.textContent = [T.recheckGood(count('good'), records.length), bad.length && T.recheckBad([...new Set(bad)].join(', ')), count('other') && T.recheckOther(count('other')), count('silent') && T.recheckSilent(count('silent'))].filter(Boolean).join(' ');
+        said.classList.toggle('is-error', !!bad.length);
+      } catch { said.textContent = W.seal.problem; } finally { stop(); go.disabled = false; }
+    }, 'btn');
+    said.setAttribute('role', 'status');
+    again.replaceChildren(el('p', { className: 'help', textContent: T.recheckLine }), el('div', { className: 'get-row' }, go), said);
+  }
   async function ask(there) {
     const now = ++turn, read = reader(chain.rpcUrls);
-    let shown = ROWS;
-    rows.replaceChildren(); foot.replaceChildren();
+    let shown = ROWS, checks = 0;
+    rows.replaceChildren(); foot.replaceChildren(); again.replaceChildren();
     if (!there) { say(T.noContract); return; }
     const go = async (from) => {
       say(T.reading); if (from) from.disabled = true;
@@ -82,12 +98,12 @@ export function recordList(chain) {
       if (now === turn) draw(r);
     };
     const draw = (r) => {
-      const n = r.records.length;
+      const n = r.records.length; if (n && n !== checks) { checks = n; recheck(r.records, () => now === turn && checks === n); }
       say(!n ? (r.all ? T.none : T.noneSince(when(r.since))) : `${T.count(n, r.makers)} ${r.all ? T.all : T.since(when(r.since))}`);
       rows.replaceChildren(...r.records.slice(0, shown).map(row));
       foot.replaceChildren(...[n > shown && button(T.show, () => { shown += ROWS; draw(r); }, 'btn'), !r.all && button(T.older, (e) => go(e.currentTarget), 'btn')].filter(Boolean));
     };
     await go();
   }
-  return { box, ask, failed: () => { turn++; say(T.offline); rows.replaceChildren(); foot.replaceChildren(); } };
+  return { box, ask, failed: () => { turn++; say(T.offline); rows.replaceChildren(); foot.replaceChildren(); again.replaceChildren(); } };
 }

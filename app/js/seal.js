@@ -164,6 +164,16 @@ export async function recordedIn(tx, urls) {
   return recordCall(s) === input.toLowerCase() ? s : null;
 }
 
+/** One record of the contract, checked once more without believing the contract: the keys and the signature are read from its transaction.
+ *  verify({key, message, signature}) says yes or no. 'good', 'bad', 'other' (the transaction does not show the seal) or 'silent'. */
+export async function checkRecord(r, verify, urls) {
+  let s; try { s = await recordedIn(r.tx, urls); } catch { return 'silent'; }
+  if (!s) return 'other';
+  const maker = await makerOf(s.key, s.backup);
+  if (hex(maker) !== hex(r.maker) || hex(s.file) !== hex(r.file) || hex(s.noteHash) !== hex(r.note)) return 'bad';
+  return await verify({ key: s.key, message: await sealMessage(maker, s.file, s.noteHash), signature: s.signature }) ? 'good' : 'bad';
+}
+
 /* ---------- what a transaction costs ---------- */
 
 /** About what the wallet will take, in the smallest unit: gas, plus what the chain takes for the data, plus a fifth to be safe. */
