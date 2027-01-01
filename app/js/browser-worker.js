@@ -5,6 +5,7 @@ const VENDOR = new URL('../vendor/', import.meta.url);
 const FLUSH = 32_000_000;
 const TELL_MS = 150;
 const RETRIES = 4;
+const STALL_MS = 30_000; // a line that stays open and sends nothing: after this long without a byte, the rest is asked for again
 
 let model = null, tokenizer = null, processor = null, spec = null, lib = null;
 let current = null; // {id, ctl, stop}
@@ -133,9 +134,10 @@ async function download(m, post, signal) {
     const { quota, usage } = await navigator.storage.estimate().catch(() => ({}));
     if (quota && quota - usage < total - sum()) throw full();
 
-    let told = 0;
+    let told = 0, later = 0; // later: the last number of a burst is still said, or a line that goes quiet shows an old one
     const tell = (phase, loaded, now) => {
-      if (!now && performance.now() - told < TELL_MS) return;
+      clearTimeout(later);
+      if (!now && performance.now() - told < TELL_MS) { later = setTimeout(() => tell(phase, sum(), true), TELL_MS); return; }
       told = performance.now();
       post({ type: 'progress', phase, loaded, total });
     };
@@ -155,6 +157,13 @@ async function download(m, post, signal) {
     }
     await writeText(dir, 'done.json', JSON.stringify(Object.fromEntries(files.map((f) => [f.path, f.size]))));
   });
+}
+
+// The next piece, or a TypeError when nothing came for STALL_MS: then the loop below asks again from where it is.
+function orSilence(reader) {
+  let timer;
+  const silent = new Promise((_, reject) => { timer = setTimeout(() => { reader.cancel().catch(() => {}); reject(new TypeError('nothing arrived')); }, STALL_MS); });
+  return Promise.race([reader.read(), silent]).finally(() => clearTimeout(timer));
 }
 
 async function fetchFile(m, dir, f, have, tell, signal) {
@@ -183,7 +192,7 @@ async function fetchFile(m, dir, f, have, tell, signal) {
         let unsaved = 0;
         const reader = res.body.getReader();
         for (;;) {
-          const { done, value } = await reader.read();
+          const { done, value } = await orSilence(reader);
           if (done) break;
           let bytes = value;
           if (skip) {

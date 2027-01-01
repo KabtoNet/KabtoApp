@@ -129,6 +129,7 @@ export function useOnline(model) {
 
 /* ---------- a model in this browser: choose, download, start ---------- */
 
+const STILL_MS = 10_000; // this long without a byte, and the line under the bar says so
 let getting = null; // {id, ctl, then, phase, loaded, total, text, short, marks} while a model is on its way
 let cut = null;     // {id, then}: the line was gone, so it goes on with the next 'online'
 let wanted = '';    // chosen in the message box or on the site, not downloaded yet
@@ -159,17 +160,24 @@ async function stayAwake(on) {
     if (!on) { await awake?.release(); awake = null; } else if (onPhone && !document.hidden) awake = await navigator.wakeLock?.request('screen');
   } catch { /* not allowed: the download still goes on after a pause */ }
 }
-document.addEventListener('visibilitychange', () => { if (getting && !document.hidden) stayAwake(true); });
+document.addEventListener('visibilitychange', () => { if (getting && !document.hidden) stayAwake(true); if (!document.hidden && away) { away = ''; drawOnItsWay(); } });
 addEventListener('online', () => { if (cut && !getting) getModel(cut.id, cut.then); });
 
-// The progress in the top bar and in the title of the tab, for someone who is elsewhere meanwhile.
+// The progress in the top bar and in the title of the tab, for someone who is elsewhere meanwhile. A download that ended
+// while the tab was not in sight says so in the title, until the tab is seen again: the way back is to look at it.
+let away = '';   // '', 'ready' or 'stopped'
+let tabMark = ''; // what stands before the title of the tab now
+/** What main.js puts before the title of the tab. */
+export const titleMark = () => tabMark;
 function drawOnItsWay() {
   const b = $('getting');
   b.hidden = !getting;
   b.dataset.said = needsDownload() ? 'yes' : ''; // then the message box shows it too
   if (getting && b.textContent !== getting.short) { b.textContent = getting.short; b.title = F.openWaiting; }
-  const title = document.title.replace(/^\d+% /, ''), part = getting?.phase === 'download' && getting.total ? `${percent(getting)}% ` : '';
-  if (document.title !== part + title) document.title = part + title;
+  const mark_ = getting?.phase === 'download' && getting.total ? `${percent(getting)}% ` : getting ? '' : away ? `${F.tab[away]} · ` : '';
+  const title = document.title.startsWith(tabMark) ? document.title.slice(tabMark.length) : document.title;
+  tabMark = mark_;
+  if (document.title !== mark_ + title) document.title = mark_ + title;
 }
 const percent = (g) => Math.floor((g.loaded / g.total) * 100);
 
@@ -178,7 +186,8 @@ async function getModel(id, then) {
   if (getting) return;
   cut = null;
   const before = choice();
-  const mine = getting = { id, ctl: new AbortController(), then, phase: 'download', loaded: 0, total: 0, text: '', short: F.onItsWay(0), marks: [], told: 0 };
+  const mine = getting = { id, ctl: new AbortController(), then, phase: 'download', loaded: 0, total: 0, text: '', short: F.onItsWay(0), marks: [], told: 0, moved: performance.now(), still: false };
+  away = '';
   let note = '', told = '', next = ''; // next: a lighter model, when this one is too much for the device
   remember(mine);
   stayAwake(true);
@@ -188,21 +197,33 @@ async function getModel(id, then) {
     drawConnection(); drawOnItsWay(); for (const p of Object.values(panels)) p.progress();
   };
   draw();
+  // Nothing arrives, and the numbers stand still: said, so that nobody thinks it is stuck for ever. The worker asks again by itself.
+  const watch = setInterval(() => {
+    if (getting !== mine) return;
+    if (mine.seen) mine.seen(); // the last numbers, held back to be readable
+    if (mine.phase !== 'download' || !mine.total || mine.still || performance.now() - mine.moved < STILL_MS) return;
+    mine.still = true;
+    mine.text = B.still(mine.loaded, mine.total);
+    say(mine.text);
+    draw();
+  }, 1000);
+  function progress({ phase, loaded = 0, total = 0 }) {
+    const now = performance.now();
+    if (phase === mine.phase && now - mine.told < 500 && loaded !== total) { mine.seen = () => progress({ phase, loaded, total }); return; } // a number that jumps cannot be read
+    mine.seen = null;
+    mine.told = now;
+    if (loaded !== mine.loaded || phase !== mine.phase) Object.assign(mine, { moved: now, still: false });
+    else if (mine.still) return; // the same numbers again: the line above stays
+    Object.assign(mine, { phase, loaded, total });
+    mine.text = phase === 'download' && total ? B.downloading(loaded, total, left(mine)) : '';
+    mine.short = phase === 'download' ? F.onItsWay(total ? percent(mine) : 0) : phase === 'check' ? F.checking : F.starting;
+    draw();
+  }
   try {
-    await load(id, {
-      signal: mine.ctl.signal,
-      onProgress({ phase, loaded = 0, total = 0 }) {
-        const now = performance.now();
-        if (phase === mine.phase && now - mine.told < 500 && loaded !== total) return; // a number that jumps cannot be read
-        mine.told = now;
-        Object.assign(mine, { phase, loaded, total });
-        mine.text = phase === 'download' && total ? B.downloading(loaded, total, left(mine)) : '';
-        mine.short = phase === 'download' ? F.onItsWay(total ? percent(mine) : 0) : phase === 'check' ? F.checking : F.starting;
-        draw();
-      },
-    });
+    await load(id, { signal: mine.ctl.signal, onProgress: progress });
     started = id;
     getting = null;
+    if (document.hidden) away = 'ready';
     local.set(UNFINISHED, '');
     if (choice() !== before) { // another choice was made meanwhile: it stays
       unload();
@@ -216,6 +237,7 @@ async function getModel(id, then) {
     drawInUse();
   } catch (e) {
     getting = null;
+    if (document.hidden && !isAbort(e)) away = 'stopped';
     if (['memory', 'crash', 'unsupported'].includes(e.reason)) next = await support().then((can) => (can.ok ? can.next(id) : ''), () => '') || '';
     if (isAbort(e)) note = B.stopped;
     else if (e.kind === 'offline' && navigator.onLine === false) { cut = { id, then: mine.then }; note = F.offline; } else note = next ? F.smaller(find(id).name, find(next).name) : downloadError(e);
@@ -223,6 +245,7 @@ async function getModel(id, then) {
     drawConnection();
     if (!isAbort(e) && !document.querySelector('.get-status')?.checkVisibility?.()) toast(note, true); // nobody is looking at the panel
   }
+  clearInterval(watch);
   stayAwake(false);
   drawOnItsWay();
   if (next) wanted = next;
@@ -334,7 +357,7 @@ export function modelPanel({ then, focus, sheet = false } = {}) {
     const net = line(), rest = Math.max(0, m.sizeMB * 1e6 - (whole[m.id] ? m.sizeMB * 1e6 : have[m.id]));
     const fact = (name, value) => el('div', {}, el('dt', { textContent: name }), el('dd', { textContent: value }));
     card.replaceChildren(el('p', { className: 'get-pick' }, el('b', {}, mark(m.id), m.name), m.id === can.recommended ? el('span', { textContent: B.proposed }) : null),
-      el('dl', {}, ...(whole[m.id] ? [] : [fact(F.size, F.sizeOnce(m.sizeMB)), fact(F.time, net.mbit ? F.timeAt(rest * 8 / (net.mbit * 1e6), net.mbit, net.most) : F.timeUnknown)]),
+      el('dl', {}, ...(whole[m.id] ? [] : [fact(F.size, can.freeMB !== null && can.freeMB >= rest / 1e6 ? F.sizeRoom(m.sizeMB, can.freeMB) : F.sizeOnce(m.sizeMB)), fact(F.time, net.mbit ? F.timeAt(rest * 8 / (net.mbit * 1e6), net.mbit, net.most) : F.timeUnknown)]),
         fact(F.expect, m.good), fact(F.where, F.whereHere)));
   }
 

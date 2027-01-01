@@ -82,6 +82,8 @@ export const W = {
     leadNone: "Your question is kept. A model cannot run in this browser, so it needs another place.",
     size: "Download",
     sizeOnce: (mb) => `${size(mb)}, once`,
+    // free: what the browser says it can still keep, in MB. Said before the download, the way other apps say a model fits.
+    sizeRoom: (mb, free) => `${size(mb)}, once. It fits: this browser has room for ${size(free)}.`,
     time: "Time",
     // A browser may say 10 for every faster line.
     timeAt: (seconds, mbit, most) => (most ? `${howLong(seconds)} at 10 Mbit/s, less on a faster line` : `${howLong(seconds)} on your line (${mbit} Mbit/s)`),
@@ -112,6 +114,8 @@ export const W = {
     starting: "Model starting",
     checking: "Model: checking",
     openWaiting: "Go to the question that waits",
+    // Before the title of the tab, when a download ended while the person was in another tab. Gone when the tab is seen.
+    tab: { ready: "✓ Model ready", stopped: "Download stopped" },
     answering: "The model is ready. It is answering your question in Chat.",
     offline: "The connection is gone. What was downloaded is kept, and it goes on by itself when you are online again.",
     unfinished: (name, left) => `${name} is not here completely: ${bytes(left)} left.`,
@@ -252,6 +256,7 @@ export const W = {
       downloadAndAnswer: (mb) => `Download and answer (${size(mb)})`,
       resume: (left) => `Go on, ${bytes(left)} left`,
       downloading: (loaded, total, left) => `${bytes(loaded)} of ${bytes(total)}${left ? `, ${howLong(left)} left` : ""}`,
+      still: (loaded, total) => `${bytes(loaded)} of ${bytes(total)}. Nothing has arrived for a while. Kabto keeps trying, and what came is kept.`,
       checking: "Checking the files",
       begun: "Downloading. You can use the rest of the app, but keep this tab open.",
       starting: "Starting the model. This can take a minute.",

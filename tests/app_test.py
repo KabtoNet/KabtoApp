@@ -1767,6 +1767,46 @@ def t_offline_after_update(p): # a new version of the app comes between the down
         cut(p); p.reload(); expect(p.locator('#input')).to_be_visible(timeout=15000); p.click('#new-chat'); ask(p, 'Still there?'); expect(answer(p)).to_contain_text('From the model on this device.', timeout=20000); idle(p)
     finally: cut(p, False); net['files'] = {}
 
+# A stand-in for huggingface.co with one model, for the first minutes: the big file can stop after its first part with the line
+# left open and silent (quiet['hold']), the way a bad network does. Asked again from there, the rest comes.
+quiet = {'log': [], 'hold': False}
+SMALL = {'config.json': b'{"model_type": "llama"}', 'generation_config.json': b'{}', 'tokenizer_config.json': b'{}', 'tokenizer.json': b'{"test": true}', 'onnx/model_quantized.onnx': b'model on this device.' + b'.' * 2_999_979}
+class QuietHub(Cors):
+    def do_GET(s):
+        quiet['log'].append((s.path, s.headers.get('range')))
+        if '/api/models/' in s.path: s.js([{'type': 'file', 'path': n, 'size': len(d), 'oid': '', 'lfs': {'size': len(d), 'oid': hashlib.sha256(d).hexdigest()}} for n, d in SMALL.items()]); return
+        d = SMALL[next(n for n in SMALL if s.path.split('?')[0].endswith('/' + n))]; at = int(s.headers['range'][6:-1]) if s.headers.get('range') else 0
+        s.head(206 if at else 200, 'application/octet-stream', Content_Length=str(len(d) - at))
+        try:
+            if quiet['hold'] and not at and len(d) > 1e6: s.wfile.write(d[:1_000_000]); s.wfile.flush(); time.sleep(60); return # half, then nothing
+            s.wfile.write(d[at:])
+        except OSError: pass
+HUB = serve(QuietHub)
+def quiet_hub(p, stall_s=30): # the app with its model files at the stand-in, and the worker asking again after stall_s seconds of silence
+    quiet['log'].clear(); js = ROOT / 'dist/app/js'; p.route('**/nothing-here', lambda r: r.abort()) # a route turns the cache off: the reload fetches these files again
+    net['files'] = {'/app/vendor/transformers.min.js': MODEL_LIB, '/app/js/browser.js': (js / 'browser.js').read_text().replace("'https://huggingface.co'", f"'http://localhost:{HUB}'").encode(),
+        '/app/js/browser-worker.js': re.sub(r'const STALL_MS = [\d_]+;', f'const STALL_MS = {stall_s * 1000};', (js / 'browser-worker.js').read_text()).encode()}
+def t_first_silent_line(p): # the download stops without a word from the network: the line under the bar says so, and it goes on by itself
+    quiet_hub(p, 15); quiet['hold'] = True
+    try:
+        p.reload(); ask(p, 'Hi'); p.click('#download-model'); count = p.locator('.get-count'); expect(count).to_contain_text('1 MB of 3 MB', timeout=10000)
+        expect(count).to_contain_text('Nothing has arrived for a while', timeout=15000); expect(p.locator('.get-status')).to_contain_text('Downloading'); p.screenshot(path=str(ROOT / 'tests/shots/first_silent.png'))
+        expect(answer(p)).to_contain_text('From the model on this device.', timeout=30000); idle(p)
+        assert [r for u, r in quiet['log'] if u.endswith('.onnx') and r], 'it was never asked again from where it stopped'
+    finally: quiet['hold'] = False; net['files'] = {}
+def t_first_tab_mark(p): # the download ends while the person is in another tab: the title of the tab says it, until the tab is seen again
+    quiet_hub(p); hidden = lambda on: p.evaluate("on=>{Object.defineProperty(document,'hidden',{value:on,configurable:true});Object.defineProperty(document,'visibilityState',{value:on?'hidden':'visible',configurable:true});document.dispatchEvent(new Event('visibilitychange'))}", on)
+    try:
+        p.reload(); ask(p, 'Hi'); hidden(True); p.click('#download-model'); expect(answer(p)).to_contain_text('From the model on this device.', timeout=20000); idle(p)
+        assert until(p, lambda: p.title().startswith('✓ Model ready · ')), p.title(); assert p.title().endswith('Hi | KABTO'), p.title()
+        p.click('[data-go=models]'); p.wait_for_timeout(300); assert p.title().startswith('✓ Model ready · '), p.title() # another part keeps it
+        hidden(False); assert until(p, lambda: not p.title().startswith('✓')), p.title(); assert '·' not in p.title(), p.title()
+        p.click('#new-chat'); ask(p, 'Again'); expect(answer(p)).to_contain_text('From the model'); assert not p.title().startswith('✓'), p.title()
+    finally: net['files'] = {}
+def t_first_fits(p): # before the download: the size, and that it fits in what this browser can still keep
+    p.evaluate("navigator.storage.estimate=async()=>({quota:5e9,usage:1e9})"); ask(p, 'Hi'); expect(p.locator('.get-card')).to_contain_text('367 MB, once. It fits: this browser has room for 4.0 GB.')
+    p.evaluate("navigator.storage.estimate=async()=>({quota:2e8,usage:1e8})"); p.click('#new-chat'); ask(p, 'Hi'); expect(p.locator('.get-card')).not_to_contain_text('It fits'); expect(p.locator('.get-status')).to_contain_text('room for 100 MB')
+
 errs_ok = []
 os.makedirs(ROOT / 'tests/shots', exist_ok=True); bad = 0; only = [a for a in sys.argv[1:] if not a.startswith('-')]
 nth, of = map(int, next((a[7:] for a in sys.argv if a.startswith('--part=')), '1/1').split('/')); assert 1 <= nth <= of

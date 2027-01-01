@@ -10,7 +10,7 @@ import { clearSkills, getSkill, listSkills, pick } from './skills.js';
 import * as ext from './extensions.js';
 import { DATES, LANG, LANGS, LANG_KEY, W, sayPage } from './words.js';
 import { $, answerLanguage, app, button, byFinger, confirmIt, copy, download, el, field, inTauri, isAbort, local, mark, openMenu, openSheet, say, toast, wide } from './ui.js';
-import { budget, canSee, canUseTools, drawModels, goOn, isStarted, modelName, chooseModel, explain, isFreeOnline, lookHere, modelPanel, mostPrompt, needsDownload, openModels, placeOf, probe, ready, setConnection, setStarted, showConnected, unfinished, useDevice, useOnline, waitingChat, wantModel, whenReady, wordsFor } from './models.js';
+import { budget, canSee, canUseTools, drawModels, goOn, isStarted, modelName, chooseModel, explain, isFreeOnline, lookHere, modelPanel, mostPrompt, needsDownload, openModels, placeOf, probe, ready, setConnection, setStarted, showConnected, titleMark, unfinished, useDevice, useOnline, waitingChat, wantModel, whenReady, wordsFor } from './models.js';
 import { isFixed, isLocal } from './providers.js';
 import { asText, forgetAll, learn, recall } from './learned.js';
 import * as memory from './memory.js';
@@ -91,8 +91,7 @@ function drawPart() {
   const title = part !== 'chat' ? W.sidebar[part] : chat ? (chat.temporary ? W.temporary.title : chat.title || W.sidebar.untitled) : ''; // the browser keeps page titles
   $('rename').textContent = title;
   $('rename').hidden = part !== 'chat' || !title;
-  const onItsWay = /^\d+% /.exec(document.title)?.[0] ?? ''; // set by models.js while a model comes
-  document.title = onItsWay + (title ? `${title} | ${W.app.name}` : W.app.name);
+  document.title = titleMark() + (title ? `${title} | ${W.app.name}` : W.app.name); // the mark: models.js, while a model comes
   const head = $('topbar-title'); // the other parts have a title of their own
   if (part === 'chat' && title) { head.setAttribute('role', 'heading'); head.setAttribute('aria-level', '1'); } else { head.removeAttribute('role'); head.removeAttribute('aria-level'); }
   document.querySelector('.skip').textContent = part === 'chat' ? W.app.skip : W.app.skipPart;
