@@ -129,6 +129,10 @@ X Layer has both checks built in since 23 December 2026. Kabto Seal is made for 
 
 Your wallet still signs its transaction in the old way, so the transaction itself is not post-quantum. That is not what a seal rests on: a forged wallet could pay for a record, but it could not make your seal.
 
+### Ready for post-quantum wallets
+
+OKX has said that OKX Wallet will get a post-quantum update. The contract does not care which kind of account sends a record: it checks the seal with the post-quantum checks of X Layer, and keeps the address of the sender only as a note of who paid. So when a wallet signs its transactions with a post-quantum key, a record becomes post-quantum from end to end, with no change to the contract or to the seals made before. Until then, the part that must last, the seal, already is.
+
 ## What you sealed
 
 The app keeps a list of what you sealed, only in this browser. There you can save a seal again, record it later or get its link. Save the list as a file to keep it: a browser that is cleaned forgets it. When you add a file, every seal in it is checked first.
