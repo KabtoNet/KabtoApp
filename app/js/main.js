@@ -73,6 +73,7 @@ const DRAW = {
   seal: async () => (await part_('./seal-view.js')).drawSeal(),
   web: async () => (await part_('./web-view.js')).drawWeb(),
 };
+const PARTS = new Map(Object.entries(DRAW)); // the parts that can be opened, by name
 
 let panel = null; // web-panel.js: the pages read in the open chat, or for the open task of the Agent
 const book = () => (part === 'agent' ? app.book() : chat);
@@ -127,7 +128,7 @@ $('speaks').onchange = async (e) => {
 $('more').onclick = () => { more = !more; local.set('kabto.more', more ? 'open' : ''); drawMore(); };
 
 function go(to, { keepUrl = false } = {}) {
-  if (to !== 'chat' && !Object.hasOwn(DRAW, to)) return; // the name can come from an address
+  if (to !== 'chat' && !PARTS.has(to)) return; // the name can come from an address
   const same = part === to;
   part = to;
   if (!keepUrl) address();
@@ -138,7 +139,8 @@ function go(to, { keepUrl = false } = {}) {
   $(`view-${to}`).scrollTop = 0;
   if (!$(`view-${to}`).firstChild) $(`view-${to}`).append(el('p', { className: 'page help part-wait', textContent: W.app.partLoading })); // its files may take a moment
   // A line that was away for a moment is no reason to give up: once more, a little later.
-  Promise.resolve(DRAW[to]()).catch(async (e) => { console.warn(e); await new Promise((r) => setTimeout(r, 700)); return part === to ? DRAW[to]() : null; }).catch(async (e) => { // the files of a newer version do not fit the ones already here
+  const draw = PARTS.get(to); // a known part, never a name that only came from the address
+  Promise.resolve(draw()).catch(async (e) => { console.warn(e); await new Promise((r) => setTimeout(r, 700)); return part === to ? draw() : null; }).catch(async (e) => { // the files of a newer version do not fit the ones already here
     console.error(e);
     $(`view-${to}`).querySelector(':scope > .part-wait')?.remove();
     if (!await (await import('./start.js')).look(true)) toast(W.app.partFailed, true);
@@ -2007,7 +2009,7 @@ async function openLink() {
     if (m) wantModel(m);
     return true;
   }
-  if (Object.hasOwn(DRAW, hash.get('v') ?? '')) {
+  if (PARTS.has(hash.get('v') ?? '')) {
     const to = hash.get('v');
     openedProject = to === 'projects' ? hash.get('p') ?? '' : openedProject;
     if (to === part && to === 'projects') DRAW.projects(); // from one project to another
@@ -2023,7 +2025,7 @@ addEventListener('popstate', async () => {
   if (chat?.temporary && /^$|^#v=/.test(location.hash)) { // it has no address of its own
     const to = new URLSearchParams(location.hash.slice(1)).get('v') ?? '';
     openedProject = to === 'projects' ? new URLSearchParams(location.hash.slice(1)).get('p') ?? '' : openedProject;
-    go(Object.hasOwn(DRAW, to) ? to : 'chat', { keepUrl: true });
+    go(PARTS.has(to) ? to : 'chat', { keepUrl: true });
     return;
   }
   if (!await leave()) { go('chat'); return; }
