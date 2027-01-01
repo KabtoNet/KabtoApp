@@ -84,7 +84,8 @@ async function recordIt(one, from, said) {
 /* ---------- seal ---------- */
 function drawMake() {
   const box = ui.make;
-  if (!mine || !ui.words.querySelector('form')) ui.words.replaceChildren(...wordsPart()); // a text that somebody is writing stays
+  if ((!mine && (saying || answering)) || !ui.words.querySelector('form')) ui.words.replaceChildren(...wordsPart()); // a text that somebody is writing stays
+  for (const n of ui.words.querySelectorAll('#seal-words-form [data-once]')) n.hidden = !!mine;
   box.replaceChildren(el('h2', { textContent: T.makeTitle }), el('p', { className: 'part-line', textContent: T.makeLine }));
   if (!mine) { box.append(el('p', { className: 'where', textContent: T.keyNone }), el('div', { className: 'get-row' }, button(T.keyMake, makeKey, 'btn btn-main'), button(T.keyRestore, restore, 'btn'))); return; }
   const kind = el('select', { id: 'seal-kind' }, ...S.KINDS.map((k) => el('option', { value: k, textContent: T.kinds[k] }))), title = el('input', { type: 'text', id: 'seal-name', maxLength: 200, autocomplete: 'off' });
@@ -119,17 +120,21 @@ function wordsPart() {
   if (answering) return answerPart(answering);
   const offer = [el('p', { className: 'part-line repeat-offer', textContent: W.repeat.offerLine }), el('div', { className: 'get-row' }, button(W.repeat.offer, askAnswer, 'btn'))];
   const head = [el('h2', { textContent: T.wordsTitle }), el('p', { className: 'part-line', textContent: T.wordsLine })];
-  if (!mine) return saying ? [...head, el('p', { className: 'where', textContent: T.wordsWait }), el('div', { className: 'get-row' }, button(T.keyMake, makeKey, 'btn btn-main')), el('pre', { className: 'text', tabIndex: 0, textContent: saying })] : [...head, ...offer];
+  if (!mine && saying) return [...head, el('p', { className: 'where', textContent: T.wordsWait }), el('div', { className: 'get-row' }, button(T.keyMake, makeKey, 'btn btn-main')), el('pre', { className: 'text', tabIndex: 0, textContent: saying })];
   const text = el('textarea', { id: 'seal-words', rows: saying ? 10 : 3, maxLength: WORDS_MOST, value: saying }); saying = '';
   const go = el('button', { type: 'submit', className: 'btn', textContent: T.wordsSeal }), out = el('div', { id: 'sealed-words' });
-  const form = el('form', { id: 'seal-words-form' }, field(T.wordsLabel, text, T.wordsHint), el('div', { className: 'get-row' }, go));
-  form.onsubmit = async (e) => {
-    e.preventDefault(); const said = text.value.trim().replace(/\p{Cs}/gu, '');
+  const once = button(T.once, () => sealWords(true), 'btn'), onceLine = el('p', { className: 'help', id: 'seal-once', textContent: T.onceLine });
+  const form = el('form', { id: 'seal-words-form' }, field(T.wordsLabel, text, T.wordsHint), el('div', { className: 'get-row' }, go, once), onceLine);
+  for (const n of [once, onceLine]) { n.dataset.once = ''; n.hidden = !!mine; }
+  async function sealWords(one) {
+    const said = text.value.trim().replace(/\p{Cs}/gu, '');
     if (!said) { text.focus(); return; }
-    go.disabled = true;
-    try { await seal([{ file: wordsFile(said), path: WORDS_NAME }], false, { name: WORDS_NAME, kind: 'text', by: local.get('kabto.maker-name') || '', made: '', says: '' }, out, said); } catch (err) { out.replaceChildren(el('p', { className: 'part-line is-error', textContent: problem(err) })); }
-    go.disabled = false;
-  };
+    if (!one && !mine) { await makeKey(); if (!mine) return; } // the key is made on the way, and the words stay
+    go.disabled = once.disabled = true;
+    try { await seal([{ file: wordsFile(said), path: WORDS_NAME }], false, { name: WORDS_NAME, kind: 'text', by: one ? '' : local.get('kabto.maker-name') || '', made: '', says: one ? T.onceSays : '' }, out, said, one ? await onceMaker() : null); } catch (err) { out.replaceChildren(el('p', { className: 'part-line is-error', textContent: problem(err) })); }
+    go.disabled = once.disabled = false;
+  }
+  form.onsubmit = (e) => { e.preventDefault(); sealWords(false); };
   return [...head, form, out, ...offer];
 }
 const forgetAnswer = () => { answering = ''; try { sessionStorage.removeItem(WAITS); } catch { /* blocked */ } };
@@ -151,8 +156,13 @@ function answerPart(record) {
 }
 const guess = (n) => (/\.(gguf|kbt|safetensors|onnx)$/i.test(n) ? 'model' : /skill\.md$/i.test(n) ? 'skill' : /\.(png|jpe?g|webp|gif|svg)$/i.test(n) ? 'picture' : /\.(js|ts|py|rs|go|c|cpp|java|sol|zip|sh)$/i.test(n) ? 'code' : /\.(md|txt|pdf|docx?)$/i.test(n) ? 'text' : 'other');
 
-async function seal(items, many, about, out, said = '') {
-  const { sign } = await M, { work, stop } = crew(), reading = el('p', { className: 'part-line', textContent: T.reading }), me = mine, sealFile = `${fileName(about.name)}.seal.json`;
+/** A maker for one seal: nothing of its secret is kept, here or in a file. */
+async function onceMaker() {
+  const { work } = await M, k = await work('make'); k.two.fill(0);
+  return { id: await S.makerOf(k.key, k.backup), key: k.key, backup: k.backup, sign: async (message) => { const { signature } = await work('sign', { one: k.one, message }); k.one.fill(0); return signature; } };
+}
+async function seal(items, many, about, out, said = '', once = null) {
+  const { sign } = once ?? await M, { work, stop } = crew(), reading = el('p', { className: 'part-line', textContent: T.reading }), me = once ?? mine, sealFile = `${fileName(about.name)}.seal.json`;
   // The seal of the last time lies in the folder: it is not a part of what is sealed.
   const list = many ? items.filter((i) => i.path !== sealFile) : items, size = list.reduce((n, i) => n + i.file.size, 0);
   out.replaceChildren(reading); if (size > 64 << 20) out.append(el('div', { className: 'get-row' }, button(T.stop, stop, 'btn')));
@@ -168,8 +178,8 @@ async function seal(items, many, about, out, said = '') {
     const ok = await recordIt(one, record, told);
     if (ok) record.hidden = help.hidden = true;
     record.disabled = false; drawBook(); drawTodo(); catchFocus(record.hidden ? save : record);
-  }, said && !isAnswer ? 'btn btn-main' : 'btn'), help = el('p', { className: 'help', textContent: isAnswer ? W.repeat.recordLine : T.recordLine });
-  const card = cardOf(el('h3', { textContent: isAnswer ? W.repeat.sealed : said ? T.wordsDone : many ? T.doneMany(s.says.name, hashes.length) : T.done(s.says.name) }), el('p', { className: 'part-line', textContent: isAnswer ? W.repeat.sealedLine : said ? T.wordsDoneLine : many ? T.doneManyLine : T.doneLine }), el('div', { className: 'get-row' }, ...(isAnswer ? [link, record, save] : said ? [record, link, save] : [save, record, link])), told, help);
+  }, said && !isAnswer && !once ? 'btn btn-main' : 'btn'), help = el('p', { className: 'help', textContent: isAnswer ? W.repeat.recordLine : T.recordLine });
+  const card = cardOf(el('h3', { textContent: isAnswer ? W.repeat.sealed : once ? T.onceDone : said ? T.wordsDone : many ? T.doneMany(s.says.name, hashes.length) : T.done(s.says.name) }), el('p', { className: 'part-line', textContent: isAnswer ? W.repeat.sealedLine : once ? T.onceDoneLine : said ? T.wordsDoneLine : many ? T.doneManyLine : T.doneLine }), el('div', { className: 'get-row' }, ...(once ? [el('a', { className: 'btn btn-main', href: sealLink(s, null, checkPage(), said), target: '_blank', rel: 'noopener', textContent: T.onceSee }), link, record] : isAnswer ? [link, record, save] : said ? [record, link, save] : [save, record, link])), told, help);
   card.dataset.state = 'ok';
   out.replaceChildren(card); card.focus({ preventScroll: true }); card.scrollIntoView({ block: 'nearest' });
 }

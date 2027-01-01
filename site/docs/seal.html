@@ -110,7 +110,7 @@
 <tbody>
 <tr><td>Fingerprint</td><td>The SHA-256 of the file with the one in the seal</td><td><code>sha256sum</code> or any other tool</td></tr>
 <tr><td>Maker</td><td>The code, worked out from the two public keys in the seal</td><td>The rule is in <a href="https://github.com/KabtoNet/KabtoApp/blob/main/contracts/README.md" target="_blank" rel="noopener noreferrer">the contract</a></td></tr>
-<tr><td>Signature</td><td>ML-DSA-65 over fingerprint, note and maker</td><td>Any library for FIPS 204, or the command line check below</td></tr>
+<tr><td>Signature</td><td>ML-DSA-65 over fingerprint, note and maker</td><td>Any library for FIPS 204, or one of the two command line checks below</td></tr>
 <tr><td>X Layer</td><td>The same signature, by the check built into the chain</td><td><code>eth_call</code> to <code>0x786c617965720000000000000000000000000100</code></td></tr>
 <tr><td>Time</td><td>What our contract has on record</td><td><code>eth_call</code> to the contract</td></tr>
 </tbody></table></div>
@@ -129,10 +129,11 @@
 <h2 id="seal-your-words">Seal your words</h2>
 <p>Say something now that nobody can change later, you included: a promise, a forecast, a statement.</p>
 <ol>
-<li>In Seal, write the words, up to 1,000 letters, and press Seal the words.</li>
+<li>In Seal, write the words, up to 1,000 letters, and press Seal the words. The first time, you make a key on the way.</li>
 <li>Press Record it on X Layer. Your wallet asks you first and pays a small network fee.</li>
 <li>Send the link. It shows the words, the key that signed them and since when they are on record.</li>
 </ol>
+<p>Only want to see it work? Press <strong>Try it with a key for one time</strong>. There is no password and no file, and the key is thrown away after this one seal. Then press <strong>See what others see</strong>. Such a seal shows that the words are unchanged, not that they are yours.</p>
 <p>You can also press <strong>Link to check it</strong>, then <strong>Save as a picture</strong>. The picture shows your words, the time and your key. Anybody can fake a picture, so it carries a code that opens the check. Very long words leave no room for the code.</p>
 <p>The words themselves are in the part of the link after <code>#</code>, which a browser does not send to our server. X Layer keeps only their fingerprint. Whoever has the link can read them. Letters that cannot be seen, or that turn the text around, are written out on the page of the check, so that nobody reads something else than what was sealed.</p>
 <p>Without a record the signature still counts, but nobody can tell when you wrote it. Sealed words can still be wrong: a seal shows who said something and when, not that it is true. And someone can seal many different forecasts and show only the right one.</p>
@@ -163,6 +164,7 @@
 <p>Under Your maker key there is a small block of HTML, or text, with your code and a link that names you. Put it where people get your files. After sealing, Link to check it gives you a link or a button for that one file.</p>
 <h2 id="for-people-who-publish-software">For people who publish software</h2>
 <p><code>docs/examples/seal/check-seal.mjs</code> in our source code checks a seal on the command line, for one file or a whole folder. It is one file, needs only Node and the signature kit of X Layer, and gives an exit code that a script can use.</p>
+<p><code>check_seal.py</code>, beside it, checks one file with Python and OpenSSL, a library by other people than the one in the app. Both have to give the same answer.</p>
 <h2 id="put-the-time-on-record">Put the time on record</h2>
 <p>The date in a seal is only what the maker says. To prove that it existed no later than a moment, by the clock of X Layer, record the seal there. Your own wallet asks you, and you pay a small network fee in OKB. Kabto never sees the key of your wallet, and the transaction carries no money.</p>
 <p>Our contract is on X Layer since 31 December 2026, at <code>0x2f9D654C82d59C041d2d51049933100b12747b1C</code>. <a href="../app/xlayer.html">This page</a> asks X Layer and compares it with its source while you look. Everything else on this page works without it, except ending a key and the short links.</p>
@@ -200,7 +202,7 @@
 <p>What a seal cannot stop: a thief who has your key can sign until you end it. And a person can seal a file that somebody else made.</p>
 <p>Do you want to try the signature itself? <a href="prize.html">Try to break it</a>.</p>
 <h2 id="look-for-yourself">Look for yourself</h2>
-<p><a href="../app/xlayer.html">This page</a> makes two keys in your browser and asks X Layer about them, and compares the contract with its source. Below that it lists every seal on record, newest first, read from the contract while you look. A record is one seal and a maker is one key, so the list does not count people. The contract has no owner, takes no money and cannot be changed.</p>
+<p><a href="../app/xlayer.html">This page</a> makes two keys in your browser and asks X Layer about them, and compares the contract with its source. Below that it lists every seal on record, newest first, read from the contract while you look. A record is one seal and a maker is one key, so the list does not count people. <strong>Check these signatures here</strong> reads the keys and signatures out of those transactions, and your own device checks each one, without believing the contract. The contract has no owner, takes no money and cannot be changed.</p>
 <p>The signatures come from the kit of X Layer and the library <code>@noble/post-quantum</code>. Our contract was tested in a real virtual machine and reviewed by an AI model that did not write it, but not by an outside firm. X Layer can switch its built-in checks off. Then nothing new can be recorded for that time, but a seal can still be checked on your device.</p>
     <nav class="doc-next" aria-label="Next page"><a href="check-answers.html">Next: Answers others can check</a></nav>
   </article>

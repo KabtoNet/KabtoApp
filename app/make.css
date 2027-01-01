@@ -282,3 +282,4 @@ body.alone .page { padding-block: var(--sp-8); }
 #check #repeat-check { margin-block-start: var(--sp-6); }
 .repeat-offer { margin-top: var(--sp-5); }
 #seal-words-form { margin-block-start: var(--sp-4); }
+#seal-once { margin-block-start: var(--sp-3); }

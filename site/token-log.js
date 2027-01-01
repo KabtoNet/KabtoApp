@@ -59,7 +59,7 @@ export async function readSent(rpc, { token, wallet, head, most = 12 }) {
   } catch { return null; }
 }
 
-/** Keeps what was read, so that the next visit asks only for what is new. burns.json of the site has the same form: a copy that is as old as the last release. */
+/** Keeps what was read, so that the next visit asks only for what is new. burns.json of the site has the same form: a copy that is as old as the last run of tools/burns.mjs, which checks its sum. */
 const KEY = 'kabto.token.moves';
 export const pack = (token, { to, low, rows }) => ({ token, to, low, rows: rows.map((m) => [m.tx, Number(m.id.split(':')[1]), m.block, m.from, m.to, String(m.amount), m.time ?? 0]) });
 export function unpack(o, token) {

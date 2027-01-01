@@ -23,6 +23,15 @@ The exit code is 0 for good, 1 for not good and 2 when it could not check.
 
 Your files are read here only. X Layer gets fingerprints, the maker's public keys and the signature.
 
+## With a library by other people
+
+`check_seal.py` checks a file, or one file out of a list, with Python and OpenSSL. The app and `check-seal.mjs` use `@noble/post-quantum`. When two libraries by different people agree, you have to trust neither alone. It asks nobody, so it does not know the time on record, or whether a key has ended.
+
+```sh
+pip install cryptography==50.0.1
+python3 check_seal.py tool.zip.seal.json tool.zip --maker K7QF-29XM-4C8T-H1RB
+```
+
 ## For people who publish software
 
 1. Seal the folder of a release in the app: Seal, Choose a folder. One seal covers all files.

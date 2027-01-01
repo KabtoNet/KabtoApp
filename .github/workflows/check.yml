@@ -93,7 +93,7 @@ jobs:
           sh -n install.sh
       - name: Chromium
         run: |
-          pip install playwright==1.63.0
+          pip install playwright==1.63.0 cryptography==50.0.1
           playwright install --with-deps chromium
       # Every test in Python that has no job of its own below: a new file runs here without a change in this one.
       - name: Tests

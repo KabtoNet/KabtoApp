@@ -26,6 +26,7 @@ python3 site/shots.py                    # the pictures of the app on the site, 
 python3 site/repeat_shot.py folder        # the picture of an answer that others can check; needs a small real model, see the file
 python3 tests/links.py                   # every link of the site and the docs in dist/, no network
 python3 tests/site_test.py               # the site in Chromium, after a build
+node tools/burns.mjs                     # site/burns.json from X Layer: written only when the burns add up. --check looks at the file that is there
 ```
 
 ## Rules

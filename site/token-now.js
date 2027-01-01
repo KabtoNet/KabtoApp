@@ -69,7 +69,7 @@ function fill(list, live, again) {
   list.more.textContent = `Show all ${rows.length}`; if (!list.more.isConnected) list.box.append(list.more);
 }
 const signed = (n) => `${n < 0n ? '−' : '+'}${whole(n < 0n ? -n : n)}`;
-let log = null, sent = null, counted = -1n, busy = false;
+let log = null, sent = null, counted = -1n, busy = false, wrong = 0, doubted = false; // wrong: how many times in a row the whole list did not add up
 async function readLists(numbers) {
   if (busy || !lists.every(Boolean)) return; busy = true;
   const [, block, , burned, , , , count] = numbers, rpc = (m, p) => post(server, m, p), wallet = TOKEN.wallet.toLowerCase(), fees = TOKEN.fees.toLowerCase(), head = Number(block), again = () => { if (log) draw(log); };
@@ -85,20 +85,21 @@ async function readLists(numbers) {
       if (!moved.has(t.tx) && !t.moves.length) list.push({ ...t, id: t.tx, what: !t.to ? 'Put a contract on X Layer' : t.to === SEAL ? 'Recorded a seal' : t.to === wallet ? 'Changed a setting of the wallet' : t.value && t.plain ? `Sent ${okb(t.value)} to ${short(t.to)}` : `Used the contract ${short(t.to)}${t.value ? `, with ${okb(t.value)}` : ''}`, amount: '0' });
     }
     fill(lists[1], list.sort((a, b) => b.block - a.block), again);
-    const part = (state.to - state.low + 1) / (state.to - START), all = (burns.length + lists[0].old.length).toLocaleString('en-US'), gap = burned - BEFORE * ONE - burns.reduce((n, m) => n + m.amount, 0n), off = gap < 0n ? -gap : gap;
-    if (part === 1) for (const l of lists) l.whole = true; // from here on, a row that was not there is new
-    put('burns-line', part < 1 ? `Reading them from X Layer, newest first: ${Math.floor(part * 100)}% done.` : off < 10n * ONE ? `All ${all} burns, newest first. Together they are the number above.` : `${all} burns, newest first. The number above differs by ${whole(off)} from this list.`);
+    const part = (state.to - state.low + 1) / (Math.max(head, state.to) - START), all = (burns.length + lists[0].old.length).toLocaleString('en-US'), gap = burned - BEFORE * ONE - burns.reduce((n, m) => n + m.amount, 0n), off = gap < 0n ? -gap : gap;
+    if (part === 1) { for (const l of lists) l.whole = true; wrong = off < 10n * ONE ? 0 : wrong + 1; } // from here on, a row that was not there is new
+    put('burns-line', part < 1 ? `Reading the newest from X Layer: ${Math.floor(part * 100)}% of all blocks done.` : off < 10n * ONE ? `All ${all} burns, newest first. Together they are the number above.` : `${all} burns, newest first. The number above differs by ${whole(off)} from this list.`);
     put('wallet-line', `Live, newest first. The wallet has sent ${count.toLocaleString('en-US')} transactions in all.${sent ? '' : ' Newer ones could not be read here: see the explorer.'}`);
   };
   try {
     if (!log) {
       const mine = kept(TOKEN.address), copy = await fetch('burns.json').then((r) => r.json()).then((o) => unpack(o, TOKEN.address), () => null), better = !mine || (copy && copy.low <= START + 1 && (mine.low > START + 1 || mine.to < copy.to));
-      log = (better ? copy : mine) ?? { to: head, low: head + 1, rows: [] }; if (log.to > head) log = { to: head, low: head + 1, rows: [] };
+      log = (better ? copy : mine) ?? { to: head, low: head + 1, rows: [] }; if (log.to > head) log = { to: head, low: head + 1, rows: [] }; doubted = !log.rows.length;
     }
     if (count !== counted) { sent = await readSent(rpc, { token: TOKEN.address, wallet, head }); counted = count; }
     if (log.rows.length) await draw(log);
     await walk((list) => many(server, list), head, { token: TOKEN.address, wallet, state: log, seen: draw });
     await draw(log);
+    if (wrong >= 4 && !doubted) { doubted = true; log = { to: head, low: head + 1, rows: [] }; } // a kept list or the copy of the site can be damaged: once, everything is read again from the chain
   } catch (e) { console.warn(`token-now: ${e.message}`); if (!lists[0].drawn) put('burns-line', 'X Layer did not say which burns are newer. This list goes up to 31 December 2026, 05:22 UTC. All of them are in the number above.'); }
   busy = false;
 }

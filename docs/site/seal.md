@@ -20,7 +20,7 @@ Under every answer, **How this was checked** lists the steps with their numbers.
 | --- | --- | --- |
 | Fingerprint | The SHA-256 of the file with the one in the seal | `sha256sum` or any other tool |
 | Maker | The code, worked out from the two public keys in the seal | The rule is in [the contract](https://github.com/KabtoNet/KabtoApp/blob/main/contracts/README.md) |
-| Signature | ML-DSA-65 over fingerprint, note and maker | Any library for FIPS 204, or the command line check below |
+| Signature | ML-DSA-65 over fingerprint, note and maker | Any library for FIPS 204, or one of the two command line checks below |
 | X Layer | The same signature, by the check built into the chain | `eth_call` to `0x786c617965720000000000000000000000000100` |
 | Time | What our contract has on record | `eth_call` to the contract |
 
@@ -46,9 +46,11 @@ Everyone who gets the seal can read the names in the list.
 
 Say something now that nobody can change later, you included: a promise, a forecast, a statement.
 
-1. In Seal, write the words, up to 1,000 letters, and press Seal the words.
+1. In Seal, write the words, up to 1,000 letters, and press Seal the words. The first time, you make a key on the way.
 2. Press Record it on X Layer. Your wallet asks you first and pays a small network fee.
 3. Send the link. It shows the words, the key that signed them and since when they are on record.
+
+Only want to see it work? Press **Try it with a key for one time**. There is no password and no file, and the key is thrown away after this one seal. Then press **See what others see**. Such a seal shows that the words are unchanged, not that they are yours.
 
 You can also press **Link to check it**, then **Save as a picture**. The picture shows your words, the time and your key. Anybody can fake a picture, so it carries a code that opens the check. Very long words leave no room for the code.
 
@@ -104,6 +106,8 @@ Under Your maker key there is a small block of HTML, or text, with your code and
 
 `docs/examples/seal/check-seal.mjs` in our source code checks a seal on the command line, for one file or a whole folder. It is one file, needs only Node and the signature kit of X Layer, and gives an exit code that a script can use.
 
+`check_seal.py`, beside it, checks one file with Python and OpenSSL, a library by other people than the one in the app. Both have to give the same answer.
+
 ## Put the time on record
 
 The date in a seal is only what the maker says. To prove that it existed no later than a moment, by the clock of X Layer, record the seal there. Your own wallet asks you, and you pay a small network fee in OKB. Kabto never sees the key of your wallet, and the transaction carries no money.
@@ -156,6 +160,6 @@ Do you want to try the signature itself? [Try to break it](prize.md).
 
 ## Look for yourself
 
-[This page](../app/xlayer.html) makes two keys in your browser and asks X Layer about them, and compares the contract with its source. Below that it lists every seal on record, newest first, read from the contract while you look. A record is one seal and a maker is one key, so the list does not count people. The contract has no owner, takes no money and cannot be changed.
+[This page](../app/xlayer.html) makes two keys in your browser and asks X Layer about them, and compares the contract with its source. Below that it lists every seal on record, newest first, read from the contract while you look. A record is one seal and a maker is one key, so the list does not count people. **Check these signatures here** reads the keys and signatures out of those transactions, and your own device checks each one, without believing the contract. The contract has no owner, takes no money and cannot be changed.
 
 The signatures come from the kit of X Layer and the library `@noble/post-quantum`. Our contract was tested in a real virtual machine and reviewed by an AI model that did not write it, but not by an outside firm. X Layer can switch its built-in checks off. Then nothing new can be recorded for that time, but a seal can still be checked on your device.
